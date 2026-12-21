@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,24 +8,21 @@ void main() {
   runApp(const ProviderScope(child: HabitTrackerApp()));
 }
 
-const _highlight = Color(0xFFC71C56);
-
 ThemeData _theme(Brightness brightness) {
-  final (background, text) = brightness == Brightness.light
-      ? (Colors.white, Colors.black)
-      : (Colors.black, Colors.white);
+  final c = AppColors.of(brightness);
   return ThemeData(
+    bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.sheet),
     colorScheme:
         ColorScheme.fromSeed(
-          seedColor: _highlight,
+          seedColor: c.highlight,
           brightness: brightness,
         ).copyWith(
-          primary: _highlight,
-          onPrimary: Colors.white,
-          surface: background,
-          surfaceContainer: background,
-          onSurface: text,
-          onSurfaceVariant: text,
+          primary: c.highlight,
+          onPrimary: c.onHighlight,
+          surface: c.background,
+          surfaceContainer: c.background,
+          onSurface: c.text,
+          onSurfaceVariant: c.text,
         ),
   );
 }

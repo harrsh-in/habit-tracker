@@ -1,15 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
+import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _tabs = [
-  (
-    path: '/today',
-    label: 'Today',
-    icon: Icons.today,
-    page: Center(child: Text('Today')),
-  ),
+  (path: '/today', label: 'Today', icon: Icons.today, page: TodayScreen()),
   (
     path: '/tasks',
     label: 'Tasks',
@@ -36,7 +33,7 @@ final routerProvider = Provider<GoRouter>(
     routes: [
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) {
-          final primary = Theme.of(context).colorScheme.primary;
+          final primary = context.colors.highlight;
           return Scaffold(
             body: shell,
             bottomNavigationBar: NavigationBar(

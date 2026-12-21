@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,7 +15,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selected = ref.watch(themeModeProvider);
-    final primary = Theme.of(context).colorScheme.primary;
+    final primary = context.colors.highlight;
     return SafeArea(
       child: ListTile(
         title: const Text('Theme'),
