@@ -2,7 +2,9 @@
 
 - Name: Habit Tracker. Android application id `com.harrsh.habittracker`. Dart package `habit_tracker`, so the Android namespace stays `com.harrsh.habit_tracker`.
 - Two top-level folders, `api/` and `mobile/`. Not a monorepo. Shared TypeScript packages were folded into `api/src` (`contracts/`, `db/`) and `api/eslint/`.
-- Auth: better-auth with email and password for now.
+- Phase 1 is offline only: `mobile/` alone, local SQLite, no backend, no auth, no sync. Build `api/` only when a feature needs it (sync, accounts). Keep the `Action` model sync-ready (UUIDv4, `updated_at`, `deleted_at`).
+- Android renders with Skia, not Impeller (`EnableImpeller=false` in `AndroidManifest.xml`). Why: Impeller Vulkan fails shader compile on the Adreno test device (A069P). Revisit when Flutter fixes it.
+- Auth: better-auth with email and password. Planned for when the backend is added.
 - Database: Drizzle on PostgreSQL. Migrations folder is `api/drizzle/`, found from the working directory, so run API commands inside `api/`.
 - ESLint naming rules live in `api/eslint/` under the plugin name `habit-tracker`.
 - Strict Prettier and ESLint for the API. Flutter uses `flutter_lints` plus extra rules, and `dart format`.

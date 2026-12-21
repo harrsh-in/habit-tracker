@@ -7,7 +7,7 @@ Habit Tracker: your daily routine planner. One app for habits, recurring tasks a
 - One `Action` entity. Fields: `id` (client UUIDv4), `title`, `kind` (`habit`, `recurring`, `one_off`), `start_date`, `end_date` (optional, not for one_off), `scheduled_time`, `reminder` (`none`, `notification`, `alarm`), `priority` (P1-P4, sort order and small marker only), `category` (hardcoded JSON in the app: Health, Fitness, Finance, Work, Learning, Home, Personal, Other), `value_type` (`yes_no`, `numeric` with target and unit; done means target reached; not for one_off), `recurrence_rule`, `status`, `updated_at`, `deleted_at` (tombstone).
 - Recurrence rule: fixed days (daily, chosen weekdays, chosen month dates, yearly date) or N times per period (week, month, year). N per period: any day counts, shown as "2 of 4 this week". Same rules for habit and recurring.
 - Offline first. Every read and write hits local SQLite first. UI never waits for network.
-- Sync: `POST /sync/push` (batched changes), `GET /sync/pull?since=<timestamp>`. Last write wins by `updated_at`. Deletes are soft.
+- Sync (later, only when backend is added; not in phase 1): `POST /sync/push` (batched changes), `GET /sync/pull?since=<timestamp>`. Last write wins by `updated_at`. Deletes are soft.
 - Theme (System default, Light, Dark) is saved in device local storage.
 
 ## Behaviour
