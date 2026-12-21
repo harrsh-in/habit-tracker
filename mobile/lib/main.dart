@@ -10,7 +10,9 @@ void main() {
 const _highlight = Color(0xFFC71C56);
 
 ThemeData _theme(Brightness brightness) {
-  final light = brightness == Brightness.light;
+  final (background, text) = brightness == Brightness.light
+      ? (Colors.white, Colors.black)
+      : (Colors.black, Colors.white);
   return ThemeData(
     colorScheme:
         ColorScheme.fromSeed(
@@ -19,10 +21,10 @@ ThemeData _theme(Brightness brightness) {
         ).copyWith(
           primary: _highlight,
           onPrimary: Colors.white,
-          surface: light ? Colors.white : null,
-          surfaceContainer: light ? Colors.white : null,
-          onSurface: light ? Colors.black : null,
-          onSurfaceVariant: light ? Colors.black : null,
+          surface: background,
+          surfaceContainer: background,
+          onSurface: text,
+          onSurfaceVariant: text,
         ),
   );
 }
