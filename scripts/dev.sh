@@ -1,12 +1,5 @@
 #!/usr/bin/env bash
-# Starts the API in the background and the Flutter app in the foreground.
-# Stops the API it started when Flutter exits or on Ctrl+C.
+# Runs the Flutter app with hot reload. Phase 1 is offline only, so no API is started.
 set -u
 
-cd "$(dirname "$0")/.."
-
-(cd api && pnpm dev) &
-api_pid=$!
-trap 'kill "$api_pid" 2>/dev/null' EXIT INT TERM
-
-cd mobile && flutter run "$@"
+cd "$(dirname "$0")/../mobile" && flutter run "$@"
