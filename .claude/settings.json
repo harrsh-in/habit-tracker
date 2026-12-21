@@ -1,5 +1,8 @@
 {
   "autoMemoryEnabled": false,
+  "enabledPlugins": {
+    "figma@claude-plugins-official": false
+  },
   "hooks": {
     "PreToolUse": [
       {
