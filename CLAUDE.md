@@ -1,0 +1,67 @@
+# Project instructions
+
+## Serena
+
+Serena MCP is set up for this repo (TypeScript and Dart language servers, `.serena/project.yml`). Use it wherever it is better than the built-in tools.
+
+Use Serena for code symbols:
+
+- Overview of a file: `lsp.get_symbols_overview`, before reading any code file.
+- Find a function, class, type or constant: `lsp.find_symbol`. Read bodies only for the symbols needed.
+- Find callers and usages: `lsp.find_referencing_symbols`, not grep.
+- Rename or delete a symbol: `lsp.rename_symbol`, `lsp.safe_delete_symbol`.
+- Edit a whole function or class: `edit.replace_symbol_body`, `edit.insert_before_symbol`, `edit.insert_after_symbol`.
+- Edit a few lines inside a symbol: `edit.replace_content` with `mode="literal"`. No regex mode.
+- Check a file for type errors after an edit: `lsp.get_diagnostics_for_file`.
+
+Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep` in Bash. For text search use `fs.search_for_pattern`. For file names use `fs.find_file`.
+
+Use the built-in tools (Read, Glob, Edit, Bash) for:
+
+- Config, Docker, YAML, JSON, SQL, markdown, `.env.example`.
+- Logs and error messages (search them with `fs.search_for_pattern`).
+- Reading a full file when full context is needed.
+- Git, build, lint and test commands.
+
+If Serena fails or returns nothing, fall back to the built-in tools and say so.
+
+Serena tools are deferred. Load them with ToolSearch before first use. Use the session id from `initial_instructions`. Serena line numbers are 0-based.
+
+## Layout
+
+- Two folders only. Not a monorepo.
+- `api/`: Fastify API (TypeScript), one pnpm package. Docker, ESLint, Prettier, TypeScript and Drizzle config live here. Skill: `fastify-api`.
+- `mobile/`: Flutter Android app. Own lints in `mobile/analysis_options.yaml`.
+- Start both: `bash scripts/dev.sh`.
+- Full gate: `bash scripts/check.sh`. It covers the API and Flutter.
+
+## Errors
+
+Every error must be fixed, whoever caused it. Do not call an error pre-existing or not yours. Lint errors, type errors, build failures and failing tests all block "done" until fixed.
+
+## Code size
+
+Applies to every code change, in every session.
+
+- Write the least code that does the job. No dead code: no unused code, branches, styles, props, imports, types or files.
+- Remove anything your own change makes unused, in the same change.
+- Before you finish, read your own diff and shorten it: merge steps, drop single-use variables, use destructuring and spread, use one expression where it stays clear.
+- Add a helper or type only when it is used twice or a test needs it. Derive types from existing ones instead of writing them again.
+- Tests are short too: share fixtures, one case per rule, no repeated cases.
+- Shorter must stay readable. Do not shrink code into something hard to follow.
+
+## Memory
+
+Serena memory is the only project memory. Do not use Claude auto memory here.
+
+- Read `mem:core` first. It links to the other memories.
+- Keep memories short and current: business rules, decisions and constraints that code does not show.
+- No long docs, history, or things easy to read from code.
+- Write memory automatically. Do not ask first.
+- Write only verified facts. Not sure: check code or ask.
+- Decide for yourself: after a task, did the user decide something new, or change an earlier decision? If yes, write or update the memory in the same turn.
+- What to save: business rules, product decisions, constraints, and why a choice was made.
+- Do not save: code details, one-off task notes, things easy to read from code, or anything already in a memory.
+- A changed decision replaces the old text. Delete wrong or stale memories. Never keep both.
+- Check for an existing memory before adding one. Update it instead of duplicating.
+- After a memory change, say in one line what was saved or changed. Run `serena memories check`.
