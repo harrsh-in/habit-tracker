@@ -1,0 +1,11 @@
+# Settings only. This folder is a single package, not a workspace.
+allowBuilds:
+  esbuild: true
+minimumReleaseAge: 2880
+minimumReleaseAgeStrict: true
+# Only the API uses better-auth, and it never loads these optional peers.
+overrides:
+  better-auth>next: '-'
+  better-auth>react: '-'
+  better-auth>react-dom: '-'
+  better-auth>drizzle-kit: '-'
