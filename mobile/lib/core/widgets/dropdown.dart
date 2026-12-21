@@ -24,7 +24,7 @@ class Dropdown<T> extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     final v = await showDialog<T>(
       context: context,
-      builder: (_) => DialogFrame(
+      builder: (dialog) => DialogFrame(
         title: title,
         actions: false,
         child: Column(
@@ -33,7 +33,7 @@ class Dropdown<T> extends StatelessWidget {
               _Option(
                 label: label(o),
                 selected: o == value,
-                onTap: () => Navigator.pop(context, o),
+                onTap: () => Navigator.pop(dialog, o),
               ),
           ],
         ),
