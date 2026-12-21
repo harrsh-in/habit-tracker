@@ -6,7 +6,7 @@ WidgetStateColor selectedColor(Color selected, Color other) =>
       (s) => s.contains(WidgetState.selected) ? selected : other,
     );
 
-const _thin = TextStyle(fontSize: 48, fontWeight: FontWeight.w200);
+const _timeStyle = TextStyle(fontSize: 48);
 
 DatePickerThemeData datePickerTheme(AppColors c) {
   final filled = selectedColor(c.highlight, Colors.transparent);
@@ -16,10 +16,7 @@ DatePickerThemeData datePickerTheme(AppColors c) {
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     headerBackgroundColor: c.sheet,
     headerForegroundColor: c.text,
-    headerHeadlineStyle: const TextStyle(
-      fontSize: 28,
-      fontWeight: FontWeight.w300,
-    ),
+    headerHeadlineStyle: const TextStyle(fontSize: 28),
     headerHelpStyle: TextStyle(fontSize: 12, color: c.muted),
     dividerColor: c.hairline,
     weekdayStyle: TextStyle(fontSize: 12, color: c.muted),
@@ -52,14 +49,14 @@ TimePickerThemeData timePickerTheme(AppColors c) {
     dialTextStyle: const TextStyle(fontSize: 14),
     dialTextColor: selectedColor(c.onHighlight, c.text),
     hourMinuteColor: Colors.transparent,
-    hourMinuteTextStyle: _thin,
+    hourMinuteTextStyle: _timeStyle,
     hourMinuteTextColor: selectedColor(c.highlight, c.text),
     hourMinuteShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
       side: hairline,
     ),
     timeSelectorSeparatorColor: WidgetStatePropertyAll(c.text),
-    timeSelectorSeparatorTextStyle: const WidgetStatePropertyAll(_thin),
+    timeSelectorSeparatorTextStyle: const WidgetStatePropertyAll(_timeStyle),
     dayPeriodColor: selectedColor(c.highlight, Colors.transparent),
     dayPeriodTextColor: selectedColor(c.onHighlight, c.muted),
     dayPeriodBorderSide: hairline,

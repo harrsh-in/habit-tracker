@@ -69,10 +69,7 @@ class _TimeHeader extends StatelessWidget {
   Widget build(BuildContext context) => GestureDetector(
     behavior: HitTestBehavior.opaque,
     onTap: onTap,
-    child: Text(
-      time.format(context),
-      style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w300),
-    ),
+    child: Text(time.format(context), style: const TextStyle(fontSize: 36)),
   );
 }
 

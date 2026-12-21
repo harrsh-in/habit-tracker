@@ -19,7 +19,7 @@ class TitleField extends StatelessWidget {
       autofocus: true,
       maxLength: titleMaxLength,
       textCapitalization: TextCapitalization.sentences,
-      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w300),
+      style: const TextStyle(fontSize: 22),
       decoration: const InputDecoration(hintText: 'Title'),
       onChanged: onChanged,
     ),

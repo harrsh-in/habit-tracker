@@ -40,7 +40,7 @@ ThemeData appTheme(Brightness brightness) {
     inputDecorationTheme: InputDecorationThemeData(
       border: InputBorder.none,
       isCollapsed: true,
-      hintStyle: TextStyle(fontWeight: FontWeight.w300, color: c.muted),
+      hintStyle: TextStyle(color: c.muted),
       counterStyle: TextStyle(fontSize: 11, color: c.muted),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -48,7 +48,7 @@ ThemeData appTheme(Brightness brightness) {
         minimumSize: const Size.fromHeight(44),
         shape: const StadiumBorder(),
         elevation: 0,
-        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
+        textStyle: const TextStyle(fontSize: 15),
         disabledBackgroundColor: c.hairline,
         disabledForegroundColor: c.muted,
       ),
