@@ -1,0 +1,1 @@
+const titleMaxLength = 50;

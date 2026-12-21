@@ -5,18 +5,24 @@ class AppColors {
     required this.background,
     required this.text,
     required this.sheet,
+    required this.hairline,
+    required this.muted,
   });
 
   static const light = AppColors._(
     background: Colors.white,
     text: Colors.black,
     sheet: Colors.white,
+    hairline: Color(0xFFE6E6E6),
+    muted: Color(0xFF767676),
   );
 
   static const dark = AppColors._(
     background: Colors.black,
     text: Colors.white,
     sheet: Color(0xFF0F0F0F),
+    hairline: Color(0xFF262626),
+    muted: Color(0xFF8A8A8A),
   );
 
   static AppColors of(Brightness brightness) =>
@@ -25,6 +31,8 @@ class AppColors {
   final Color background;
   final Color text;
   final Color sheet;
+  final Color hairline;
+  final Color muted;
   final Color highlight = const Color(0xFFC71C56);
   final Color onHighlight = Colors.white;
   final Color highlightSoft = const Color(0x33C71C56);

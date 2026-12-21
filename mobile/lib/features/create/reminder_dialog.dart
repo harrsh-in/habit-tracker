@@ -1,0 +1,132 @@
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/widgets/dialog_frame.dart';
+import 'package:material_ui/material_ui.dart';
+
+Future<ReminderValue?> showReminderDialog(
+  BuildContext context, {
+  ReminderValue? initial,
+}) => showDialog<ReminderValue>(
+  context: context,
+  builder: (_) => _ReminderDialog(initial),
+);
+
+class _ReminderDialog extends StatefulWidget {
+  const _ReminderDialog(this.initial);
+
+  final ReminderValue? initial;
+
+  @override
+  State<_ReminderDialog> createState() => _ReminderDialogState();
+}
+
+class _ReminderDialogState extends State<_ReminderDialog> {
+  late TimeOfDay _time = widget.initial?.time ?? TimeOfDay.now();
+  late Reminder _reminder = widget.initial?.reminder ?? Reminder.notification;
+
+  Future<void> _pickTime() async {
+    final t = await showTimePicker(context: context, initialTime: _time);
+    if (t != null) setState(() => _time = t);
+  }
+
+  @override
+  Widget build(BuildContext context) => DialogFrame(
+    title: 'Time',
+    onConfirm: () => Navigator.pop(context, (time: _time, reminder: _reminder)),
+    child: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        spacing: 24,
+        children: [
+          _TimeHeader(time: _time, onTap: _pickTime),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                'Reminder',
+                style: TextStyle(fontSize: 13, color: context.colors.highlight),
+              ),
+              _TypeCells(
+                value: _reminder,
+                onChanged: (r) => setState(() => _reminder = r),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class _TimeHeader extends StatelessWidget {
+  const _TimeHeader({required this.time, required this.onTap});
+
+  final TimeOfDay time;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onTap,
+    child: Text(
+      time.format(context),
+      style: const TextStyle(fontSize: 36, fontWeight: FontWeight.w300),
+    ),
+  );
+}
+
+class _TypeCells extends StatelessWidget {
+  const _TypeCells({required this.value, required this.onChanged});
+
+  final Reminder value;
+  final ValueChanged<Reminder> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: Row(
+        children: [
+          for (final r in Reminder.values)
+            Expanded(
+              child: Semantics(
+                button: true,
+                selected: r == value,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(r),
+                  child: ColoredBox(
+                    color: r == value ? colors.highlightSoft : colors.hairline,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: r == value ? colors.highlight : colors.muted,
+                        ),
+                        child: Column(
+                          spacing: 6,
+                          children: [
+                            Icon(
+                              r.icon,
+                              size: 22,
+                              color: r == value
+                                  ? colors.highlight
+                                  : colors.muted,
+                            ),
+                            Text(r.label),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
