@@ -50,6 +50,20 @@ Applies to every code change, in every session.
 - Tests are short too: share fixtures, one case per rule, no repeated cases.
 - Shorter must stay readable. Do not shrink code into something hard to follow.
 
+## Structure
+
+Applies to every code change, in every session. Modular and central: each thing has one job and one home.
+
+- One job per file. One widget or one class per file, named after what it holds. A file that does two jobs is split.
+- Screens only compose widgets. Logic (queries, rules, mapping, formatting) lives in its own file or provider, never inside `build`.
+- Group by feature: `features/<name>/`. Code used by two or more features moves to `core/` (shared widgets in `core/widgets/`). Features use `core/`. `core/` does not use features, except `router.dart`, which wires the screens.
+- One source of truth. A fact lives in one place: colors (`app_colors.dart`), text sizes (`text_styles.dart`), spacing, sizes and durations (`layout.dart`), hairlines (`widgets/hairline.dart`), dates and time formats (`dates.dart`), limits (`limits.dart`), stored values such as kind and status (`action_values.dart`), sizes that depend on each other. All of these are in `mobile/lib/core/`. Never repeat a literal or copy a mapping.
+- Before writing a literal, widget, style or helper, search for an existing one and reuse it. Repeated twice means it gets a named home.
+- Use the framework or library tool first (Flutter, Riverpod, Drift, go_router, Fastify, Drizzle). Write your own only when none fits.
+- Follow the standards of the stack: Effective Dart and the lints in `mobile/analysis_options.yaml`, ESLint and Prettier in `api/`. Do not invent patterns.
+- Found a repeat or a misplaced file outside the change? List it and ask before widening. Do not leave it unmentioned.
+- Before "done": search the repo for each literal and helper you added. Report what you found and what you centralized.
+
 ## Memory
 
 Serena memory is the only project memory. Do not use Claude auto memory here.
