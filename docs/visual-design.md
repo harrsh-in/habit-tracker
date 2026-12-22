@@ -2,12 +2,12 @@
 
 Visual design for the Habit Tracker Android app (Flutter). Product rules come from `.serena/memories/product.md` (source of truth). Choices made in chat come from `.serena/memories/decisions.md`. Colors and shapes are copied from the Focus Pomodoro app. Contrast rules come from WCAG 2.2.
 
-Status: Today screen, Settings, the create form, the repeat screen and the add sheet are built. Home rows, item sheet, habit detail, numeric log and notifications below are planned, with colors mapped to the real tokens.
+Status: Today screen with its item list (display only, no mark done yet), Settings, the create form, the repeat screen and the add sheet are built. Item sheet, habit detail, numeric log and notifications below are planned, with colors mapped to the real tokens.
 
 ## 1. Principles
 
 - **Minimal.** One primary action per screen. One flat list per day. No cards, no shadows.
-- **Black and white only.** Stepped neutral shades for surfaces and text, like Focus Pomodoro. No red and no other hue. The accent is the text color inverted.
+- **Black and white only.** Stepped neutral shades for surfaces and text, like Focus Pomodoro. The accent is the text color inverted. One exception (user choice): the status disc of an item row is green when done and red when failed (`done`, `failed` and their soft fills in `app_colors.dart`). No other hue.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
 - **Neutral streaks.** Habits show a plain streak number. A skip breaks the streak. No warning color, no guilt copy. (product.md)
 - **Offline feel.** Every action is instant and local. No spinners for local reads or writes. Offline is a quiet icon, not an error. (product.md)
@@ -20,7 +20,7 @@ Status: Today screen, Settings, the create form, the repeat screen and the add s
 - Shades match Focus Pomodoro: canvas, surface, elevated, hairline, border, three text steps.
 - One accent: `highlight` is white in dark (`#F4F4F5`) and black in light (`#18181B`). `onHighlight` is the opposite, for text and icons on it. `highlightSoft` is the accent at 14% (dark) or 8% (light), for selected chip and cell fills.
 - The accent is for: selected bottom tab, selected radio and checkbox, Confirm button, add button, filled buttons, selected date and time, done check, P1 marker. Selection is shown by fill and outline, not by hue.
-- Overdue, skipped and failed use no alarming color. Skipped and disabled use `muted`.
+- Overdue is never alarming. Failed is a red cross on the status disc only. Skipped and disabled use `muted`.
 - Needs-fixing messages (`FieldHint`) use normal `text` color. Skipped and disabled use `muted`.
 - Contrast uses the WCAG 2.x relative luminance formula (computed with a script, not from a tool). Text needs 4.5:1. Non-text UI parts need 3:1. Disabled controls are exempt.
 
@@ -71,7 +71,7 @@ Status: Today screen, Settings, the create form, the repeat screen and the add s
 
 - One family: the Android system font (Roboto). No bundled font, no network fetch.
 - Default weight everywhere. No `fontWeight` anywhere (user choice).
-- Sizes are set per use in code. Only these are used:
+- The scale lives in `core/text_styles.dart` (`titleStyle` 22, `headingStyle` 18, `dialogTitleStyle` 16, `rowStyle` 15, `labelStyle` 14, `hintStyle` 13, `captionStyle` 12). Spacing, sizes and durations live in `core/layout.dart`. Theme files (`app_theme.dart`, `picker_theme.dart`) set their own sizes. Only these are used:
 
 | Use | Size (sp) |
 |---|---|
@@ -100,8 +100,9 @@ Status: Today screen, Settings, the create form, the repeat screen and the add s
 | Meaning | Icon |
 |---|---|
 | Create | `Icons.add` |
-| Not done | `Icons.radio_button_unchecked` |
-| Done | `Icons.check_circle` (`highlight`) |
+| Not done | `Icons.schedule` in `muted` on a `cell` disc (faint, no disc fill on a future date) |
+| Done | `Icons.check` in `done` (green) on a `doneSoft` disc |
+| Failed | `Icons.close` in `failed` (red) on a `failedSoft` disc |
 | Skipped | `Icons.remove_circle_outline` (`muted`) |
 | Habit | `Icons.loop` |
 | Recurring task | `Icons.event_repeat_outlined` |
@@ -137,8 +138,8 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 Planned:
 
 - **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendar_month_outlined`. Tapping a day closes the sheet and moves to it.
-- **Item row** (min height 56dp, no card, hairline between): leading 48dp tap area (check circle for yes/no, progress ring for numeric). Title max 2 lines. Subtitle in `muted`: time, kind icon, progress text ("3 of 8 glasses", "2 of 4 this week"). Trailing: priority marker, then streak (habits only, hidden at 0). Tap the row to open the item sheet. No swipe actions.
-- **Priority marker**: text "P1", "P2", "P3" in 13sp. P1 `highlight`, P2 and P3 `muted`. P4 none. Text carries the meaning, color is extra.
+- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp `cell` tile (radius 12) with the outline category icon in `text` (`categoryIcons`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: `cell` fill, radius 6, 12sp `muted`): kind ("Habit", "Recurring task", "Task"), priority, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Display only for now: not tappable, and nothing sets done or failed yet (no completion data), so every item shows the clock. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done" or "Failed". Later: numeric progress ring, streak chip (`Icons.link` plus number, habits only, hidden at 0), tap the row to open the item sheet. No swipe actions.
+- **Priority marker**: chip text "P2", "P3", "P4". P1 is the default and is not shown (user choice). Sort still uses it.
 - **Streak**: `Icons.link` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
 - **Daily progress**: one line under the date strip in `muted`: "3 of 7 done". No bar, no percent.
 - **Info banner** (future date): `surface` strip, `Icons.info_outline`, `muted` text. Not dismissible.
@@ -387,7 +388,7 @@ Notification                         Alarm (full screen, lock screen)
 | Type | Size set per use. No `fontWeight` |
 | Radius | Component themes in `appTheme`, `dialogShape` for dialogs |
 | Icons | `Icons.*` from section 4 |
-| Categories | Const list in `core/categories.dart`, no icon per category yet |
+| Categories | `categoryIcons` in `core/categories.dart`: name to outline icon, `categories` is its keys |
 
 - Cold launch: read the saved theme before `runApp` together with the database open, so there is no flash of the wrong theme (when storage is added).
 
