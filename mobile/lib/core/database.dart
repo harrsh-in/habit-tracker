@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/database_key.dart';
+import 'package:habit_tracker/core/unlock_database.dart';
 
 part 'database.g.dart';
 
@@ -56,8 +58,7 @@ class Entries extends Table {
 
 @DriftDatabase(tables: [Actions, Entries])
 class AppDatabase extends _$AppDatabase {
-  AppDatabase([QueryExecutor? executor])
-    : super(executor ?? driftDatabase(name: 'habit_tracker'));
+  AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
   int get schemaVersion => 2;
@@ -69,6 +70,16 @@ class AppDatabase extends _$AppDatabase {
     },
   );
 }
+
+// The app's encrypted file. The key is read first, as opening needs it.
+QueryExecutor _open() => DatabaseConnection.delayed(
+  databaseKey().then(
+    (key) => driftDatabase(
+      name: 'habit_tracker',
+      native: DriftNativeOptions(setup: (db) => unlockDatabase(db, key)),
+    ),
+  ),
+);
 
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
