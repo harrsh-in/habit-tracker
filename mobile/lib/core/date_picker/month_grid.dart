@@ -1,0 +1,82 @@
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Weekday names and 6 rows of days for [month]. Always the same [height], so
+// the sheet does not jump between months. Days of the months next to it have no
+// fill. Days outside [firstDate] to [lastDate] have a faint number and cannot
+// be tapped.
+class MonthGrid extends StatelessWidget {
+  const MonthGrid({
+    super.key,
+    required this.month,
+    required this.selected,
+    required this.firstDate,
+    required this.lastDate,
+    required this.onPick,
+  });
+
+  static const _weekdayRow = 32.0;
+  static const height = _weekdayRow + 6 * dateTileRow;
+
+  final DateTime month;
+  final DateTime selected;
+  final DateTime firstDate;
+  final DateTime lastDate;
+  final ValueChanged<DateTime> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    final blanks = month.weekday - 1;
+    final now = today();
+    return Column(
+      children: [
+        SizedBox(
+          height: _weekdayRow,
+          child: Row(
+            children: [
+              for (final (i, name) in weekdayNames.indexed)
+                Expanded(
+                  child: Center(
+                    child: Text(
+                      abbreviate(name),
+                      // Saturday and Sunday are brighter.
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: i < 5 ? c.muted : c.text,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        GridView.builder(
+          shrinkWrap: true,
+          padding: EdgeInsets.zero,
+          physics: const NeverScrollableScrollPhysics(),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 7,
+            mainAxisExtent: dateTileRow,
+          ),
+          itemCount: 42,
+          itemBuilder: (context, i) {
+            final date = DateTime(month.year, month.month, i - blanks + 1);
+            final enabled = inRange(date, firstDate, lastDate);
+            final inMonth = date.month == month.month;
+            return DateTile(
+              selected: date == selected,
+              today: date == now,
+              filled: inMonth,
+              textColor: inMonth && enabled ? null : c.faint,
+              onTap: enabled ? () => onPick(date) : null,
+              child: Text('${date.day}', style: const TextStyle(fontSize: 15)),
+            );
+          },
+        ),
+      ],
+    );
+  }
+}

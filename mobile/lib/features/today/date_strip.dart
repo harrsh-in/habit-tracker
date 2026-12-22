@@ -1,0 +1,109 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:material_ui/material_ui.dart';
+
+const _extent = 56.0;
+const _glide = 30;
+
+// Horizontal list of every day from [calendarStart] to [calendarEnd]. Items are
+// built only when they scroll into view, so the long range costs nothing.
+//
+// The list grows both ways from the day at the centre of the screen
+// ([_origin]), so scroll offsets stay small and exact. A single huge offset
+// (millions of pixels) stutters and can start at the wrong place.
+class DateStrip extends ConsumerStatefulWidget {
+  const DateStrip({super.key});
+
+  @override
+  ConsumerState<DateStrip> createState() => _DateStripState();
+}
+
+class _DateStripState extends ConsumerState<DateStrip> {
+  final _controller = ScrollController();
+  final _centerKey = UniqueKey();
+  late int _origin = dayIndex(ref.read(selectedDateProvider));
+
+  // Near dates glide. Far dates (from the date sheet) move the centre instead.
+  void _show(DateTime date) {
+    final i = dayIndex(date);
+    if ((i - _origin).abs() <= _glide &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      _controller.animateTo(
+        (i - _origin) * _extent,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    } else {
+      setState(() => _origin = i);
+      _controller.jumpTo(0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    ref.listen(selectedDateProvider, (_, d) => _show(d));
+    final selected = dayIndex(ref.watch(selectedDateProvider));
+    final now = dayIndex(today());
+    final muted = context.colors.muted;
+    Widget cell(int i) {
+      final date = dayAt(i);
+      return DateTile(
+        selected: i == selected,
+        today: i == now,
+        radius: 16,
+        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        onTap: () => ref.read(selectedDateProvider.notifier).select(date),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          spacing: 4,
+          children: [
+            Text(
+              abbreviate(weekdayNames[date.weekday - 1]),
+              // No color when selected: the tile sets it.
+              style: TextStyle(
+                fontSize: 12,
+                color: i == selected ? null : muted,
+              ),
+            ),
+            Text('${date.day}', style: const TextStyle(fontSize: 18)),
+          ],
+        ),
+      );
+    }
+
+    return SizedBox(
+      height: 80,
+      child: LayoutBuilder(
+        builder: (context, box) => CustomScrollView(
+          controller: _controller,
+          scrollDirection: Axis.horizontal,
+          center: _centerKey,
+          // Puts the middle of the origin cell at the middle of the screen.
+          anchor: box.maxWidth == 0 ? 0 : 0.5 - _extent / 2 / box.maxWidth,
+          slivers: [
+            SliverFixedExtentList.builder(
+              itemExtent: _extent,
+              itemCount: _origin,
+              itemBuilder: (_, j) => cell(_origin - 1 - j),
+            ),
+            SliverFixedExtentList.builder(
+              key: _centerKey,
+              itemExtent: _extent,
+              itemCount: dayCount - _origin,
+              itemBuilder: (_, j) => cell(_origin + j),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

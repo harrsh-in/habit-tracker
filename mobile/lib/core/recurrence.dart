@@ -1,29 +1,6 @@
 import 'dart:convert';
 
-const weekdayNames = [
-  'Monday',
-  'Tuesday',
-  'Wednesday',
-  'Thursday',
-  'Friday',
-  'Saturday',
-  'Sunday',
-];
-
-const monthNames = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
+import 'package:habit_tracker/core/dates.dart';
 
 // Month date meaning "last day of the month".
 const lastDay = -1;
@@ -92,9 +69,9 @@ class Recurrence {
       );
 
   String label(int day) => switch (type) {
-    RepeatType.weekdays => weekdayNames[day - 1].substring(0, 3),
+    RepeatType.weekdays => abbreviate(weekdayNames[day - 1]),
     RepeatType.yearly =>
-      '${monthNames[day ~/ 100 - 1].substring(0, 3)} ${day % 100}',
+      '${abbreviate(monthNames[day ~/ 100 - 1])} ${day % 100}',
     _ => day == lastDay ? 'Last' : '$day',
   };
 

@@ -11,6 +11,8 @@ class AppColors {
     required this.hairline,
     required this.border,
     required this.muted,
+    required this.faint,
+    required this.cell,
     required this.highlight,
     required this.onHighlight,
     required this.highlightSoft,
@@ -24,6 +26,8 @@ class AppColors {
     hairline: Color(0xFFE4E4E7),
     border: Color(0xFF85858E),
     muted: Color(0xFF52525B),
+    faint: Color(0xFFBCBCC4),
+    cell: Color(0xFFECECEF),
     highlight: Color(0xFF18181B),
     onHighlight: Color(0xFFFAFAFA),
     highlightSoft: Color(0x1418181B),
@@ -37,6 +41,8 @@ class AppColors {
     hairline: Color(0xFF27272A),
     border: Color(0xFF6F6F78),
     muted: Color(0xFFA1A1AA),
+    faint: Color(0xFF4A4A52),
+    cell: Color(0xFF1E1E24),
     highlight: Color(0xFFF4F4F5),
     onHighlight: Color(0xFF09090B),
     highlightSoft: Color(0x24F4F4F5),
@@ -52,6 +58,10 @@ class AppColors {
   final Color hairline;
   final Color border;
   final Color muted;
+  // Fainter than [muted], for text that is only context (days of other months).
+  final Color faint;
+  // Soft fill for date cells: only a step away from the surface under it.
+  final Color cell;
   // Black and white only. [highlight] is the accent: white in dark, black in
   // light, with [onHighlight] on top of it and [highlightSoft] as a tint.
   final Color highlight;

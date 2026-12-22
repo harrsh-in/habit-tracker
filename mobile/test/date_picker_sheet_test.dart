@@ -1,0 +1,129 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
+import 'package:habit_tracker/core/date_picker/month_grid.dart';
+import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Years are relative to today, so the tests stay valid as the range rolls.
+final _year = today().year;
+
+// Opens the sheet from a button. [result] gets what the sheet returns.
+Future<void> _open(
+  WidgetTester tester,
+  ValueSetter<DateTime?> result, {
+  DateTime? firstDate,
+  DateTime? lastDate,
+}) async {
+  await tester.pumpWidget(
+    MaterialApp(
+      home: Builder(
+        builder: (context) => TextButton(
+          onPressed: () async => result(
+            await showDatePickerSheet(
+              context,
+              initial: DateTime(_year + 1, 6, 15),
+              firstDate: firstDate,
+              lastDate: lastDate,
+            ),
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('Open'));
+  await tester.pumpAndSettle();
+}
+
+Future<void> _tap(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+Finder _day(String text) =>
+    find.descendant(of: find.byType(MonthGrid), matching: find.text(text));
+
+void main() {
+  testWidgets('days before firstDate cannot be picked', (tester) async {
+    DateTime? picked;
+    await _open(
+      tester,
+      (d) => picked = d,
+      firstDate: DateTime(_year + 1, 6, 10),
+    );
+
+    // June 5 comes before the first date: the sheet stays open.
+    await _tap(tester, _day('5').first);
+    expect(find.byType(MonthGrid), findsOneWidget);
+
+    await _tap(tester, _day('20'));
+    expect(find.byType(MonthGrid), findsNothing);
+    expect(picked, DateTime(_year + 1, 6, 20));
+  });
+
+  testWidgets('TODAY is off when today is outside the range', (tester) async {
+    await _open(tester, (_) {}, firstDate: DateTime(_year + 1, 6, 10));
+    final today = tester.widget<TextButton>(
+      find.widgetWithText(TextButton, 'TODAY'),
+    );
+    expect(today.onPressed, isNull);
+  });
+
+  testWidgets('picking a year moves to the nearest month in range', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      (_) {},
+      firstDate: DateTime(_year + 1, 6, 10),
+      lastDate: DateTime(_year + 3, 3, 20),
+    );
+    await _tap(tester, find.text('${_year + 1}'));
+    // Picking a year opens the month selector for that year.
+    await _tap(tester, find.text('${_year + 3}'));
+    expect(find.byType(MonthOfYearGrid), findsOneWidget);
+    // June is after the last date, so the sheet moved to March.
+    expect(find.text('March'), findsOneWidget);
+    await _tap(tester, find.text('Jun'));
+    expect(find.byType(MonthOfYearGrid), findsOneWidget);
+
+    await _tap(tester, find.text('Mar'));
+    expect(find.byType(MonthGrid), findsOneWidget);
+    final next = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.chevron_right),
+    );
+    expect(next.onPressed, isNull);
+  });
+
+  testWidgets('tapping the month opens the months of the same year', (
+    tester,
+  ) async {
+    await _open(tester, (_) {});
+    await _tap(tester, find.text('June'));
+    expect(find.byType(MonthOfYearGrid), findsOneWidget);
+
+    await _tap(tester, find.text('Mar'));
+    expect(find.byType(MonthGrid), findsOneWidget);
+    expect(find.text('March'), findsOneWidget);
+    expect(find.text('${_year + 1}'), findsOneWidget);
+  });
+
+  testWidgets('months before firstDate cannot be picked', (tester) async {
+    await _open(tester, (_) {}, firstDate: DateTime(_year + 1, 6, 10));
+    await _tap(tester, find.text('June'));
+
+    await _tap(tester, find.text('Jan'));
+    expect(find.byType(MonthOfYearGrid), findsOneWidget);
+
+    await _tap(tester, find.text('Jun'));
+    expect(find.byType(MonthGrid), findsOneWidget);
+  });
+
+  testWidgets('CLOSE returns nothing', (tester) async {
+    DateTime? picked = DateTime(2000);
+    await _open(tester, (d) => picked = d);
+    await _tap(tester, find.text('CLOSE'));
+    expect(picked, isNull);
+  });
+}

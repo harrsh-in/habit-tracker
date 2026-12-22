@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
@@ -30,7 +32,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   final _target = TextEditingController();
   final _unit = TextEditingController();
   late String _kind = widget.kind;
-  DateTime _start = DateUtils.dateOnly(DateTime.now());
+  DateTime _start = today();
   DateTime? _end;
   ReminderValue? _reminder;
   var _recurrence = const Recurrence();
@@ -66,12 +68,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       MaterialLocalizations.of(context).formatMediumDate(d);
 
   Future<void> _pickStart() async {
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _start,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-    );
+    final d = await showDatePickerSheet(context, initial: _start);
     if (d == null) return;
     setState(() {
       _start = d;
@@ -80,11 +77,10 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   }
 
   Future<void> _pickEnd() async {
-    final d = await showDatePicker(
-      context: context,
-      initialDate: _end ?? _start,
+    final d = await showDatePickerSheet(
+      context,
+      initial: _end ?? _start,
       firstDate: _start,
-      lastDate: DateTime(2100),
     );
     if (d != null) setState(() => _end = d);
   }

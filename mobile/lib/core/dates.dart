@@ -1,0 +1,67 @@
+import 'package:material_ui/material_ui.dart' show DateUtils;
+
+const weekdayNames = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+// First three letters: "Mon", "Dec".
+String abbreviate(String name) => name.substring(0, 3);
+
+// The whole app works with days from [calendarStart] to [calendarEnd]: the Home
+// strip and every date picker (user choice). The range rolls with the year: 24
+// years back and 24 ahead of the current year (2002 to 2050 in 2026). It is
+// fixed when the app starts.
+const _yearsBack = 24;
+const _yearsAhead = 24;
+final calendarStart = DateTime(today().year - _yearsBack);
+final calendarEnd = DateTime(today().year + _yearsAhead, 12, 31);
+
+DateTime today() => DateUtils.dateOnly(DateTime.now());
+
+DateTime clampToCalendar(DateTime d) => d.isBefore(calendarStart)
+    ? calendarStart
+    : d.isAfter(calendarEnd)
+    ? calendarEnd
+    : d;
+
+bool inRange(DateTime d, DateTime first, DateTime last) =>
+    !d.isBefore(first) && !d.isAfter(last);
+
+// Whole days from [calendarStart]. UTC, so daylight saving never shifts the
+// count.
+int dayIndex(DateTime d) => DateTime.utc(
+  d.year,
+  d.month,
+  d.day,
+).difference(DateTime.utc(calendarStart.year)).inDays;
+
+final dayCount = dayIndex(calendarEnd) + 1;
+
+// UTC for the same reason: a plain date, no time zone lookup per cell.
+DateTime dayAt(int index) => DateTime.utc(calendarStart.year, 1, 1 + index);
+
+// "Today" for the current day, else "Dec 24, 2026".
+String dateTitle(DateTime d) => d == today()
+    ? 'Today'
+    : '${abbreviate(monthNames[d.month - 1])} ${d.day}, ${d.year}';

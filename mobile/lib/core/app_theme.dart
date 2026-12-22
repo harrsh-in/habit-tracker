@@ -7,6 +7,10 @@ ThemeData appTheme(Brightness brightness) {
   final c = AppColors.of(brightness);
   final nav = selectedColor(c.highlight, c.muted);
   return ThemeData(
+    // No tap ripple anywhere in the app (user rule).
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: c.surface,
       surfaceTintColor: Colors.transparent,
@@ -110,7 +114,6 @@ ThemeData appTheme(Brightness brightness) {
         (s) => IconThemeData(size: 22, color: nav.resolve(s)),
       ),
     ),
-    datePickerTheme: datePickerTheme(c),
     timePickerTheme: timePickerTheme(c),
   );
 }

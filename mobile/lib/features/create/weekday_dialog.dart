@@ -1,4 +1,4 @@
-import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:habit_tracker/core/widgets/option_row.dart';
 import 'package:material_ui/material_ui.dart';
