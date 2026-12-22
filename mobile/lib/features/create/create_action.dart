@@ -1,14 +1,10 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
-
-String _date(DateTime d) => d.toIso8601String().substring(0, 10);
-
-String _time(TimeOfDay t) =>
-    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
 Future<void> createAction(
   AppDatabase db, {
@@ -30,9 +26,11 @@ Future<void> createAction(
           id: const Uuid().v4(),
           title: title,
           kind: kind,
-          startDate: _date(start),
-          endDate: Value(end == null ? null : _date(end)),
-          scheduledTime: Value(reminder == null ? null : _time(reminder.time)),
+          startDate: isoDate(start),
+          endDate: Value(end == null ? null : isoDate(end)),
+          scheduledTime: Value(
+            reminder == null ? null : timeToDb(reminder.time),
+          ),
           reminder: (reminder?.reminder ?? Reminder.none).name,
           priority: priority,
           category: category,
@@ -40,7 +38,7 @@ Future<void> createAction(
           target: Value(target),
           unit: Value(unit),
           recurrenceRule: Value(recurrence.toRule()),
-          status: 'active',
+          status: activeStatus,
           updatedAt: DateTime.now().millisecondsSinceEpoch,
         ),
       );

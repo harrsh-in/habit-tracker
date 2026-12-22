@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
@@ -15,8 +18,6 @@ import 'package:habit_tracker/features/create/reminder_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
 import 'package:material_ui/material_ui.dart';
-
-const _kinds = {'habit': 'Habit', 'recurring': 'Recurring task'};
 
 class CreateScreen extends ConsumerStatefulWidget {
   const CreateScreen({required this.kind, super.key});
@@ -36,7 +37,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   DateTime? _end;
   ReminderValue? _reminder;
   var _recurrence = const Recurrence();
-  int _priority = 1;
+  int _priority = defaultPriority;
   var _category = categories.last;
   var _numeric = false;
   var _saving = false;
@@ -131,7 +132,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
-        title: Text('New ${_kinds[_kind]!.toLowerCase()}'),
+        title: Text('New ${creatableKinds[_kind]!.toLowerCase()}'),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -199,8 +200,8 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                   title: 'Type',
                   icon: Icons.layers_outlined,
                   value: _kind,
-                  values: _kinds.keys.toList(),
-                  label: (k) => _kinds[k]!,
+                  values: creatableKinds.keys.toList(),
+                  label: (k) => creatableKinds[k]!,
                   onChanged: (k) => setState(() => _kind = k),
                 ),
                 Dropdown<int>(
@@ -228,9 +229,9 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FieldHint(_saveError, indent: 24),
+            FieldHint(_saveError, indent: sidePadding),
             Padding(
-              padding: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(sidePadding),
               child: FilledButton(
                 onPressed: _canSave ? _save : null,
                 child: const Text('Save'),

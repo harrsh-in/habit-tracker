@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show DateUtils;
+import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
 
 const weekdayNames = [
   'Monday',
@@ -60,6 +60,18 @@ final dayCount = dayIndex(calendarEnd) + 1;
 
 // UTC for the same reason: a plain date, no time zone lookup per cell.
 DateTime dayAt(int index) => DateTime.utc(calendarStart.year, 1, 1 + index);
+
+// "2026-12-22": how dates are stored in the database.
+String isoDate(DateTime d) => d.toIso8601String().substring(0, 10);
+
+// "09:05": how a time of day is stored in the database.
+String timeToDb(TimeOfDay t) =>
+    '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
+
+TimeOfDay timeFromDb(String t) => TimeOfDay(
+  hour: int.parse(t.substring(0, 2)),
+  minute: int.parse(t.substring(3)),
+);
 
 // "Today" for the current day, else "Dec 24, 2026".
 String dateTitle(DateTime d) => d == today()

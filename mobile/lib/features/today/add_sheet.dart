@@ -1,20 +1,21 @@
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _options = [
   (
-    title: 'Habit',
-    kind: 'habit',
+    kind: habitKind,
     description: 'Activity that repeats over time. It has detailed tracking and statistics.',
   ),
   (
-    title: 'Recurring task',
-    kind: 'recurring',
+    kind: recurringKind,
     description: 'Activity that repeats over time with basic statistics.',
   ),
   (
-    title: 'Task',
-    kind: null,
+    kind: oneOffKind,
     description: 'Single instance activity without tracking or statistics.',
   ),
 ];
@@ -29,30 +30,33 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
         mainAxisSize: MainAxisSize.min,
         children: [
           for (final o in _options)
-            InkWell(
-              onTap: () {
-                Navigator.pop(sheetContext);
-                if (o.kind != null) context.push('/new?kind=${o.kind}');
-              },
-              child: Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24,
-                  vertical: 14,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(o.title, style: const TextStyle(fontSize: 16)),
-                    Text(
-                      o.description,
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+            Semantics(
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  Navigator.pop(sheetContext);
+                  if (creatableKinds.containsKey(o.kind)) {
+                    context.push('/new?kind=${o.kind}');
+                  }
+                },
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: sidePadding,
+                    vertical: 14,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text(kindLabels[o.kind]!, style: dialogTitleStyle),
+                      Text(
+                        o.description,
+                        style: hintStyle.copyWith(color: context.colors.muted),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
