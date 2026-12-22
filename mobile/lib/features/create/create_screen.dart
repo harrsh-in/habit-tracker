@@ -15,6 +15,7 @@ import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/delete_row.dart';
+import 'package:habit_tracker/features/create/discard_dialog.dart';
 import 'package:habit_tracker/features/create/reminder_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
@@ -46,12 +47,32 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   var _numeric = false;
   var _saving = false;
   String? _saveError;
+  // The form as first shown, to tell whether the user changed anything.
+  late final Object _initial;
 
   @override
   void initState() {
     super.initState();
     final item = widget.item;
-    if (item == null) return;
+    if (item != null) _fill(item);
+    _initial = _snapshot;
+  }
+
+  Object get _snapshot => (
+    _title.text,
+    _target.text,
+    _unit.text,
+    _kind,
+    _start,
+    _end,
+    _reminder,
+    _recurrence.toRule(),
+    _priority,
+    _category,
+    _numeric,
+  );
+
+  void _fill(ActionItem item) {
     final end = item.endDate;
     final time = item.scheduledTime;
     final target = item.target;
@@ -172,122 +193,130 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     final item = widget.item;
     final reminder = _reminder;
     final end = _end;
-    return Scaffold(
-      appBar: AppBar(
-        leading: const CloseButton(),
-        title: Text(
-          '${item == null ? 'New' : 'Edit'} ${creatableKinds[_kind]!.toLowerCase()}',
+    return PopScope(
+      canPop: _snapshot == _initial,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop) return;
+        final discard = await confirmDiscard(context);
+        if (discard && context.mounted) Navigator.pop(context);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: const CloseButton(),
+          title: Text(
+            '${item == null ? 'New' : 'Edit'} ${creatableKinds[_kind]!.toLowerCase()}',
+          ),
         ),
-      ),
-      body: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            TitleField(controller: _title, onChanged: (_) => setState(() {})),
-            FieldRow(
-              label: 'Repeat',
-              icon: Icons.repeat,
-              value: _recurrence.summary,
-              onTap: _pickRepeat,
-            ),
-            FieldRow(
-              label: 'Time',
-              icon: Icons.notifications_outlined,
-              value: reminder == null
-                  ? null
-                  : '${reminder.time.format(context)} · ${reminder.reminder.label}',
-              onTap: _pickReminder,
-              onClear: () => setState(() => _reminder = null),
-            ),
-            Dropdown<bool>(
-              title: 'Tracking',
-              icon: Icons.show_chart,
-              value: _numeric,
-              values: const [false, true],
-              label: (n) => n ? 'Numeric' : 'Yes / No',
-              onChanged: (n) => setState(() => _numeric = n),
-            ),
-            if (_numeric) ...[
-              InputRow(
-                label: 'Target',
-                icon: Icons.track_changes,
-                controller: _target,
-                hint: '0',
-                numeric: true,
-                onChanged: (_) => setState(() {}),
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TitleField(controller: _title, onChanged: (_) => setState(() {})),
+              FieldRow(
+                label: 'Repeat',
+                icon: Icons.repeat,
+                value: _recurrence.summary,
+                onTap: _pickRepeat,
               ),
-              FieldHint(_targetError),
-              InputRow(
-                label: 'Unit',
-                icon: Icons.straighten,
-                controller: _unit,
-                hint: 'e.g. km',
-                onChanged: (_) => setState(() {}),
+              FieldRow(
+                label: 'Time',
+                icon: Icons.notifications_outlined,
+                value: reminder == null
+                    ? null
+                    : '${reminder.time.format(context)} · ${reminder.reminder.label}',
+                onTap: _pickReminder,
+                onClear: () => setState(() => _reminder = null),
               ),
-              FieldHint(_unitError),
-            ],
-            AdvancedOptions(
-              children: [
-                FieldRow(
-                  label: 'Start',
-                  icon: Icons.event_outlined,
-                  value: _format(_start),
-                  onTap: _pickStart,
+              Dropdown<bool>(
+                title: 'Tracking',
+                icon: Icons.show_chart,
+                value: _numeric,
+                values: const [false, true],
+                label: (n) => n ? 'Numeric' : 'Yes / No',
+                onChanged: (n) => setState(() => _numeric = n),
+              ),
+              if (_numeric) ...[
+                InputRow(
+                  label: 'Target',
+                  icon: Icons.track_changes,
+                  controller: _target,
+                  hint: '0',
+                  numeric: true,
+                  onChanged: (_) => setState(() {}),
                 ),
-                FieldRow(
-                  label: 'End',
-                  icon: Icons.event_busy_outlined,
-                  value: end == null ? null : _format(end),
-                  onTap: _pickEnd,
-                  onClear: () => setState(() => _end = null),
+                FieldHint(_targetError),
+                InputRow(
+                  label: 'Unit',
+                  icon: Icons.straighten,
+                  controller: _unit,
+                  hint: 'e.g. km',
+                  onChanged: (_) => setState(() {}),
                 ),
-                Dropdown<String>(
-                  title: 'Type',
-                  icon: Icons.layers_outlined,
-                  value: _kind,
-                  values: creatableKinds.keys.toList(),
-                  label: (k) => creatableKinds[k]!,
-                  onChanged: (k) => setState(() => _kind = k),
-                ),
-                Dropdown<int>(
-                  title: 'Priority',
-                  icon: Icons.flag_outlined,
-                  value: _priority,
-                  values: const [1, 2, 3, 4],
-                  label: (p) => 'P$p',
-                  onChanged: (p) => setState(() => _priority = p),
-                ),
-                Dropdown<String>(
-                  title: 'Category',
-                  icon: Icons.category_outlined,
-                  value: _category,
-                  values: categories,
-                  label: (c) => c,
-                  onChanged: (c) => setState(() => _category = c),
-                ),
+                FieldHint(_unitError),
               ],
-            ),
-            if (item != null)
-              DeleteRow(
-                label: 'Delete ${kindLabels[item.kind]!.toLowerCase()}',
-                onTap: () => _delete(item),
+              AdvancedOptions(
+                children: [
+                  FieldRow(
+                    label: 'Start',
+                    icon: Icons.event_outlined,
+                    value: _format(_start),
+                    onTap: _pickStart,
+                  ),
+                  FieldRow(
+                    label: 'End',
+                    icon: Icons.event_busy_outlined,
+                    value: end == null ? null : _format(end),
+                    onTap: _pickEnd,
+                    onClear: () => setState(() => _end = null),
+                  ),
+                  Dropdown<String>(
+                    title: 'Type',
+                    icon: Icons.layers_outlined,
+                    value: _kind,
+                    values: creatableKinds.keys.toList(),
+                    label: (k) => creatableKinds[k]!,
+                    onChanged: (k) => setState(() => _kind = k),
+                  ),
+                  Dropdown<int>(
+                    title: 'Priority',
+                    icon: Icons.flag_outlined,
+                    value: _priority,
+                    values: const [1, 2, 3, 4],
+                    label: (p) => 'P$p',
+                    onChanged: (p) => setState(() => _priority = p),
+                  ),
+                  Dropdown<String>(
+                    title: 'Category',
+                    icon: Icons.category_outlined,
+                    value: _category,
+                    values: categories,
+                    label: (c) => c,
+                    onChanged: (c) => setState(() => _category = c),
+                  ),
+                ],
               ),
-          ],
+              if (item != null)
+                DeleteRow(
+                  label: 'Delete ${kindLabels[item.kind]!.toLowerCase()}',
+                  onTap: () => _delete(item),
+                ),
+            ],
+          ),
         ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FieldHint(_saveError, indent: sidePadding),
-            Padding(
-              padding: const EdgeInsets.all(sidePadding),
-              child: FilledButton(
-                onPressed: _canSave ? _save : null,
-                child: const Text('Save'),
+        bottomNavigationBar: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              FieldHint(_saveError, indent: sidePadding),
+              Padding(
+                padding: const EdgeInsets.all(sidePadding),
+                child: FilledButton(
+                  onPressed: _canSave ? _save : null,
+                  child: const Text('Save'),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

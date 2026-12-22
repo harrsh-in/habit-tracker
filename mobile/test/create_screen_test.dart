@@ -404,6 +404,60 @@ void main() {
     expect(rows.single.category, 'Work');
   });
 
+  testWidgets('closing asks first only when the form was changed', (
+    tester,
+  ) async {
+    final db = AppDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CreateScreen(kind: 'habit'),
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<void> open() async {
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> close() async {
+      await tester.tap(find.byType(CloseButton));
+      await tester.pumpAndSettle();
+    }
+
+    await open();
+    await close();
+    expect(find.text('Discard changes?'), findsNothing);
+    expect(find.text('New habit'), findsNothing);
+
+    await open();
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.pump();
+    await close();
+    expect(find.text('Discard changes?'), findsOneWidget);
+    await tester.tap(find.text('Keep editing'));
+    await tester.pumpAndSettle();
+    expect(find.text('New habit'), findsOneWidget);
+    expect(find.text('Read'), findsOneWidget);
+
+    await close();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(find.text('New habit'), findsNothing);
+  });
+
   testWidgets('saves a habit with defaults', (tester) async {
     final db = await _pumpCreate(tester);
     bool titleFocused() => tester

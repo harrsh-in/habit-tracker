@@ -33,6 +33,7 @@ Future<bool> confirmDeleteAction(
     builder: (dialogContext) => DialogFrame(
       title: 'Delete ${kind.toLowerCase()}?',
       confirmLabel: 'Delete',
+      confirmColor: dialogContext.colors.failed,
       onConfirm: () => Navigator.pop(dialogContext, true),
       child: Padding(
         padding: const EdgeInsets.all(sidePadding),

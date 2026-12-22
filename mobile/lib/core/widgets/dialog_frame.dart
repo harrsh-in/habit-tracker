@@ -8,7 +8,9 @@ class DialogFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.actions = true,
+    this.cancelLabel = 'Cancel',
     this.confirmLabel = 'Confirm',
+    this.confirmColor,
     this.onConfirm,
     super.key,
   });
@@ -16,7 +18,10 @@ class DialogFrame extends StatelessWidget {
   final String title;
   final Widget child;
   final bool actions;
+  final String cancelLabel;
   final String confirmLabel;
+  // Defaults to the highlight color.
+  final Color? confirmColor;
   final VoidCallback? onConfirm;
 
   @override
@@ -46,7 +51,7 @@ class DialogFrame extends StatelessWidget {
                 children: [
                   Expanded(
                     child: _Action(
-                      label: 'Cancel',
+                      label: cancelLabel,
                       color: colors.muted,
                       onPressed: () => Navigator.pop(context),
                     ),
@@ -55,7 +60,7 @@ class DialogFrame extends StatelessWidget {
                   Expanded(
                     child: _Action(
                       label: confirmLabel,
-                      color: colors.highlight,
+                      color: confirmColor ?? colors.highlight,
                       onPressed: onConfirm,
                     ),
                   ),
