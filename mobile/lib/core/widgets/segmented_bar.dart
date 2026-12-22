@@ -1,5 +1,4 @@
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SegmentedBarItem<T> {
@@ -73,22 +72,35 @@ class SegmentedBar<T> extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => onSelected(item.value),
                       child: ExcludeSemantics(
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          spacing: 8,
-                          children: [
-                            Icon(
-                              item.icon,
-                              size: 18,
-                              color: _color(colors, item),
-                            ),
-                            Text(
-                              item.label,
-                              style: rowStyle.copyWith(
-                                color: _color(colors, item),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          // Scales the content down instead of cutting it at
+                          // large font sizes; the segments share a narrow row.
+                          child: Center(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 6,
+                                children: [
+                                  Icon(
+                                    item.icon,
+                                    size: 18,
+                                    color: _color(colors, item),
+                                  ),
+                                  Text(
+                                    item.label,
+                                    maxLines: 1,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      letterSpacing: 0.2,
+                                      color: _color(colors, item),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
