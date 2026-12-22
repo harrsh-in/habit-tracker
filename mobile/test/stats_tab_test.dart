@@ -4,6 +4,8 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:habit_tracker/features/habit/score_card.dart';
 import 'package:habit_tracker/features/habit/status_shield.dart';
 
 import 'pump_today.dart';
@@ -29,7 +31,10 @@ void main() {
     );
     await loadDatabase(tester);
     // One done day gives a score of 5, and a streak and a best of 1 day.
-    expect(find.text('5'), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(ScoreCard), matching: find.text('5')),
+      findsOneWidget,
+    );
     expect(find.text('1 DAY'), findsNWidgets(2));
     for (final label in ['Current', 'Best', 'This week', 'This month', 'All']) {
       expect(find.text(label), findsOneWidget);
@@ -85,7 +90,9 @@ void main() {
     expect(find.text('Skipped'), findsOneWidget);
   });
 
-  testWidgets('the arrows move the timeline by two weeks', (tester) async {
+  testWidgets('the timeline opens on today, the arrows change the month', (
+    tester,
+  ) async {
     useTallScreen(tester);
     await pumpToday(tester, routed: true);
     await addItem(tester);
@@ -99,6 +106,14 @@ void main() {
     );
     await openHabitFromSheet(tester, HabitTab.stats);
     expect(find.byType(StatusShield), findsOneWidget);
+    // Today is scrolled into view: the month is wider than the row, which
+    // runs from 24 to 776 on the 800 px screen.
+    expect(
+      tester
+          .getCenter(find.byWidgetPredicate((w) => w is DateTile && w.today))
+          .dx,
+      inInclusiveRange(24, 776),
+    );
 
     await tapAndSettle(tester, find.byTooltip('Next month'));
     expect(find.byType(StatusShield), findsNothing);

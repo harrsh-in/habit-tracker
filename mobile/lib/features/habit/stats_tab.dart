@@ -9,7 +9,7 @@ import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:habit_tracker/features/habit/timeline_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The score, streaks, counts and the last two weeks of the habit.
+// The score, streaks, counts, a month timeline and the charts of the habit.
 class StatsTab extends ConsumerWidget {
   const StatsTab(this.item, {super.key});
 

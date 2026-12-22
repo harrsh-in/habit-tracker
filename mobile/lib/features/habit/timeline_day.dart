@@ -1,17 +1,24 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/habit/status_shield.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _marked = {ItemStatus.done, ItemStatus.failed, ItemStatus.skipped};
 
 // One day of the timeline: a shield when the day has a result, then a dot on
-// the axis and the day number.
+// the axis and the day number, outlined on today.
 class TimelineDay extends StatelessWidget {
-  const TimelineDay({required this.day, required this.status, super.key});
+  const TimelineDay({
+    required this.day,
+    required this.today,
+    required this.status,
+    super.key,
+  });
 
   final DateTime day;
+  final bool today;
   final ItemStatus? status;
 
   @override
@@ -40,7 +47,17 @@ class TimelineDay extends StatelessWidget {
             ],
           ),
         ),
-        Text('${day.day}', style: captionStyle),
+        // Today is outlined, as on the date strip of the Today screen.
+        DateTile(
+          onTap: null,
+          today: today,
+          filled: false,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Text('${day.day}', style: captionStyle),
+          ),
+        ),
       ],
     );
   }

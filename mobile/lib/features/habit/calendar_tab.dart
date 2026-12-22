@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/date_picker/month_header.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/month_paging.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/notes_card.dart';
 import 'package:habit_tracker/features/habit/streak_card.dart';
@@ -19,12 +20,8 @@ class CalendarTab extends ConsumerStatefulWidget {
   ConsumerState<CalendarTab> createState() => _CalendarTabState();
 }
 
-class _CalendarTabState extends ConsumerState<CalendarTab> {
-  var _month = DateTime(today().year, today().month);
-
-  void _move(int by) =>
-      setState(() => _month = DateUtils.addMonthsToMonthDate(_month, by));
-
+class _CalendarTabState extends ConsumerState<CalendarTab>
+    with MonthPaging<CalendarTab> {
   @override
   Widget build(BuildContext context) {
     final log = ref.watch(habitLogProvider(widget.item)).value;
@@ -35,17 +32,9 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
           child: Column(
             children: [
-              MonthHeader(
-                month: _month,
-                onPrevious: DateUtils.monthDelta(calendarStart, _month) > 0
-                    ? () => _move(-1)
-                    : null,
-                onNext: DateUtils.monthDelta(_month, calendarEnd) > 0
-                    ? () => _move(1)
-                    : null,
-              ),
+              MonthHeader(month: month, onPrevious: step(-1), onNext: step(1)),
               MonthGrid(
-                month: _month,
+                month: month,
                 firstDate: calendarStart,
                 lastDate: calendarEnd,
                 statusOf: log.statusOn,
@@ -54,7 +43,7 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
           ),
         ),
         StreakCard(log),
-        NotesCard(log: log, month: _month),
+        NotesCard(log: log, month: month),
       ],
     );
   }
