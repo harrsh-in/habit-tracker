@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dialog_shape.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,7 +36,7 @@ TimePickerThemeData timePickerTheme(AppColors c) {
     dayPeriodTextColor: selectedColor(c.onHighlight, c.muted),
     dayPeriodBorderSide: hairline,
     dayPeriodShape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(smallRadius),
     ),
     entryModeIconColor: c.text,
   );

@@ -7,5 +7,8 @@ const rowIconSize = 22.0;
 // Where the text of a row starts, past its icon: chips and hints line up here.
 const rowTextInset = 60.0;
 const hairlineWidth = 0.5;
+// Corner of small shapes: the title tag of a detail panel, the AM and PM
+// buttons of the time picker.
+const smallRadius = 8.0;
 const fadeDuration = Duration(milliseconds: 150);
 const slideDuration = Duration(milliseconds: 250);

@@ -31,7 +31,7 @@ class SectionPanel extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     color: context.colors.cell,
-                    borderRadius: BorderRadius.circular(8),
+                    borderRadius: BorderRadius.circular(smallRadius),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
