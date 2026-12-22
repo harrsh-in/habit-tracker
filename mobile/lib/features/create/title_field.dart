@@ -7,18 +7,20 @@ class TitleField extends StatelessWidget {
   const TitleField({
     required this.controller,
     required this.onChanged,
+    this.autofocus = true,
     super.key,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.fromLTRB(sidePadding, 8, sidePadding, 16),
     child: TextField(
       controller: controller,
-      autofocus: true,
+      autofocus: autofocus,
       maxLength: titleMaxLength,
       textCapitalization: TextCapitalization.sentences,
       style: titleStyle,

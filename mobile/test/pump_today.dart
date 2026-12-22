@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
@@ -37,13 +38,14 @@ Future<ProviderContainer> pumpToday(
   return container;
 }
 
-// Adds a daily habit that starts today.
-Future<void> addHabit(WidgetTester tester) async {
+// Adds a daily item called "Test 1" that starts today: a habit unless [kind]
+// says otherwise.
+Future<void> addItem(WidgetTester tester, {String kind = habitKind}) async {
   await tester.runAsync(
     () => saveAction(
       testDb,
       title: 'Test 1',
-      kind: 'habit',
+      kind: kind,
       start: today(),
       priority: 1,
       category: 'Learning',

@@ -3,7 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
+import 'package:habit_tracker/features/habit/habit_screen.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,6 +52,15 @@ final routerProvider = Provider<GoRouter>(
           kind: state.uri.queryParameters['kind'] == recurringKind
               ? recurringKind
               : habitKind,
+        ),
+      ),
+      GoRoute(
+        path: '/habit/:id',
+        builder: (context, state) => HabitScreen(
+          id: state.pathParameters['id']!,
+          tab: HabitTab.parse(state.uri.queryParameters['tab']),
+          editor: (item) =>
+              ActionForm(kind: item.kind, item: item, autofocus: false),
         ),
       ),
       GoRoute(

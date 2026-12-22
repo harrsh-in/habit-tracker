@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/delete_action.dart';
+import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/features/today/swipe_background.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +42,8 @@ class SwipeableRow extends ConsumerWidget {
         unawaited(
           direction == DismissDirection.startToEnd
               ? confirmDeleteAction(context, ref.read(databaseProvider), item)
+              : item.kind == habitKind
+              ? context.push<void>(HabitTab.edit.path(item.id))
               : context.push<void>('/edit', extra: item),
         );
         return false;

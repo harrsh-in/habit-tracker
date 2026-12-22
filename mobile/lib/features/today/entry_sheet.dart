@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
+import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/reminder.dart';
@@ -15,6 +19,7 @@ import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
 import 'package:habit_tracker/features/today/entry_sheet_header.dart';
 import 'package:habit_tracker/features/today/note_dialog.dart';
+import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:habit_tracker/features/today/sheet_row.dart';
 import 'package:habit_tracker/features/today/status_cells.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,6 +82,13 @@ class EntrySheet extends ConsumerWidget {
     await setReminder(ref.read(databaseProvider), item.id, value);
   }
 
+  // Closes the sheet, then opens the habit screen on [tab].
+  void _openHabit(BuildContext context, HabitTab tab) {
+    final router = GoRouter.of(context);
+    Navigator.pop(context);
+    unawaited(router.push<void>(tab.path(item.id)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // The reminder can change while the sheet is open, so read the live item.
@@ -129,6 +141,7 @@ class EntrySheet extends ConsumerWidget {
             future ? 'Days ahead cannot be marked done or failed yet.' : null,
             indent: sidePadding,
           ),
+          SheetIconBar(onSelect: (tab) => _openHabit(context, tab)),
         ],
       ),
     );

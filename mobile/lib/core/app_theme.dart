@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dialog_shape.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/picker_theme.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
@@ -114,6 +115,18 @@ ThemeData appTheme(Brightness brightness) {
       iconTheme: WidgetStateProperty.resolveWith(
         (s) => IconThemeData(size: 22, color: nav.resolve(s)),
       ),
+    ),
+    // Selected tab is the text color with a highlight underline. No ripple.
+    tabBarTheme: TabBarThemeData(
+      labelColor: c.text,
+      unselectedLabelColor: c.muted,
+      labelStyle: rowStyle,
+      unselectedLabelStyle: rowStyle,
+      indicatorColor: c.highlight,
+      indicatorSize: TabBarIndicatorSize.label,
+      dividerColor: c.hairline,
+      dividerHeight: hairlineWidth,
+      overlayColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,

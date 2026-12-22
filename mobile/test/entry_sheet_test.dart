@@ -21,7 +21,7 @@ void main() {
     tester,
   ) async {
     await pumpToday(tester);
-    await addHabit(tester);
+    await addItem(tester);
     await _openSheet(tester);
     for (final label in ['Reminders', 'Add note ...', 'Skip', 'Reset entry']) {
       expect(find.text(label), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
 
   testWidgets('a note is added, kept, cleared or cancelled', (tester) async {
     await pumpToday(tester);
-    await addHabit(tester);
+    await addItem(tester);
     await _openSheet(tester);
 
     await tapAndSettle(tester, find.text('Add note ...'));
@@ -72,7 +72,7 @@ void main() {
     tester,
   ) async {
     await pumpToday(tester);
-    await addHabit(tester);
+    await addItem(tester);
     await _openSheet(tester);
 
     await tapAndSettle(tester, find.text('Not set'));
@@ -88,7 +88,7 @@ void main() {
     tester,
   ) async {
     await pumpToday(tester);
-    await addHabit(tester);
+    await addItem(tester);
     await _openSheet(tester);
 
     await tester.runAsync(() => testDb.delete(testDb.actions).go());
@@ -100,7 +100,7 @@ void main() {
     tester,
   ) async {
     final container = await pumpToday(tester);
-    await addHabit(tester);
+    await addItem(tester);
     container
         .read(selectedDateProvider.notifier)
         .select(today().add(const Duration(days: 1)));

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
@@ -69,7 +70,7 @@ void main() {
         recurrence: const Recurrence(),
       ),
     );
-    await addHabit(tester);
+    await addItem(tester);
     expect(find.text('One time'), findsOneWidget);
     expect(find.text('Test 1'), findsOneWidget);
 
@@ -83,7 +84,7 @@ void main() {
     tester,
   ) async {
     await pumpToday(tester);
-    await addHabit(tester);
+    await addItem(tester);
 
     await tester.drag(find.text('Test 1'), const Offset(500, 0));
     await tester.pumpAndSettle();
@@ -107,22 +108,22 @@ void main() {
     expect(find.text('Test 1'), findsOneWidget);
   });
 
-  testWidgets('swiping a row left opens the edit screen, filled in', (
+  testWidgets('swiping a task left opens the edit screen, filled in', (
     tester,
   ) async {
     await pumpToday(tester, routed: true);
-    await addHabit(tester);
+    await addItem(tester, kind: recurringKind);
 
     await tester.drag(find.text('Test 1'), const Offset(-500, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Edit habit'), findsOneWidget);
+    expect(find.text('Edit recurring task'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
       'Test 1',
     );
 
     await tapAndSettle(tester, find.byType(CloseButton));
-    expect(find.text('Edit habit'), findsNothing);
+    expect(find.text('Edit recurring task'), findsNothing);
     expect(find.text('Test 1'), findsOneWidget);
   });
 
