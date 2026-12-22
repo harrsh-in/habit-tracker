@@ -2,6 +2,15 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:material_ui/material_ui.dart';
 
+// The short names shown next to a status color: the entry sheet and the legend
+// of the statistics chart.
+const statusNames = {
+  ItemStatus.pending: 'Pending',
+  ItemStatus.done: 'Done',
+  ItemStatus.failed: 'Fail',
+  ItemStatus.skipped: 'Skipped',
+};
+
 typedef StatusStyle = ({IconData icon, Color color, Color? fill});
 
 // How a status looks wherever it is drawn: icon, color and the soft fill behind

@@ -1,3 +1,4 @@
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
@@ -34,6 +35,54 @@ void main() {
       expect(find.text(label), findsOneWidget);
     }
     expect(find.byType(StatusShield), findsOneWidget);
+  });
+
+  testWidgets('the bar chart switches period, and the donut counts days', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester);
+    await tester.runAsync(
+      () async => saveEntry(
+        testDb,
+        (await testDb.select(testDb.actions).getSingle()).id,
+        today(),
+        status: ItemStatus.done,
+      ),
+    );
+    await openHabitFromSheet(tester, HabitTab.stats);
+    List<double> bars() => [
+      for (final g
+          in tester.widget<BarChart>(find.byType(BarChart)).data.barGroups)
+        g.barRods.single.toY,
+    ];
+    final year = today().year;
+
+    // Month: 12 bars for this year, one done day in this month.
+    expect(bars().length, 12);
+    expect(bars()[today().month - 1], 1);
+    await tapAndSettle(tester, find.byTooltip('Next period'));
+    expect(find.text('${year + 1}'), findsOneWidget);
+    expect(bars().every((b) => b == 0), isTrue);
+    await tapAndSettle(tester, find.byTooltip('Previous period'));
+
+    await tapAndSettle(tester, find.text('Week'));
+    expect(find.text('${monthNames[today().month - 1]} $year'), findsOneWidget);
+    expect(bars().fold<double>(0, (a, b) => a + b), 1);
+    await tapAndSettle(tester, find.byTooltip('Next period'));
+    expect(bars().every((b) => b == 0), isTrue);
+
+    await tapAndSettle(tester, find.text('Year'));
+    expect(find.text('All years'), findsOneWidget);
+    expect(bars(), [1]);
+
+    final sections = tester
+        .widget<PieChart>(find.byType(PieChart))
+        .data
+        .sections;
+    expect(sections.length, 1);
+    expect(find.text('Skipped'), findsOneWidget);
   });
 
   testWidgets('the arrows move the timeline by two weeks', (tester) async {

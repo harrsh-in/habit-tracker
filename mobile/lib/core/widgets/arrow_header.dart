@@ -1,0 +1,68 @@
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:material_ui/material_ui.dart';
+
+// A title over a muted subtitle, with an arrow on each side. A null [onPrevious]
+// or [onNext] disables that arrow. The title and the subtitle are separate
+// buttons ([onTitleTap], [onSubtitleTap]), plain text when null.
+class ArrowHeader extends StatelessWidget {
+  const ArrowHeader({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.previousLabel,
+    required this.nextLabel,
+    this.onTitleTap,
+    this.onSubtitleTap,
+    this.onPrevious,
+    this.onNext,
+  });
+
+  final String title;
+  final String subtitle;
+  // Tooltip and screen reader name of each arrow.
+  final String previousLabel;
+  final String nextLabel;
+  final VoidCallback? onTitleTap;
+  final VoidCallback? onSubtitleTap;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
+
+  Widget _text(String text, TextStyle style, VoidCallback? onTap) =>
+      GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Text(text, style: style),
+        ),
+      );
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      IconButton(
+        tooltip: previousLabel,
+        icon: const Icon(Icons.chevron_left),
+        onPressed: onPrevious,
+      ),
+      Expanded(
+        child: Column(
+          children: [
+            _text(title, headingStyle, onTitleTap),
+            _text(
+              subtitle,
+              labelStyle.copyWith(color: context.colors.muted),
+              onSubtitleTap,
+            ),
+          ],
+        ),
+      ),
+      IconButton(
+        tooltip: nextLabel,
+        icon: const Icon(Icons.chevron_right),
+        onPressed: onNext,
+      ),
+    ],
+  );
+}

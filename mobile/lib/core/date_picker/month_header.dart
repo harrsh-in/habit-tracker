@@ -1,6 +1,5 @@
-import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Month name over the year, with an arrow on each side. A null [onPrevious] or
@@ -22,41 +21,15 @@ class MonthHeader extends StatelessWidget {
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
-  Widget _title(String text, TextStyle style, VoidCallback? onTap) =>
-      GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Text(text, style: style),
-        ),
-      );
-
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      IconButton(
-        tooltip: 'Previous month',
-        icon: const Icon(Icons.chevron_left),
-        onPressed: onPrevious,
-      ),
-      Expanded(
-        child: Column(
-          children: [
-            _title(monthNames[month.month - 1], headingStyle, onMonthTap),
-            _title(
-              '${month.year}',
-              labelStyle.copyWith(color: context.colors.muted),
-              onYearTap,
-            ),
-          ],
-        ),
-      ),
-      IconButton(
-        tooltip: 'Next month',
-        icon: const Icon(Icons.chevron_right),
-        onPressed: onNext,
-      ),
-    ],
+  Widget build(BuildContext context) => ArrowHeader(
+    title: monthNames[month.month - 1],
+    subtitle: '${month.year}',
+    previousLabel: 'Previous month',
+    nextLabel: 'Next month',
+    onTitleTap: onMonthTap,
+    onSubtitleTap: onYearTap,
+    onPrevious: onPrevious,
+    onNext: onNext,
   );
 }

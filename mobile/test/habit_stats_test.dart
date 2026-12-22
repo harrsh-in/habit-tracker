@@ -92,6 +92,26 @@ void main() {
       expect(timesCompleted(log), (week: 2, month: 3, year: 4, all: 5));
     });
 
+    test('bars count done days by week, month or year', () {
+      final log = habitLog({
+        '2025-12-31': done,
+        '2026-11-30': done,
+        '2026-12-01': done,
+        '2026-12-08': done,
+        '2026-12-21': done,
+        '2026-12-22': done,
+        '2026-12-31': done,
+      }, start: '2025-03-01');
+      List<int> counts(Period p) => [
+        for (final b in doneBars(log, p, DateTime(2026, 12, 22))) b.count,
+      ];
+      // Weeks are cut at the month: Nov 30 is not in December.
+      expect(counts(Period.week), [1, 1, 0, 2, 1]);
+      expect(counts(Period.month), [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 5]);
+      expect(counts(Period.year), [1, 6]);
+      expect(doneBars(log, Period.week, DateTime(2026, 12)).first.label, 'W1');
+    });
+
     test('totals count days of each status up to today', () {
       final log = habitLog({
         '2026-12-20': done,

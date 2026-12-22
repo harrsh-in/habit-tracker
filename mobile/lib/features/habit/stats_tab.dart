@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/features/habit/bar_chart_card.dart';
 import 'package:habit_tracker/features/habit/completed_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
+import 'package:habit_tracker/features/habit/status_donut.dart';
 import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:habit_tracker/features/habit/timeline_strip.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +25,8 @@ class StatsTab extends ConsumerWidget {
         StreakCard(log, showBest: true),
         CompletedCard(log),
         TimelineStrip(log),
+        BarChartCard(log),
+        StatusDonut(log),
       ],
     );
   }

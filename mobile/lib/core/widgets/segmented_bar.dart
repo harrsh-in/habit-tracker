@@ -4,15 +4,12 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SegmentedBarItem<T> {
-  const SegmentedBarItem({
-    required this.value,
-    required this.label,
-    required this.icon,
-  });
+  const SegmentedBarItem({required this.value, required this.label, this.icon});
 
   final T value;
   final String label;
-  final IconData icon;
+  // Optional: a segment can be text only.
+  final IconData? icon;
 }
 
 // Equal-width segments with one shared indicator that slides to the selected
@@ -85,11 +82,12 @@ class SegmentedBar<T> extends StatelessWidget {
                                 mainAxisSize: MainAxisSize.min,
                                 spacing: 6,
                                 children: [
-                                  Icon(
-                                    item.icon,
-                                    size: 18,
-                                    color: _color(colors, item),
-                                  ),
+                                  if (item.icon != null)
+                                    Icon(
+                                      item.icon,
+                                      size: 18,
+                                      color: _color(colors, item),
+                                    ),
                                   Text(
                                     item.label,
                                     maxLines: 1,
