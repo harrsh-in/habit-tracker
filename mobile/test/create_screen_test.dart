@@ -4,7 +4,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
+import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:material_ui/material_ui.dart';
+
+Future<AppDatabase> _pumpCreate(WidgetTester tester) async {
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(db)],
+      child: const MaterialApp(home: CreateScreen(kind: 'habit')),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return db;
+}
+
+Future<void> _tapSave(WidgetTester tester) => tester.runAsync(() async {
+  await tester.tap(find.text('Save'));
+  await Future<void>.delayed(const Duration(milliseconds: 200));
+});
 
 void main() {
   test('recurrence rule drops unused fields', () {
@@ -17,18 +36,154 @@ void main() {
       const Recurrence(type: RepeatType.times, count: 2).toRule(),
       '{"type":"times","count":2,"period":"week"}',
     );
+    expect(
+      const Recurrence(
+        type: RepeatType.monthDates,
+        days: {lastDay, 1},
+      ).toRule(),
+      '{"type":"monthDates","days":[1,-1]}',
+    );
+    expect(
+      const Recurrence(type: RepeatType.yearly, days: {615, 101}).toRule(),
+      '{"type":"yearly","days":[101,615]}',
+    );
+  });
+
+  testWidgets('repeat screen keeps form data and saves the rule', (
+    tester,
+  ) async {
+    final db = await _pumpCreate(tester);
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.pump();
+
+    await tester.tap(find.text('Repeat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Specific days of the week'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNull,
+    );
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Monday'));
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mon'), findsOneWidget);
+    expect(find.text('Read'), findsOneWidget);
+
+    await _tapSave(tester);
+    final rows = await tester.runAsync(() => db.select(db.actions).get());
+
+    expect(rows!.single.recurrenceRule, '{"type":"weekdays","days":[1]}');
+  });
+
+  testWidgets('repeat screen validates and keeps picks', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RepeatScreen(
+          initial: Recurrence(type: RepeatType.weekdays, days: {1, 3}),
+        ),
+      ),
+    );
+    bool canDone() =>
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed !=
+        null;
+
+    await tester.tap(find.text('Specific days of the week'));
+    await tester.pumpAndSettle();
+    expect(find.text('Mon'), findsOneWidget);
+    expect(find.text('Wed'), findsOneWidget);
+
+    await tester.tap(find.text('Specific dates of the month'));
+    await tester.pumpAndSettle();
+    expect(canDone(), isFalse);
+    expect(find.text('Pick at least one date.'), findsOneWidget);
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Last'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Last'));
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(find.text('Last'), findsOneWidget);
+    expect(find.text('Pick at least one date.'), findsNothing);
+    expect(canDone(), isTrue);
+
+    await tester.tap(find.text('Some days per period'));
+    await tester.pumpAndSettle();
+    for (final (text, valid) in [('0', false), ('8', false), ('7', true)]) {
+      await tester.enterText(find.byType(TextField), text);
+      await tester.pumpAndSettle();
+      expect(canDone(), valid, reason: text);
+      expect(
+        find.text('Enter 1 to 7 days per week.'),
+        valid ? findsNothing : findsOneWidget,
+        reason: text,
+      );
+    }
+  });
+
+  testWidgets('year wheel adds the chosen date', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RepeatScreen(initial: Recurrence(type: RepeatType.yearly)),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('January'), const Offset(0, -40));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Feb 1'), findsOneWidget);
+    expect(find.text('Pick at least one date.'), findsNothing);
+  });
+
+  testWidgets('close on repeat screen keeps the old rule', (tester) async {
+    await _pumpCreate(tester);
+    await tester.tap(find.text('Repeat'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Some days per period'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(CloseButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Every day'), findsOneWidget);
+    expect(find.text('Some days per period'), findsNothing);
+  });
+
+  testWidgets('create screen explains a bad target and a failed save', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 1600);
+    addTearDown(tester.view.reset);
+    final db = await _pumpCreate(tester);
+    await tester.enterText(find.byType(TextField).first, 'Run');
+    await tester.tap(find.text('Tracking'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Numeric'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a target above 0.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(1), '5');
+    await tester.pump();
+    expect(find.text('Enter a target above 0.'), findsNothing);
+
+    await tester.runAsync(() => db.customStatement('DROP TABLE actions'));
+    await _tapSave(tester);
+    await tester.pumpAndSettle();
+    expect(find.text('Could not save. Try again.'), findsOneWidget);
   });
 
   testWidgets('saves a habit with defaults', (tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
-        child: const MaterialApp(home: CreateScreen(kind: 'habit')),
-      ),
-    );
-    await tester.pumpAndSettle();
+    final db = await _pumpCreate(tester);
     bool titleFocused() => tester
         .widget<EditableText>(find.byType(EditableText).first)
         .focusNode
@@ -51,10 +206,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(titleFocused(), isFalse);
 
-    await tester.runAsync(() async {
-      await tester.tap(find.text('Save'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-    });
+    await _tapSave(tester);
     final rows = await tester.runAsync(() => db.select(db.actions).get());
 
     expect(rows!.single.title, 'Read');

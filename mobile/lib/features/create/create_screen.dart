@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
+import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:habit_tracker/features/create/create_action.dart';
 import 'package:habit_tracker/features/create/reminder_dialog.dart';
+import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,9 +32,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   DateTime _start = DateUtils.dateOnly(DateTime.now());
   DateTime? _end;
   ReminderValue? _reminder;
+  var _recurrence = const Recurrence();
   int _priority = 1;
   var _category = categories.last;
   var _numeric = false;
+  var _saving = false;
+  String? _saveError;
 
   @override
   void dispose() {
@@ -41,9 +47,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     super.dispose();
   }
 
-  bool get _canSave =>
-      _title.text.trim().isNotEmpty &&
-      (!_numeric || (double.tryParse(_target.text) ?? 0) > 0);
+  String? get _targetError =>
+      !_numeric || (double.tryParse(_target.text) ?? 0) > 0
+      ? null
+      : 'Enter a target above 0.';
+
+  bool get _canSave => _title.text.trim().isNotEmpty && _targetError == null;
 
   String _format(DateTime d) =>
       MaterialLocalizations.of(context).formatMediumDate(d);
@@ -77,20 +86,38 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     if (v != null) setState(() => _reminder = v);
   }
 
-  Future<void> _save() async {
-    await createAction(
-      ref.read(databaseProvider),
-      title: _title.text.trim(),
-      kind: _kind,
-      start: _start,
-      end: _end,
-      reminder: _reminder,
-      priority: _priority,
-      category: _category,
-      target: _numeric ? double.parse(_target.text) : null,
-      unit: _numeric ? _unit.text.trim() : '',
+  Future<void> _pickRepeat() async {
+    final v = await Navigator.push<Recurrence>(
+      context,
+      MaterialPageRoute(builder: (_) => RepeatScreen(initial: _recurrence)),
     );
-    if (mounted) Navigator.pop(context);
+    if (v != null) setState(() => _recurrence = v);
+  }
+
+  Future<void> _save() async {
+    if (_saving) return;
+    _saving = true;
+    setState(() => _saveError = null);
+    try {
+      await createAction(
+        ref.read(databaseProvider),
+        title: _title.text.trim(),
+        kind: _kind,
+        start: _start,
+        end: _end,
+        reminder: _reminder,
+        recurrence: _recurrence,
+        priority: _priority,
+        category: _category,
+        target: _numeric ? double.parse(_target.text) : null,
+        unit: _numeric ? _unit.text.trim() : '',
+      );
+      if (mounted) Navigator.pop(context);
+    } on Exception {
+      if (mounted) setState(() => _saveError = 'Could not save. Try again.');
+    } finally {
+      _saving = false;
+    }
   }
 
   @override
@@ -119,6 +146,12 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
               value: end == null ? null : _format(end),
               onTap: _pickEnd,
               onClear: () => setState(() => _end = null),
+            ),
+            FieldRow(
+              label: 'Repeat',
+              icon: Icons.repeat,
+              value: _recurrence.summary,
+              onTap: _pickRepeat,
             ),
             FieldRow(
               label: 'Time',
@@ -170,6 +203,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 numeric: true,
                 onChanged: (_) => setState(() {}),
               ),
+              FieldHint(_targetError),
               InputRow(
                 label: 'Unit',
                 icon: Icons.straighten,
@@ -181,12 +215,18 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         ),
       ),
       bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: FilledButton(
-            onPressed: _canSave ? _save : null,
-            child: const Text('Save'),
-          ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FieldHint(_saveError, indent: 24),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: FilledButton(
+                onPressed: _canSave ? _save : null,
+                child: const Text('Save'),
+              ),
+            ),
+          ],
         ),
       ),
     );

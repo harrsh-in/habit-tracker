@@ -9,6 +9,7 @@ class InputRow extends StatelessWidget {
     required this.controller,
     required this.hint,
     this.numeric = false,
+    this.integer = false,
     this.onChanged,
     super.key,
   });
@@ -18,6 +19,7 @@ class InputRow extends StatelessWidget {
   final TextEditingController controller;
   final String hint;
   final bool numeric;
+  final bool integer;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -30,10 +32,14 @@ class InputRow extends StatelessWidget {
         controller: controller,
         textAlign: TextAlign.end,
         keyboardType: numeric
-            ? const TextInputType.numberWithOptions(decimal: true)
+            ? TextInputType.numberWithOptions(decimal: !integer)
             : null,
         inputFormatters: numeric
-            ? [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))]
+            ? [
+                FilteringTextInputFormatter.allow(
+                  RegExp(integer ? r'[0-9]' : r'[0-9.]'),
+                ),
+              ]
             : null,
         decoration: InputDecoration(hintText: hint),
         onChanged: onChanged,

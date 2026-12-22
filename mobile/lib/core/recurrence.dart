@@ -1,11 +1,39 @@
 import 'dart:convert';
 
+const weekdayNames = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+
+const monthNames = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+// Month date meaning "last day of the month".
+const lastDay = -1;
+
 enum RepeatType {
   daily('Every day'),
-  weekdays('Specific weekdays'),
-  monthDates('Specific month dates'),
-  yearly('Every year on start date'),
-  times('Times per period');
+  weekdays('Specific days of the week'),
+  monthDates('Specific dates of the month'),
+  yearly('Specific dates of the year'),
+  times('Some days per period');
 
   const RepeatType(this.label);
 
@@ -13,15 +41,18 @@ enum RepeatType {
 }
 
 enum Period {
-  week(7),
-  month(31),
-  year(365);
+  week('Week', 7),
+  month('Month', 31),
+  year('Year', 365);
 
-  const Period(this.max);
+  const Period(this.label, this.max);
 
+  final String label;
   final int max;
 }
 
+// `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or
+// `lastDay`, yearly dates as month * 100 + day (June 15 is 615).
 class Recurrence {
   const Recurrence({
     this.type = RepeatType.daily,
@@ -35,25 +66,48 @@ class Recurrence {
   final int count;
   final Period period;
 
-  bool get isValid =>
-      (type != RepeatType.weekdays && type != RepeatType.monthDates) ||
-      days.isNotEmpty;
+  // What the user must fix before this rule can be used, or null if valid.
+  String? get error => switch (type) {
+    RepeatType.daily => null,
+    RepeatType.times =>
+      count >= 1 && count <= period.max
+          ? null
+          : 'Enter 1 to ${period.max} days per ${period.label.toLowerCase()}.',
+    RepeatType.weekdays => days.isEmpty ? 'Pick at least one day.' : null,
+    _ => days.isEmpty ? 'Pick at least one date.' : null,
+  };
 
-  Recurrence copyWith({
-    RepeatType? type,
-    Set<int>? days,
-    int? count,
-    Period? period,
-  }) => Recurrence(
-    type: type ?? this.type,
-    days: days ?? this.days,
-    count: count ?? this.count,
-    period: period ?? this.period,
-  );
+  List<int> get sortedDays => days.toList()
+    ..sort(
+      (a, b) =>
+          (a == lastDay ? 1 << 20 : a).compareTo(b == lastDay ? 1 << 20 : b),
+    );
+
+  Recurrence copyWith({Set<int>? days, int? count, Period? period}) =>
+      Recurrence(
+        type: type,
+        days: days ?? this.days,
+        count: count ?? this.count,
+        period: period ?? this.period,
+      );
+
+  String label(int day) => switch (type) {
+    RepeatType.weekdays => weekdayNames[day - 1].substring(0, 3),
+    RepeatType.yearly =>
+      '${monthNames[day ~/ 100 - 1].substring(0, 3)} ${day % 100}',
+    _ => day == lastDay ? 'Last' : '$day',
+  };
+
+  String get summary => switch (type) {
+    RepeatType.daily => type.label,
+    RepeatType.times =>
+      '$count ${count == 1 ? 'day' : 'days'} per ${period.label.toLowerCase()}',
+    _ => sortedDays.map(label).join(', '),
+  };
 
   String toRule() => jsonEncode({
     'type': type.name,
-    if (days.isNotEmpty) 'days': days.toList()..sort(),
+    if (days.isNotEmpty) 'days': sortedDays,
     if (type == RepeatType.times) ...{'count': count, 'period': period.name},
   });
 }

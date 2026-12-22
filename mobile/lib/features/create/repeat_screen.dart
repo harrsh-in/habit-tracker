@@ -1,0 +1,120 @@
+import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/widgets/dropdown.dart';
+import 'package:habit_tracker/core/widgets/field_hint.dart';
+import 'package:habit_tracker/core/widgets/input_row.dart';
+import 'package:habit_tracker/core/widgets/option_row.dart';
+import 'package:habit_tracker/features/create/day_chips.dart';
+import 'package:habit_tracker/features/create/month_dates_dialog.dart';
+import 'package:habit_tracker/features/create/weekday_dialog.dart';
+import 'package:habit_tracker/features/create/year_date_dialog.dart';
+import 'package:material_ui/material_ui.dart';
+
+class RepeatScreen extends StatefulWidget {
+  const RepeatScreen({required this.initial, super.key});
+
+  final Recurrence initial;
+
+  @override
+  State<RepeatScreen> createState() => _RepeatScreenState();
+}
+
+class _RepeatScreenState extends State<RepeatScreen> {
+  late var _rule = widget.initial;
+  late final _count = TextEditingController(text: '${widget.initial.count}');
+
+  @override
+  void dispose() {
+    _count.dispose();
+    super.dispose();
+  }
+
+  void _select(RepeatType type) {
+    if (type == _rule.type) return;
+    _count.text = '1';
+    setState(() => _rule = Recurrence(type: type));
+  }
+
+  Future<Set<int>?> _pick() {
+    final days = _rule.days;
+    return switch (_rule.type) {
+      RepeatType.weekdays => showWeekdayDialog(context, days),
+      RepeatType.monthDates => showMonthDatesDialog(context, days),
+      _ => showYearDateDialog(
+        context,
+      ).then((d) => d == null ? null : {...days, d}),
+    };
+  }
+
+  Future<void> _add() async {
+    final picked = await _pick();
+    if (picked != null && mounted) {
+      setState(() => _rule = _rule.copyWith(days: picked));
+    }
+  }
+
+  Widget _details() => switch (_rule.type) {
+    RepeatType.daily => const SizedBox.shrink(),
+    RepeatType.times => Column(
+      children: [
+        InputRow(
+          label: 'Days (1-${_rule.period.max})',
+          icon: Icons.tag,
+          controller: _count,
+          hint: '1',
+          numeric: true,
+          integer: true,
+          onChanged: (v) => setState(
+            () => _rule = _rule.copyWith(count: int.tryParse(v) ?? 0),
+          ),
+        ),
+        Dropdown<Period>(
+          title: 'Per',
+          icon: Icons.date_range_outlined,
+          value: _rule.period,
+          values: Period.values,
+          label: (p) => p.label,
+          onChanged: (p) => setState(() => _rule = _rule.copyWith(period: p)),
+        ),
+      ],
+    ),
+    _ => DayChips(
+      days: _rule.sortedDays,
+      label: _rule.label,
+      onRemove: (d) => setState(
+        () => _rule = _rule.copyWith(days: {..._rule.days}..remove(d)),
+      ),
+      onAdd: _add,
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(leading: const CloseButton(), title: const Text('Repeat')),
+    body: SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final t in RepeatType.values) ...[
+            OptionRow(
+              label: t.label,
+              selected: t == _rule.type,
+              onTap: () => _select(t),
+            ),
+            if (t == _rule.type) ...[_details(), FieldHint(_rule.error)],
+          ],
+        ],
+      ),
+    ),
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: FilledButton(
+          onPressed: _rule.error == null
+              ? () => Navigator.pop(context, _rule)
+              : null,
+          child: const Text('Done'),
+        ),
+      ),
+    ),
+  );
+}

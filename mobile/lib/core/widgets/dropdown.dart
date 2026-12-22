@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/core/widgets/option_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 class Dropdown<T> extends StatelessWidget {
@@ -30,7 +30,7 @@ class Dropdown<T> extends StatelessWidget {
         child: Column(
           children: [
             for (final o in values)
-              _Option(
+              OptionRow(
                 label: label(o),
                 selected: o == value,
                 onTap: () => Navigator.pop(dialog, o),
@@ -49,59 +49,4 @@ class Dropdown<T> extends StatelessWidget {
     value: label(value),
     onTap: () => _open(context),
   );
-}
-
-class _Option extends StatelessWidget {
-  const _Option({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Semantics(
-      button: true,
-      selected: selected,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-          child: Row(
-            spacing: 16,
-            children: [
-              Container(
-                width: 20,
-                height: 20,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: selected ? colors.highlight : colors.muted,
-                    width: 1.2,
-                  ),
-                ),
-                child: selected
-                    ? DecoratedBox(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colors.highlight,
-                        ),
-                        child: const SizedBox.square(dimension: 10),
-                      )
-                    : null,
-              ),
-              Text(label, style: rowStyle),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

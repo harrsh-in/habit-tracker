@@ -45,12 +45,18 @@ class FieldRow extends StatelessWidget {
           children: [
             if (icon != null) Icon(icon, size: 22, color: colors.highlight),
             Text(label, style: rowStyle),
-            const Spacer(),
-            trailing ??
-                Text(
+            if (trailing case final t?) ...[
+              const Spacer(),
+              t,
+            ] else
+              Expanded(
+                child: Text(
                   value ?? 'Not set',
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
                   style: rowStyle.copyWith(color: colors.muted),
                 ),
+              ),
             if (value != null && onClear != null)
               Semantics(
                 button: true,
