@@ -9,7 +9,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 - **Minimal.** One primary action per screen. One flat list per day. No cards, no shadows.
 - **Black and white only.** Stepped neutral shades for surfaces and text, like Focus Pomodoro. The accent is the text color inverted. One exception (user choice): status colors, green for done, red for failed, amber for pending and blue grey for skipped (`done`, `failed`, `pending`, `skipped` and their soft fills in `app_colors.dart`). They show on the status disc, in the entry sheet and on the habit screen. Pending is amber only there: the Today list keeps its grey clock. No other hue.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
-- **Neutral streaks.** Habits show a plain streak number. A skip breaks the streak. No warning color, no guilt copy. (product.md)
+- **Neutral streaks.** Habits show a plain streak number. A skip neither adds to nor breaks the streak. No warning color, no guilt copy. (product.md)
 - **Offline feel.** Every action is instant and local. No spinners for local reads or writes. Offline is a quiet icon, not an error. (product.md)
 - **Fast.** Create in 3 taps or fewer. Cold launch under 1 s: no font fetch, no splash animation, no network on start. (product.md)
 - **Delicate.** System font, default weight, 0.5 hairlines, thin outline icons. No Material chips, list tiles or outlined fields on forms.
@@ -297,7 +297,7 @@ Planned:
 
 - Three tabs: Calendar, Statistics, Edit. Blocks are full-width bands on `surface` with an 8dp gap (`SectionBand`, `SectionPanel`), not rounded cards.
 - Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the current streak and the notes of the month.
-- Statistics: score ring, streak, times completed, 14 day timeline, bar chart (`fl_chart`), status donut.
+- Statistics: score ring, streak, times completed, month timeline (scrolls, opens on today), bar chart (`fl_chart`), status donut.
 - Edit: the same form as the create screen.
 - Broken streak, calm: "Current 0 days" next to "Best 30 days". No message, no color change.
 - N per period habit: streak counts periods, shown as "3 weeks" (see open questions).
