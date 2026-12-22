@@ -1,11 +1,22 @@
+import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/main.dart';
+
+import 'close_database.dart';
 
 void main() {
   testWidgets('App builds', (tester) async {
-    await tester.pumpWidget(const ProviderScope(child: HabitTrackerApp()));
+    final db = AppDatabase(NativeDatabase.memory());
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const HabitTrackerApp(),
+      ),
+    );
 
     expect(find.byType(HabitTrackerApp), findsOneWidget);
+    await closeDatabase(tester, db);
   });
 }

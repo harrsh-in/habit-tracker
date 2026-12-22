@@ -16,6 +16,10 @@ class AppColors {
     required this.highlight,
     required this.onHighlight,
     required this.highlightSoft,
+    required this.done,
+    required this.doneSoft,
+    required this.failed,
+    required this.failedSoft,
   });
 
   static const light = AppColors._(
@@ -31,6 +35,10 @@ class AppColors {
     highlight: Color(0xFF18181B),
     onHighlight: Color(0xFFFAFAFA),
     highlightSoft: Color(0x1418181B),
+    done: Color(0xFF15803D),
+    doneSoft: Color(0x1F15803D),
+    failed: Color(0xFFB91C1C),
+    failedSoft: Color(0x1FB91C1C),
   );
 
   static const dark = AppColors._(
@@ -46,6 +54,10 @@ class AppColors {
     highlight: Color(0xFFF4F4F5),
     onHighlight: Color(0xFF09090B),
     highlightSoft: Color(0x24F4F4F5),
+    done: Color(0xFF4ADE80),
+    doneSoft: Color(0x2E4ADE80),
+    failed: Color(0xFFF87171),
+    failedSoft: Color(0x2EF87171),
   );
 
   static AppColors of(Brightness brightness) =>
@@ -67,6 +79,12 @@ class AppColors {
   final Color highlight;
   final Color onHighlight;
   final Color highlightSoft;
+  // The only hues in the app (user choice): the check and cross of the status
+  // disc, each with a soft fill behind it.
+  final Color done;
+  final Color doneSoft;
+  final Color failed;
+  final Color failedSoft;
 }
 
 extension AppColorsContext on BuildContext {

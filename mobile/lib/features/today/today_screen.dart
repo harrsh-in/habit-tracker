@@ -1,6 +1,7 @@
 import 'package:habit_tracker/features/today/add_sheet.dart';
 import 'package:habit_tracker/features/today/date_header.dart';
 import 'package:habit_tracker/features/today/date_strip.dart';
+import 'package:habit_tracker/features/today/day_list.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -8,7 +9,15 @@ class TodayScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: const SafeArea(child: Column(children: [DateHeader(), DateStrip()])),
+    body: const SafeArea(
+      child: Column(
+        children: [
+          DateHeader(),
+          DateStrip(),
+          Expanded(child: DayList()),
+        ],
+      ),
+    ),
     floatingActionButton: FloatingActionButton(
       onPressed: () => showAddSheet(context),
       child: const Icon(Icons.add),

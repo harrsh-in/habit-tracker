@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:habit_tracker/core/dates.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 // Month date meaning "last day of the month".
 const lastDay = -1;
@@ -38,6 +39,18 @@ class Recurrence {
     this.period = Period.week,
   });
 
+  // Reads a rule written by [toRule]. No rule means every day.
+  factory Recurrence.fromRule(String? rule) {
+    if (rule == null) return const Recurrence();
+    final json = jsonDecode(rule) as Map<String, dynamic>;
+    return Recurrence(
+      type: RepeatType.values.byName(json['type'] as String),
+      days: {...?(json['days'] as List<dynamic>?)?.cast<int>()},
+      count: json['count'] as int? ?? 1,
+      period: Period.values.byName(json['period'] as String? ?? 'week'),
+    );
+  }
+
   final RepeatType type;
   final Set<int> days;
   final int count;
@@ -52,6 +65,18 @@ class Recurrence {
           : 'Enter 1 to ${period.max} days per ${period.label.toLowerCase()}.',
     RepeatType.weekdays => days.isEmpty ? 'Pick at least one day.' : null,
     _ => days.isEmpty ? 'Pick at least one date.' : null,
+  };
+
+  // "Some days per period" counts any day, so it shows on every day. A month
+  // date missing from a short month (the 31st in April) is skipped.
+  bool occursOn(DateTime d) => switch (type) {
+    RepeatType.daily || RepeatType.times => true,
+    RepeatType.weekdays => days.contains(d.weekday),
+    RepeatType.monthDates =>
+      days.contains(d.day) ||
+          (days.contains(lastDay) &&
+              d.day == DateUtils.getDaysInMonth(d.year, d.month)),
+    RepeatType.yearly => days.contains(d.month * 100 + d.day),
   };
 
   List<int> get sortedDays => days.toList()
