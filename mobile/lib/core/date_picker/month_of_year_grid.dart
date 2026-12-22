@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,10 +45,7 @@ class MonthOfYearGrid extends StatelessWidget {
           today: now.year == year && now.month == i + 1,
           textColor: enabled ? null : c.faint,
           onTap: enabled ? () => onPick(i + 1) : null,
-          child: Text(
-            abbreviate(monthNames[i]),
-            style: const TextStyle(fontSize: 15),
-          ),
+          child: Text(abbreviate(monthNames[i]), style: rowStyle),
         );
       },
     );

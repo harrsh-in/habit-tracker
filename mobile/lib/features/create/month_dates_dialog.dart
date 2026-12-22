@@ -1,7 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<Set<int>?> showMonthDatesDialog(
@@ -56,10 +56,7 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
                   child: Center(
                     child: Text(
                       d == lastDay ? 'Last' : '$d',
-                      style: rowStyle.copyWith(
-                        fontSize: 13,
-                        color: colors.text,
-                      ),
+                      style: hintStyle.copyWith(color: colors.text),
                     ),
                   ),
                 ),

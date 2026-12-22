@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,8 +44,7 @@ class MonthGrid extends StatelessWidget {
                     child: Text(
                       abbreviate(name),
                       // Saturday and Sunday are brighter.
-                      style: TextStyle(
-                        fontSize: 12,
+                      style: captionStyle.copyWith(
                         color: i < 5 ? c.muted : c.text,
                       ),
                     ),
@@ -72,7 +72,7 @@ class MonthGrid extends StatelessWidget {
               filled: inMonth,
               textColor: inMonth && enabled ? null : c.faint,
               onTap: enabled ? () => onPick(date) : null,
-              child: Text('${date.day}', style: const TextStyle(fontSize: 15)),
+              child: Text('${date.day}', style: rowStyle),
             );
           },
         ),

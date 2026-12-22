@@ -1,4 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Two full-width actions at the bottom of a bottom sheet, under a hairline.
@@ -25,7 +27,7 @@ class SheetFooter extends StatelessWidget {
             foregroundColor: color,
             minimumSize: const Size.fromHeight(56),
             shape: const RoundedRectangleBorder(),
-            textStyle: const TextStyle(fontSize: 14, letterSpacing: 0.8),
+            textStyle: spacedLabelStyle,
           ),
           onPressed: onPressed,
           child: Text(label),
@@ -35,16 +37,17 @@ class SheetFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.colors;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(top: BorderSide(color: c.hairline)),
-      ),
-      child: Row(
-        children: [
-          _button(startLabel, c.muted, onStart),
-          _button(endLabel, c.text, onEnd),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Hairline(),
+        Row(
+          children: [
+            _button(startLabel, c.muted, onStart),
+            _button(endLabel, c.text, onEnd),
+          ],
+        ),
+      ],
     );
   }
 }

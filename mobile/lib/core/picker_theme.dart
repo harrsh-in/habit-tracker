@@ -1,5 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dialog_shape.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
 WidgetStateColor selectedColor(Color selected, Color other) =>
@@ -10,15 +12,15 @@ WidgetStateColor selectedColor(Color selected, Color other) =>
 const _timeStyle = TextStyle(fontSize: 48);
 
 TimePickerThemeData timePickerTheme(AppColors c) {
-  final hairline = BorderSide(color: c.hairline, width: 0.5);
+  final hairline = hairlineSide(c);
   return TimePickerThemeData(
     backgroundColor: c.elevated,
     elevation: 0,
     shape: dialogShape(c, 16),
-    helpTextStyle: TextStyle(fontSize: 12, color: c.text),
+    helpTextStyle: captionStyle.copyWith(color: c.text),
     dialBackgroundColor: c.hairline,
     dialHandColor: c.highlight,
-    dialTextStyle: const TextStyle(fontSize: 14),
+    dialTextStyle: labelStyle,
     dialTextColor: selectedColor(c.onHighlight, c.text),
     hourMinuteColor: Colors.transparent,
     hourMinuteTextStyle: _timeStyle,

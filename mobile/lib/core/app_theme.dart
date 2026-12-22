@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dialog_shape.dart';
 import 'package:habit_tracker/core/picker_theme.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 ThemeData appTheme(Brightness brightness) {
@@ -78,7 +79,7 @@ ThemeData appTheme(Brightness brightness) {
         minimumSize: const Size.fromHeight(44),
         shape: const StadiumBorder(),
         elevation: 0,
-        textStyle: const TextStyle(fontSize: 15),
+        textStyle: rowStyle,
         disabledBackgroundColor: c.hairline,
         disabledForegroundColor: c.muted,
       ),
@@ -86,7 +87,7 @@ ThemeData appTheme(Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: c.highlight,
-        textStyle: const TextStyle(fontSize: 14),
+        textStyle: labelStyle,
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(

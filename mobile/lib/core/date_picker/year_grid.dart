@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,7 +56,7 @@ class _YearGridState extends State<YearGrid> {
         selected: year == widget.year,
         today: year == today().year,
         onTap: () => widget.onPick(year),
-        child: Text('$year', style: const TextStyle(fontSize: 15)),
+        child: Text('$year', style: rowStyle),
       );
     },
   );

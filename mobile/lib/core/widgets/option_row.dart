@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OptionRow extends StatelessWidget {
@@ -27,9 +28,12 @@ class OptionRow extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          padding: const EdgeInsets.symmetric(
+            horizontal: sidePadding,
+            vertical: 14,
+          ),
           child: Row(
-            spacing: 16,
+            spacing: rowGap,
             children: [
               Container(
                 width: 20,

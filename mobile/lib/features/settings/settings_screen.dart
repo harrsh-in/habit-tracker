@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:habit_tracker/core/widgets/section_header.dart';
 import 'package:habit_tracker/core/widgets/segmented_bar.dart';
@@ -32,7 +33,7 @@ class SettingsScreen extends ConsumerWidget {
       children: [
         Semantics(
           header: true,
-          child: const Text('Settings', style: TextStyle(fontSize: 22)),
+          child: const Text('Settings', style: titleStyle),
         ),
         const SizedBox(height: 24),
         const SectionHeader('APPEARANCE'),

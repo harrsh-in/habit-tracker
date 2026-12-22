@@ -1,4 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DialogFrame extends StatelessWidget {
@@ -18,7 +20,6 @@ class DialogFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final line = Divider(height: 0.5, thickness: 0.5, color: colors.hairline);
     return Dialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
       clipBehavior: Clip.antiAlias,
@@ -31,13 +32,13 @@ class DialogFrame extends StatelessWidget {
             child: Text(
               title,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 16, color: colors.text),
+              style: dialogTitleStyle.copyWith(color: colors.text),
             ),
           ),
-          line,
+          const Hairline(),
           Flexible(child: SingleChildScrollView(child: child)),
           if (actions) ...[
-            line,
+            const Hairline(),
             IntrinsicHeight(
               child: Row(
                 children: [
@@ -48,11 +49,7 @@ class DialogFrame extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),
-                  VerticalDivider(
-                    width: 0.5,
-                    thickness: 0.5,
-                    color: colors.hairline,
-                  ),
+                  const Hairline(vertical: true),
                   Expanded(
                     child: _Action(
                       label: 'Confirm',

@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
@@ -107,7 +108,7 @@ class _RepeatScreenState extends State<RepeatScreen> {
     ),
     bottomNavigationBar: SafeArea(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(sidePadding),
         child: FilledButton(
           onPressed: _rule.error == null
               ? () => Navigator.pop(context, _rule)

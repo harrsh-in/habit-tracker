@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Month name over the year, with an arrow on each side. A null [onPrevious] or
@@ -42,14 +43,10 @@ class MonthHeader extends StatelessWidget {
       Expanded(
         child: Column(
           children: [
-            _title(
-              monthNames[month.month - 1],
-              const TextStyle(fontSize: 18),
-              onMonthTap,
-            ),
+            _title(monthNames[month.month - 1], headingStyle, onMonthTap),
             _title(
               '${month.year}',
-              TextStyle(fontSize: 14, color: context.colors.muted),
+              labelStyle.copyWith(color: context.colors.muted),
               onYearTap,
             ),
           ],

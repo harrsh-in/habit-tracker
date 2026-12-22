@@ -1,7 +1,8 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _itemHeight = 40.0;
@@ -55,9 +56,7 @@ class _YearDateDialogState extends State<_YearDateDialog> {
               child: Container(
                 height: _itemHeight,
                 decoration: BoxDecoration(
-                  border: Border.symmetric(
-                    horizontal: BorderSide(color: colors.hairline, width: 0.5),
-                  ),
+                  border: Border.symmetric(horizontal: hairlineSide(colors)),
                 ),
               ),
             ),

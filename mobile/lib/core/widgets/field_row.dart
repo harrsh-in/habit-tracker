@@ -1,7 +1,8 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
-
-const rowStyle = TextStyle(fontSize: 15);
 
 class FieldRow extends StatelessWidget {
   const FieldRow({
@@ -33,17 +34,13 @@ class FieldRow extends StatelessWidget {
               onTap!();
             },
       child: Container(
-        height: 52,
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(color: colors.hairline, width: 0.5),
-          ),
-        ),
+        height: rowHeight,
+        padding: const EdgeInsets.symmetric(horizontal: sidePadding),
+        decoration: BoxDecoration(border: Border(bottom: hairlineSide(colors))),
         child: Row(
-          spacing: 16,
+          spacing: rowGap,
           children: [
-            if (icon != null) Icon(icon, size: 22, color: colors.text),
+            if (icon != null) Icon(icon, size: rowIconSize, color: colors.text),
             Text(label, style: rowStyle),
             if (trailing case final t?) ...[
               const Spacer(),

@@ -1,4 +1,6 @@
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TitleField extends StatelessWidget {
@@ -13,13 +15,13 @@ class TitleField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+    padding: const EdgeInsets.fromLTRB(sidePadding, 8, sidePadding, 16),
     child: TextField(
       controller: controller,
       autofocus: true,
       maxLength: titleMaxLength,
       textCapitalization: TextCapitalization.sentences,
-      style: const TextStyle(fontSize: 22),
+      style: titleStyle,
       decoration: const InputDecoration(hintText: 'Title'),
       onChanged: onChanged,
     ),

@@ -1,4 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SegmentedBarItem<T> {
@@ -37,7 +39,7 @@ class SegmentedBar<T> extends StatelessWidget {
     final radius = BorderRadius.circular(12);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 250);
+        : slideDuration;
     final index = items.indexWhere((i) => i.value == selected);
     return Container(
       height: 48,
@@ -91,8 +93,7 @@ class SegmentedBar<T> extends StatelessWidget {
                                   Text(
                                     item.label,
                                     maxLines: 1,
-                                    style: TextStyle(
-                                      fontSize: 13,
+                                    style: hintStyle.copyWith(
                                       letterSpacing: 0.2,
                                       color: _color(colors, item),
                                     ),

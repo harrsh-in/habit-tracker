@@ -1,5 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,7 +47,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
             children: [
               Text(
                 'Reminder',
-                style: TextStyle(fontSize: 13, color: context.colors.highlight),
+                style: hintStyle.copyWith(color: context.colors.highlight),
               ),
               _TypeCells(
                 value: _reminder,
@@ -99,8 +101,7 @@ class _TypeCells extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       child: DefaultTextStyle.merge(
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: captionStyle.copyWith(
                           color: r == value ? colors.highlight : colors.muted,
                         ),
                         child: Column(
@@ -108,7 +109,7 @@ class _TypeCells extends StatelessWidget {
                           children: [
                             Icon(
                               r.icon,
-                              size: 22,
+                              size: rowIconSize,
                               color: r == value
                                   ? colors.highlight
                                   : colors.muted,

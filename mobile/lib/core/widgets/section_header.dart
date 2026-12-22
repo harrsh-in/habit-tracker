@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Uppercase section title that screen readers list as a heading.
@@ -16,11 +17,7 @@ class SectionHeader extends StatelessWidget {
       container: true,
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 14,
-          letterSpacing: 0.8,
-          color: context.colors.muted,
-        ),
+        style: spacedLabelStyle.copyWith(color: context.colors.muted),
       ),
     ),
   );

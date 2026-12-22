@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A row that shows or hides rarely changed fields, so the form stays short.
@@ -27,7 +28,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
           behavior: HitTestBehavior.opaque,
           onTap: () => setState(() => _open = !_open),
           child: SizedBox(
-            height: 52,
+            height: rowHeight,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: 4,
@@ -35,10 +36,10 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
                 const Text('Advanced options', style: rowStyle),
                 AnimatedRotation(
                   turns: _open ? 0.5 : 0,
-                  duration: const Duration(milliseconds: 150),
+                  duration: fadeDuration,
                   child: Icon(
                     Icons.expand_more,
-                    size: 22,
+                    size: rowIconSize,
                     color: context.colors.text,
                   ),
                 ),
@@ -48,7 +49,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
         ),
       ),
       AnimatedSize(
-        duration: const Duration(milliseconds: 150),
+        duration: fadeDuration,
         alignment: Alignment.topCenter,
         child: SizedBox(
           width: double.infinity,

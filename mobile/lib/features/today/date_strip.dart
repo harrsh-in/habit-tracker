@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +35,7 @@ class _DateStripState extends ConsumerState<DateStrip> {
         !MediaQuery.disableAnimationsOf(context)) {
       _controller.animateTo(
         (i - _origin) * _extent,
-        duration: const Duration(milliseconds: 250),
+        duration: slideDuration,
         curve: Curves.easeOut,
       );
     } else {
@@ -69,12 +71,9 @@ class _DateStripState extends ConsumerState<DateStrip> {
             Text(
               abbreviate(weekdayNames[date.weekday - 1]),
               // No color when selected: the tile sets it.
-              style: TextStyle(
-                fontSize: 12,
-                color: i == selected ? null : muted,
-              ),
+              style: captionStyle.copyWith(color: i == selected ? null : muted),
             ),
-            Text('${date.day}', style: const TextStyle(fontSize: 18)),
+            Text('${date.day}', style: headingStyle),
           ],
         ),
       );

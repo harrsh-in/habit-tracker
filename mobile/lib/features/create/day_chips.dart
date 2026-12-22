@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DayChips extends StatelessWidget {
@@ -20,7 +21,7 @@ class DayChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(60, 4, 24, 8),
+      padding: const EdgeInsets.fromLTRB(rowTextInset, 4, sidePadding, 8),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
