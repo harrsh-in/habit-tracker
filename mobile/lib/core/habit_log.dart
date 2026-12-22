@@ -9,11 +9,7 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 class HabitLog {
   HabitLog(this.item, Iterable<Entry> entries, this.today)
     : recurrence = Recurrence.fromRule(item.recurrenceRule),
-      results = {
-        for (final e in entries)
-          if (e.deletedAt == null && e.status != ItemStatus.pending.name)
-            e.date: ItemStatus.values.byName(e.status),
-      };
+      results = {for (final e in entries) e.date: ?ItemStatus.resultOf(e)};
 
   final ActionItem item;
   final DateTime today;

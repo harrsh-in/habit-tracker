@@ -1,0 +1,73 @@
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/router.dart';
+import 'package:habit_tracker/features/create/save_action.dart';
+import 'package:habit_tracker/features/today/today_screen.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'close_database.dart';
+
+late AppDatabase testDb;
+
+// The list reads the database, so every pump gets a fresh in-memory one.
+// [routed] runs the real router, for what leaves the Today screen.
+Future<ProviderContainer> pumpToday(
+  WidgetTester tester, {
+  bool routed = false,
+}) async {
+  testDb = AppDatabase(NativeDatabase.memory());
+  final db = testDb;
+  addTearDown(() => closeDatabase(tester, db));
+  final container = ProviderContainer(
+    overrides: [databaseProvider.overrideWithValue(testDb)],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(
+      container: container,
+      child: routed
+          ? MaterialApp.router(routerConfig: container.read(routerProvider))
+          : const MaterialApp(home: TodayScreen()),
+    ),
+  );
+  return container;
+}
+
+// Adds a daily habit that starts today.
+Future<void> addHabit(WidgetTester tester) async {
+  await tester.runAsync(
+    () => saveAction(
+      testDb,
+      title: 'Test 1',
+      kind: 'habit',
+      start: today(),
+      priority: 1,
+      category: 'Learning',
+      recurrence: const Recurrence(),
+    ),
+  );
+  await loadDatabase(tester);
+}
+
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+// Taps something that writes to the database, then waits for the write.
+Future<void> tapAndLoad(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await loadDatabase(tester);
+}
+
+// Waits for the database to answer (real async), then draws the result.
+Future<void> loadDatabase(WidgetTester tester) async {
+  await tester.runAsync(
+    () => Future<void>.delayed(const Duration(milliseconds: 50)),
+  );
+  await tester.pumpAndSettle();
+}

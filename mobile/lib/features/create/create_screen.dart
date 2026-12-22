@@ -13,10 +13,10 @@ import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
+import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
 import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/delete_row.dart';
 import 'package:habit_tracker/features/create/discard_dialog.dart';
-import 'package:habit_tracker/features/create/reminder_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
@@ -74,17 +74,11 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
 
   void _fill(ActionItem item) {
     final end = item.endDate;
-    final time = item.scheduledTime;
     final target = item.target;
     _title.text = item.title;
     _start = DateTime.parse(item.startDate);
     _end = end == null ? null : DateTime.parse(end);
-    _reminder = time == null
-        ? null
-        : (
-            time: timeFromDb(time),
-            reminder: Reminder.values.byName(item.reminder),
-          );
+    _reminder = item.reminderValue;
     _recurrence = Recurrence.fromRule(item.recurrenceRule);
     _priority = item.priority;
     _category = item.category;

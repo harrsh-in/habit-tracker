@@ -1,3 +1,5 @@
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum Reminder {
@@ -12,3 +14,13 @@ enum Reminder {
 }
 
 typedef ReminderValue = ({TimeOfDay time, Reminder reminder});
+
+extension ItemReminder on ActionItem {
+  // The time and reminder of the item, or null when it has no time.
+  ReminderValue? get reminderValue => scheduledTime == null
+      ? null
+      : (
+          time: timeFromDb(scheduledTime!),
+          reminder: Reminder.values.byName(reminder),
+        );
+}

@@ -1,0 +1,138 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/features/create/save_action.dart';
+import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'pump_today.dart';
+
+Future<void> _openSheet(WidgetTester tester) =>
+    tapAndSettle(tester, find.text('Test 1'));
+
+final _dialogField = find.descendant(
+  of: find.byType(Dialog),
+  matching: find.byType(TextField),
+);
+
+void main() {
+  testWidgets('Done, Fail, Skip and Reset change the row and close the sheet', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addHabit(tester);
+    await _openSheet(tester);
+    for (final label in ['Reminders', 'Add note ...', 'Skip', 'Reset entry']) {
+      expect(find.text(label), findsOneWidget);
+    }
+
+    for (final (action, icon) in [
+      ('Done', Icons.check),
+      ('Fail', Icons.close),
+      ('Skip', Icons.remove),
+      ('Reset entry', Icons.schedule),
+    ]) {
+      await tapAndLoad(tester, find.text(action));
+      expect(find.text('Reminders'), findsNothing);
+      expect(find.byIcon(icon), findsOneWidget);
+      await _openSheet(tester);
+    }
+
+    await tapAndLoad(tester, find.text('Skip'));
+    await _openSheet(tester);
+    expect(
+      tester.widget<Text>(find.text('Skip')).style!.color,
+      AppColors.light.skipped,
+    );
+  });
+
+  testWidgets('a note is added, kept, cleared or cancelled', (tester) async {
+    await pumpToday(tester);
+    await addHabit(tester);
+    await _openSheet(tester);
+
+    await tapAndSettle(tester, find.text('Add note ...'));
+    await tester.enterText(_dialogField, ' felt good ');
+    await tapAndLoad(tester, find.text('Save'));
+    expect(find.text('felt good'), findsOneWidget);
+    expect(find.text('Reminders'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('felt good'));
+    await tapAndSettle(tester, find.text('Cancel'));
+    expect(find.text('felt good'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('felt good'));
+    await tester.enterText(_dialogField, '');
+    await tapAndLoad(tester, find.text('Save'));
+    expect(find.text('Add note ...'), findsOneWidget);
+  });
+
+  testWidgets('the reminder is set from the sheet, or left as it was', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addHabit(tester);
+    await _openSheet(tester);
+
+    await tapAndSettle(tester, find.text('Not set'));
+    await tapAndSettle(tester, find.text('Cancel'));
+    expect(find.text('Not set'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Not set'));
+    await tapAndLoad(tester, find.text('Confirm'));
+    expect(find.text('Not set'), findsNothing);
+  });
+
+  testWidgets('the sheet keeps its habit when the list no longer has it', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addHabit(tester);
+    await _openSheet(tester);
+
+    await tester.runAsync(() => testDb.delete(testDb.actions).go());
+    await loadDatabase(tester);
+    expect(find.text('Reminders'), findsOneWidget);
+  });
+
+  testWidgets('a day ahead can only be skipped, not done or failed', (
+    tester,
+  ) async {
+    final container = await pumpToday(tester);
+    await addHabit(tester);
+    container
+        .read(selectedDateProvider.notifier)
+        .select(today().add(const Duration(days: 1)));
+    await loadDatabase(tester);
+    await _openSheet(tester);
+    expect(find.textContaining('cannot be marked'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Reminders'), findsOneWidget);
+
+    await tapAndLoad(tester, find.text('Skip'));
+    expect(find.byIcon(Icons.remove), findsOneWidget);
+  });
+
+  testWidgets('a task that is not a habit does not open the sheet', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await tester.runAsync(
+      () => saveAction(
+        testDb,
+        title: 'One time',
+        kind: 'one_off',
+        start: today(),
+        priority: 1,
+        category: 'Other',
+        recurrence: const Recurrence(),
+      ),
+    );
+    await loadDatabase(tester);
+    await tapAndSettle(tester, find.text('One time'));
+    expect(find.text('Reminders'), findsNothing);
+  });
+}
