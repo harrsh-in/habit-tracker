@@ -65,6 +65,9 @@ final routerProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/edit',
+        // The item comes only as `extra`, so a bare link has nothing to edit.
+        redirect: (context, state) =>
+            state.extra is ActionItem ? null : _tabs.first.path,
         builder: (context, state) {
           final item = state.extra! as ActionItem;
           return CreateScreen(kind: item.kind, item: item);

@@ -1,6 +1,7 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/main.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +55,15 @@ void main() {
     expect(find.text('Calendar'), findsNWidgets(2));
 
     await _tap(tester, _tab('Today'));
+    expect(find.byType(FloatingActionButton), findsOneWidget);
+  });
+
+  testWidgets('the edit screen with no item goes to Today', (tester) async {
+    await _pumpApp(tester);
+    await _tap(tester, _tab('Settings'));
+
+    GoRouter.of(tester.element(find.byType(NavigationBar))).go('/edit');
+    await tester.pumpAndSettle();
     expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 
