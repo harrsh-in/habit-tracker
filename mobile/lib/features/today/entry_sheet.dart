@@ -19,6 +19,7 @@ import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
 import 'package:habit_tracker/features/today/entry_sheet_header.dart';
 import 'package:habit_tracker/features/today/note_dialog.dart';
+import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:habit_tracker/features/today/sheet_row.dart';
 import 'package:habit_tracker/features/today/status_cells.dart';
@@ -91,6 +92,11 @@ class EntrySheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // The sheet reads the selected date, so it closes when that date moves on
+    // (at midnight) and would no longer be [day].
+    ref.listen(selectedDateProvider, (_, date) {
+      if (date != day) Navigator.pop(context);
+    });
     // The reminder can change while the sheet is open, so read the live item.
     final live =
         ref

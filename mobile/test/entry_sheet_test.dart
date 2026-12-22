@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -45,6 +46,19 @@ void main() {
       tester.widget<Text>(find.text('Skip')).style!.color,
       AppColors.light.skipped,
     );
+  });
+
+  testWidgets('the sheet closes when the day moves on at midnight', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addItem(tester);
+    await _openSheet(tester);
+    await tester.pump(
+      DateUtils.addDaysToDate(today(), 1).difference(clock.now()),
+    );
+    await loadDatabase(tester);
+    expect(find.text('Reminders'), findsNothing);
   });
 
   testWidgets('a note is added, kept, cleared or cancelled', (tester) async {
