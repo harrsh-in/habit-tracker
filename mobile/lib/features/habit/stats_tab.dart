@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/bar_chart_card.dart';
 import 'package:habit_tracker/features/habit/completed_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
@@ -17,7 +18,9 @@ class StatsTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final log = ref.watch(habitLogProvider(item)).value;
+    final logAsync = ref.watch(habitLogProvider(item));
+    if (logAsync.hasError) return const LoadError();
+    final log = logAsync.value;
     if (log == null) return const SizedBox.shrink();
     return ListView(
       children: [

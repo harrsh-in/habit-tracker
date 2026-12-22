@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,18 @@ void main() {
       expect(container.read(habitProvider(item.id).exists), isFalse);
       expect(container.read(habitLogProvider(item).exists), isFalse);
     }
+  });
+
+  testWidgets('a habit that cannot be read shows an error on its tabs', (
+    tester,
+  ) async {
+    await pumpToday(tester, routed: true);
+    await addItem(tester);
+    await openHabitFromSheet(tester, HabitTab.calendar);
+    await breakRules(tester);
+    expect(find.byType(LoadError), findsOneWidget);
+    await tapAndSettle(tester, find.widgetWithText(Tab, 'Statistics'));
+    expect(find.byType(LoadError), findsOneWidget);
   });
 
   testWidgets('swiping a habit left opens its Edit tab, filled in', (

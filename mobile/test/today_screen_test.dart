@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
@@ -55,6 +56,16 @@ void main() {
     await loadDatabase(tester);
     expect(find.text('Test 1'), findsNothing);
     expect(find.text('Nothing on this day.'), findsOneWidget);
+  });
+
+  testWidgets('list: data that cannot be read shows an error, not old rows', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addItem(tester);
+    await breakRules(tester);
+    expect(find.byType(LoadError), findsOneWidget);
+    expect(find.text('Test 1'), findsNothing);
   });
 
   testWidgets('list: a one-off task shows only on its own day', (tester) async {

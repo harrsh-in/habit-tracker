@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,6 +54,16 @@ Future<void> addItem(WidgetTester tester, {String kind = habitKind}) async {
       category: 'Learning',
       recurrence: const Recurrence(),
     ),
+  );
+  await loadDatabase(tester);
+}
+
+// Makes every stored repeat rule unreadable, as corrupt data would be.
+Future<void> breakRules(WidgetTester tester) async {
+  await tester.runAsync(
+    () => testDb
+        .update(testDb.actions)
+        .write(const ActionsCompanion(recurrenceRule: Value('{"type":"x"}'))),
   );
   await loadDatabase(tester);
 }
