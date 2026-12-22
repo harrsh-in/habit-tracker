@@ -7,7 +7,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 ## 1. Principles
 
 - **Minimal.** One primary action per screen. One flat list per day. No cards, no shadows.
-- **Black and white only.** Stepped neutral shades for surfaces and text, like Focus Pomodoro. The accent is the text color inverted. One exception (user choice): the status disc of an item row is green when done and red when failed (`done`, `failed` and their soft fills in `app_colors.dart`). No other hue.
+- **Black and white only.** Stepped neutral shades for surfaces and text, like Focus Pomodoro. The accent is the text color inverted. One exception (user choice): status colors, green for done, red for failed, amber for pending and blue grey for skipped (`done`, `failed`, `pending`, `skipped` and their soft fills in `app_colors.dart`). They show on the status disc, in the entry sheet and on the habit screen. Pending is amber only there: the Today list keeps its grey clock. No other hue.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
 - **Neutral streaks.** Habits show a plain streak number. A skip breaks the streak. No warning color, no guilt copy. (product.md)
 - **Offline feel.** Every action is instant and local. No spinners for local reads or writes. Offline is a quiet icon, not an error. (product.md)
@@ -20,7 +20,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 - Shades match Focus Pomodoro: canvas, surface, elevated, hairline, border, three text steps.
 - One accent: `highlight` is white in dark (`#F4F4F5`) and black in light (`#18181B`). `onHighlight` is the opposite, for text and icons on it. `highlightSoft` is the accent at 14% (dark) or 8% (light), for selected chip and cell fills.
 - The accent is for: selected bottom tab, selected radio and checkbox, Confirm button, add button, filled buttons, selected date and time, done check, P1 marker. Selection is shown by fill and outline, not by hue.
-- Overdue is never alarming. Failed is a red cross on the status disc only. Skipped and disabled use `muted`.
+- Overdue is never alarming. A past day with no mark is plain pending. Disabled uses `muted`.
 - Needs-fixing messages (`FieldHint`) use normal `text` color. Skipped and disabled use `muted`.
 - Contrast uses the WCAG 2.x relative luminance formula (computed with a script, not from a tool). Text needs 4.5:1. Non-text UI parts need 3:1. Disabled controls are exempt.
 
@@ -138,7 +138,7 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 Planned:
 
 - **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendar_month_outlined`. Tapping a day closes the sheet and moves to it.
-- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp `cell` tile (radius 12) with the outline category icon in `text` (`categoryIcons`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: `cell` fill, radius 6, 12sp `muted`): kind ("Habit", "Recurring task", "Task"), priority, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Display only for now: not tappable, and nothing sets done or failed yet (no completion data), so every item shows the clock. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done" or "Failed". Later: numeric progress ring, streak chip (`Icons.link` plus number, habits only, hidden at 0), tap the row to open the item sheet. No swipe actions.
+- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp `cell` tile (radius 12) with the outline category icon in `text` (`categoryIcons`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: `cell` fill, radius 6, 12sp `muted`): kind ("Habit", "Recurring task", "Task"), priority, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a habit row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
 - **Priority marker**: chip text "P2", "P3", "P4". P1 is the default and is not shown (user choice). Sort still uses it.
 - **Streak**: `Icons.link` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
 - **Daily progress**: one line under the date strip in `muted`: "3 of 7 done". No bar, no percent.
@@ -295,8 +295,10 @@ Planned:
 (n) = done day (filled circle)   _21_ = today (underline)
 ```
 
-- No chart, no percent, no dashboard (product.md: out of scope).
-- Done day: `highlight` filled circle, `onHighlight` number. Not done: plain number. Today: `highlight` underline. Read only; logging happens on Home.
+- Three tabs: Calendar, Statistics, Edit. Blocks are full-width bands on `surface` with an 8dp gap (`SectionBand`, `SectionPanel`), not rounded cards.
+- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the current streak and the notes of the month.
+- Statistics: score ring, streak, times completed, 14 day timeline, bar chart (`fl_chart`), status donut.
+- Edit: the same form as the create screen.
 - Broken streak, calm: "Current 0 days" next to "Best 30 days". No message, no color change.
 - N per period habit: streak counts periods, shown as "3 weeks" (see open questions).
 
