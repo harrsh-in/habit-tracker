@@ -1,10 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/today_provider.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
 class SelectedDateNotifier extends Notifier<DateTime> {
+  // Today to start with. A selection on today moves on with it at midnight;
+  // any other date stays.
   @override
-  DateTime build() => today();
+  DateTime build() {
+    ref.listen(todayProvider, (old, now) {
+      if (state == old) state = now;
+    });
+    return ref.read(todayProvider);
+  }
 
   void select(DateTime date) =>
       state = clampToCalendar(DateUtils.dateOnly(date));

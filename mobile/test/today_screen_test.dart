@@ -159,7 +159,7 @@ void main() {
     await pumpToday(tester);
     await tapAndSettle(tester, find.text('${tomorrow.day}'));
     expect(find.text('Today'), findsNothing);
-    expect(find.text(dateTitle(tomorrow)), findsOneWidget);
+    expect(find.text(dateTitle(tomorrow, now)), findsOneWidget);
   });
 
   testWidgets('sheet: CLOSE keeps the date, TODAY goes back to today', (
@@ -172,7 +172,7 @@ void main() {
     await _openSheet(tester);
     await tapAndSettle(tester, find.text('CLOSE'));
     expect(grid, findsNothing);
-    expect(find.text(dateTitle(tomorrow)), findsOneWidget);
+    expect(find.text(dateTitle(tomorrow, now)), findsOneWidget);
 
     await _openSheet(tester);
     await tapAndSettle(tester, find.text('TODAY'));
@@ -198,7 +198,7 @@ void main() {
     );
     expect(grid, findsNothing);
     expect(
-      find.text(dateTitle(DateTime(now.year + 1, now.month))),
+      find.text(dateTitle(DateTime(now.year + 1, now.month), now)),
       findsOneWidget,
     );
   });

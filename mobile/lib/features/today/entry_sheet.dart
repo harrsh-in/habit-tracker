@@ -5,13 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/set_reminder.dart';
+import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
@@ -102,7 +102,7 @@ class EntrySheet extends ConsumerWidget {
     final entry = ref.watch(dayEntriesProvider).value?[item.id];
     final result = ItemStatus.resultOf(entry);
     final reminder = live.reminderValue;
-    final future = day.isAfter(today());
+    final future = day.isAfter(ref.watch(todayProvider));
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,

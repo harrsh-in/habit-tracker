@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
 
 const weekdayNames = [
@@ -37,7 +38,9 @@ const _yearsAhead = 24;
 final calendarStart = DateTime(today().year - _yearsBack);
 final calendarEnd = DateTime(today().year + _yearsAhead, 12, 31);
 
-DateTime today() => DateUtils.dateOnly(DateTime.now());
+// Reads `clock`, not `DateTime.now()`, so tests can move time past midnight.
+// Screens that stay open watch `todayProvider` instead.
+DateTime today() => DateUtils.dateOnly(clock.now());
 
 DateTime clampToCalendar(DateTime d) => d.isBefore(calendarStart)
     ? calendarStart
@@ -73,7 +76,7 @@ TimeOfDay timeFromDb(String t) => TimeOfDay(
   minute: int.parse(t.substring(3)),
 );
 
-// "Today" for the current day, else "Dec 24, 2026".
-String dateTitle(DateTime d) => d == today()
+// "Today" when [d] is [now], else "Dec 24, 2026".
+String dateTitle(DateTime d, DateTime now) => d == now
     ? 'Today'
     : '${abbreviate(monthNames[d.month - 1])} ${d.day}, ${d.year}';

@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,7 +55,7 @@ class _DateStripState extends ConsumerState<DateStrip> {
   Widget build(BuildContext context) {
     ref.listen(selectedDateProvider, (_, d) => _show(d));
     final selected = dayIndex(ref.watch(selectedDateProvider));
-    final now = dayIndex(today());
+    final now = dayIndex(ref.watch(todayProvider));
     final muted = context.colors.muted;
     Widget cell(int i) {
       final date = dayAt(i);

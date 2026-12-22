@@ -27,8 +27,9 @@ void main() {
   });
 
   test('titles and short names', () {
-    expect(dateTitle(today()), 'Today');
-    expect(dateTitle(DateTime(2026, 12, 24)), 'Dec 24, 2026');
+    final now = DateTime(2026, 12, 22);
+    expect(dateTitle(now, now), 'Today');
+    expect(dateTitle(DateTime(2026, 12, 24), now), 'Dec 24, 2026');
     expect(abbreviate('Wednesday'), 'Wed');
   });
 }

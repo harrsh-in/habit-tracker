@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
@@ -23,6 +24,7 @@ class DayList extends ConsumerWidget {
     if (items == null) return const SizedBox.shrink();
     if (items.isEmpty) return const EmptyDay();
     final date = ref.watch(selectedDateProvider);
+    final now = ref.watch(todayProvider);
     final entries = ref.watch(dayEntriesProvider).value ?? const {};
     return ListView.separated(
       padding: const EdgeInsets.only(top: 8, bottom: 88),
@@ -40,7 +42,7 @@ class DayList extends ConsumerWidget {
               item: item,
               status:
                   ItemStatus.resultOf(entries[item.id]) ??
-                  ItemStatus.forDate(date),
+                  ItemStatus.forDate(date, now),
             ),
           ),
         );
