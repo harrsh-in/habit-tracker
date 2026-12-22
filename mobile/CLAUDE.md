@@ -11,7 +11,7 @@ Flutter Android app, offline-first. Dart package `habit_tracker`, application id
 
 ## Naming
 
-- No short or cryptic names anywhere, loop indexes included: `index`, `day`, `entry`, `colors`, not `i`, `d`, `e`, `c`. Same for lambda parameters (`(entry) =>`, not `(e) =>`). Kept on purpose: `db` (Drift), `ref` (Riverpod), `id`, and `_` for an unused parameter.
+- No short or cryptic names anywhere, loop indexes included: `index`, `day`, `entry`, `colors`, not `i`, `d`, `e`, `c`. Same for lambda parameters (`(entry) =>`, not `(e) =>`). Also `database` (not `db`), `widgetRef` or `providerRef` (not `ref`), `actionId` or `entryId` (not `id`). Only `_` for an unused parameter, and Riverpod's own `ref` property inside `ConsumerState` and `Notifier`, stay.
 - Names state intent in full words: `UpperCamelCase` types, `lowerCamelCase` members, `snake_case` files named after the one thing they hold.
 - Boolean locals and private fields start with `is`, `has`, `can` or `should` (`_isSaving`, `isInMonth`). Public named widget parameters follow Flutter and Effective Dart instead (`selected`, `enabled`, `autofocus`).
 
@@ -33,3 +33,5 @@ Flutter Android app, offline-first. Dart package `habit_tracker`, application id
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
 - Screens only compose widgets. Prefer small widget classes over `_build*()` helper methods.
 - Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
+- `integration_test/` runs the real app with the Keystore, so only on a phone or emulator: `flutter test integration_test -d <device>`. The gate does not run it.
+- Spacing, radii, icon sizes and tap targets come from `lib/core/layout.dart` (`space4`, `mediumRadius`, `smallIconSize`, `tapTargetSize`). Add a value there before a second use.
