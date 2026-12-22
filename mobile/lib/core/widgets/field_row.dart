@@ -43,7 +43,7 @@ class FieldRow extends StatelessWidget {
         child: Row(
           spacing: 16,
           children: [
-            if (icon != null) Icon(icon, size: 22, color: colors.highlight),
+            if (icon != null) Icon(icon, size: 22, color: colors.text),
             Text(label, style: rowStyle),
             if (trailing case final t?) ...[
               const Spacer(),
@@ -54,7 +54,9 @@ class FieldRow extends StatelessWidget {
                   value ?? 'Not set',
                   textAlign: TextAlign.end,
                   overflow: TextOverflow.ellipsis,
-                  style: rowStyle.copyWith(color: colors.muted),
+                  style: rowStyle.copyWith(
+                    color: value == null ? colors.muted : colors.text,
+                  ),
                 ),
               ),
             if (value != null && onClear != null)
@@ -64,7 +66,7 @@ class FieldRow extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onClear,
-                  child: Icon(Icons.close, size: 16, color: colors.muted),
+                  child: Icon(Icons.close, size: 16, color: colors.text),
                 ),
               ),
           ],

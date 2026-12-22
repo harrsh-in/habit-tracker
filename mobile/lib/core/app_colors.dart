@@ -1,31 +1,45 @@
 import 'package:material_ui/material_ui.dart';
 
+// Shades follow Focus Pomodoro: canvas, surface (bottom sheet), elevated
+// (dialog), hairline (dividers), border (unselected outlines).
 class AppColors {
   const AppColors._({
     required this.background,
     required this.text,
-    required this.sheet,
+    required this.surface,
+    required this.elevated,
     required this.hairline,
+    required this.border,
     required this.muted,
-    required this.attention,
+    required this.highlight,
+    required this.onHighlight,
+    required this.highlightSoft,
   });
 
   static const light = AppColors._(
-    background: Colors.white,
-    text: Colors.black,
-    sheet: Colors.white,
-    hairline: Color(0xFFE6E6E6),
-    muted: Color(0xFF767676),
-    attention: Color(0xFFB45309),
+    background: Color(0xFFFFFFFF),
+    text: Color(0xFF18181B),
+    surface: Color(0xFFF4F4F5),
+    elevated: Color(0xFFFFFFFF),
+    hairline: Color(0xFFE4E4E7),
+    border: Color(0xFF85858E),
+    muted: Color(0xFF52525B),
+    highlight: Color(0xFF18181B),
+    onHighlight: Color(0xFFFAFAFA),
+    highlightSoft: Color(0x1418181B),
   );
 
   static const dark = AppColors._(
-    background: Colors.black,
-    text: Colors.white,
-    sheet: Color(0xFF0F0F0F),
-    hairline: Color(0xFF262626),
-    muted: Color(0xFF8A8A8A),
-    attention: Color(0xFFD97706),
+    background: Color(0xFF09090B),
+    text: Color(0xFFFAFAFA),
+    surface: Color(0xFF141417),
+    elevated: Color(0xFF1E1E24),
+    hairline: Color(0xFF27272A),
+    border: Color(0xFF6F6F78),
+    muted: Color(0xFFA1A1AA),
+    highlight: Color(0xFFF4F4F5),
+    onHighlight: Color(0xFF09090B),
+    highlightSoft: Color(0x24F4F4F5),
   );
 
   static AppColors of(Brightness brightness) =>
@@ -33,13 +47,16 @@ class AppColors {
 
   final Color background;
   final Color text;
-  final Color sheet;
+  final Color surface;
+  final Color elevated;
   final Color hairline;
+  final Color border;
   final Color muted;
-  final Color attention;
-  final Color highlight = const Color(0xFFC71C56);
-  final Color onHighlight = Colors.white;
-  final Color highlightSoft = const Color(0x33C71C56);
+  // Black and white only. [highlight] is the accent: white in dark, black in
+  // light, with [onHighlight] on top of it and [highlightSoft] as a tint.
+  final Color highlight;
+  final Color onHighlight;
+  final Color highlightSoft;
 }
 
 extension AppColorsContext on BuildContext {

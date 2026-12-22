@@ -19,7 +19,7 @@ class OptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final color = selected ? colors.highlight : colors.muted;
+    final color = selected ? colors.highlight : colors.border;
     return Semantics(
       button: true,
       selected: selected,

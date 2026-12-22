@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
@@ -10,24 +11,28 @@ const _tabs = [
     path: '/today',
     label: 'Today',
     icon: Icons.today_outlined,
+    selectedIcon: Icons.today,
     page: TodayScreen(),
   ),
   (
     path: '/tasks',
     label: 'Tasks',
-    icon: Icons.checklist,
+    icon: Icons.fact_check_outlined,
+    selectedIcon: Icons.fact_check,
     page: Center(child: Text('Tasks')),
   ),
   (
     path: '/calendar',
     label: 'Calendar',
     icon: Icons.calendar_month_outlined,
+    selectedIcon: Icons.calendar_month,
     page: Center(child: Text('Calendar')),
   ),
   (
     path: '/settings',
     label: 'Settings',
     icon: Icons.settings_outlined,
+    selectedIcon: Icons.settings,
     page: SettingsScreen(),
   ),
 ];
@@ -47,15 +52,24 @@ final routerProvider = Provider<GoRouter>(
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => Scaffold(
           body: shell,
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: shell.currentIndex,
-            animationDuration: Duration.zero,
-            onDestinationSelected: (i) =>
-                shell.goBranch(i, initialLocation: i == shell.currentIndex),
-            destinations: [
-              for (final t in _tabs)
-                NavigationDestination(icon: Icon(t.icon), label: t.label),
-            ],
+          bottomNavigationBar: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(top: BorderSide(color: context.colors.hairline)),
+            ),
+            child: NavigationBar(
+              selectedIndex: shell.currentIndex,
+              animationDuration: Duration.zero,
+              onDestinationSelected: (i) =>
+                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
+              destinations: [
+                for (final t in _tabs)
+                  NavigationDestination(
+                    icon: Icon(t.icon),
+                    selectedIcon: Icon(t.selectedIcon),
+                    label: t.label,
+                  ),
+              ],
+            ),
           ),
         ),
         branches: [

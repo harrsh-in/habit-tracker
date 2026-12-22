@@ -2,7 +2,7 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One quiet line of amber text that grows in under a row or button. Nothing
+// One quiet line of text that grows in under a row or button. Nothing
 // is shown when [message] is null.
 class FieldHint extends StatelessWidget {
   const FieldHint(this.message, {this.indent = 60, super.key});
@@ -28,7 +28,7 @@ class FieldHint extends StatelessWidget {
                     text,
                     style: rowStyle.copyWith(
                       fontSize: 13,
-                      color: context.colors.attention,
+                      color: context.colors.text,
                     ),
                   ),
                 ),

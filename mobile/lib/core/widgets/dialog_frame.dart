@@ -20,9 +20,7 @@ class DialogFrame extends StatelessWidget {
     final colors = context.colors;
     final line = Divider(height: 0.5, thickness: 0.5, color: colors.hairline);
     return Dialog(
-      elevation: 0,
       insetPadding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -46,7 +44,7 @@ class DialogFrame extends StatelessWidget {
                   Expanded(
                     child: _Action(
                       label: 'Cancel',
-                      color: colors.text,
+                      color: colors.muted,
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),

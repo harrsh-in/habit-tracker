@@ -58,9 +58,7 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
                       d == lastDay ? 'Last' : '$d',
                       style: rowStyle.copyWith(
                         fontSize: 13,
-                        color: _picked.contains(d)
-                            ? colors.highlight
-                            : colors.text,
+                        color: colors.text,
                       ),
                     ),
                   ),

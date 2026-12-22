@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/dialog_shape.dart';
 import 'package:habit_tracker/core/picker_theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,28 +7,53 @@ ThemeData appTheme(Brightness brightness) {
   final c = AppColors.of(brightness);
   final nav = selectedColor(c.highlight, c.muted);
   return ThemeData(
-    bottomSheetTheme: const BottomSheetThemeData(
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: c.surface,
+      surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: RoundedRectangleBorder(
+      showDragHandle: true,
+      dragHandleColor: c.border,
+      shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
     ),
-    colorScheme:
-        ColorScheme.fromSeed(
-          seedColor: c.highlight,
-          brightness: brightness,
-        ).copyWith(
-          primary: c.highlight,
-          onPrimary: c.onHighlight,
-          surface: c.background,
-          surfaceContainer: c.background,
-          surfaceContainerLow: c.sheet,
-          surfaceContainerHigh: c.sheet,
-          surfaceTint: Colors.transparent,
-          onSurface: c.text,
-          onSurfaceVariant: c.muted,
-          outlineVariant: c.hairline,
-        ),
+    dialogTheme: DialogThemeData(
+      backgroundColor: c.elevated,
+      surfaceTintColor: Colors.transparent,
+      elevation: 0,
+      shape: dialogShape(c, 20),
+    ),
+    // Not fromSeed: it would add its own tints. Every accent role, including
+    // error, is the black and white highlight; containers are neutral.
+    colorScheme: ColorScheme(
+      brightness: brightness,
+      primary: c.highlight,
+      onPrimary: c.onHighlight,
+      secondary: c.highlight,
+      onSecondary: c.onHighlight,
+      tertiary: c.highlight,
+      onTertiary: c.onHighlight,
+      error: c.highlight,
+      onError: c.onHighlight,
+      primaryContainer: c.hairline,
+      onPrimaryContainer: c.text,
+      secondaryContainer: c.hairline,
+      onSecondaryContainer: c.text,
+      tertiaryContainer: c.hairline,
+      onTertiaryContainer: c.text,
+      errorContainer: c.hairline,
+      onErrorContainer: c.text,
+      inversePrimary: c.highlight,
+      surface: c.background,
+      surfaceContainer: c.background,
+      surfaceContainerLow: c.surface,
+      surfaceContainerHigh: c.elevated,
+      surfaceTint: Colors.transparent,
+      onSurface: c.text,
+      onSurfaceVariant: c.text,
+      outline: c.border,
+      outlineVariant: c.hairline,
+    ),
     appBarTheme: AppBarTheme(
       elevation: 0,
       scrolledUnderElevation: 0,
@@ -41,7 +67,7 @@ ThemeData appTheme(Brightness brightness) {
       border: InputBorder.none,
       isCollapsed: true,
       hintStyle: TextStyle(color: c.muted),
-      counterStyle: TextStyle(fontSize: 11, color: c.muted),
+      counterStyle: TextStyle(fontSize: 11, color: c.text),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(

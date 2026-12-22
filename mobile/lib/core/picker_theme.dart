@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/dialog_shape.dart';
 import 'package:material_ui/material_ui.dart';
 
 WidgetStateColor selectedColor(Color selected, Color other) =>
@@ -11,15 +12,15 @@ const _timeStyle = TextStyle(fontSize: 48);
 DatePickerThemeData datePickerTheme(AppColors c) {
   final filled = selectedColor(c.highlight, Colors.transparent);
   return DatePickerThemeData(
-    backgroundColor: c.sheet,
+    backgroundColor: c.elevated,
     elevation: 0,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    headerBackgroundColor: c.sheet,
+    shape: dialogShape(c, 16),
+    headerBackgroundColor: c.elevated,
     headerForegroundColor: c.text,
     headerHeadlineStyle: const TextStyle(fontSize: 28),
-    headerHelpStyle: TextStyle(fontSize: 12, color: c.muted),
+    headerHelpStyle: TextStyle(fontSize: 12, color: c.text),
     dividerColor: c.hairline,
-    weekdayStyle: TextStyle(fontSize: 12, color: c.muted),
+    weekdayStyle: TextStyle(fontSize: 12, color: c.text),
     dayStyle: const TextStyle(fontSize: 14),
     yearStyle: const TextStyle(fontSize: 14),
     dayForegroundColor: WidgetStateColor.resolveWith(
@@ -40,10 +41,10 @@ DatePickerThemeData datePickerTheme(AppColors c) {
 TimePickerThemeData timePickerTheme(AppColors c) {
   final hairline = BorderSide(color: c.hairline, width: 0.5);
   return TimePickerThemeData(
-    backgroundColor: c.sheet,
+    backgroundColor: c.elevated,
     elevation: 0,
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-    helpTextStyle: TextStyle(fontSize: 12, color: c.muted),
+    shape: dialogShape(c, 16),
+    helpTextStyle: TextStyle(fontSize: 12, color: c.text),
     dialBackgroundColor: c.hairline,
     dialHandColor: c.highlight,
     dialTextStyle: const TextStyle(fontSize: 14),
@@ -63,6 +64,6 @@ TimePickerThemeData timePickerTheme(AppColors c) {
     dayPeriodShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(8),
     ),
-    entryModeIconColor: c.muted,
+    entryModeIconColor: c.text,
   );
 }

@@ -34,10 +34,7 @@ class DayChips extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
-                  Text(
-                    label(d),
-                    style: rowStyle.copyWith(color: colors.highlight),
-                  ),
+                  Text(label(d), style: rowStyle.copyWith(color: colors.text)),
                   Icon(Icons.close, size: 14, color: colors.highlight),
                 ],
               ),
@@ -46,7 +43,7 @@ class DayChips extends StatelessWidget {
             color: colors.hairline,
             onTap: onAdd,
             semantics: 'Add',
-            child: Icon(Icons.add, size: 18, color: colors.muted),
+            child: Icon(Icons.add, size: 18, color: colors.text),
           ),
         ],
       ),
