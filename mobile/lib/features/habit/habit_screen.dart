@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/features/habit/calendar_tab.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
+import 'package:habit_tracker/features/habit/stats_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
 // One habit in three tabs: Calendar, Statistics and Edit. All tabs stay built,
@@ -50,11 +51,7 @@ class HabitScreen extends ConsumerWidget {
               listenable: controller,
               builder: (_, _) => IndexedStack(
                 index: controller.index,
-                children: [
-                  CalendarTab(item),
-                  const SizedBox.shrink(),
-                  editor(item),
-                ],
+                children: [CalendarTab(item), StatsTab(item), editor(item)],
               ),
             ),
           );
