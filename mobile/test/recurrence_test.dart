@@ -16,6 +16,16 @@ void main() {
     expect(Recurrence.fromRule(null).type, RepeatType.daily);
   });
 
+  test('a period starts and ends on whole weeks, months and years', () {
+    final tuesday = DateTime(2026, 12, 22);
+    expect(Period.week.startOf(tuesday), DateTime(2026, 12, 21));
+    expect(Period.week.after(DateTime(2026, 12, 21)), DateTime(2026, 12, 28));
+    expect(Period.month.startOf(tuesday), DateTime(2026, 12));
+    expect(Period.month.after(DateTime(2026, 12)), DateTime(2027));
+    expect(Period.year.startOf(tuesday), DateTime(2026));
+    expect(Period.year.after(DateTime(2026)), DateTime(2027));
+  });
+
   test('summary reads each repeat type in words', () {
     expect(const Recurrence().summary, 'Every day');
     expect(const Recurrence(type: RepeatType.times).summary, '1 day per week');

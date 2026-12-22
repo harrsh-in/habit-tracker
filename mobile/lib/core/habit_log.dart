@@ -1,0 +1,104 @@
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
+
+// What the entries of one habit say, read through its schedule. Plain logic: no
+// database and no widgets, so streak, score and counts all start here.
+class HabitLog {
+  HabitLog(this.item, Iterable<Entry> entries, this.today)
+    : recurrence = Recurrence.fromRule(item.recurrenceRule),
+      results = {
+        for (final e in entries)
+          if (e.deletedAt == null && e.status != ItemStatus.pending.name)
+            e.date: ItemStatus.values.byName(e.status),
+      };
+
+  final ActionItem item;
+  final DateTime today;
+  final Recurrence recurrence;
+  // Date (`isoDate`) to the result marked on it: done, failed or skipped.
+  final Map<String, ItemStatus> results;
+
+  DateTime get start => DateTime.parse(item.startDate);
+
+  DateTime? get _end =>
+      item.endDate == null ? null : DateTime.parse(item.endDate!);
+
+  // The last day that counts: today, or the end date when it is earlier.
+  DateTime get last {
+    final end = _end;
+    return end != null && end.isBefore(today) ? end : today;
+  }
+
+  // "Some days per period" is judged per week, month or year, not per day.
+  bool get _byPeriod => recurrence.type == RepeatType.times;
+
+  // Every day from [start] to [last].
+  Iterable<DateTime> get days sync* {
+    for (var d = start; !d.isAfter(last); d = DateUtils.addDaysToDate(d, 1)) {
+      yield d;
+    }
+  }
+
+  // How [day] shows, or null when the habit is not on that day: not started,
+  // ended, not scheduled, or (some days per period) the quota is already met.
+  ItemStatus? statusOn(DateTime day) {
+    final end = _end;
+    if (day.isBefore(start) ||
+        (end != null && day.isAfter(end)) ||
+        !recurrence.occursOn(day)) {
+      return null;
+    }
+    final result = results[isoDate(day)];
+    if (result != null) return result;
+    if (day.isAfter(today)) return ItemStatus.upcoming;
+    return _byPeriod && doneIn(recurrence.period, day) >= recurrence.count
+        ? null
+        : ItemStatus.pending;
+  }
+
+  // Done days from [from] up to, not including, [before].
+  int doneBetween(DateTime from, DateTime before) {
+    final (a, b) = (isoDate(from), isoDate(before));
+    return results.entries
+        .where(
+          (e) =>
+              e.value == ItemStatus.done &&
+              e.key.compareTo(a) >= 0 &&
+              e.key.compareTo(b) < 0,
+        )
+        .length;
+  }
+
+  // One step per scheduled day, or per period for "some days per period", in
+  // order. A step is done, failed, skipped or pending (still open: today, or
+  // the running period). A past day with no mark is failed.
+  List<ItemStatus> get steps => _byPeriod
+      ? [
+          for (
+            var s = recurrence.period.startOf(start);
+            !s.isAfter(last);
+            s = recurrence.period.after(s)
+          )
+            if (doneIn(recurrence.period, s) >= recurrence.count)
+              ItemStatus.done
+            else if (recurrence.period.after(s).isAfter(today))
+              ItemStatus.pending
+            else
+              ItemStatus.failed,
+        ]
+      : [
+          for (final d in days)
+            if (recurrence.occursOn(d))
+              results[isoDate(d)] ??
+                  (d == today ? ItemStatus.pending : ItemStatus.failed),
+        ];
+
+  // Done days in the [period] that holds [day].
+  int doneIn(Period period, DateTime day) {
+    final s = period.startOf(day);
+    return doneBetween(s, period.after(s));
+  }
+}

@@ -27,6 +27,20 @@ enum Period {
 
   final String label;
   final int max;
+
+  // First day of the period that holds [d]. Weeks start on Monday.
+  DateTime startOf(DateTime d) => switch (this) {
+    week => DateUtils.addDaysToDate(d, 1 - d.weekday),
+    month => DateTime(d.year, d.month),
+    year => DateTime(d.year),
+  };
+
+  // First day of the period after the one that starts on [start].
+  DateTime after(DateTime start) => switch (this) {
+    week => DateUtils.addDaysToDate(start, 7),
+    month => DateTime(start.year, start.month + 1),
+    year => DateTime(start.year + 1),
+  };
 }
 
 // `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/features/today/item_status.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/features/today/status_disc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +14,7 @@ void main() {
       (ItemStatus.upcoming, Icons.schedule, colors.faint),
       (ItemStatus.done, Icons.check, colors.done),
       (ItemStatus.failed, Icons.close, colors.failed),
+      (ItemStatus.skipped, Icons.remove, colors.skipped),
     ]) {
       await tester.pumpWidget(
         MaterialApp(

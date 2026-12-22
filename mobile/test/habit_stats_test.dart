@@ -1,0 +1,101 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/habit_counts.dart';
+import 'package:habit_tracker/core/habit_score.dart';
+import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/streak.dart';
+
+import 'habit_fixtures.dart';
+
+const done = ItemStatus.done;
+
+void main() {
+  group('streak', () {
+    test('counts done days, and an open today does not break it', () {
+      final log = habitLog({
+        '2026-12-15': done,
+        '2026-12-16': done,
+        '2026-12-17': done,
+        '2026-12-19': done,
+        '2026-12-20': done,
+        '2026-12-21': done,
+      }, start: '2026-12-15');
+      expect(streak(log), (current: 3, best: 3));
+    });
+
+    test('a fail, a skip or a missed day breaks it', () {
+      final log = habitLog({
+        '2026-12-17': done,
+        '2026-12-18': done,
+        '2026-12-19': ItemStatus.failed,
+        '2026-12-20': ItemStatus.skipped,
+        '2026-12-21': done,
+        '2026-12-22': done,
+      }, start: '2026-12-16');
+      expect(streak(log), (current: 2, best: 2));
+      expect(streak(habitLog({}, start: '2026-12-20')).current, 0);
+    });
+
+    test('some days per period counts periods', () {
+      final log = habitLog(
+        {
+          '2026-12-14': done,
+          '2026-12-15': done,
+          '2026-12-21': done,
+          '2026-12-22': done,
+        },
+        recurrence: timesPer(2, Period.week),
+        start: '2026-12-14',
+      );
+      expect(streak(log), (current: 2, best: 2));
+    });
+  });
+
+  group('habit score', () {
+    test('starts at 0 and reaches 50 after 13 done days', () {
+      expect(habitScore(habitLog({}, start: '2026-12-22')), 0);
+      final marks = {for (var d = 10; d <= 22; d++) '2026-12-$d': done};
+      expect(habitScore(habitLog(marks, start: '2026-12-10')), 50);
+    });
+
+    test('a fail lowers it, a skip leaves it', () {
+      final marks = {for (var d = 10; d <= 22; d++) '2026-12-$d': done};
+      Map<String, ItemStatus> with20(ItemStatus s) => {
+        ...marks,
+        '2026-12-20': s,
+      };
+      int score(ItemStatus s) =>
+          habitScore(habitLog(with20(s), start: '2026-12-10'));
+      expect(score(ItemStatus.failed), lessThan(score(ItemStatus.skipped)));
+      expect(score(ItemStatus.skipped), lessThan(50));
+    });
+  });
+
+  group('counts', () {
+    test('done days this week, month, year and ever', () {
+      final log = habitLog({
+        '2025-12-31': done,
+        '2026-06-01': done,
+        '2026-12-05': done,
+        '2026-12-21': done,
+        '2026-12-22': done,
+        '2026-12-23': ItemStatus.failed,
+      }, start: '2025-01-01');
+      expect(timesCompleted(log), (week: 2, month: 3, year: 4, all: 5));
+    });
+
+    test('totals count days of each status up to today', () {
+      final log = habitLog({
+        '2026-12-20': done,
+        '2026-12-21': ItemStatus.failed,
+        '2026-12-22': ItemStatus.skipped,
+      }, start: '2026-12-19');
+      expect(statusTotals(log), {
+        done: 1,
+        ItemStatus.failed: 1,
+        ItemStatus.pending: 1,
+        ItemStatus.skipped: 1,
+      });
+    });
+  });
+}

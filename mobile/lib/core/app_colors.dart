@@ -20,6 +20,10 @@ class AppColors {
     required this.doneSoft,
     required this.failed,
     required this.failedSoft,
+    required this.pending,
+    required this.pendingSoft,
+    required this.skipped,
+    required this.skippedSoft,
     required this.edit,
     required this.editSoft,
   });
@@ -41,6 +45,10 @@ class AppColors {
     doneSoft: Color(0x1F15803D),
     failed: Color(0xFFB91C1C),
     failedSoft: Color(0x1FB91C1C),
+    pending: Color(0xFFB45309),
+    pendingSoft: Color(0x1FB45309),
+    skipped: Color(0xFF475569),
+    skippedSoft: Color(0x1F475569),
     edit: Color(0xFF1D4ED8),
     editSoft: Color(0x1F1D4ED8),
   );
@@ -62,6 +70,10 @@ class AppColors {
     doneSoft: Color(0x2E4ADE80),
     failed: Color(0xFFF87171),
     failedSoft: Color(0x2EF87171),
+    pending: Color(0xFFFBBF24),
+    pendingSoft: Color(0x2EFBBF24),
+    skipped: Color(0xFF94A3B8),
+    skippedSoft: Color(0x2E94A3B8),
     edit: Color(0xFF60A5FA),
     editSoft: Color(0x2E60A5FA),
   );
@@ -85,13 +97,19 @@ class AppColors {
   final Color highlight;
   final Color onHighlight;
   final Color highlightSoft;
-  // The only hues in the app (user choice): the check and cross of the status
-  // disc, and the swipe actions of a list row (delete is red like [failed],
-  // edit is blue), each with a soft fill behind it.
+  // The only hues in the app (user choice): the status colors (done green,
+  // failed red, pending amber, skipped blue grey) and the swipe actions of a
+  // list row (delete is red like [failed], edit is blue), each with a soft fill
+  // behind it. [pending] shows only on the habit detail screens and the entry
+  // sheet: the Today list keeps its grey clock for a day with no result.
   final Color done;
   final Color doneSoft;
   final Color failed;
   final Color failedSoft;
+  final Color pending;
+  final Color pendingSoft;
+  final Color skipped;
+  final Color skippedSoft;
   final Color edit;
   final Color editSoft;
 }

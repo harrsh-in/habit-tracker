@@ -31,13 +31,43 @@ class Actions extends Table {
   // coverage:ignore-end
 }
 
-@DriftDatabase(tables: [Actions])
+// One row per habit per day. `status` is an `ItemStatus` name. A reset keeps the
+// row as a tombstone (`deletedAt`) so sync can carry it.
+@DataClassName('Entry')
+class Entries extends Table {
+  // coverage:ignore-start
+  TextColumn get id => text()();
+  TextColumn get actionId => text().references(Actions, #id)();
+  TextColumn get date => text()();
+  TextColumn get status => text().withDefault(const Constant('pending'))();
+  TextColumn get note => text().nullable()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<Set<Column<Object>>> get uniqueKeys => [
+    {actionId, date},
+  ];
+  // coverage:ignore-end
+}
+
+@DriftDatabase(tables: [Actions, Entries])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
     : super(executor ?? driftDatabase(name: 'habit_tracker'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(entries);
+    },
+  );
 }
 
 final databaseProvider = Provider<AppDatabase>((ref) {

@@ -1,0 +1,95 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+
+import 'habit_fixtures.dart';
+
+void main() {
+  test('statusOn reads the mark of a day, else pending or upcoming', () {
+    final log = HabitLog(habitItem(), [
+      entry('2026-12-20', ItemStatus.done),
+      entry('2026-12-19', ItemStatus.failed),
+      entry('2026-12-18', ItemStatus.skipped),
+      entry('2026-12-17', ItemStatus.done, deletedAt: 1),
+      entry('2026-12-16', ItemStatus.pending),
+    ], testToday);
+    final status = {
+      for (final d in [20, 19, 18, 17, 16, 22, 23])
+        d: log.statusOn(DateTime(2026, 12, d)),
+    };
+    expect(status, {
+      20: ItemStatus.done,
+      19: ItemStatus.failed,
+      18: ItemStatus.skipped,
+      17: ItemStatus.pending,
+      16: ItemStatus.pending,
+      22: ItemStatus.pending,
+      23: ItemStatus.upcoming,
+    });
+  });
+
+  test('statusOn is null before the start, after the end and off schedule', () {
+    expect(habitLog({}).statusOn(DateTime(2026, 11, 30)), isNull);
+    expect(
+      habitLog({}, end: '2026-12-10').statusOn(DateTime(2026, 12, 11)),
+      isNull,
+    );
+    expect(
+      habitLog(
+        {},
+        recurrence: const Recurrence(type: RepeatType.weekdays, days: {1}),
+      ).statusOn(testToday),
+      isNull,
+    );
+  });
+
+  test('some days per period: a met quota needs no mark on other days', () {
+    final today = DateTime(2026, 12, 24);
+    final met = habitLog(
+      {'2026-12-21': ItemStatus.done, '2026-12-22': ItemStatus.done},
+      recurrence: timesPer(2, Period.week),
+      today: today,
+    );
+    final open = habitLog(
+      {'2026-12-21': ItemStatus.done},
+      recurrence: timesPer(2, Period.week),
+      today: today,
+    );
+    final day = DateTime(2026, 12, 23);
+    expect((met.statusOn(day), open.statusOn(day)), (null, ItemStatus.pending));
+  });
+
+  test('days run from the start to today, or to an earlier end date', () {
+    expect(habitLog({}, start: '2026-12-20').days.length, 3);
+    expect(habitLog({}, start: '2026-12-20', end: '2026-12-21').days.length, 2);
+  });
+
+  test('a day step is a mark, an open today, or a failed past day', () {
+    final log = habitLog({
+      '2026-12-20': ItemStatus.skipped,
+      '2026-12-21': ItemStatus.done,
+    }, start: '2026-12-19');
+    expect(log.steps, [
+      ItemStatus.failed,
+      ItemStatus.skipped,
+      ItemStatus.done,
+      ItemStatus.pending,
+    ]);
+  });
+
+  test('a period step is done when the quota is met, then open or failed', () {
+    final log = habitLog({
+      '2026-12-08': ItemStatus.done,
+      '2026-12-14': ItemStatus.done,
+      '2026-12-15': ItemStatus.done,
+      '2026-12-21': ItemStatus.done,
+    }, recurrence: timesPer(2, Period.week));
+    expect(log.steps, [
+      ItemStatus.failed,
+      ItemStatus.failed,
+      ItemStatus.done,
+      ItemStatus.pending,
+    ]);
+  });
+}

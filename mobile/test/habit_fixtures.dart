@@ -1,0 +1,56 @@
+import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+
+// Tuesday. Monday the 21st starts this week.
+final testToday = DateTime(2026, 12, 22);
+
+ActionItem habitItem({
+  String start = '2026-12-01',
+  String? end,
+  String? rule,
+}) => ActionItem(
+  id: 'h',
+  title: 'Read',
+  kind: habitKind,
+  startDate: start,
+  endDate: end,
+  scheduledTime: null,
+  reminder: 'none',
+  priority: 1,
+  category: 'Health',
+  valueType: yesNoValueType,
+  target: null,
+  unit: null,
+  recurrenceRule: rule,
+  status: activeStatus,
+  updatedAt: 0,
+  deletedAt: null,
+);
+
+Entry entry(String date, ItemStatus status, {int? deletedAt}) => Entry(
+  id: date,
+  actionId: 'h',
+  date: date,
+  status: status.name,
+  note: null,
+  updatedAt: 0,
+  deletedAt: deletedAt,
+);
+
+// A log of a habit with the given marks, read on [today].
+HabitLog habitLog(
+  Map<String, ItemStatus> marks, {
+  String start = '2026-12-01',
+  String? end,
+  Recurrence? recurrence,
+  DateTime? today,
+}) => HabitLog(habitItem(start: start, end: end, rule: recurrence?.toRule()), [
+  for (final m in marks.entries) entry(m.key, m.value),
+], today ?? testToday);
+
+// "Some days per period": [count] days per [period].
+Recurrence timesPer(int count, Period period) =>
+    Recurrence(type: RepeatType.times, count: count, period: period);

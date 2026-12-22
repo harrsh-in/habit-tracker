@@ -1,5 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/features/today/item_status.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/features/today/row_metrics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,6 +19,7 @@ class StatusDisc extends StatelessWidget {
       ItemStatus.upcoming => (Icons.schedule, c.faint, null),
       ItemStatus.done => (Icons.check, c.done, c.doneSoft),
       ItemStatus.failed => (Icons.close, c.failed, c.failedSoft),
+      ItemStatus.skipped => (Icons.remove, c.skipped, c.skippedSoft),
     };
     return Semantics(
       label: status.label,

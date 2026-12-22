@@ -1,10 +1,14 @@
 import 'package:habit_tracker/core/dates.dart';
 
+// `done`, `failed` and `skipped` are stored by name in the entries table.
+// `pending` is a day with no result yet. `upcoming` is never stored: it is a
+// pending day that is still in the future.
 enum ItemStatus {
   pending('Not done'),
   upcoming('Upcoming'),
   done('Done'),
-  failed('Failed');
+  failed('Failed'),
+  skipped('Skipped');
 
   const ItemStatus(this.label);
 
