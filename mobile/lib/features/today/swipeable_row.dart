@@ -1,0 +1,50 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/delete_action.dart';
+import 'package:habit_tracker/features/today/swipe_background.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Left to right deletes (after a confirmation), right to left opens the edit
+// screen. The row springs back at once, before the dialog or screen shows; it
+// leaves the list only when the database updates.
+class SwipeableRow extends ConsumerWidget {
+  const SwipeableRow({required this.item, required this.child, super.key});
+
+  final ActionItem item;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.colors;
+    return Dismissible(
+      key: ValueKey(item.id),
+      background: SwipeBackground(
+        icon: Icons.delete_outline,
+        label: 'Delete',
+        color: c.failed,
+        fill: c.failedSoft,
+        alignment: Alignment.centerLeft,
+      ),
+      secondaryBackground: SwipeBackground(
+        icon: Icons.edit_outlined,
+        label: 'Edit',
+        color: c.edit,
+        fill: c.editSoft,
+        alignment: Alignment.centerRight,
+      ),
+      confirmDismiss: (direction) async {
+        unawaited(
+          direction == DismissDirection.startToEnd
+              ? confirmDeleteAction(context, ref.read(databaseProvider), item)
+              : context.push<void>('/edit', extra: item),
+        );
+        return false;
+      },
+      child: ColoredBox(color: c.background, child: child),
+    );
+  }
+}

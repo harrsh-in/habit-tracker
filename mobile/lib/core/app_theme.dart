@@ -115,6 +115,14 @@ ThemeData appTheme(Brightness brightness) {
         (s) => IconThemeData(size: 22, color: nav.resolve(s)),
       ),
     ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: c.elevated,
+      elevation: 0,
+      shape: dialogShape(c, 12),
+      contentTextStyle: rowStyle.copyWith(color: c.text),
+      actionTextColor: c.highlight,
+    ),
     timePickerTheme: timePickerTheme(c),
   );
 }

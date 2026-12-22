@@ -2,9 +2,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
+import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<AppDatabase> _pumpCreate(WidgetTester tester) async {
@@ -18,6 +20,36 @@ Future<AppDatabase> _pumpCreate(WidgetTester tester) async {
   );
   await tester.pumpAndSettle();
   return db;
+}
+
+// A saved numeric habit, opened on the edit screen.
+Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
+  final db = AppDatabase(NativeDatabase.memory());
+  addTearDown(db.close);
+  await tester.runAsync(
+    () => saveAction(
+      db,
+      title: 'Run',
+      kind: 'habit',
+      start: today(),
+      priority: 3,
+      category: 'Fitness',
+      recurrence: const Recurrence(),
+      target: 5,
+      unit: 'km',
+    ),
+  );
+  final item = (await tester.runAsync(db.select(db.actions).getSingle))!;
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(db)],
+      child: MaterialApp(
+        home: CreateScreen(kind: item.kind, item: item),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return (db, item);
 }
 
 Future<void> _tapSave(WidgetTester tester) => tester.runAsync(() async {
@@ -185,6 +217,40 @@ void main() {
     await _tapSave(tester);
     await tester.pumpAndSettle();
     expect(find.text('Could not save. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('edit screen is prefilled and saves in place', (tester) async {
+    final (db, item) = await _pumpEdit(tester);
+    expect(find.text('Edit habit'), findsOneWidget);
+    expect(find.text('Run'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
+    expect(find.text('km'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).first, 'Run far');
+    await tester.pump();
+    await _tapSave(tester);
+    final rows = await tester.runAsync(() => db.select(db.actions).get());
+
+    expect(rows!.single.id, item.id);
+    expect(rows.single.title, 'Run far');
+    expect(rows.single.status, item.status);
+  });
+
+  testWidgets('edit screen deletes after a confirmation', (tester) async {
+    final (db, _) = await _pumpEdit(tester);
+    await tester.ensureVisible(find.text('Delete habit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete habit'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete habit?'), findsOneWidget);
+    await tester.tap(find.text('Delete'));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pumpAndSettle();
+    final rows = await tester.runAsync(() => db.select(db.actions).get());
+
+    expect(rows!.single.deletedAt, isNotNull);
   });
 
   testWidgets('saves a habit with defaults', (tester) async {

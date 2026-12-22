@@ -20,6 +20,8 @@ class AppColors {
     required this.doneSoft,
     required this.failed,
     required this.failedSoft,
+    required this.edit,
+    required this.editSoft,
   });
 
   static const light = AppColors._(
@@ -39,6 +41,8 @@ class AppColors {
     doneSoft: Color(0x1F15803D),
     failed: Color(0xFFB91C1C),
     failedSoft: Color(0x1FB91C1C),
+    edit: Color(0xFF1D4ED8),
+    editSoft: Color(0x1F1D4ED8),
   );
 
   static const dark = AppColors._(
@@ -58,6 +62,8 @@ class AppColors {
     doneSoft: Color(0x2E4ADE80),
     failed: Color(0xFFF87171),
     failedSoft: Color(0x2EF87171),
+    edit: Color(0xFF60A5FA),
+    editSoft: Color(0x2E60A5FA),
   );
 
   static AppColors of(Brightness brightness) =>
@@ -80,11 +86,14 @@ class AppColors {
   final Color onHighlight;
   final Color highlightSoft;
   // The only hues in the app (user choice): the check and cross of the status
-  // disc, each with a soft fill behind it.
+  // disc, and the swipe actions of a list row (delete is red like [failed],
+  // edit is blue), each with a soft fill behind it.
   final Color done;
   final Color doneSoft;
   final Color failed;
   final Color failedSoft;
+  final Color edit;
+  final Color editSoft;
 }
 
 extension AppColorsContext on BuildContext {

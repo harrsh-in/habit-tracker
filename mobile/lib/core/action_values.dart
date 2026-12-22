@@ -4,6 +4,10 @@ const recurringKind = 'recurring';
 const oneOffKind = 'one_off';
 const activeStatus = 'active';
 
+// Values stored in the `value_type` column.
+const yesNoValueType = 'yes_no';
+const numericValueType = 'numeric';
+
 // Kind value to the name shown to the user.
 const kindLabels = {
   habitKind: 'Habit',

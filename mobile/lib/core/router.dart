@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
@@ -49,6 +50,13 @@ final routerProvider = Provider<GoRouter>(
               ? recurringKind
               : habitKind,
         ),
+      ),
+      GoRoute(
+        path: '/edit',
+        builder: (context, state) {
+          final item = state.extra! as ActionItem;
+          return CreateScreen(kind: item.kind, item: item);
+        },
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => Scaffold(

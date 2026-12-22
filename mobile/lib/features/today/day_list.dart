@@ -6,6 +6,7 @@ import 'package:habit_tracker/features/today/item_row.dart';
 import 'package:habit_tracker/features/today/item_status.dart';
 import 'package:habit_tracker/features/today/row_metrics.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The items of the selected date, one flat list with a hairline under each
@@ -22,7 +23,10 @@ class DayList extends ConsumerWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(top: 8, bottom: 88),
       itemCount: items.length,
-      itemBuilder: (context, i) => ItemRow(item: items[i], status: status),
+      itemBuilder: (context, i) => SwipeableRow(
+        item: items[i],
+        child: ItemRow(item: items[i], status: status),
+      ),
       separatorBuilder: (_, _) => const Hairline(indent: rowDividerInset),
     );
   }

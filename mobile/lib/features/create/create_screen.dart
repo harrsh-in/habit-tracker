@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/delete_action.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/recurrence.dart';
@@ -13,16 +14,19 @@ import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:habit_tracker/features/create/advanced_options.dart';
-import 'package:habit_tracker/features/create/create_action.dart';
+import 'package:habit_tracker/features/create/delete_row.dart';
 import 'package:habit_tracker/features/create/reminder_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
+import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CreateScreen extends ConsumerStatefulWidget {
-  const CreateScreen({required this.kind, super.key});
+  const CreateScreen({required this.kind, this.item, super.key});
 
   final String kind;
+  // The item to edit. Null creates a new one.
+  final ActionItem? item;
 
   @override
   ConsumerState<CreateScreen> createState() => _CreateScreenState();
@@ -42,6 +46,34 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
   var _numeric = false;
   var _saving = false;
   String? _saveError;
+
+  @override
+  void initState() {
+    super.initState();
+    final item = widget.item;
+    if (item == null) return;
+    final end = item.endDate;
+    final time = item.scheduledTime;
+    final target = item.target;
+    _title.text = item.title;
+    _start = DateTime.parse(item.startDate);
+    _end = end == null ? null : DateTime.parse(end);
+    _reminder = time == null
+        ? null
+        : (
+            time: timeFromDb(time),
+            reminder: Reminder.values.byName(item.reminder),
+          );
+    _recurrence = Recurrence.fromRule(item.recurrenceRule);
+    _priority = item.priority;
+    _category = item.category;
+    if (target != null) {
+      _numeric = true;
+      _target.text =
+          '${target == target.truncate() ? target.truncate() : target}';
+      _unit.text = item.unit ?? '';
+    }
+  }
 
   @override
   void dispose() {
@@ -104,8 +136,9 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     _saving = true;
     setState(() => _saveError = null);
     try {
-      await createAction(
+      await saveAction(
         ref.read(databaseProvider),
+        id: widget.item?.id,
         title: _title.text.trim(),
         kind: _kind,
         start: _start,
@@ -125,14 +158,26 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
     }
   }
 
+  Future<void> _delete(ActionItem item) async {
+    final deleted = await confirmDeleteAction(
+      context,
+      ref.read(databaseProvider),
+      item,
+    );
+    if (deleted && mounted) Navigator.pop(context);
+  }
+
   @override
   Widget build(BuildContext context) {
+    final item = widget.item;
     final reminder = _reminder;
     final end = _end;
     return Scaffold(
       appBar: AppBar(
         leading: const CloseButton(),
-        title: Text('New ${creatableKinds[_kind]!.toLowerCase()}'),
+        title: Text(
+          '${item == null ? 'New' : 'Edit'} ${creatableKinds[_kind]!.toLowerCase()}',
+        ),
       ),
       body: SingleChildScrollView(
         child: Column(
@@ -222,6 +267,11 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 ),
               ],
             ),
+            if (item != null)
+              DeleteRow(
+                label: 'Delete ${kindLabels[item.kind]!.toLowerCase()}',
+                onTap: () => _delete(item),
+              ),
           ],
         ),
       ),

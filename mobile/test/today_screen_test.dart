@@ -6,7 +6,8 @@ import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/features/create/create_action.dart';
+import 'package:habit_tracker/core/router.dart';
+import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,7 +17,11 @@ import 'close_database.dart';
 late AppDatabase _db;
 
 // The list reads the database, so every pump gets a fresh in-memory one.
-Future<ProviderContainer> _pumpToday(WidgetTester tester) async {
+// [routed] runs the real router, for what leaves the Today screen.
+Future<ProviderContainer> _pumpToday(
+  WidgetTester tester, {
+  bool routed = false,
+}) async {
   _db = AppDatabase(NativeDatabase.memory());
   final db = _db;
   addTearDown(() => closeDatabase(tester, db));
@@ -27,10 +32,27 @@ Future<ProviderContainer> _pumpToday(WidgetTester tester) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: const MaterialApp(home: TodayScreen()),
+      child: routed
+          ? MaterialApp.router(routerConfig: container.read(routerProvider))
+          : const MaterialApp(home: TodayScreen()),
     ),
   );
   return container;
+}
+
+Future<void> _addItem(WidgetTester tester) async {
+  await tester.runAsync(
+    () => saveAction(
+      _db,
+      title: 'Test 1',
+      kind: 'habit',
+      start: today(),
+      priority: 1,
+      category: 'Learning',
+      recurrence: const Recurrence(),
+    ),
+  );
+  await _load(tester);
 }
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
@@ -63,7 +85,7 @@ void main() {
     expect(find.text('Nothing on this day.'), findsOneWidget);
 
     await tester.runAsync(
-      () => createAction(
+      () => saveAction(
         _db,
         title: 'Test 1',
         kind: 'habit',
@@ -90,6 +112,53 @@ void main() {
     await _load(tester);
     expect(find.text('Test 1'), findsNothing);
     expect(find.text('Nothing on this day.'), findsOneWidget);
+  });
+
+  testWidgets('swiping a row right asks first, deletes it and can undo', (
+    tester,
+  ) async {
+    await _pumpToday(tester);
+    await _addItem(tester);
+
+    await tester.drag(find.text('Test 1'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete habit?'), findsOneWidget);
+    // The row is back in place while the dialog is open.
+    expect(tester.getCenter(find.text('Test 1')).dx, lessThan(_middle(tester)));
+    await _tap(tester, find.text('Cancel'));
+    expect(find.text('Test 1'), findsOneWidget);
+
+    await tester.drag(find.text('Test 1'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(of: find.byType(Dialog), matching: find.text('Delete')),
+    );
+    await _load(tester);
+    expect(find.text('Test 1'), findsNothing);
+    expect(find.text('Habit deleted'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await _load(tester);
+    expect(find.text('Test 1'), findsOneWidget);
+  });
+
+  testWidgets('swiping a row left opens the edit screen, filled in', (
+    tester,
+  ) async {
+    await _pumpToday(tester, routed: true);
+    await _addItem(tester);
+
+    await tester.drag(find.text('Test 1'), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit habit'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).controller!.text,
+      'Test 1',
+    );
+
+    await _tap(tester, find.byType(CloseButton));
+    expect(find.text('Edit habit'), findsNothing);
+    expect(find.text('Test 1'), findsOneWidget);
   });
 
   testWidgets('strip opens centred on today, also after a far jump', (

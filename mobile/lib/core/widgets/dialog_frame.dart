@@ -8,6 +8,7 @@ class DialogFrame extends StatelessWidget {
     required this.title,
     required this.child,
     this.actions = true,
+    this.confirmLabel = 'Confirm',
     this.onConfirm,
     super.key,
   });
@@ -15,6 +16,7 @@ class DialogFrame extends StatelessWidget {
   final String title;
   final Widget child;
   final bool actions;
+  final String confirmLabel;
   final VoidCallback? onConfirm;
 
   @override
@@ -52,7 +54,7 @@ class DialogFrame extends StatelessWidget {
                   const Hairline(vertical: true),
                   Expanded(
                     child: _Action(
-                      label: 'Confirm',
+                      label: confirmLabel,
                       color: colors.highlight,
                       onPressed: onConfirm,
                     ),

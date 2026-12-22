@@ -1,0 +1,68 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/dialog_frame.dart';
+import 'package:material_ui/material_ui.dart';
+
+// Sets or clears the tombstone, so sync can carry both the delete and the undo.
+Future<void> _setDeleted(AppDatabase db, String id, {required bool deleted}) {
+  final now = DateTime.now().millisecondsSinceEpoch;
+  return (db.update(db.actions)..where((a) => a.id.equals(id))).write(
+    ActionsCompanion(
+      deletedAt: Value(deleted ? now : null),
+      updatedAt: Value(now),
+    ),
+  );
+}
+
+// Asks first, then deletes the item and offers an undo in a snackbar. Returns
+// true when the item was deleted.
+Future<bool> confirmDeleteAction(
+  BuildContext context,
+  AppDatabase db,
+  ActionItem item,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final muted = context.colors.muted;
+  final kind = kindLabels[item.kind]!;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) => DialogFrame(
+      title: 'Delete ${kind.toLowerCase()}?',
+      confirmLabel: 'Delete',
+      onConfirm: () => Navigator.pop(dialogContext, true),
+      child: Padding(
+        padding: const EdgeInsets.all(sidePadding),
+        child: Text('"${item.title}" will be deleted.', style: rowStyle),
+      ),
+    ),
+  );
+  if (confirmed != true) return false;
+  await _setDeleted(db, item.id, deleted: true);
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 2,
+          children: [
+            Text('$kind deleted', style: rowStyle),
+            Text(
+              '"${item.title}" was removed from your list.',
+              style: hintStyle.copyWith(color: muted),
+            ),
+          ],
+        ),
+        action: SnackBarAction(
+          label: 'Undo',
+          onPressed: () => _setDeleted(db, item.id, deleted: false),
+        ),
+      ),
+    );
+  return true;
+}
