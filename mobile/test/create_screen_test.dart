@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -13,27 +16,27 @@ import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 Future<AppDatabase> _pumpCreate(WidgetTester tester) async {
-  final db = AppDatabase(NativeDatabase.memory());
-  addTearDown(db.close);
+  final database = AppDatabase(NativeDatabase.memory());
+  addTearDown(database.close);
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
-      child: const MaterialApp(home: CreateScreen(kind: 'habit')),
+      overrides: [databaseProvider.overrideWithValue(database)],
+      child: const MaterialApp(home: CreateScreen(kind: ActionKind.habit)),
     ),
   );
   await tester.pumpAndSettle();
-  return db;
+  return database;
 }
 
 // A saved numeric habit, opened on the edit screen.
 Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
-  final db = AppDatabase(NativeDatabase.memory());
-  addTearDown(db.close);
+  final database = AppDatabase(NativeDatabase.memory());
+  addTearDown(database.close);
   await tester.runAsync(
     () => saveAction(
-      db,
+      database,
       title: 'Run',
-      kind: 'habit',
+      kind: ActionKind.habit,
       start: today(),
       priority: 3,
       category: 'Fitness',
@@ -46,17 +49,19 @@ Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
       ),
     ),
   );
-  final item = (await tester.runAsync(db.select(db.actions).getSingle))!;
+  final item = (await tester.runAsync(
+    database.select(database.actions).getSingle,
+  ))!;
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [databaseProvider.overrideWithValue(database)],
       child: MaterialApp(
         home: CreateScreen(kind: item.kind, item: item),
       ),
     ),
   );
   await tester.pumpAndSettle();
-  return (db, item);
+  return (database, item);
 }
 
 Future<void> _tapSave(WidgetTester tester) => tester.runAsync(() async {
@@ -91,7 +96,7 @@ void main() {
   testWidgets('repeat screen keeps form data and saves the rule', (
     tester,
   ) async {
-    final db = await _pumpCreate(tester);
+    final database = await _pumpCreate(tester);
     await tester.enterText(find.byType(TextField).first, 'Read');
     await tester.pump();
 
@@ -115,7 +120,9 @@ void main() {
     expect(find.text('Read'), findsOneWidget);
 
     await _tapSave(tester);
-    final rows = await tester.runAsync(() => db.select(db.actions).get());
+    final rows = await tester.runAsync(
+      () => database.select(database.actions).get(),
+    );
 
     expect(rows!.single.recurrenceRule, '{"type":"weekdays","days":[1]}');
   });
@@ -203,7 +210,7 @@ void main() {
       ..devicePixelRatio = 1
       ..physicalSize = const Size(800, 1600);
     addTearDown(tester.view.reset);
-    final db = await _pumpCreate(tester);
+    final database = await _pumpCreate(tester);
     await tester.enterText(find.byType(TextField).first, 'Run');
     await tester.tap(find.text('Tracking'));
     await tester.pumpAndSettle();
@@ -220,14 +227,14 @@ void main() {
     await tester.pump();
     expect(find.text('Enter a unit, for example km.'), findsNothing);
 
-    await tester.runAsync(() => db.customStatement('DROP TABLE actions'));
+    await tester.runAsync(() => database.customStatement('DROP TABLE actions'));
     await _tapSave(tester);
     await tester.pumpAndSettle();
     expect(find.text('Could not save. Try again.'), findsOneWidget);
   });
 
   testWidgets('edit screen is prefilled and saves in place', (tester) async {
-    final (db, item) = await _pumpEdit(tester);
+    final (database, item) = await _pumpEdit(tester);
     expect(find.text('Edit habit'), findsOneWidget);
     expect(find.text('Run'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
@@ -236,15 +243,17 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Run far');
     await tester.pump();
     await _tapSave(tester);
-    final rows = await tester.runAsync(() => db.select(db.actions).get());
+    final rows = await tester.runAsync(
+      () => database.select(database.actions).get(),
+    );
 
-    expect(rows!.single.id, item.id);
+    expect(rows!.single.actionId, item.actionId);
     expect(rows.single.title, 'Run far');
     expect(rows.single.status, item.status);
   });
 
   testWidgets('edit screen deletes after a confirmation', (tester) async {
-    final (db, _) = await _pumpEdit(tester);
+    final (database, _) = await _pumpEdit(tester);
     await tester.ensureVisible(find.text('Delete habit'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Delete habit'));
@@ -255,7 +264,9 @@ void main() {
       () => Future<void>.delayed(const Duration(milliseconds: 200)),
     );
     await tester.pumpAndSettle();
-    final rows = await tester.runAsync(() => db.select(db.actions).get());
+    final rows = await tester.runAsync(
+      () => database.select(database.actions).get(),
+    );
 
     expect(rows!.single.deletedAt, isNotNull);
   });
@@ -380,7 +391,7 @@ void main() {
       ..devicePixelRatio = 1
       ..physicalSize = const Size(800, 1600);
     addTearDown(tester.view.reset);
-    final db = await _pumpCreate(tester);
+    final database = await _pumpCreate(tester);
     await tester.enterText(find.byType(TextField).first, 'Read');
     await tester.pump();
     await tester.tap(find.text('Advanced options'));
@@ -398,27 +409,29 @@ void main() {
     expect(find.text('New recurring task'), findsOneWidget);
 
     await _tapSave(tester);
-    final rows = await tester.runAsync(() => db.select(db.actions).get());
+    final rows = await tester.runAsync(
+      () => database.select(database.actions).get(),
+    );
 
-    expect(rows!.single.kind, 'recurring');
+    expect(rows!.single.kind, ActionKind.recurring);
     expect(rows.single.category, 'Work');
   });
 
   testWidgets('closing asks first only when the form was changed', (
     tester,
   ) async {
-    final db = AppDatabase(NativeDatabase.memory());
-    addTearDown(db.close);
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
+        overrides: [databaseProvider.overrideWithValue(database)],
         child: MaterialApp(
           home: Builder(
             builder: (context) => TextButton(
               onPressed: () => Navigator.push<void>(
                 context,
                 MaterialPageRoute(
-                  builder: (_) => const CreateScreen(kind: 'habit'),
+                  builder: (_) => const CreateScreen(kind: ActionKind.habit),
                 ),
               ),
               child: const Text('Open'),
@@ -459,7 +472,7 @@ void main() {
   });
 
   testWidgets('saves a habit with defaults', (tester) async {
-    final db = await _pumpCreate(tester);
+    final database = await _pumpCreate(tester);
     bool isTitleFocused() => tester
         .widget<EditableText>(find.byType(EditableText).first)
         .focusNode
@@ -487,12 +500,41 @@ void main() {
     expect(isTitleFocused(), isFalse);
 
     await _tapSave(tester);
-    final rows = await tester.runAsync(() => db.select(db.actions).get());
+    final rows = await tester.runAsync(
+      () => database.select(database.actions).get(),
+    );
 
     expect(rows!.single.title, 'Read');
-    expect(rows.single.kind, 'habit');
+    expect(rows.single.kind, ActionKind.habit);
     expect(rows.single.priority, 2);
     expect(rows.single.reminder, 'none');
     expect(rows.single.unit, isNull);
+  });
+
+  testWidgets('a picker that closes after its form is gone changes nothing', (
+    tester,
+  ) async {
+    // The reminder dialog closes after the form under it was removed.
+    final navigatorKey = GlobalKey<NavigatorState>();
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(database.close);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(database)],
+        child: MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()),
+      ),
+    );
+    final formRoute = MaterialPageRoute<void>(
+      builder: (_) => const CreateScreen(kind: ActionKind.habit),
+    );
+    unawaited(navigatorKey.currentState!.push(formRoute));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Time'));
+    await tester.pumpAndSettle();
+    navigatorKey.currentState!.removeRoute(formRoute);
+    await tester.pump();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
   });
 }

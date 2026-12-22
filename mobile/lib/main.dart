@@ -12,13 +12,13 @@ class HabitTrackerApp extends ConsumerWidget {
   const HabitTrackerApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef widgetRef) {
     return MaterialApp.router(
       title: 'Habit Tracker',
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
-      themeMode: ref.watch(themeModeProvider),
-      routerConfig: ref.watch(routerProvider),
+      themeMode: widgetRef.watch(themeModeProvider),
+      routerConfig: widgetRef.watch(routerProvider),
     );
   }
 }

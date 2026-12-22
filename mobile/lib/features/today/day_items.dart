@@ -7,11 +7,11 @@ import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 
 // Items on the selected date: by time (no time last), then priority, then title. A one-off task shows only on its start date.
-final dayItemsProvider = StreamProvider<List<ActionItem>>((ref) {
-  final db = ref.watch(databaseProvider);
-  final date = ref.watch(selectedDateProvider);
+final dayItemsProvider = StreamProvider<List<ActionItem>>((providerRef) {
+  final database = providerRef.watch(databaseProvider);
+  final date = providerRef.watch(selectedDateProvider);
   final selectedIsoDate = isoDate(date);
-  final query = db.select(db.actions)
+  final query = database.select(database.actions)
     ..where(
       (action) =>
           action.deletedAt.isNull() &
@@ -31,7 +31,7 @@ final dayItemsProvider = StreamProvider<List<ActionItem>>((ref) {
   return query.watch().map(
     (items) => [
       for (final item in items)
-        if (item.kind == oneOffKind
+        if (item.kind == ActionKind.oneOff
             ? item.startDate == selectedIsoDate
             : Recurrence.fromRule(item.recurrenceRule).occursOn(date))
           item,

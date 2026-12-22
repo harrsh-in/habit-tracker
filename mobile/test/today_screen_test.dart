@@ -30,9 +30,9 @@ void main() {
 
     await tester.runAsync(
       () => saveAction(
-        testDb,
+        testDatabase,
         title: 'Test 1',
-        kind: 'habit',
+        kind: ActionKind.habit,
         start: now,
         priority: 2,
         category: 'Learning',
@@ -72,9 +72,9 @@ void main() {
     final container = await pumpToday(tester);
     await tester.runAsync(
       () => saveAction(
-        testDb,
+        testDatabase,
         title: 'One time',
-        kind: 'one_off',
+        kind: ActionKind.oneOff,
         start: now,
         priority: 1,
         category: 'Other',
@@ -123,7 +123,7 @@ void main() {
     tester,
   ) async {
     await pumpToday(tester, routed: true);
-    await addItem(tester, kind: recurringKind);
+    await addItem(tester, kind: ActionKind.recurring);
 
     await tester.drag(find.text('Test 1'), const Offset(-500, 0));
     await tester.pumpAndSettle();

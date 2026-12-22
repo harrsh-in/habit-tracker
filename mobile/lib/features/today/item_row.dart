@@ -1,4 +1,3 @@
-import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
@@ -25,7 +24,7 @@ class ItemRow extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.symmetric(
           horizontal: sidePadding,
-          vertical: 12,
+          vertical: space12,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -35,14 +34,14 @@ class ItemRow extends StatelessWidget {
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 6,
+                spacing: space6,
                 children: [
                   Text(item.title, style: rowStyle),
                   Wrap(
-                    spacing: 6,
-                    runSpacing: 4,
+                    spacing: space6,
+                    runSpacing: space4,
                     children: [
-                      MetaChip(kindLabels[item.kind]!),
+                      MetaChip(item.kind.label),
                       if (item.priority != defaultPriority)
                         MetaChip('P${item.priority}'),
                       if (time != null)

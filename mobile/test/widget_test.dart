@@ -8,15 +8,15 @@ import 'close_database.dart';
 
 void main() {
   testWidgets('App builds', (tester) async {
-    final db = AppDatabase(NativeDatabase.memory());
+    final database = AppDatabase(NativeDatabase.memory());
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(db)],
+        overrides: [databaseProvider.overrideWithValue(database)],
         child: const HabitTrackerApp(),
       ),
     );
 
     expect(find.byType(HabitTrackerApp), findsOneWidget);
-    await closeDatabase(tester, db);
+    await closeDatabase(tester, database);
   });
 }

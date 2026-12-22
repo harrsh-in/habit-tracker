@@ -6,23 +6,23 @@ import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:uuid/uuid.dart';
 
-// Adds a new item, or updates the one with [id]. An update keeps the stored status.
+// Adds a new item, or updates the one with [actionId]. An update keeps the stored status.
 Future<void> saveAction(
-  AppDatabase db, {
+  AppDatabase database, {
   required String title,
-  required String kind,
+  required ActionKind kind,
   required DateTime start,
   required int priority,
   required String category,
   required Recurrence recurrence,
-  String? id,
+  String? actionId,
   DateTime? end,
   ReminderValue? reminder,
   double? target,
   String? unit,
 }) async {
   final row = ActionsCompanion.insert(
-    id: id ?? const Uuid().v4(),
+    actionId: actionId ?? const Uuid().v4(),
     title: title,
     kind: kind,
     startDate: isoDate(start),
@@ -38,10 +38,11 @@ Future<void> saveAction(
     status: activeStatus,
     updatedAt: DateTime.now().millisecondsSinceEpoch,
   );
-  if (id == null) {
-    await db.into(db.actions).insert(row);
+  if (actionId == null) {
+    await database.into(database.actions).insert(row);
   } else {
-    await (db.update(db.actions)..where((action) => action.id.equals(id)))
+    await (database.update(database.actions)
+          ..where((action) => action.actionId.equals(actionId)))
         .write(row.copyWith(status: const Value.absent()));
   }
 }

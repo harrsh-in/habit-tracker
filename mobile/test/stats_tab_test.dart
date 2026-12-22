@@ -23,8 +23,8 @@ void main() {
 
     await tester.runAsync(
       () async => saveEntry(
-        testDb,
-        (await testDb.select(testDb.actions).getSingle()).id,
+        testDatabase,
+        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
         today(),
         status: ItemStatus.done,
       ),
@@ -50,8 +50,8 @@ void main() {
     await addItem(tester);
     await tester.runAsync(
       () async => saveEntry(
-        testDb,
-        (await testDb.select(testDb.actions).getSingle()).id,
+        testDatabase,
+        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
         today(),
         status: ItemStatus.done,
       ),
@@ -98,8 +98,8 @@ void main() {
     await addItem(tester);
     await tester.runAsync(
       () async => saveEntry(
-        testDb,
-        (await testDb.select(testDb.actions).getSingle()).id,
+        testDatabase,
+        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
         today(),
         status: ItemStatus.failed,
       ),

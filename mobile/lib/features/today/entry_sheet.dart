@@ -45,28 +45,33 @@ class EntrySheet extends ConsumerWidget {
 
   Future<void> _mark(
     BuildContext context,
-    WidgetRef ref,
+    WidgetRef widgetRef,
     ItemStatus status,
   ) async {
-    await saveEntry(ref.read(databaseProvider), item.id, day, status: status);
+    await saveEntry(
+      widgetRef.read(databaseProvider),
+      item.actionId,
+      day,
+      status: status,
+    );
     if (context.mounted) Navigator.pop(context);
   }
 
-  Future<void> _reset(BuildContext context, WidgetRef ref) async {
-    await resetEntry(ref.read(databaseProvider), item.id, day);
+  Future<void> _reset(BuildContext context, WidgetRef widgetRef) async {
+    await resetEntry(widgetRef.read(databaseProvider), item.actionId, day);
     if (context.mounted) Navigator.pop(context);
   }
 
   Future<void> _editNote(
     BuildContext context,
-    WidgetRef ref,
+    WidgetRef widgetRef,
     String? note,
   ) async {
     final text = await showNoteDialog(context, initial: note);
     if (text == null || !context.mounted) return;
     await saveEntry(
-      ref.read(databaseProvider),
-      item.id,
+      widgetRef.read(databaseProvider),
+      item.actionId,
       day,
       note: Value(text.isEmpty ? null : text),
     );
@@ -74,39 +79,39 @@ class EntrySheet extends ConsumerWidget {
 
   Future<void> _editReminder(
     BuildContext context,
-    WidgetRef ref,
+    WidgetRef widgetRef,
     ReminderValue? current,
   ) async {
     final value = await showReminderDialog(context, initial: current);
     if (value == null || !context.mounted) return;
-    await setReminder(ref.read(databaseProvider), item.id, value);
+    await setReminder(widgetRef.read(databaseProvider), item.actionId, value);
   }
 
   // Closes the sheet, then opens the habit screen on [tab].
   void _openHabit(BuildContext context, HabitTab tab) {
     final router = GoRouter.of(context);
     Navigator.pop(context);
-    unawaited(router.push<void>(tab.path(item.id)));
+    unawaited(router.push<void>(tab.path(item.actionId)));
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef widgetRef) {
     // The sheet reads the selected date, so it closes when that date moves on (at midnight) and would no longer be [day].
-    ref.listen(selectedDateProvider, (_, date) {
+    widgetRef.listen(selectedDateProvider, (_, date) {
       if (date != day) Navigator.pop(context);
     });
     // The reminder can change while the sheet is open, so read the live item.
     final live =
-        ref
+        widgetRef
             .watch(dayItemsProvider)
             .value
-            ?.where((dayItem) => dayItem.id == item.id)
+            ?.where((dayItem) => dayItem.actionId == item.actionId)
             .firstOrNull ??
         item;
-    final entry = ref.watch(dayEntriesProvider).value?[item.id];
+    final entry = widgetRef.watch(dayEntriesProvider).value?[item.actionId];
     final result = ItemStatus.resultOf(entry);
     final reminder = live.reminderValue;
-    final isFuture = day.isAfter(ref.watch(todayProvider));
+    final isFuture = day.isAfter(widgetRef.watch(todayProvider));
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -116,30 +121,30 @@ class EntrySheet extends ConsumerWidget {
           StatusCells(
             selected: result ?? ItemStatus.pending,
             future: isFuture,
-            onSelect: (status) => _mark(context, ref, status),
+            onSelect: (status) => _mark(context, widgetRef, status),
           ),
           const Hairline(),
           SheetRow(
             icon: Icons.notifications_outlined,
             caption: 'Reminders',
             label: reminder == null ? 'Not set' : reminder.time.format(context),
-            onTap: () => _editReminder(context, ref, reminder),
+            onTap: () => _editReminder(context, widgetRef, reminder),
           ),
           SheetRow(
             icon: Icons.chat_bubble_outline,
             label: entry?.note ?? 'Add note ...',
-            onTap: () => _editNote(context, ref, entry?.note),
+            onTap: () => _editNote(context, widgetRef, entry?.note),
           ),
           SheetRow(
             icon: Icons.remove_circle_outline,
             label: 'Skip',
             color: result == ItemStatus.skipped ? context.colors.skipped : null,
-            onTap: () => _mark(context, ref, ItemStatus.skipped),
+            onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
           ),
           SheetRow(
             icon: Icons.refresh,
             label: 'Reset entry',
-            onTap: () => _reset(context, ref),
+            onTap: () => _reset(context, widgetRef),
           ),
           FieldHint(
             isFuture ? 'Days ahead cannot be marked done or failed yet.' : null,

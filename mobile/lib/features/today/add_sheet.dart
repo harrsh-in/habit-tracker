@@ -7,15 +7,15 @@ import 'package:material_ui/material_ui.dart';
 
 const _options = [
   (
-    kind: habitKind,
+    kind: ActionKind.habit,
     description: 'Activity that repeats over time. It has detailed tracking and statistics.',
   ),
   (
-    kind: recurringKind,
+    kind: ActionKind.recurring,
     description: 'Activity that repeats over time with basic statistics.',
   ),
   (
-    kind: oneOffKind,
+    kind: ActionKind.oneOff,
     description: 'Single instance activity without tracking or statistics.',
   ),
 ];
@@ -25,7 +25,7 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
   useRootNavigator: true,
   builder: (sheetContext) => SafeArea(
     child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+      padding: const EdgeInsets.symmetric(vertical: space12),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -36,21 +36,21 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  if (creatableKinds.containsKey(option.kind)) {
-                    context.push('/new?kind=${option.kind}');
+                  if (ActionKind.creatable.contains(option.kind)) {
+                    context.push('/new?kind=${option.kind.name}');
                   }
                 },
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
                     horizontal: sidePadding,
-                    vertical: 14,
+                    vertical: space14,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
+                    spacing: space2,
                     children: [
-                      Text(kindLabels[option.kind]!, style: dialogTitleStyle),
+                      Text(option.kind.label, style: dialogTitleStyle),
                       Text(
                         option.description,
                         style: hintStyle.copyWith(color: context.colors.muted),

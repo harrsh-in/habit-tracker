@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const actionKindSchema = z.enum(['habit', 'recurring', 'one_off']);
+export const actionKindSchema = z.enum(['habit', 'recurring', 'oneOff']);
 export const actionStatusSchema = z.enum([
   'active',
   'done',

@@ -28,7 +28,7 @@ class StatusCells extends StatelessWidget {
           Expanded(
             child: StatusCell(
               status: status,
-              label: statusNames[status]!,
+              label: statusNames[status] ?? status.label,
               selected: status == selected,
               onTap: future && status != ItemStatus.pending
                   ? null

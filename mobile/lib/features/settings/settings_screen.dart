@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:habit_tracker/core/widgets/section_header.dart';
@@ -27,7 +28,7 @@ class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => SafeArea(
+  Widget build(BuildContext context, WidgetRef widgetRef) => SafeArea(
     child: ListView(
       padding: const EdgeInsets.all(20),
       children: [
@@ -35,12 +36,12 @@ class SettingsScreen extends ConsumerWidget {
           header: true,
           child: const Text('Settings', style: titleStyle),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: space24),
         const SectionHeader('APPEARANCE'),
         SegmentedBar(
           items: _modes,
-          selected: ref.watch(themeModeProvider),
-          onSelected: ref.read(themeModeProvider.notifier).select,
+          selected: widgetRef.watch(themeModeProvider),
+          onSelected: widgetRef.read(themeModeProvider.notifier).select,
         ),
       ],
     ),

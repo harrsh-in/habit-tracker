@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database_key.dart';
 import 'package:habit_tracker/core/unlock_database.dart';
 
@@ -10,9 +11,9 @@ part 'database.g.dart';
 class Actions extends Table {
   // These getters only describe the table to the code generator. They never run in the app, so they are left out of the coverage report.
   // coverage:ignore-start
-  TextColumn get id => text()();
+  TextColumn get actionId => text()();
   TextColumn get title => text()();
-  TextColumn get kind => text()();
+  TextColumn get kind => textEnum<ActionKind>()();
   TextColumn get startDate => text()();
   TextColumn get endDate => text().nullable()();
   TextColumn get scheduledTime => text().nullable()();
@@ -28,7 +29,7 @@ class Actions extends Table {
   IntColumn get deletedAt => integer().nullable()();
 
   @override
-  Set<Column<Object>> get primaryKey => {id};
+  Set<Column<Object>> get primaryKey => {actionId};
   // coverage:ignore-end
 }
 
@@ -36,8 +37,8 @@ class Actions extends Table {
 @DataClassName('Entry')
 class Entries extends Table {
   // coverage:ignore-start
-  TextColumn get id => text()();
-  TextColumn get actionId => text().references(Actions, #id)();
+  TextColumn get entryId => text()();
+  TextColumn get actionId => text().references(Actions, #actionId)();
   TextColumn get date => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
   TextColumn get note => text().nullable()();
@@ -45,7 +46,7 @@ class Entries extends Table {
   IntColumn get deletedAt => integer().nullable()();
 
   @override
-  Set<Column<Object>> get primaryKey => {id};
+  Set<Column<Object>> get primaryKey => {entryId};
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
@@ -59,14 +60,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
-  int get schemaVersion => 2;
-
-  @override
-  MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (migrator, from, to) async {
-      if (from < 2) await migrator.createTable(entries);
-    },
-  );
+  int get schemaVersion => 1;
 }
 
 // The app's encrypted file. The key is read first, as opening needs it.
@@ -74,13 +68,13 @@ QueryExecutor _open() => DatabaseConnection.delayed(
   databaseKey().then(
     (key) => driftDatabase(
       name: 'habit_tracker',
-      native: DriftNativeOptions(setup: (db) => unlockDatabase(db, key)),
+      native: DriftNativeOptions(setup: (file) => unlockDatabase(file, key)),
     ),
   ),
 );
 
-final databaseProvider = Provider<AppDatabase>((ref) {
-  final db = AppDatabase();
-  ref.onDispose(db.close);
-  return db;
+final databaseProvider = Provider<AppDatabase>((providerRef) {
+  final database = AppDatabase();
+  providerRef.onDispose(database.close);
+  return database;
 });

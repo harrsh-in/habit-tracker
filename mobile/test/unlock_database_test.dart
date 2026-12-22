@@ -11,15 +11,15 @@ void main() {
     final path = '${directory.path}/test.sqlite';
 
     String read(String key) {
-      final db = sqlite3.open(path);
-      addTearDown(db.close);
-      unlockDatabase(db, key);
-      return db.select('SELECT v FROM t').single['v'] as String;
+      final database = sqlite3.open(path);
+      addTearDown(database.close);
+      unlockDatabase(database, key);
+      return database.select('SELECT v FROM t').single['v'] as String;
     }
 
-    final db = sqlite3.open(path);
-    unlockDatabase(db, 'key');
-    db
+    final database = sqlite3.open(path);
+    unlockDatabase(database, 'key');
+    database
       ..execute('CREATE TABLE t (v TEXT)')
       ..execute("INSERT INTO t VALUES ('kept')")
       ..close();

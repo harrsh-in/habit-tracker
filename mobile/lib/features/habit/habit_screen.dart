@@ -11,21 +11,21 @@ import 'package:material_ui/material_ui.dart';
 // One habit in three tabs: Calendar, Statistics and Edit. All tabs stay built, so an unsaved edit survives a visit to another tab.
 class HabitScreen extends ConsumerWidget {
   const HabitScreen({
-    required this.id,
+    required this.actionId,
     required this.tab,
     required this.editor,
     super.key,
   });
 
-  final String id;
+  final String actionId;
   final HabitTab tab;
 
   // Builds the Edit tab. The router passes the form in, so this feature does not depend on another feature.
   final Widget Function(ActionItem item) editor;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final item = ref.watch(habitProvider(id)).value;
+  Widget build(BuildContext context, WidgetRef widgetRef) {
+    final item = widgetRef.watch(habitProvider(actionId)).value;
     if (item == null) return const Scaffold();
     return DefaultTabController(
       length: HabitTab.values.length,

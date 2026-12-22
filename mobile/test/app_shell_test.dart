@@ -14,11 +14,11 @@ Future<void> _pumpApp(WidgetTester tester) async {
     ..devicePixelRatio = 1
     ..physicalSize = const Size(400, 800);
   addTearDown(tester.view.reset);
-  final db = AppDatabase(NativeDatabase.memory());
-  addTearDown(() => closeDatabase(tester, db));
+  final database = AppDatabase(NativeDatabase.memory());
+  addTearDown(() => closeDatabase(tester, database));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(db)],
+      overrides: [databaseProvider.overrideWithValue(database)],
       child: const HabitTrackerApp(),
     ),
   );

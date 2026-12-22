@@ -1,9 +1,11 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
+import 'package:habit_tracker/features/today/entry_sheet.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -105,7 +107,7 @@ void main() {
     await addItem(tester);
     await _openSheet(tester);
 
-    await tester.runAsync(() => testDb.delete(testDb.actions).go());
+    await tester.runAsync(() => testDatabase.delete(testDatabase.actions).go());
     await loadDatabase(tester);
     expect(find.text('Reminders'), findsOneWidget);
   });
@@ -136,9 +138,9 @@ void main() {
     await pumpToday(tester);
     await tester.runAsync(
       () => saveAction(
-        testDb,
+        testDatabase,
         title: 'One time',
-        kind: 'one_off',
+        kind: ActionKind.oneOff,
         start: today(),
         priority: 1,
         category: 'Other',
@@ -148,5 +150,20 @@ void main() {
     await loadDatabase(tester);
     await tapAndSettle(tester, find.text('One time'));
     expect(find.text('Reminders'), findsNothing);
+  });
+
+  testWidgets('a note saved after the sheet is gone changes nothing', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addItem(tester);
+    await _openSheet(tester);
+    await tapAndSettle(tester, find.text('Add note ...'));
+    final sheet = tester.element(find.byType(EntrySheet));
+    Navigator.of(sheet).removeRoute(ModalRoute.of(sheet)!);
+    await tester.pump();
+    await tester.enterText(_dialogField, 'late');
+    await tapAndLoad(tester, find.text('Save'));
+    expect(tester.takeException(), isNull);
   });
 }

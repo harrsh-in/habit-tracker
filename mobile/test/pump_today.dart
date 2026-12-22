@@ -15,18 +15,18 @@ import 'package:material_ui/material_ui.dart';
 
 import 'close_database.dart';
 
-late AppDatabase testDb;
+late AppDatabase testDatabase;
 
 // The list reads the database, so every pump gets a fresh in-memory one. [routed] runs the real router, for what leaves the Today screen.
 Future<ProviderContainer> pumpToday(
   WidgetTester tester, {
   bool routed = false,
 }) async {
-  testDb = AppDatabase(NativeDatabase.memory());
-  final db = testDb;
-  addTearDown(() => closeDatabase(tester, db));
+  testDatabase = AppDatabase(NativeDatabase.memory());
+  final database = testDatabase;
+  addTearDown(() => closeDatabase(tester, database));
   final container = ProviderContainer(
-    overrides: [databaseProvider.overrideWithValue(testDb)],
+    overrides: [databaseProvider.overrideWithValue(testDatabase)],
   );
   addTearDown(container.dispose);
   await tester.pumpWidget(
@@ -41,10 +41,13 @@ Future<ProviderContainer> pumpToday(
 }
 
 // Adds a daily item called "Test 1" that starts today: a habit unless [kind] says otherwise.
-Future<void> addItem(WidgetTester tester, {String kind = habitKind}) async {
+Future<void> addItem(
+  WidgetTester tester, {
+  ActionKind kind = ActionKind.habit,
+}) async {
   await tester.runAsync(
     () => saveAction(
-      testDb,
+      testDatabase,
       title: 'Test 1',
       kind: kind,
       start: today(),
@@ -59,8 +62,8 @@ Future<void> addItem(WidgetTester tester, {String kind = habitKind}) async {
 // Makes every stored repeat rule unreadable, as corrupt data would be.
 Future<void> breakRules(WidgetTester tester) async {
   await tester.runAsync(
-    () => testDb
-        .update(testDb.actions)
+    () => testDatabase
+        .update(testDatabase.actions)
         .write(const ActionsCompanion(recurrenceRule: Value('{"type":"x"}'))),
   );
   await loadDatabase(tester);

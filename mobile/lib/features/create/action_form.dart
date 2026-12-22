@@ -32,13 +32,13 @@ class ActionForm extends ConsumerStatefulWidget {
     super.key,
   });
 
-  final String kind;
+  final ActionKind kind;
   // The item to edit. Null creates a new one.
   final ActionItem? item;
   // Whether the title field opens the keyboard on its own.
   final bool autofocus;
   // Tells the screen around the form which type was picked, for its heading.
-  final ValueChanged<String>? onKindChanged;
+  final ValueChanged<ActionKind>? onKindChanged;
 
   @override
   ConsumerState<ActionForm> createState() => _ActionFormState();
@@ -48,7 +48,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   final _title = TextEditingController();
   final _target = TextEditingController();
   final _unit = TextEditingController();
-  late String _kind = widget.kind;
+  late ActionKind _kind = widget.kind;
   DateTime _start = today();
   DateTime? _end;
   ReminderValue? _reminder;
@@ -164,7 +164,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     try {
       await saveAction(
         ref.read(databaseProvider),
-        id: widget.item?.id,
+        actionId: widget.item?.actionId,
         title: _title.text.trim(),
         kind: _kind,
         start: _start,
@@ -275,12 +275,12 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                         onTap: _pickEnd,
                         onClear: () => setState(() => _end = null),
                       ),
-                      Dropdown<String>(
+                      Dropdown<ActionKind>(
                         title: 'Type',
                         icon: Icons.layers_outlined,
                         value: _kind,
-                        values: creatableKinds.keys.toList(),
-                        label: (kind) => creatableKinds[kind]!,
+                        values: ActionKind.creatable,
+                        label: (kind) => kind.label,
                         onChanged: (kind) {
                           setState(() => _kind = kind);
                           widget.onKindChanged?.call(kind);
@@ -308,7 +308,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                   ),
                   if (item != null)
                     DeleteRow(
-                      label: 'Delete ${kindLabels[item.kind]!.toLowerCase()}',
+                      label: 'Delete ${item.kind.label.toLowerCase()}',
                       onTap: () => _delete(item),
                     ),
                 ],

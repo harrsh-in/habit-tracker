@@ -22,7 +22,7 @@ void main() {
     final container = await pumpToday(tester, routed: true);
     await addItem(tester);
     final item = (await tester.runAsync(
-      () => testDb.select(testDb.actions).getSingle(),
+      () => testDatabase.select(testDatabase.actions).getSingle(),
     ))!;
 
     for (final tab in HabitTab.values) {
@@ -32,7 +32,7 @@ void main() {
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.byType(TabBar), findsNothing);
       // Leaving the screen stops its queries.
-      expect(container.read(habitProvider(item.id).exists), isFalse);
+      expect(container.read(habitProvider(item.actionId).exists), isFalse);
       expect(container.read(habitLogProvider(item).exists), isFalse);
     }
   });

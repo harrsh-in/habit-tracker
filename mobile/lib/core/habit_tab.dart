@@ -1,4 +1,4 @@
-// The tabs of the habit screen, named in its address: `/habit/<id>?tab=stats`.
+// The tabs of the habit screen, named in its address: `/habit/<actionId>?tab=stats`.
 enum HabitTab {
   calendar('Calendar'),
   stats('Statistics'),
@@ -12,5 +12,5 @@ enum HabitTab {
   static HabitTab parse(String? name) =>
       values.asNameMap()[name] ?? HabitTab.calendar;
 
-  String path(String id) => '/habit/$id?tab=$name';
+  String path(String actionId) => '/habit/$actionId?tab=$name';
 }

@@ -12,9 +12,9 @@ ActionItem habitItem({
   String? end,
   String? rule,
 }) => ActionItem(
-  id: 'h',
+  actionId: 'h',
   title: 'Read',
-  kind: habitKind,
+  kind: ActionKind.habit,
   startDate: start,
   endDate: end,
   scheduledTime: null,
@@ -32,7 +32,7 @@ ActionItem habitItem({
 
 Entry entry(String date, ItemStatus status, {String? note, int? deletedAt}) =>
     Entry(
-      id: date,
+      entryId: date,
       actionId: 'h',
       date: date,
       status: status.name,

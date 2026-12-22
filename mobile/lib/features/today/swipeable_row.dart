@@ -18,10 +18,10 @@ class SwipeableRow extends ConsumerWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context, WidgetRef widgetRef) {
     final colors = context.colors;
     return Dismissible(
-      key: ValueKey(item.id),
+      key: ValueKey(item.actionId),
       background: SwipeBackground(
         icon: Icons.delete_outline,
         label: 'Delete',
@@ -39,9 +39,13 @@ class SwipeableRow extends ConsumerWidget {
       confirmDismiss: (direction) async {
         unawaited(
           direction == DismissDirection.startToEnd
-              ? confirmDeleteAction(context, ref.read(databaseProvider), item)
-              : item.kind == habitKind
-              ? context.push<void>(HabitTab.edit.path(item.id))
+              ? confirmDeleteAction(
+                  context,
+                  widgetRef.read(databaseProvider),
+                  item,
+                )
+              : item.kind == ActionKind.habit
+              ? context.push<void>(HabitTab.edit.path(item.actionId))
               : context.push<void>('/edit', extra: item),
         );
         return false;

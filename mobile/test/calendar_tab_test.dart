@@ -32,8 +32,9 @@ void main() {
 
       await tester.runAsync(
         () async => saveEntry(
-          testDb,
-          (await testDb.select(testDb.actions).getSingle()).id,
+          testDatabase,
+          (await testDatabase.select(testDatabase.actions).getSingle())
+              .actionId,
           today(),
           status: ItemStatus.done,
           note: const Value('felt good'),
@@ -53,8 +54,8 @@ void main() {
     await openHabitFromSheet(tester, HabitTab.calendar);
     await tester.runAsync(
       () async => saveEntry(
-        testDb,
-        (await testDb.select(testDb.actions).getSingle()).id,
+        testDatabase,
+        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
         today(),
         note: const Value('this month'),
       ),

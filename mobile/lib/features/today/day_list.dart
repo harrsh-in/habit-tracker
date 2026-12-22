@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
@@ -19,19 +20,19 @@ class DayList extends ConsumerWidget {
   const DayList({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final itemsAsync = ref.watch(dayItemsProvider);
-    final entriesAsync = ref.watch(dayEntriesProvider);
+  Widget build(BuildContext context, WidgetRef widgetRef) {
+    final itemsAsync = widgetRef.watch(dayItemsProvider);
+    final entriesAsync = widgetRef.watch(dayEntriesProvider);
     // Riverpod keeps the last list after an error, so check it first.
     if (itemsAsync.hasError || entriesAsync.hasError) return const LoadError();
     final items = itemsAsync.value;
     if (items == null) return const SizedBox.shrink();
     if (items.isEmpty) return const EmptyDay();
-    final date = ref.watch(selectedDateProvider);
-    final now = ref.watch(todayProvider);
+    final date = widgetRef.watch(selectedDateProvider);
+    final now = widgetRef.watch(todayProvider);
     final entries = entriesAsync.value ?? const {};
     return ListView.separated(
-      padding: const EdgeInsets.only(top: 8, bottom: 88),
+      padding: const EdgeInsets.only(top: space8, bottom: 88),
       itemCount: items.length,
       itemBuilder: (context, index) {
         final item = items[index];
@@ -39,13 +40,13 @@ class DayList extends ConsumerWidget {
           item: item,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: item.kind == habitKind
+            onTap: item.kind == ActionKind.habit
                 ? () => showEntrySheet(context, item, date)
                 : null,
             child: ItemRow(
               item: item,
               status:
-                  ItemStatus.resultOf(entries[item.id]) ??
+                  ItemStatus.resultOf(entries[item.actionId]) ??
                   ItemStatus.forDate(date, now),
             ),
           ),

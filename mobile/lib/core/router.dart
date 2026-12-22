@@ -43,21 +43,22 @@ const _tabs = [
 ];
 
 final routerProvider = Provider<GoRouter>(
-  (ref) => GoRouter(
+  (providerRef) => GoRouter(
     initialLocation: _tabs.first.path,
     routes: [
       GoRoute(
         path: '/new',
         builder: (context, state) => CreateScreen(
-          kind: state.uri.queryParameters['kind'] == recurringKind
-              ? recurringKind
-              : habitKind,
+          kind: state.uri.queryParameters['kind'] == ActionKind.recurring.name
+              ? ActionKind.recurring
+              : ActionKind.habit,
         ),
       ),
       GoRoute(
-        path: '/habit/:id',
+        path: '/habit/:actionId',
         builder: (context, state) => HabitScreen(
-          id: state.pathParameters['id']!,
+          // An unknown id shows an empty screen, so a missing one can too.
+          actionId: state.pathParameters['actionId'] ?? '',
           tab: HabitTab.parse(state.uri.queryParameters['tab']),
           editor: (item) =>
               ActionForm(kind: item.kind, item: item, autofocus: false),
@@ -69,7 +70,7 @@ final routerProvider = Provider<GoRouter>(
         redirect: (context, state) =>
             state.extra is ActionItem ? null : _tabs.first.path,
         builder: (context, state) {
-          final item = state.extra! as ActionItem;
+          final item = state.extra as ActionItem;
           return CreateScreen(kind: item.kind, item: item);
         },
       ),

@@ -6,7 +6,7 @@ import 'package:uuid/uuid.dart';
 
 // Marks [day] of the item [actionId]. There is one entry per item and day, so this adds it or changes it, and brings it back after a reset. Only what you pass changes: a null [status] and an absent [note] stay as they are.
 Future<void> saveEntry(
-  AppDatabase db,
+  AppDatabase database,
   String actionId,
   DateTime day, {
   ItemStatus? status,
@@ -18,25 +18,25 @@ Future<void> saveEntry(
     updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
     deletedAt: const Value(null),
   );
-  return db
-      .into(db.entries)
+  return database
+      .into(database.entries)
       .insert(
         changes.copyWith(
-          id: Value(const Uuid().v4()),
+          entryId: Value(const Uuid().v4()),
           actionId: Value(actionId),
           date: Value(isoDate(day)),
         ),
         onConflict: DoUpdate(
           (_) => changes,
-          target: [db.entries.actionId, db.entries.date],
+          target: [database.entries.actionId, database.entries.date],
         ),
       );
 }
 
 // Clears the result and the note of [day]. The row stays as a tombstone.
-Future<void> resetEntry(AppDatabase db, String actionId, DateTime day) {
+Future<void> resetEntry(AppDatabase database, String actionId, DateTime day) {
   final now = DateTime.now().millisecondsSinceEpoch;
-  return (db.update(db.entries)..where(
+  return (database.update(database.entries)..where(
         (entry) =>
             entry.actionId.equals(actionId) & entry.date.equals(isoDate(day)),
       ))

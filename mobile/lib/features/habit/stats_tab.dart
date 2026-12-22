@@ -17,8 +17,8 @@ class StatsTab extends ConsumerWidget {
   final ActionItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final logAsync = ref.watch(habitLogProvider(item));
+  Widget build(BuildContext context, WidgetRef widgetRef) {
+    final logAsync = widgetRef.watch(habitLogProvider(item));
     if (logAsync.hasError) return const LoadError();
     final log = logAsync.value;
     if (log == null) return const SizedBox.shrink();

@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/layout.dart';
@@ -8,9 +7,15 @@ import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Sets or clears the tombstone, so sync can carry both the delete and the undo.
-Future<void> _setDeleted(AppDatabase db, String id, {required bool deleted}) {
+Future<void> _setDeleted(
+  AppDatabase database,
+  String actionId, {
+  required bool deleted,
+}) {
   final now = DateTime.now().millisecondsSinceEpoch;
-  return (db.update(db.actions)..where((action) => action.id.equals(id))).write(
+  return (database.update(
+    database.actions,
+  )..where((action) => action.actionId.equals(actionId))).write(
     ActionsCompanion(
       deletedAt: Value(deleted ? now : null),
       updatedAt: Value(now),
@@ -21,12 +26,12 @@ Future<void> _setDeleted(AppDatabase db, String id, {required bool deleted}) {
 // Asks first, then deletes the item and offers an undo in a snackbar. Returns true when the item was deleted.
 Future<bool> confirmDeleteAction(
   BuildContext context,
-  AppDatabase db,
+  AppDatabase database,
   ActionItem item,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
   final muted = context.colors.muted;
-  final kind = kindLabels[item.kind]!;
+  final kind = item.kind.label;
   final confirmed = await showDialog<bool>(
     context: context,
     builder: (dialogContext) => DialogFrame(
@@ -41,7 +46,7 @@ Future<bool> confirmDeleteAction(
     ),
   );
   if (confirmed != true) return false;
-  await _setDeleted(db, item.id, deleted: true);
+  await _setDeleted(database, item.actionId, deleted: true);
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -49,7 +54,7 @@ Future<bool> confirmDeleteAction(
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 2,
+          spacing: space2,
           children: [
             Text('$kind deleted', style: rowStyle),
             Text(
@@ -60,7 +65,7 @@ Future<bool> confirmDeleteAction(
         ),
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () => _setDeleted(db, item.id, deleted: false),
+          onPressed: () => _setDeleted(database, item.actionId, deleted: false),
         ),
       ),
     );

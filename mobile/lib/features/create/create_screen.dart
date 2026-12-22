@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class CreateScreen extends StatefulWidget {
   const CreateScreen({required this.kind, this.item, super.key});
 
-  final String kind;
+  final ActionKind kind;
   // The item to edit. Null creates a new one.
   final ActionItem? item;
 
@@ -16,14 +16,14 @@ class CreateScreen extends StatefulWidget {
 }
 
 class _CreateScreenState extends State<CreateScreen> {
-  late String _kind = widget.kind;
+  late ActionKind _kind = widget.kind;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       leading: const CloseButton(),
       title: Text(
-        '${widget.item == null ? 'New' : 'Edit'} ${creatableKinds[_kind]!.toLowerCase()}',
+        '${widget.item == null ? 'New' : 'Edit'} ${_kind.label.toLowerCase()}',
       ),
     ),
     body: ActionForm(
