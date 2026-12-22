@@ -61,20 +61,31 @@ void main() {
     );
   });
 
-  test('some days per period: a met quota needs no mark on other days', () {
+  test('some days per period: only today with the quota unmet is pending', () {
     final today = DateTime(2026, 12, 24);
-    final met = habitLog(
-      {'2026-12-21': ItemStatus.done, '2026-12-22': ItemStatus.done},
-      recurrence: timesPer(2, Period.week),
-      today: today,
+    HabitLog log(Map<String, ItemStatus> marks) =>
+        habitLog(marks, recurrence: timesPer(2, Period.week), today: today);
+    final open = log({'2026-12-21': ItemStatus.done});
+    final met = log({
+      '2026-12-21': ItemStatus.done,
+      '2026-12-22': ItemStatus.done,
+    });
+    expect(
+      (
+        open.statusOn(today),
+        open.statusOn(DateTime(2026, 12, 23)),
+        met.statusOn(today),
+      ),
+      (ItemStatus.pending, null, null),
     );
-    final open = habitLog(
-      {'2026-12-21': ItemStatus.done},
-      recurrence: timesPer(2, Period.week),
-      today: today,
-    );
-    final day = DateTime(2026, 12, 23);
-    expect((met.statusOn(day), open.statusOn(day)), (null, ItemStatus.pending));
+  });
+
+  test('marks before the start or off the schedule do not count', () {
+    final log = habitLog({
+      '2026-11-30': ItemStatus.done,
+      '2026-12-21': ItemStatus.done,
+    }, recurrence: const Recurrence(type: RepeatType.weekdays, days: {2}));
+    expect(log.results, isEmpty);
   });
 
   test('days run from the start to today, or to an earlier end date', () {

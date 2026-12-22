@@ -7,21 +7,25 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 // What the entries of one habit say, read through its schedule. Plain logic: no
 // database and no widgets, so streak, score and counts all start here.
 class HabitLog {
-  HabitLog(this.item, Iterable<Entry> entries, this.today)
-    : recurrence = Recurrence.fromRule(item.recurrenceRule),
-      results = {for (final e in entries) e.date: ?ItemStatus.resultOf(e)},
-      notes = {
-        for (final e in entries)
-          if (e.deletedAt == null) e.date: ?e.note,
-      };
+  HabitLog(this.item, this._entries, this.today)
+    : recurrence = Recurrence.fromRule(item.recurrenceRule);
 
   final ActionItem item;
+  final Iterable<Entry> _entries;
   final DateTime today;
   final Recurrence recurrence;
-  // Date (`isoDate`) to the result marked on it: done, failed or skipped.
-  final Map<String, ItemStatus> results;
+  // Date (`isoDate`) to the result marked on it: done, failed or skipped. Only
+  // days the habit is on: a mark left off the schedule by an edit of the start,
+  // end or repeat does not count anywhere.
+  late final results = {
+    for (final e in _entries)
+      if (_isOn(DateTime.parse(e.date))) e.date: ?ItemStatus.resultOf(e),
+  };
   // Date (`isoDate`) to the note written on it.
-  final Map<String, String> notes;
+  late final notes = {
+    for (final e in _entries)
+      if (e.deletedAt == null) e.date: ?e.note,
+  };
 
   // The notes written in [month], oldest day first.
   List<({DateTime day, String note})> notesIn(DateTime month) => [
@@ -52,21 +56,27 @@ class HabitLog {
     }
   }
 
-  // How [day] shows, or null when the habit is not on that day: not started,
-  // ended, not scheduled, or (some days per period) the quota is already met.
-  ItemStatus? statusOn(DateTime day) {
+  // False before the start, after the end and on days off the schedule.
+  bool _isOn(DateTime day) {
     final end = _end;
-    if (day.isBefore(start) ||
-        (end != null && day.isAfter(end)) ||
-        !recurrence.occursOn(day)) {
-      return null;
-    }
+    return !day.isBefore(start) &&
+        (end == null || !day.isAfter(end)) &&
+        recurrence.occursOn(day);
+  }
+
+  // How [day] shows, or null when the habit is not on that day. A past day
+  // with no mark shows pending, as it can still be marked late. "Some days per
+  // period" has no fixed days, so only today can be pending, and only while
+  // the quota is not met; its past days with no mark show plain.
+  ItemStatus? statusOn(DateTime day) {
+    if (!_isOn(day)) return null;
     final result = results[isoDate(day)];
     if (result != null) return result;
     if (day.isAfter(today)) return ItemStatus.upcoming;
-    return _byPeriod && doneIn(recurrence.period, day) >= recurrence.count
-        ? null
-        : ItemStatus.pending;
+    return !_byPeriod ||
+            (day == today && doneIn(recurrence.period, day) < recurrence.count)
+        ? ItemStatus.pending
+        : null;
   }
 
   // Done days from [from] up to, not including, [before].
@@ -84,7 +94,9 @@ class HabitLog {
 
   // One step per scheduled day, or per period for "some days per period", in
   // order. A step is done, failed, skipped or pending (still open: today, or
-  // the running period). A past day with no mark is failed.
+  // the running period). A past day with no mark is failed (missed) for the
+  // streak and the score, even though [statusOn] shows it pending (user
+  // choice).
   List<ItemStatus> get steps => _byPeriod
       ? [
           for (

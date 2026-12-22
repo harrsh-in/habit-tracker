@@ -23,17 +23,17 @@ void main() {
       expect(streak(log), (current: 3, best: 3));
     });
 
-    test('a fail, a skip or a missed day breaks it', () {
+    test('a fail or a missed day breaks it, a skip does not', () {
       final log = habitLog({
         '2026-12-17': done,
-        '2026-12-18': done,
-        '2026-12-19': ItemStatus.failed,
-        '2026-12-20': ItemStatus.skipped,
+        '2026-12-18': ItemStatus.skipped,
+        '2026-12-19': done,
+        '2026-12-20': ItemStatus.failed,
         '2026-12-21': done,
-        '2026-12-22': done,
-      }, start: '2026-12-16');
-      expect(streak(log), (current: 2, best: 2));
-      expect(streak(habitLog({}, start: '2026-12-20')).current, 0);
+      }, start: '2026-12-17');
+      expect(streak(log), (current: 1, best: 2));
+      final missed = habitLog({'2026-12-20': done}, start: '2026-12-20');
+      expect(streak(missed), (current: 0, best: 1));
     });
 
     test('the label counts days, or periods for some days per period', () {

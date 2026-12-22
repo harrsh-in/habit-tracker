@@ -13,9 +13,10 @@ String streakLabel(HabitLog log, int count) {
   return '$count $unit${count == 1 ? '' : 's'}'.toUpperCase();
 }
 
-// Runs of done steps. A fail or a skip breaks the run (product rule). A step
-// that is still open (today, or the running period) never breaks it. For "some
-// days per period" a step is a whole period, so the numbers count periods.
+// Runs of done steps. A fail, or a past day with no mark, breaks the run. A
+// skip, or a step that is still open (today, or the running period), neither
+// adds to it nor breaks it (user choice). For "some days per period" a step is
+// a whole period, so the numbers count periods.
 ({int current, int best}) streak(HabitLog log) {
   var run = 0;
   var best = 0;
@@ -23,7 +24,7 @@ String streakLabel(HabitLog log, int count) {
     switch (step) {
       case ItemStatus.done:
         best = max(best, ++run);
-      case ItemStatus.pending:
+      case ItemStatus.pending || ItemStatus.skipped:
         break;
       default:
         run = 0;
