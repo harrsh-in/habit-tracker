@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/features/habit/calendar_tab.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -50,7 +51,7 @@ class HabitScreen extends ConsumerWidget {
               builder: (_, _) => IndexedStack(
                 index: controller.index,
                 children: [
-                  const SizedBox.shrink(),
+                  CalendarTab(item),
                   const SizedBox.shrink(),
                   editor(item),
                 ],

@@ -9,13 +9,27 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 class HabitLog {
   HabitLog(this.item, Iterable<Entry> entries, this.today)
     : recurrence = Recurrence.fromRule(item.recurrenceRule),
-      results = {for (final e in entries) e.date: ?ItemStatus.resultOf(e)};
+      results = {for (final e in entries) e.date: ?ItemStatus.resultOf(e)},
+      notes = {
+        for (final e in entries)
+          if (e.deletedAt == null) e.date: ?e.note,
+      };
 
   final ActionItem item;
   final DateTime today;
   final Recurrence recurrence;
   // Date (`isoDate`) to the result marked on it: done, failed or skipped.
   final Map<String, ItemStatus> results;
+  // Date (`isoDate`) to the note written on it.
+  final Map<String, String> notes;
+
+  // The notes written in [month], oldest day first.
+  List<({DateTime day, String note})> notesIn(DateTime month) => [
+    for (final e
+        in notes.entries.toList()..sort((a, b) => a.key.compareTo(b.key)))
+      if (DateUtils.isSameMonth(DateTime.parse(e.key), month))
+        (day: DateTime.parse(e.key), note: e.value),
+  ];
 
   DateTime get start => DateTime.parse(item.startDate);
 

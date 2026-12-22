@@ -1,5 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,25 +9,30 @@ import 'package:material_ui/material_ui.dart';
 // Weekday names and 6 rows of days for [month]. Always the same [height], so
 // the sheet does not jump between months. Days of the months next to it have no
 // fill. Days outside [firstDate] to [lastDate] have a faint number and cannot
-// be tapped.
+// be tapped. A null [onPick] makes every day inert.
+//
+// With [statusOf] the grid shows how a habit did: a day with a status gets that
+// status's color as fill and outline, and a day with none (null) has no tile.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
     super.key,
     required this.month,
-    required this.selected,
     required this.firstDate,
     required this.lastDate,
-    required this.onPick,
+    this.selected,
+    this.onPick,
+    this.statusOf,
   });
 
   static const _weekdayRow = 32.0;
   static const height = _weekdayRow + 6 * dateTileRow;
 
   final DateTime month;
-  final DateTime selected;
   final DateTime firstDate;
   final DateTime lastDate;
-  final ValueChanged<DateTime> onPick;
+  final DateTime? selected;
+  final ValueChanged<DateTime>? onPick;
+  final ItemStatus? Function(DateTime day)? statusOf;
 
   @override
   Widget build(BuildContext context) {
@@ -66,12 +73,16 @@ class MonthGrid extends StatelessWidget {
             final date = DateTime(month.year, month.month, i - blanks + 1);
             final enabled = inRange(date, firstDate, lastDate);
             final inMonth = date.month == month.month;
+            final status = inMonth ? statusOf?.call(date) : null;
+            final style = status == null ? null : statusStyle(c, status);
             return DateTile(
               selected: date == selected,
               today: date == now,
-              filled: inMonth,
+              filled: statusOf == null ? inMonth : status != null,
+              fill: style?.fill,
+              outline: style?.color,
               textColor: inMonth && enabled ? null : c.faint,
-              onTap: enabled ? () => onPick(date) : null,
+              onTap: enabled && onPick != null ? () => onPick!(date) : null,
               child: Text('${date.day}', style: rowStyle),
             );
           },

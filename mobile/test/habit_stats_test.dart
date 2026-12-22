@@ -36,6 +36,14 @@ void main() {
       expect(streak(habitLog({}, start: '2026-12-20')).current, 0);
     });
 
+    test('the label counts days, or periods for some days per period', () {
+      final daily = habitLog({});
+      expect(streakLabel(daily, 1), '1 DAY');
+      expect(streakLabel(daily, 3), '3 DAYS');
+      final weekly = habitLog({}, recurrence: timesPer(2, Period.week));
+      expect(streakLabel(weekly, 2), '2 WEEKS');
+    });
+
     test('some days per period counts periods', () {
       final log = habitLog(
         {

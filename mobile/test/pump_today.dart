@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
+import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -54,6 +56,29 @@ Future<void> addItem(WidgetTester tester, {String kind = habitKind}) async {
   );
   await loadDatabase(tester);
 }
+
+// A tall screen, so a long list builds every row.
+void useTallScreen(WidgetTester tester) {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(800, 2000);
+  addTearDown(tester.view.reset);
+}
+
+// Taps the "Test 1" row, then the icon of [tab] at the foot of its sheet.
+Future<void> openHabitFromSheet(WidgetTester tester, HabitTab tab) async {
+  await tapAndSettle(tester, find.text('Test 1'));
+  await tapAndSettle(
+    tester,
+    find
+        .descendant(of: find.byType(SheetIconBar), matching: find.byType(Icon))
+        .at(tab.index),
+  );
+}
+
+// The tab the habit screen is showing.
+int habitTabIndex(WidgetTester tester) =>
+    DefaultTabController.of(tester.element(find.byType(TabBar))).index;
 
 Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);

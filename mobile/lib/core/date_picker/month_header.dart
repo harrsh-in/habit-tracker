@@ -5,24 +5,24 @@ import 'package:material_ui/material_ui.dart';
 
 // Month name over the year, with an arrow on each side. A null [onPrevious] or
 // [onNext] disables that arrow. The month and the year are separate buttons:
-// [onMonthTap] and [onYearTap].
+// [onMonthTap] and [onYearTap] (plain text when null).
 class MonthHeader extends StatelessWidget {
   const MonthHeader({
     super.key,
     required this.month,
-    required this.onMonthTap,
-    required this.onYearTap,
+    this.onMonthTap,
+    this.onYearTap,
     this.onPrevious,
     this.onNext,
   });
 
   final DateTime month;
-  final VoidCallback onMonthTap;
-  final VoidCallback onYearTap;
+  final VoidCallback? onMonthTap;
+  final VoidCallback? onYearTap;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
 
-  Widget _title(String text, TextStyle style, VoidCallback onTap) =>
+  Widget _title(String text, TextStyle style, VoidCallback? onTap) =>
       GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,

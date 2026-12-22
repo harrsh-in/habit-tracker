@@ -1,25 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pump_today.dart';
 
-int _tabIndex(WidgetTester tester) =>
-    DefaultTabController.of(tester.element(find.byType(TabBar))).index;
-
 final _titleField = find.widgetWithText(TextField, 'Test 1');
-
-// Taps the row, then the icon of [tab] at the foot of its sheet.
-Future<void> _openFromSheet(WidgetTester tester, HabitTab tab) async {
-  await tapAndSettle(tester, find.text('Test 1'));
-  await tapAndSettle(
-    tester,
-    find
-        .descendant(of: find.byType(SheetIconBar), matching: find.byType(Icon))
-        .at(tab.index),
-  );
-}
 
 void main() {
   test('an unknown tab name opens the calendar', () {
@@ -35,9 +20,9 @@ void main() {
     await addItem(tester);
 
     for (final tab in HabitTab.values) {
-      await _openFromSheet(tester, tab);
+      await openHabitFromSheet(tester, tab);
       expect(find.text('Reminders'), findsNothing);
-      expect(_tabIndex(tester), tab.index);
+      expect(habitTabIndex(tester), tab.index);
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.byType(TabBar), findsNothing);
     }
@@ -51,7 +36,7 @@ void main() {
 
     await tester.drag(find.text('Test 1'), const Offset(-500, 0));
     await tester.pumpAndSettle();
-    expect(_tabIndex(tester), HabitTab.edit.index);
+    expect(habitTabIndex(tester), HabitTab.edit.index);
     expect(_titleField, findsOneWidget);
   });
 
@@ -60,7 +45,7 @@ void main() {
   ) async {
     await pumpToday(tester, routed: true);
     await addItem(tester);
-    await _openFromSheet(tester, HabitTab.edit);
+    await openHabitFromSheet(tester, HabitTab.edit);
     expect(
       tester
           .widget<EditableText>(
@@ -91,7 +76,7 @@ void main() {
   testWidgets('deleting from the Edit tab closes the screen', (tester) async {
     await pumpToday(tester, routed: true);
     await addItem(tester);
-    await _openFromSheet(tester, HabitTab.edit);
+    await openHabitFromSheet(tester, HabitTab.edit);
 
     await tester.ensureVisible(find.text('Delete habit'));
     await tapAndSettle(tester, find.text('Delete habit'));

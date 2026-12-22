@@ -1,0 +1,73 @@
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
+import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'pump_today.dart';
+
+// How many tiles of the month have this outline color.
+int _outlined(WidgetTester tester, Color color) => tester
+    .widgetList<DateTile>(find.byType(DateTile))
+    .where((t) => t.outline == color)
+    .length;
+
+void main() {
+  testWidgets(
+    'days take the color of their status, and notes and streak show',
+    (tester) async {
+      useTallScreen(tester);
+      await pumpToday(tester, routed: true);
+      await addItem(tester);
+      await openHabitFromSheet(tester, HabitTab.calendar);
+      const colors = AppColors.light;
+      expect(find.text('0 DAYS'), findsOneWidget);
+      expect(find.text('No notes for this month'), findsOneWidget);
+      expect(_outlined(tester, colors.pending), 1);
+      expect(_outlined(tester, colors.done), 0);
+
+      await tester.runAsync(
+        () async => saveEntry(
+          testDb,
+          (await testDb.select(testDb.actions).getSingle()).id,
+          today(),
+          status: ItemStatus.done,
+          note: const Value('felt good'),
+        ),
+      );
+      await loadDatabase(tester);
+      expect(_outlined(tester, colors.done), 1);
+      expect(find.text('1 DAY'), findsOneWidget);
+      expect(find.text('felt good'), findsOneWidget);
+    },
+  );
+
+  testWidgets('the arrows change the month and its notes', (tester) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester);
+    await openHabitFromSheet(tester, HabitTab.calendar);
+    await tester.runAsync(
+      () async => saveEntry(
+        testDb,
+        (await testDb.select(testDb.actions).getSingle()).id,
+        today(),
+        note: const Value('this month'),
+      ),
+    );
+    await loadDatabase(tester);
+    expect(find.text('this month'), findsOneWidget);
+
+    await tapAndSettle(tester, find.byTooltip('Next month'));
+    expect(find.text('this month'), findsNothing);
+    expect(find.text('No notes for this month'), findsOneWidget);
+
+    await tapAndSettle(tester, find.byTooltip('Previous month'));
+    await tapAndSettle(tester, find.byTooltip('Previous month'));
+    expect(find.text('this month'), findsNothing);
+  });
+}

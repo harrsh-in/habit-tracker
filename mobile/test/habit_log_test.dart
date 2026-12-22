@@ -29,6 +29,23 @@ void main() {
     });
   });
 
+  test(
+    'notesIn lists the notes of a month, oldest first, minus reset ones',
+    () {
+      final log = HabitLog(habitItem(), [
+        entry('2026-12-20', ItemStatus.done, note: 'later'),
+        entry('2026-12-05', ItemStatus.pending, note: 'first'),
+        entry('2026-11-30', ItemStatus.done, note: 'last month'),
+        entry('2026-12-10', ItemStatus.done, note: 'gone', deletedAt: 1),
+        entry('2026-12-11', ItemStatus.done),
+      ], testToday);
+      expect(
+        [for (final n in log.notesIn(DateTime(2026, 12))) n.note],
+        ['first', 'later'],
+      );
+    },
+  );
+
   test('statusOn is null before the start, after the end and off schedule', () {
     expect(habitLog({}).statusOn(DateTime(2026, 11, 30)), isNull);
     expect(

@@ -30,15 +30,16 @@ ActionItem habitItem({
   deletedAt: null,
 );
 
-Entry entry(String date, ItemStatus status, {int? deletedAt}) => Entry(
-  id: date,
-  actionId: 'h',
-  date: date,
-  status: status.name,
-  note: null,
-  updatedAt: 0,
-  deletedAt: deletedAt,
-);
+Entry entry(String date, ItemStatus status, {String? note, int? deletedAt}) =>
+    Entry(
+      id: date,
+      actionId: 'h',
+      date: date,
+      status: status.name,
+      note: note,
+      updatedAt: 0,
+      deletedAt: deletedAt,
+    );
 
 // A log of a habit with the given marks, read on [today].
 HabitLog habitLog(

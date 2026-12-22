@@ -15,6 +15,8 @@ class DateTile extends StatelessWidget {
     this.selected = false,
     this.today = false,
     this.filled = true,
+    this.fill,
+    this.outline,
     this.textColor,
     this.margin = const EdgeInsets.all(4),
     this.radius = 12,
@@ -27,6 +29,9 @@ class DateTile extends StatelessWidget {
   final bool today;
   // False leaves the tile without a fill (days of another month).
   final bool filled;
+  // Replace the soft fill and the outline, for a tile with its own color.
+  final Color? fill;
+  final Color? outline;
   final Color? textColor;
   final EdgeInsets margin;
   final double radius;
@@ -46,12 +51,10 @@ class DateTile extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
-              color: selected
-                  ? c.highlight
-                  : filled
-                  ? c.cell
-                  : null,
-              border: today && !selected
+              color: selected ? c.highlight : fill ?? (filled ? c.cell : null),
+              border: outline != null
+                  ? Border.all(color: outline!)
+                  : today && !selected
                   ? Border.all(color: c.highlight)
                   : null,
             ),
