@@ -92,19 +92,33 @@ class HabitLog {
         .length;
   }
 
+  // Done days in each period of the schedule, by the first day of the period.
+  // Counted in one pass, so [steps] does not scan every mark per period.
+  late final _donePerPeriod = results.entries
+      .where((e) => e.value == ItemStatus.done)
+      .fold(
+        <DateTime, int>{},
+        (counts, e) => counts
+          ..update(
+            recurrence.period.startOf(DateTime.parse(e.key)),
+            (n) => n + 1,
+            ifAbsent: () => 1,
+          ),
+      );
+
   // One step per scheduled day, or per period for "some days per period", in
   // order. A step is done, failed, skipped or pending (still open: today, or
   // the running period). A past day with no mark is failed (missed) for the
   // streak and the score, even though [statusOn] shows it pending (user
-  // choice).
-  List<ItemStatus> get steps => _byPeriod
+  // choice). Worked out once, as streak and score both read it.
+  late final List<ItemStatus> steps = _byPeriod
       ? [
           for (
             var s = recurrence.period.startOf(start);
             !s.isAfter(last);
             s = recurrence.period.after(s)
           )
-            if (doneIn(recurrence.period, s) >= recurrence.count)
+            if ((_donePerPeriod[s] ?? 0) >= recurrence.count)
               ItemStatus.done
             else if (recurrence.period.after(s).isAfter(today))
               ItemStatus.pending
