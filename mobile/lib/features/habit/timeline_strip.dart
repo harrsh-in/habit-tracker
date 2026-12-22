@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/date_picker/month_header.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/month_paging.dart';
 import 'package:habit_tracker/core/widgets/section_band.dart';
 import 'package:habit_tracker/features/habit/timeline_month.dart';
@@ -20,7 +21,7 @@ class _TimelineStripState extends State<TimelineStrip>
   @override
   Widget build(BuildContext context) => SectionBand(
     child: Column(
-      spacing: 16,
+      spacing: space16,
       children: [
         MonthHeader(month: month, onPrevious: step(-1), onNext: step(1)),
         // A new month gets a new row, so it opens at its own start position.

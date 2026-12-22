@@ -20,7 +20,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const SizedBox(height: 24),
+      const SizedBox(height: space24),
       Semantics(
         expanded: _isOpen,
         button: true,
@@ -31,7 +31,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
             height: rowHeight,
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 4,
+              spacing: space4,
               children: [
                 const Text('Advanced options', style: rowStyle),
                 AnimatedRotation(

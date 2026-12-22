@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/core/widgets/section_panel.dart';
@@ -27,7 +28,7 @@ class CompletedCard extends StatelessWidget {
           ]) ...[
             const Hairline(),
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 14),
+              padding: const EdgeInsets.symmetric(vertical: space14),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [

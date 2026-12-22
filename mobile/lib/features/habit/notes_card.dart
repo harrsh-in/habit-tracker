@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/section_panel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,12 +23,12 @@ class NotesCard extends StatelessWidget {
       child: notes.isEmpty
           ? Text('No notes for this month', style: muted)
           : Column(
-              spacing: 12,
+              spacing: space12,
               children: [
                 for (final dayNote in notes)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 16,
+                    spacing: space16,
                     children: [
                       SizedBox(
                         width: 56,

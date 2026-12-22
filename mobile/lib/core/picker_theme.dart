@@ -10,8 +10,6 @@ WidgetStateColor selectedColor(Color selected, Color other) =>
       (states) => states.contains(WidgetState.selected) ? selected : other,
     );
 
-const _timeStyle = TextStyle(fontSize: 48);
-
 TimePickerThemeData timePickerTheme(AppColors colors) {
   final hairline = hairlineSide(colors);
   return TimePickerThemeData(
@@ -24,14 +22,14 @@ TimePickerThemeData timePickerTheme(AppColors colors) {
     dialTextStyle: labelStyle,
     dialTextColor: selectedColor(colors.onHighlight, colors.text),
     hourMinuteColor: Colors.transparent,
-    hourMinuteTextStyle: _timeStyle,
+    hourMinuteTextStyle: displayStyle,
     hourMinuteTextColor: selectedColor(colors.highlight, colors.text),
     hourMinuteShape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(mediumRadius),
       side: hairline,
     ),
     timeSelectorSeparatorColor: WidgetStatePropertyAll(colors.text),
-    timeSelectorSeparatorTextStyle: const WidgetStatePropertyAll(_timeStyle),
+    timeSelectorSeparatorTextStyle: const WidgetStatePropertyAll(displayStyle),
     dayPeriodColor: selectedColor(colors.highlight, Colors.transparent),
     dayPeriodTextColor: selectedColor(colors.onHighlight, colors.muted),
     dayPeriodBorderSide: hairline,

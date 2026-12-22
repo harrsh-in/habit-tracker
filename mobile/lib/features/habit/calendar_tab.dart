@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/date_picker/month_header.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/month_paging.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
@@ -31,7 +32,7 @@ class _CalendarTabState extends ConsumerState<CalendarTab>
     return ListView(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+          padding: const EdgeInsets.fromLTRB(space12, space8, space12, space16),
           child: Column(
             children: [
               MonthHeader(month: month, onPrevious: step(-1), onNext: step(1)),

@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/date_picker/month_header.dart';
 import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
 import 'package:habit_tracker/core/date_picker/year_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/sheet_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -82,7 +83,7 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: const EdgeInsets.symmetric(horizontal: space12),
             child: Column(
               children: [
                 MonthHeader(
@@ -120,7 +121,7 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: space8),
           SheetFooter(
             startLabel: 'CLOSE',
             onStart: () => Navigator.pop(context),

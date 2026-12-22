@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/categories.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/features/today/row_metrics.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,13 +14,13 @@ class ItemIcon extends StatelessWidget {
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
       color: context.colors.cell,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(mediumRadius),
     ),
     child: SizedBox.square(
       dimension: rowTileSize,
       child: Icon(
         categoryIcons[category],
-        size: 20,
+        size: mediumIconSize,
         color: context.colors.text,
       ),
     ),

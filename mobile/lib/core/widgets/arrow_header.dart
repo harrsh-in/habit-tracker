@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,7 +32,10 @@ class ArrowHeader extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: const EdgeInsets.symmetric(
+            horizontal: space16,
+            vertical: space4,
+          ),
           child: Text(text, style: style),
         ),
       );

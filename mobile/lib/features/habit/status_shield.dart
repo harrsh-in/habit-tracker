@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,8 +16,8 @@ class StatusShield extends StatelessWidget {
     return Stack(
       alignment: Alignment.center,
       children: [
-        Icon(Icons.shield, size: 24, color: style.fill),
-        Icon(style.icon, size: 14, color: style.color),
+        Icon(Icons.shield, size: largeIconSize, color: style.fill),
+        Icon(style.icon, size: tinyIconSize, color: style.color),
       ],
     );
   }

@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/streak.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
@@ -44,7 +45,7 @@ class _Value extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Column(
-      spacing: 4,
+      spacing: space4,
       children: [
         if (label case final labelText?)
           Text(labelText, style: labelStyle.copyWith(color: colors.muted)),

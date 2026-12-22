@@ -6,8 +6,28 @@ const rowIconSize = 22.0;
 // Where the text of a row starts, past its icon: chips and hints line up here.
 const rowTextInset = 60.0;
 const hairlineWidth = 0.5;
+// Touch targets are at least this big (docs/visual-design.md section 4).
+const tapTargetSize = 48.0;
+const dotSize = 10.0;
+
+// Spacing scale for gaps and padding.
+const space2 = 2.0;
+const space4 = 4.0;
+const space6 = 6.0;
+const space8 = 8.0;
+const space12 = 12.0;
+const space14 = 14.0;
+const space16 = 16.0;
+const space24 = 24.0;
+
+const tinyIconSize = 14.0;
+const smallIconSize = 18.0;
+const mediumIconSize = 20.0;
+const largeIconSize = 24.0;
 
 // Corner of small shapes: the title tag of a detail panel, the AM and PM buttons of the time picker.
 const smallRadius = 8.0;
+const tinyRadius = 4.0;
+const mediumRadius = 12.0;
 const fadeDuration = Duration(milliseconds: 150);
 const slideDuration = Duration(milliseconds: 250);

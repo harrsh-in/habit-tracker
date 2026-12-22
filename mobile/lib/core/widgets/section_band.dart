@@ -10,7 +10,7 @@ class SectionBand extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 8),
+    padding: const EdgeInsets.only(top: space8),
     child: ColoredBox(
       color: context.colors.surface,
       child: Padding(padding: const EdgeInsets.all(sidePadding), child: child),

@@ -17,7 +17,12 @@ class TitleField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(sidePadding, 8, sidePadding, 16),
+    padding: const EdgeInsets.fromLTRB(
+      sidePadding,
+      space8,
+      sidePadding,
+      space16,
+    ),
     child: TextField(
       controller: controller,
       autofocus: autofocus,

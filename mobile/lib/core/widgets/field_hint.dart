@@ -23,7 +23,12 @@ class FieldHint extends StatelessWidget {
             : Semantics(
                 liveRegion: true,
                 child: Padding(
-                  padding: EdgeInsets.fromLTRB(indent, 6, sidePadding, 12),
+                  padding: EdgeInsets.fromLTRB(
+                    indent,
+                    space6,
+                    sidePadding,
+                    space12,
+                  ),
                   child: Text(
                     text,
                     style: hintStyle.copyWith(color: context.colors.text),

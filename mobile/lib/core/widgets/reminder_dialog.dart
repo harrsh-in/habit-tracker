@@ -36,14 +36,14 @@ class _ReminderDialogState extends State<_ReminderDialog> {
     title: 'Time',
     onConfirm: () => Navigator.pop(context, (time: _time, reminder: _reminder)),
     child: Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(space24),
       child: Column(
-        spacing: 24,
+        spacing: space24,
         children: [
           _TimeHeader(time: _time, onTap: _pickTime),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: space8,
             children: [
               Text(
                 'Reminder',
@@ -85,7 +85,7 @@ class _TypeCells extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(mediumRadius),
       child: Row(
         children: [
           for (final reminder in Reminder.values)
@@ -101,7 +101,7 @@ class _TypeCells extends StatelessWidget {
                         ? colors.highlightSoft
                         : colors.hairline,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      padding: const EdgeInsets.symmetric(vertical: space14),
                       child: DefaultTextStyle.merge(
                         style: captionStyle.copyWith(
                           color: reminder == value
@@ -109,7 +109,7 @@ class _TypeCells extends StatelessWidget {
                               : colors.muted,
                         ),
                         child: Column(
-                          spacing: 6,
+                          spacing: space6,
                           children: [
                             Icon(
                               reminder.icon,

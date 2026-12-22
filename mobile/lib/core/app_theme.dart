@@ -66,13 +66,13 @@ ThemeData appTheme(Brightness brightness) {
       toolbarHeight: 52,
       titleSpacing: 0,
       titleTextStyle: TextStyle(fontSize: 17, color: colors.text),
-      iconTheme: const IconThemeData(size: 20),
+      iconTheme: const IconThemeData(size: mediumIconSize),
     ),
     inputDecorationTheme: InputDecorationThemeData(
       border: InputBorder.none,
       isCollapsed: true,
       hintStyle: TextStyle(color: colors.muted),
-      counterStyle: TextStyle(fontSize: 11, color: colors.text),
+      counterStyle: tinyStyle.copyWith(color: colors.text),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -99,7 +99,10 @@ ThemeData appTheme(Brightness brightness) {
       highlightElevation: 0,
       disabledElevation: 0,
       shape: const CircleBorder(),
-      sizeConstraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      sizeConstraints: const BoxConstraints.tightFor(
+        width: tapTargetSize,
+        height: tapTargetSize,
+      ),
       iconSize: 22,
     ),
     navigationBarTheme: NavigationBarThemeData(
@@ -109,8 +112,7 @@ ThemeData appTheme(Brightness brightness) {
       indicatorColor: Colors.transparent,
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
       labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) =>
-            TextStyle(fontSize: 11, color: navigationColor.resolve(states)),
+        (states) => tinyStyle.copyWith(color: navigationColor.resolve(states)),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) =>

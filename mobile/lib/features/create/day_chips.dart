@@ -21,10 +21,15 @@ class DayChips extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(rowTextInset, 4, sidePadding, 8),
+      padding: const EdgeInsets.fromLTRB(
+        rowTextInset,
+        space4,
+        sidePadding,
+        space8,
+      ),
       child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
+        spacing: space8,
+        runSpacing: space8,
         children: [
           for (final day in days)
             _Chip(
@@ -33,13 +38,17 @@ class DayChips extends StatelessWidget {
               semantics: 'Remove ${label(day)}',
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                spacing: 6,
+                spacing: space6,
                 children: [
                   Text(
                     label(day),
                     style: rowStyle.copyWith(color: colors.text),
                   ),
-                  Icon(Icons.close, size: 14, color: colors.highlight),
+                  Icon(
+                    Icons.close,
+                    size: tinyIconSize,
+                    color: colors.highlight,
+                  ),
                 ],
               ),
             ),
@@ -47,7 +56,7 @@ class DayChips extends StatelessWidget {
             color: colors.hairline,
             onTap: onAdd,
             semantics: 'Add',
-            child: Icon(Icons.add, size: 18, color: colors.text),
+            child: Icon(Icons.add, size: smallIconSize, color: colors.text),
           ),
         ],
       ),
@@ -76,7 +85,7 @@ class _Chip extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(horizontal: space12, vertical: 7),
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(16),

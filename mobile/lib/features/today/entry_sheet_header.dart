@@ -14,14 +14,14 @@ class EntrySheetHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(sidePadding, 20, sidePadding, 16),
+    padding: const EdgeInsets.fromLTRB(sidePadding, 20, sidePadding, space16),
     child: Row(
       spacing: rowGap,
       children: [
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 8,
+            spacing: space8,
             children: [
               Text(
                 item.title,

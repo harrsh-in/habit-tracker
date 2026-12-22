@@ -30,7 +30,7 @@ class OptionRow extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: sidePadding,
-            vertical: 14,
+            vertical: space14,
           ),
           child: Row(
             spacing: rowGap,
@@ -41,18 +41,20 @@ class OptionRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: multi ? BoxShape.rectangle : BoxShape.circle,
-                  borderRadius: multi ? BorderRadius.circular(4) : null,
+                  borderRadius: multi
+                      ? BorderRadius.circular(tinyRadius)
+                      : null,
                   border: Border.all(color: color, width: 1.2),
                 ),
                 child: selected
                     ? multi
-                          ? Icon(Icons.check, size: 14, color: color)
+                          ? Icon(Icons.check, size: tinyIconSize, color: color)
                           : DecoratedBox(
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: color,
                               ),
-                              child: const SizedBox.square(dimension: 10),
+                              child: const SizedBox.square(dimension: dotSize),
                             )
                     : null,
               ),

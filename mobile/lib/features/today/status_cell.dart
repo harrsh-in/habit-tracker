@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/features/today/row_metrics.dart';
@@ -35,9 +36,9 @@ class StatusCell extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: const EdgeInsets.symmetric(vertical: space16),
             child: Column(
-              spacing: 8,
+              spacing: space8,
               children: [
                 DecoratedBox(
                   decoration: BoxDecoration(
@@ -48,14 +49,14 @@ class StatusCell extends StatelessWidget {
                     dimension: rowTileSize,
                     child: Icon(
                       style.icon,
-                      size: 20,
+                      size: mediumIconSize,
                       color: selected ? style.color : quiet,
                     ),
                   ),
                 ),
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(mediumRadius),
                     color: selected ? style.fill : null,
                   ),
                   child: Padding(

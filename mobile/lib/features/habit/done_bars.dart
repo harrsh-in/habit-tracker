@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/habit_counts.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -68,7 +69,7 @@ class DoneBars extends StatelessWidget {
                     color: colors.done,
                     width: 14,
                     borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(4),
+                      top: Radius.circular(tinyRadius),
                     ),
                   ),
                 ],

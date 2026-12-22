@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
@@ -34,7 +35,7 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
         crossAxisCount: 7,
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(space16),
         mainAxisSpacing: 4,
         crossAxisSpacing: 4,
         children: [

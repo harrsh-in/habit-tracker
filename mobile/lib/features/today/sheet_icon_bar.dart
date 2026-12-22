@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,8 +30,8 @@ class SheetIconBar extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onSelect(tab),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Icon(_icons[tab], size: 24),
+                    padding: const EdgeInsets.symmetric(vertical: space16),
+                    child: Icon(_icons[tab], size: largeIconSize),
                   ),
                 ),
               ),

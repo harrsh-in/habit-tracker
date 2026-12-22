@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:habit_tracker/core/widgets/section_band.dart';
@@ -41,7 +42,7 @@ class _BarChartCardState extends State<BarChartCard> {
     final isPaged = _period != Period.year;
     return SectionBand(
       child: Column(
-        spacing: 16,
+        spacing: space16,
         children: [
           ArrowHeader(
             title: _title,

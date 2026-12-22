@@ -2,6 +2,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/section_panel.dart';
@@ -21,7 +22,7 @@ class StatusDonut extends StatelessWidget {
       icon: Icons.pie_chart_outline,
       title: 'Success / Fail',
       child: Column(
-        spacing: 16,
+        spacing: space16,
         children: [
           SizedBox.square(
             dimension: 200,
@@ -47,21 +48,21 @@ class StatusDonut extends StatelessWidget {
             ),
           ),
           Wrap(
-            spacing: 16,
-            runSpacing: 8,
+            spacing: space16,
+            runSpacing: space8,
             children: [
               for (final MapEntry(key: status, value: name)
                   in statusNames.entries)
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 8,
+                  spacing: space8,
                   children: [
                     DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: statusStyle(colors, status).color,
                       ),
-                      child: const SizedBox.square(dimension: 10),
+                      child: const SizedBox.square(dimension: dotSize),
                     ),
                     Text(name, style: labelStyle),
                   ],

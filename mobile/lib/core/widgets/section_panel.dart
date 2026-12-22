@@ -20,7 +20,7 @@ class SectionPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SectionBand(
     child: Column(
-      spacing: 16,
+      spacing: space16,
       children: [
         Row(
           children: [
@@ -34,8 +34,8 @@ class SectionPanel extends StatelessWidget {
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
+                      horizontal: space12,
+                      vertical: space4,
                     ),
                     child: Text(title, style: labelStyle),
                   ),

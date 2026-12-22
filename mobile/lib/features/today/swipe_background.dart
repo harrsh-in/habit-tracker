@@ -28,7 +28,7 @@ class SwipeBackground extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: sidePadding),
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          spacing: 4,
+          spacing: space4,
           children: [
             Icon(icon, size: rowIconSize, color: color),
             Text(label, style: captionStyle.copyWith(color: color)),

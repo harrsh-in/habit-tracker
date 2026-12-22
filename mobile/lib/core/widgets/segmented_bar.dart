@@ -31,13 +31,13 @@ class SegmentedBar<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final radius = BorderRadius.circular(12);
+    final radius = BorderRadius.circular(mediumRadius);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : slideDuration;
     final index = items.indexWhere((item) => item.value == selected);
     return Container(
-      height: 48,
+      height: tapTargetSize,
       decoration: BoxDecoration(color: colors.surface, borderRadius: radius),
       child: Stack(
         children: [
@@ -70,19 +70,21 @@ class SegmentedBar<T> extends StatelessWidget {
                       onTap: () => onSelected(item.value),
                       child: ExcludeSemantics(
                         child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: space6,
+                          ),
                           // Scales the content down instead of cutting it at large font sizes; the segments share a narrow row.
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
-                                spacing: 6,
+                                spacing: space6,
                                 children: [
                                   if (item.icon != null)
                                     Icon(
                                       item.icon,
-                                      size: 18,
+                                      size: smallIconSize,
                                       color: _color(colors, item),
                                     ),
                                   Text(

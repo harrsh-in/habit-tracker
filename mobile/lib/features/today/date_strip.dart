@@ -60,11 +60,14 @@ class _DateStripState extends ConsumerState<DateStrip> {
         selected: index == selected,
         today: index == now,
         radius: 16,
-        margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+        margin: const EdgeInsets.symmetric(
+          horizontal: space4,
+          vertical: space6,
+        ),
         onTap: () => ref.read(selectedDateProvider.notifier).select(date),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
-          spacing: 4,
+          spacing: space4,
           children: [
             Text(
               abbreviate(weekdayNames[date.weekday - 1]),
