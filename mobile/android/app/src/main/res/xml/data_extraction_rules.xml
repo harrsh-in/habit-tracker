@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Android 12 and higher. Nothing leaves the phone: the database is encrypted
-     with a key that stays in this phone's Keystore, so a copy restored on
-     another phone could not be opened. -->
+<!-- Android 12 and higher. Nothing leaves the phone: the database is encrypted with a key that stays in this phone's Keystore, so a copy restored on another phone could not be opened. -->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="root" path="." />

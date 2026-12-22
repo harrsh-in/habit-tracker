@@ -30,8 +30,7 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
-# Bundles SQLite3MultipleCiphers instead of plain SQLite, so the database file
-# is encrypted (see lib/core/unlock_database.dart).
+# Bundles SQLite3MultipleCiphers instead of plain SQLite, so the database file is encrypted (see lib/core/unlock_database.dart).
 hooks:
   user_defines:
     sqlite3:
