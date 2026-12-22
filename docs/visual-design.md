@@ -35,6 +35,8 @@ Status: Today screen, Settings, the create form, the repeat screen and the add s
 | `border` | `#6F6F78` | Unselected radio and checkbox, drag handle, selected segment outline | 4.00 on `background`, 3.70 on `surface`, 3.33 on `elevated` |
 | `text` | `#FAFAFA` | Titles, row labels, hints | 19.06 on `background` |
 | `muted` | `#A1A1AA` | Values, hints in fields, unselected icons, reason text | 7.76 on `background`, 7.17 on `surface`, 6.47 on `elevated` |
+| `faint` | `#4A4A52` | Days of other months in the date sheet (context only, not meant to be read closely) | 2.09 on `surface` |
+| `cell` | `#1E1E24` | Soft fill for date cells (strip, month grid, year grid) | 1.11 on `surface`, 1.20 on `background`; `text` 15.89 on it |
 | `highlight` | `#F4F4F5` | Accent | 18.10 on `background`, 16.73 on `surface`, 15.09 on `elevated` |
 | `onHighlight` | `#09090B` | Text and icon on `highlight` | 18.10 |
 | `highlightSoft` | `#F4F4F5` at 14% | Selected chip and cell fill | `text` 13.69 on `background`, 10.47 on `elevated` |
@@ -50,6 +52,8 @@ Status: Today screen, Settings, the create form, the repeat screen and the add s
 | `border` | `#85858E` | Unselected radio and checkbox, drag handle, selected segment outline | 3.66 on `background`, 3.33 on `surface` |
 | `text` | `#18181B` | Titles, row labels, hints | 17.72 on `background` |
 | `muted` | `#52525B` | Values, hints in fields, unselected icons, reason text | 7.73 on `background`, 7.03 on `surface` |
+| `faint` | `#BCBCC4` | Same | 1.72 on `surface` |
+| `cell` | `#ECECEF` | Same | 1.07 on `surface`, 1.18 on `background`; `text` 15.03 on it |
 | `highlight` | `#18181B` | Accent | 17.72 on `background`, 16.12 on `surface` |
 | `onHighlight` | `#FAFAFA` | Text and icon on `highlight` | 16.97 |
 | `highlightSoft` | `#18181B` at 8% | Selected chip and cell fill | `text` 15.12 on `background`, 13.78 on `surface` |
@@ -123,13 +127,16 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 - **Field hint** (`field_hint.dart`): one line of 13sp `text`, grows in under a row or above a button. Live region for screen readers.
 - **Segmented bar** (`segmented_bar.dart`): 48dp, `surface` track, 12dp radius. One `elevated` indicator with a `border` outline slides between segments (250 ms, ease-out). Selected: `text` icon and label. Unselected: `muted`. Used for the theme choice.
 - **Day chips** (`features/create/day_chips.dart`): `highlightSoft` fill, `text` label, `highlight` cross. A "+" chip in `hairline` adds more.
-- **Date and time pickers** (`core/picker_theme.dart`): Material pickers on `elevated`. Selected day, time hand and AM/PM in `highlight`. Today has a `highlight` ring.
+- **Time picker** (`core/picker_theme.dart`): Material picker on `elevated`. Time hand and AM/PM in `highlight`.
+- **Date picker** (`core/date_picker/date_picker_sheet.dart`, `showDatePickerSheet`): the one date picker of the app, used on Home and in the create form (Start, End). Our own bottom sheet, not Material. Days outside the optional first and last date are faint and not tappable; TODAY is disabled when today is outside.
 - **Bottom bar**: Material `NavigationBar` on `background` with a 1dp `hairline` on top, no indicator, no ripple. Selected tab: filled icon in `highlight`. Others: outlined icon in `muted`.
 - **Filled button**: stadium shape, 44dp, `highlight` fill. One per screen.
+- **Date tile** (`date_tile.dart`): rounded tile on `cell`, selected `highlight` fill with `onHighlight` text, today thin `highlight` outline, optional no fill with `faint` text. Shared by the date strip, month grid and year grid. No ripple.
+- **Sheet footer** (`sheet_footer.dart`): two full-width 56dp actions under a `hairline`. Start is `muted`, end is `text`. Used by the date sheet (CLOSE, TODAY).
 
 Planned:
 
-- **Date strip** (top of Home, horizontal list, no end either way): weekday over date number, 48dp wide minimum. Selected: `highlight` filled circle with `onHighlight` number. Today (not selected): `highlight` 2dp ring. Opens on today. App bar shows the month, a "Today" button when away from today, and a jump icon for far dates.
+- **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendar_month_outlined`. Tapping a day closes the sheet and moves to it.
 - **Item row** (min height 56dp, no card, hairline between): leading 48dp tap area (check circle for yes/no, progress ring for numeric). Title max 2 lines. Subtitle in `muted`: time, kind icon, progress text ("3 of 8 glasses", "2 of 4 this week"). Trailing: priority marker, then streak (habits only, hidden at 0). Tap the row to open the item sheet. No swipe actions.
 - **Priority marker**: text "P1", "P2", "P3" in 13sp. P1 `highlight`, P2 and P3 `muted`. P4 none. Text carries the meaning, color is extra.
 - **Streak**: `Icons.link` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
@@ -366,7 +373,9 @@ Notification                         Alarm (full screen, lock screen)
 
 - `core/app_colors.dart`: `AppColors` with `light` and `dark`, and `context.colors`.
 - `core/app_theme.dart`: `appTheme(Brightness)` builds the `ThemeData`. Colors come from `AppColors`, not `fromSeed` output. It sets the color scheme, app bar, input, buttons, floating button, navigation bar, bottom sheet (`surface`, drag handle), dialog (`elevated`) and picker themes.
-- `core/picker_theme.dart`: date and time picker themes.
+- `core/picker_theme.dart`: time picker theme.
+- `core/date_picker/`: the shared date picker sheet, month header, month grid and year grid.
+- `core/dates.dart`: month and weekday names, the Home date range, `today()`, day maths, `dateTitle`.
 - `core/dialog_shape.dart`: dialog corner and `hairline` outline, shared by the dialog theme and the pickers.
 - `core/theme_mode.dart`: Riverpod `themeModeProvider`, default `ThemeMode.system`, in memory only.
 - `main.dart`: `MaterialApp.router` with `theme`, `darkTheme` and `themeMode`.
