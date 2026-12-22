@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
+import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/create_action.dart';
 import 'package:habit_tracker/features/create/reminder_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
@@ -52,7 +53,14 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
       ? null
       : 'Enter a target above 0.';
 
-  bool get _canSave => _title.text.trim().isNotEmpty && _targetError == null;
+  String? get _unitError => !_numeric || _unit.text.trim().isNotEmpty
+      ? null
+      : 'Enter a unit, for example km.';
+
+  bool get _canSave =>
+      _title.text.trim().isNotEmpty &&
+      _targetError == null &&
+      _unitError == null;
 
   String _format(DateTime d) =>
       MaterialLocalizations.of(context).formatMediumDate(d);
@@ -110,7 +118,7 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
         priority: _priority,
         category: _category,
         target: _numeric ? double.parse(_target.text) : null,
-        unit: _numeric ? _unit.text.trim() : '',
+        unit: _numeric ? _unit.text.trim() : null,
       );
       if (mounted) Navigator.pop(context);
     } on Exception {
@@ -135,19 +143,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
           children: [
             TitleField(controller: _title, onChanged: (_) => setState(() {})),
             FieldRow(
-              label: 'Start',
-              icon: Icons.event_outlined,
-              value: _format(_start),
-              onTap: _pickStart,
-            ),
-            FieldRow(
-              label: 'End',
-              icon: Icons.event_busy_outlined,
-              value: end == null ? null : _format(end),
-              onTap: _pickEnd,
-              onClear: () => setState(() => _end = null),
-            ),
-            FieldRow(
               label: 'Repeat',
               icon: Icons.repeat,
               value: _recurrence.summary,
@@ -161,30 +156,6 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                   : '${reminder.time.format(context)} · ${reminder.reminder.label}',
               onTap: _pickReminder,
               onClear: () => setState(() => _reminder = null),
-            ),
-            Dropdown<String>(
-              title: 'Type',
-              icon: Icons.layers_outlined,
-              value: _kind,
-              values: _kinds.keys.toList(),
-              label: (k) => _kinds[k]!,
-              onChanged: (k) => setState(() => _kind = k),
-            ),
-            Dropdown<int>(
-              title: 'Priority',
-              icon: Icons.flag_outlined,
-              value: _priority,
-              values: const [1, 2, 3, 4],
-              label: (p) => 'P$p',
-              onChanged: (p) => setState(() => _priority = p),
-            ),
-            Dropdown<String>(
-              title: 'Category',
-              icon: Icons.category_outlined,
-              value: _category,
-              values: categories,
-              label: (c) => c,
-              onChanged: (c) => setState(() => _category = c),
             ),
             Dropdown<bool>(
               title: 'Tracking',
@@ -209,8 +180,51 @@ class _CreateScreenState extends ConsumerState<CreateScreen> {
                 icon: Icons.straighten,
                 controller: _unit,
                 hint: 'e.g. km',
+                onChanged: (_) => setState(() {}),
               ),
+              FieldHint(_unitError),
             ],
+            AdvancedOptions(
+              children: [
+                FieldRow(
+                  label: 'Start',
+                  icon: Icons.event_outlined,
+                  value: _format(_start),
+                  onTap: _pickStart,
+                ),
+                FieldRow(
+                  label: 'End',
+                  icon: Icons.event_busy_outlined,
+                  value: end == null ? null : _format(end),
+                  onTap: _pickEnd,
+                  onClear: () => setState(() => _end = null),
+                ),
+                Dropdown<String>(
+                  title: 'Type',
+                  icon: Icons.layers_outlined,
+                  value: _kind,
+                  values: _kinds.keys.toList(),
+                  label: (k) => _kinds[k]!,
+                  onChanged: (k) => setState(() => _kind = k),
+                ),
+                Dropdown<int>(
+                  title: 'Priority',
+                  icon: Icons.flag_outlined,
+                  value: _priority,
+                  values: const [1, 2, 3, 4],
+                  label: (p) => 'P$p',
+                  onChanged: (p) => setState(() => _priority = p),
+                ),
+                Dropdown<String>(
+                  title: 'Category',
+                  icon: Icons.category_outlined,
+                  value: _category,
+                  values: categories,
+                  label: (c) => c,
+                  onChanged: (c) => setState(() => _category = c),
+                ),
+              ],
+            ),
           ],
         ),
       ),

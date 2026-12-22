@@ -21,7 +21,7 @@ Future<void> createAction(
   DateTime? end,
   ReminderValue? reminder,
   double? target,
-  String unit = '',
+  String? unit,
 }) async {
   await db
       .into(db.actions)
@@ -38,7 +38,7 @@ Future<void> createAction(
           category: category,
           valueType: target == null ? 'yes_no' : 'numeric',
           target: Value(target),
-          unit: Value(unit.isEmpty ? null : unit),
+          unit: Value(unit),
           recurrenceRule: Value(recurrence.toRule()),
           status: 'active',
           updatedAt: DateTime.now().millisecondsSinceEpoch,

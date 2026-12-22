@@ -175,6 +175,11 @@ void main() {
     await tester.enterText(find.byType(TextField).at(1), '5');
     await tester.pump();
     expect(find.text('Enter a target above 0.'), findsNothing);
+    expect(find.text('Enter a unit, for example km.'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField).at(2), 'km');
+    await tester.pump();
+    expect(find.text('Enter a unit, for example km.'), findsNothing);
 
     await tester.runAsync(() => db.customStatement('DROP TABLE actions'));
     await _tapSave(tester);
@@ -200,6 +205,10 @@ void main() {
     await tester.pump();
     expect(find.text('4/50'), findsOneWidget);
 
+    expect(find.text('Priority'), findsNothing);
+    await tester.tap(find.text('Advanced options'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Priority'));
     await tester.tap(find.text('Priority'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('P2'));
@@ -213,5 +222,6 @@ void main() {
     expect(rows.single.kind, 'habit');
     expect(rows.single.priority, 2);
     expect(rows.single.reminder, 'none');
+    expect(rows.single.unit, isNull);
   });
 }
