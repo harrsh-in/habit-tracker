@@ -4,13 +4,12 @@ import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 
 // The live log of one habit: every entry it has, read through its schedule.
-final habitLogProvider = StreamProvider.family<HabitLog, ActionItem>((
-  ref,
-  item,
-) {
-  final db = ref.watch(databaseProvider);
-  final now = ref.watch(todayProvider);
-  return (db.select(db.entries)..where((e) => e.actionId.equals(item.id)))
-      .watch()
-      .map((rows) => HabitLog(item, rows, now));
-});
+// Dropped when no screen shows it, so its query stops.
+final habitLogProvider = StreamProvider.autoDispose
+    .family<HabitLog, ActionItem>((ref, item) {
+      final db = ref.watch(databaseProvider);
+      final now = ref.watch(todayProvider);
+      return (db.select(db.entries)..where((e) => e.actionId.equals(item.id)))
+          .watch()
+          .map((rows) => HabitLog(item, rows, now));
+    });

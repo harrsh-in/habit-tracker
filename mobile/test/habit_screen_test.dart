@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/features/habit/habit_log_provider.dart';
+import 'package:habit_tracker/features/habit/habit_provider.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pump_today.dart';
@@ -16,8 +18,11 @@ void main() {
   testWidgets('each sheet icon opens the habit screen on its tab', (
     tester,
   ) async {
-    await pumpToday(tester, routed: true);
+    final container = await pumpToday(tester, routed: true);
     await addItem(tester);
+    final item = (await tester.runAsync(
+      () => testDb.select(testDb.actions).getSingle(),
+    ))!;
 
     for (final tab in HabitTab.values) {
       await openHabitFromSheet(tester, tab);
@@ -25,6 +30,9 @@ void main() {
       expect(habitTabIndex(tester), tab.index);
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.byType(TabBar), findsNothing);
+      // Leaving the screen stops its queries.
+      expect(container.read(habitProvider(item.id).exists), isFalse);
+      expect(container.read(habitLogProvider(item).exists), isFalse);
     }
   });
 
