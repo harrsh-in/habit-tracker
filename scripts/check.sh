@@ -19,6 +19,18 @@ run_step() {
 api() { (cd api && "$@"); }
 mobile() { (cd mobile && "$@"); }
 
+# Every line of the app must run in a test. Generated drift code (*.g.dart) is left out.
+mobile_coverage() {
+  awk -F: '
+    /^SF:/ { counted = $2 !~ /\.g\.dart$/ }
+    counted && /^LF:/ { found += $2 }
+    counted && /^LH:/ { hit += $2 }
+    END {
+      printf "Line coverage: %d of %d\n", hit, found
+      exit hit != found
+    }' mobile/coverage/lcov.info
+}
+
 # Fix pass. Prettier runs last so it has the final word on layout after ESLint rewrites code.
 run_step "API ESLint fix" api pnpm exec eslint . --fix
 run_step "API Prettier write" api pnpm run format
@@ -33,7 +45,8 @@ run_step "API tests" api pnpm run test
 run_step "API build" api pnpm run build
 run_step "Dart format check" mobile dart format --set-exit-if-changed .
 run_step "Flutter analyze" mobile flutter analyze
-run_step "Flutter test" mobile flutter test
+run_step "Flutter test" mobile flutter test --coverage
+run_step "Flutter coverage" mobile_coverage
 
 if [ "${#failed_steps[@]}" -gt 0 ]; then
   printf '\n\033[1;31mFailed steps:\033[0m\n'
