@@ -13,7 +13,7 @@ Habit Tracker: your daily routine planner. One app for habits, recurring tasks a
 ## Behaviour
 
 - Date and time are entered manually by the user.
-- Home: top row is an infinite horizontal date strip, default today. Any past or future date can be opened. Future items cannot be marked done. Past items can be marked done late.
+- Home: top row is a horizontal date strip over a rolling range, 24 years back and 24 ahead of this year (user choice), default today. Any date in that range can be opened. Future items cannot be marked done. Past items can be marked done late.
 - Streaks: habits only, plain numbers, for encouragement. Skipping breaks the streak. Recurring and one_off tasks are only a record of what happened.
 - Reminder per item: notification or alarm (rings). Alarm has snooze. Reminder notification has a "Mark done" action. Alarm needs Android exact-alarm and full-screen permissions.
 - Daily overview notification at a time the user sets in Settings. It lists all of that day's items, early ones (for example 5am) included.
