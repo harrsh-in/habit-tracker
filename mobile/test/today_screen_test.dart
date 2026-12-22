@@ -114,6 +114,29 @@ void main() {
     expect(find.text('Nothing on this day.'), findsOneWidget);
   });
 
+  testWidgets('list: a one-off task shows only on its own day', (tester) async {
+    final container = await _pumpToday(tester);
+    await tester.runAsync(
+      () => saveAction(
+        _db,
+        title: 'One time',
+        kind: 'one_off',
+        start: now,
+        priority: 1,
+        category: 'Other',
+        recurrence: const Recurrence(),
+      ),
+    );
+    await _addItem(tester);
+    expect(find.text('One time'), findsOneWidget);
+    expect(find.text('Test 1'), findsOneWidget);
+
+    container.read(selectedDateProvider.notifier).select(tomorrow);
+    await _load(tester);
+    expect(find.text('One time'), findsNothing);
+    expect(find.text('Test 1'), findsOneWidget);
+  });
+
   testWidgets('swiping a row right asks first, deletes it and can undo', (
     tester,
   ) async {

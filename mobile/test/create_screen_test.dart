@@ -2,8 +2,11 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
@@ -37,6 +40,10 @@ Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
       recurrence: const Recurrence(),
       target: 5,
       unit: 'km',
+      reminder: (
+        time: const TimeOfDay(hour: 12, minute: 0),
+        reminder: Reminder.notification,
+      ),
     ),
   );
   final item = (await tester.runAsync(db.select(db.actions).getSingle))!;
@@ -251,6 +258,150 @@ void main() {
     final rows = await tester.runAsync(() => db.select(db.actions).get());
 
     expect(rows!.single.deletedAt, isNotNull);
+  });
+
+  testWidgets('repeat screen changes the period and removes a picked day', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RepeatScreen(
+          initial: Recurrence(type: RepeatType.weekdays, days: {1, 3}),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Wed'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wed'), findsNothing);
+    expect(find.text('Mon'), findsOneWidget);
+
+    await tester.tap(find.text('Some days per period'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Per'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Month'));
+    await tester.pumpAndSettle();
+    expect(find.text('Days (1-31)'), findsOneWidget);
+  });
+
+  testWidgets('year wheel keeps the day inside a shorter month', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RepeatScreen(initial: Recurrence(type: RepeatType.yearly)),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('1'), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('January'), const Offset(0, -40));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Feb 29'), findsOneWidget);
+  });
+
+  testWidgets('time row shows the saved reminder, edits and clears it', (
+    tester,
+  ) async {
+    await _pumpEdit(tester);
+    expect(find.text('12:00 PM · Notification'), findsOneWidget);
+
+    await tester.tap(find.text('Time'));
+    await tester.pumpAndSettle();
+    // The big time opens the clock. OK keeps the time.
+    await tester.tap(find.text('12:00 PM'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alarm'));
+    await tester.tap(find.text('Confirm'));
+    await tester.pumpAndSettle();
+    expect(find.text('12:00 PM · Alarm'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.byType(FieldRow).at(1),
+        matching: find.byIcon(Icons.close),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('12:00 PM · Alarm'), findsNothing);
+  });
+
+  testWidgets('a later start date clears the end date', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 1600);
+    addTearDown(tester.view.reset);
+    await _pumpCreate(tester);
+    await tester.tap(find.text('Advanced options'));
+    await tester.pumpAndSettle();
+    final now = today();
+    String format(int day) => const DefaultMaterialLocalizations()
+        .formatMediumDate(DateTime(now.year, now.month, day));
+    Future<void> pick(String row, int day) async {
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      // The first match is in the month; grey days of other months come around.
+      await tester.tap(
+        find
+            .descendant(of: find.byType(MonthGrid), matching: find.text('$day'))
+            .first,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await pick('Start', 15);
+    await pick('End', 20);
+    expect(find.text(format(15)), findsOneWidget);
+    expect(find.text(format(20)), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(FieldRow, 'End'),
+        matching: find.byIcon(Icons.close),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text(format(20)), findsNothing);
+
+    await pick('End', 20);
+    await pick('Start', 22);
+    expect(find.text(format(22)), findsOneWidget);
+    expect(find.text(format(20)), findsNothing);
+  });
+
+  testWidgets('type and category are picked from their lists', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 1600);
+    addTearDown(tester.view.reset);
+    final db = await _pumpCreate(tester);
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.pump();
+    await tester.tap(find.text('Advanced options'));
+    await tester.pumpAndSettle();
+
+    for (final (row, option) in [
+      ('Type', 'Recurring task'),
+      ('Category', 'Work'),
+    ]) {
+      await tester.tap(find.text(row));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(option));
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('New recurring task'), findsOneWidget);
+
+    await _tapSave(tester);
+    final rows = await tester.runAsync(() => db.select(db.actions).get());
+
+    expect(rows!.single.kind, 'recurring');
+    expect(rows.single.category, 'Work');
   });
 
   testWidgets('saves a habit with defaults', (tester) async {

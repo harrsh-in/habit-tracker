@@ -45,6 +45,18 @@ Finder _day(String text) =>
     find.descendant(of: find.byType(MonthGrid), matching: find.text(text));
 
 void main() {
+  testWidgets('the arrows move one month back and forward', (tester) async {
+    await _open(tester, (_) {});
+    expect(find.text(monthNames[5]), findsOneWidget);
+
+    await _tap(tester, find.byTooltip('Next month'));
+    expect(find.text(monthNames[6]), findsOneWidget);
+
+    await _tap(tester, find.byTooltip('Previous month'));
+    await _tap(tester, find.byTooltip('Previous month'));
+    expect(find.text(monthNames[4]), findsOneWidget);
+  });
+
   testWidgets('days before firstDate cannot be picked', (tester) async {
     DateTime? picked;
     await _open(

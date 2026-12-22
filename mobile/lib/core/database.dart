@@ -6,6 +6,9 @@ part 'database.g.dart';
 
 @DataClassName('ActionItem')
 class Actions extends Table {
+  // These getters only describe the table to the code generator. They never
+  // run in the app, so they are left out of the coverage report.
+  // coverage:ignore-start
   TextColumn get id => text()();
   TextColumn get title => text()();
   TextColumn get kind => text()();
@@ -25,6 +28,7 @@ class Actions extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {id};
+  // coverage:ignore-end
 }
 
 @DriftDatabase(tables: [Actions])

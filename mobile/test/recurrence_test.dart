@@ -16,6 +16,23 @@ void main() {
     expect(Recurrence.fromRule(null).type, RepeatType.daily);
   });
 
+  test('summary reads each repeat type in words', () {
+    expect(const Recurrence().summary, 'Every day');
+    expect(const Recurrence(type: RepeatType.times).summary, '1 day per week');
+    expect(
+      const Recurrence(
+        type: RepeatType.times,
+        count: 3,
+        period: Period.month,
+      ).summary,
+      '3 days per month',
+    );
+    expect(
+      const Recurrence(type: RepeatType.monthDates, days: {lastDay, 5}).summary,
+      '5, Last',
+    );
+  });
+
   test('occursOn follows each repeat type', () {
     Recurrence rule(RepeatType type, Set<int> days) =>
         Recurrence.fromRule(Recurrence(type: type, days: days).toRule());
