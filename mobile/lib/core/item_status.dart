@@ -1,8 +1,6 @@
 import 'package:habit_tracker/core/database.dart';
 
-// `done`, `failed` and `skipped` are stored by name in the entries table.
-// `pending` is a day with no result yet. `upcoming` is never stored: it is a
-// pending day that is still in the future.
+// `done`, `failed` and `skipped` are stored by name in the entries table. `pending` is a day with no result yet. `upcoming` is never stored: it is a pending day that is still in the future.
 enum ItemStatus {
   pending('Not done'),
   upcoming('Upcoming'),
@@ -18,10 +16,9 @@ enum ItemStatus {
   static ItemStatus forDate(DateTime date, DateTime now) =>
       date.isAfter(now) ? upcoming : pending;
 
-  // The result an entry holds. Null when there is no entry, it was reset, or
-  // it only holds a note.
-  static ItemStatus? resultOf(Entry? e) =>
-      e == null || e.deletedAt != null || e.status == pending.name
+  // The result an entry holds. Null when there is no entry, it was reset, or it only holds a note.
+  static ItemStatus? resultOf(Entry? entry) =>
+      entry == null || entry.deletedAt != null || entry.status == pending.name
       ? null
-      : values.byName(e.status);
+      : values.byName(entry.status);
 }

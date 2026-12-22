@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _marked = {ItemStatus.done, ItemStatus.failed, ItemStatus.skipped};
 
-// One day of the timeline: a shield when the day has a result, then a dot on
-// the axis and the day number, outlined on today.
+// One day of the timeline: a shield when the day has a result, then a dot on the axis and the day number, outlined on today.
 class TimelineDay extends StatelessWidget {
   const TimelineDay({
     required this.day,
@@ -23,24 +22,27 @@ class TimelineDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     return Column(
       spacing: 6,
       children: [
         SizedBox(
           height: 24,
-          child: _marked.contains(status) ? StatusShield(status!) : null,
+          child: switch (status) {
+            final result? when _marked.contains(result) => StatusShield(result),
+            _ => null,
+          },
         ),
         SizedBox(
           height: 6,
           child: Stack(
             alignment: Alignment.center,
             children: [
-              Divider(height: 1, color: c.border),
+              Divider(height: 1, color: colors.border),
               DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: c.border,
+                  color: colors.border,
                 ),
                 child: const SizedBox.square(dimension: 6),
               ),

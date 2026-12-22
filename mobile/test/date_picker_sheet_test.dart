@@ -61,7 +61,7 @@ void main() {
     DateTime? picked;
     await _open(
       tester,
-      (d) => picked = d,
+      (date) => picked = date,
       firstDate: DateTime(_year + 1, 6, 10),
     );
 
@@ -134,7 +134,7 @@ void main() {
 
   testWidgets('CLOSE returns nothing', (tester) async {
     DateTime? picked = DateTime(2000);
-    await _open(tester, (d) => picked = d);
+    await _open(tester, (date) => picked = date);
     await _tap(tester, find.text('CLOSE'));
     expect(picked, isNull);
   });

@@ -13,7 +13,7 @@ import 'pump_today.dart';
 // How many tiles of the month have this outline color.
 int _outlined(WidgetTester tester, Color color) => tester
     .widgetList<DateTile>(find.byType(DateTile))
-    .where((t) => t.outline == color)
+    .where((tile) => tile.outline == color)
     .length;
 
 void main() {

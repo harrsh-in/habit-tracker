@@ -4,9 +4,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:uuid/uuid.dart';
 
-// Marks [day] of the item [actionId]. There is one entry per item and day, so
-// this adds it or changes it, and brings it back after a reset. Only what you
-// pass changes: a null [status] and an absent [note] stay as they are.
+// Marks [day] of the item [actionId]. There is one entry per item and day, so this adds it or changes it, and brings it back after a reset. Only what you pass changes: a null [status] and an absent [note] stay as they are.
 Future<void> saveEntry(
   AppDatabase db,
   String actionId,
@@ -39,7 +37,8 @@ Future<void> saveEntry(
 Future<void> resetEntry(AppDatabase db, String actionId, DateTime day) {
   final now = DateTime.now().millisecondsSinceEpoch;
   return (db.update(db.entries)..where(
-        (e) => e.actionId.equals(actionId) & e.date.equals(isoDate(day)),
+        (entry) =>
+            entry.actionId.equals(actionId) & entry.date.equals(isoDate(day)),
       ))
       .write(
         EntriesCompanion(

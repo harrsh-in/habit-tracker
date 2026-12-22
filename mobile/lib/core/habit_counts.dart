@@ -9,14 +9,12 @@ import 'package:habit_tracker/core/status_style.dart';
   week: log.doneIn(Period.week, log.today),
   month: log.doneIn(Period.month, log.today),
   year: log.doneIn(Period.year, log.today),
-  all: log.results.values.where((s) => s == ItemStatus.done).length,
+  all: log.results.values.where((status) => status == ItemStatus.done).length,
 );
 
 typedef Bar = ({String label, int count});
 
-// Done days for each bar of the bar chart: the weeks of the month of [anchor]
-// (days outside the month are cut off), the 12 months of its year, or every year
-// from the start to today.
+// Done days for each bar of the bar chart: the weeks of the month of [anchor] (days outside the month are cut off), the 12 months of its year, or every year from the start to today.
 List<Bar> doneBars(HabitLog log, Period period, DateTime anchor) {
   switch (period) {
     case Period.week:
@@ -24,15 +22,15 @@ List<Bar> doneBars(HabitLog log, Period period, DateTime anchor) {
       final next = Period.month.after(first);
       final bars = <Bar>[];
       for (
-        var s = Period.week.startOf(first);
-        s.isBefore(next);
-        s = Period.week.after(s)
+        var weekStart = Period.week.startOf(first);
+        weekStart.isBefore(next);
+        weekStart = Period.week.after(weekStart)
       ) {
-        final end = Period.week.after(s);
+        final end = Period.week.after(weekStart);
         bars.add((
           label: 'W${bars.length + 1}',
           count: log.doneBetween(
-            s.isBefore(first) ? first : s,
+            weekStart.isBefore(first) ? first : weekStart,
             end.isAfter(next) ? next : end,
           ),
         ));
@@ -40,29 +38,33 @@ List<Bar> doneBars(HabitLog log, Period period, DateTime anchor) {
       return bars;
     case Period.month:
       return [
-        for (var m = 1; m <= 12; m++)
+        for (var month = 1; month <= 12; month++)
           (
-            label: abbreviate(monthNames[m - 1]),
+            label: abbreviate(monthNames[month - 1]),
             count: log.doneBetween(
-              DateTime(anchor.year, m),
-              DateTime(anchor.year, m + 1),
+              DateTime(anchor.year, month),
+              DateTime(anchor.year, month + 1),
             ),
           ),
       ];
     case Period.year:
       return [
-        for (var y = log.start.year; y <= log.today.year; y++)
-          (label: '$y', count: log.doneBetween(DateTime(y), DateTime(y + 1))),
+        for (var year = log.start.year; year <= log.today.year; year++)
+          (
+            label: '$year',
+            count: log.doneBetween(DateTime(year), DateTime(year + 1)),
+          ),
       ];
   }
 }
 
 // Days of each status from the start to today, for the donut chart.
 Map<ItemStatus, int> statusTotals(HabitLog log) {
-  final totals = {for (final s in statusNames.keys) s: 0};
-  for (final d in log.days) {
-    final s = log.statusOn(d);
-    if (totals.containsKey(s)) totals[s!] = totals[s]! + 1;
+  final totals = {for (final status in statusNames.keys) status: 0};
+  for (final day in log.days) {
+    if (log.statusOn(day) case final status? when totals.containsKey(status)) {
+      totals.update(status, (count) => count + 1);
+    }
   }
   return totals;
 }

@@ -6,10 +6,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/widgets/sheet_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The one date picker of the app: a bottom sheet with a month grid, a year grid
-// and CLOSE / TODAY. Returns the tapped date. CLOSE returns null, TODAY returns
-// today. Days outside [firstDate] to [lastDate] (default: the app range) are
-// shown but cannot be picked.
+// The one date picker of the app: a bottom sheet with a month grid, a year grid and CLOSE / TODAY. Returns the tapped date. CLOSE returns null, TODAY returns today. Days outside [firstDate] to [lastDate] (default: the app range) are shown but cannot be picked.
 Future<DateTime?> showDatePickerSheet(
   BuildContext context, {
   required DateTime initial,
@@ -50,13 +47,11 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
   void _move(int by) =>
       setState(() => _month = DateUtils.addMonthsToMonthDate(_month, by));
 
-  // Tapping the month or the year opens that picker, and tapping it again
-  // goes back to the days.
+  // Tapping the month or the year opens that picker, and tapping it again goes back to the days.
   void _toggle(_View view) =>
       setState(() => _view = _view == view ? _View.days : view);
 
-  // Keeps the same month in the new year (or the nearest month in range), then
-  // asks for the month.
+  // Keeps the same month in the new year (or the nearest month in range), then asks for the month.
   void _pickYear(int year) => setState(() {
     final first = DateTime(widget.firstDate.year, widget.firstDate.month);
     final last = DateTime(widget.lastDate.year, widget.lastDate.month);
@@ -77,10 +72,11 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final now = today();
-    final days = _view == _View.days;
+    final isDaysView = _view == _View.days;
     final canPrevious =
-        days && DateUtils.monthDelta(widget.firstDate, _month) > 0;
-    final canNext = days && DateUtils.monthDelta(_month, widget.lastDate) > 0;
+        isDaysView && DateUtils.monthDelta(widget.firstDate, _month) > 0;
+    final canNext =
+        isDaysView && DateUtils.monthDelta(_month, widget.lastDate) > 0;
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -104,7 +100,7 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
                       selected: widget.initial,
                       firstDate: widget.firstDate,
                       lastDate: widget.lastDate,
-                      onPick: (d) => Navigator.pop(context, d),
+                      onPick: (date) => Navigator.pop(context, date),
                     ),
                     _View.months => MonthOfYearGrid(
                       year: _month.year,

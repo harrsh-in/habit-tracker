@@ -4,8 +4,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/section_band.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A [SectionBand] with a thin icon on the left and the [title] in a small tag in
-// the middle, then the [child].
+// A [SectionBand] with a thin icon on the left and the [title] in a small tag in the middle, then the [child].
 class SectionPanel extends StatelessWidget {
   const SectionPanel({
     required this.icon,

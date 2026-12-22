@@ -15,8 +15,8 @@ void main() {
       entry('2026-12-16', ItemStatus.pending),
     ], testToday);
     final status = {
-      for (final d in [20, 19, 18, 17, 16, 22, 23])
-        d: log.statusOn(DateTime(2026, 12, d)),
+      for (final day in [20, 19, 18, 17, 16, 22, 23])
+        day: log.statusOn(DateTime(2026, 12, day)),
     };
     expect(status, {
       20: ItemStatus.done,
@@ -40,7 +40,7 @@ void main() {
         entry('2026-12-11', ItemStatus.done),
       ], testToday);
       expect(
-        [for (final n in log.notesIn(DateTime(2026, 12))) n.note],
+        [for (final dayNote in log.notesIn(DateTime(2026, 12))) dayNote.note],
         ['first', 'later'],
       );
     },
@@ -66,7 +66,7 @@ void main() {
     HabitLog log(Map<String, ItemStatus> marks) =>
         habitLog(marks, recurrence: timesPer(2, Period.week), today: today);
     final open = log({'2026-12-21': ItemStatus.done});
-    final met = log({
+    final quotaMet = log({
       '2026-12-21': ItemStatus.done,
       '2026-12-22': ItemStatus.done,
     });
@@ -74,7 +74,7 @@ void main() {
       (
         open.statusOn(today),
         open.statusOn(DateTime(2026, 12, 23)),
-        met.statusOn(today),
+        quotaMet.statusOn(today),
       ),
       (ItemStatus.pending, null, null),
     );

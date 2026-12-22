@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Shades follow Focus Pomodoro: canvas, surface (bottom sheet), elevated
-// (dialog), hairline (dividers), border (unselected outlines).
+// Shades follow Focus Pomodoro: canvas, surface (bottom sheet), elevated (dialog), hairline (dividers), border (unselected outlines).
 class AppColors {
   const AppColors._({
     required this.background,
@@ -92,16 +91,13 @@ class AppColors {
   final Color faint;
   // Soft fill for date cells: only a step away from the surface under it.
   final Color cell;
-  // Black and white only. [highlight] is the accent: white in dark, black in
-  // light, with [onHighlight] on top of it and [highlightSoft] as a tint.
+
+  // Black and white only. [highlight] is the accent: white in dark, black in light, with [onHighlight] on top of it and [highlightSoft] as a tint.
   final Color highlight;
   final Color onHighlight;
   final Color highlightSoft;
-  // The only hues in the app (user choice): the status colors (done green,
-  // failed red, pending amber, skipped blue grey) and the swipe actions of a
-  // list row (delete is red like [failed], edit is blue), each with a soft fill
-  // behind it. [pending] shows only on the habit detail screens and the entry
-  // sheet: the Today list keeps its grey clock for a day with no result.
+
+  // The only hues in the app (user choice): the status colors (done green, failed red, pending amber, skipped blue grey) and the swipe actions of a list row (delete is red like [failed], edit is blue), each with a soft fill behind it. [pending] shows only on the habit detail screens and the entry sheet: the Today list keeps its grey clock for a day with no result.
   final Color done;
   final Color doneSoft;
   final Color failed;

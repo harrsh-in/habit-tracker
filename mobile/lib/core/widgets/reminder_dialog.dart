@@ -27,8 +27,8 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   late Reminder _reminder = widget.initial?.reminder ?? Reminder.notification;
 
   Future<void> _pickTime() async {
-    final t = await showTimePicker(context: context, initialTime: _time);
-    if (t != null) setState(() => _time = t);
+    final picked = await showTimePicker(context: context, initialTime: _time);
+    if (picked != null && mounted) setState(() => _time = picked);
   }
 
   @override
@@ -51,7 +51,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
               ),
               _TypeCells(
                 value: _reminder,
-                onChanged: (r) => setState(() => _reminder = r),
+                onChanged: (reminder) => setState(() => _reminder = reminder),
               ),
             ],
           ),
@@ -88,33 +88,37 @@ class _TypeCells extends StatelessWidget {
       borderRadius: BorderRadius.circular(12),
       child: Row(
         children: [
-          for (final r in Reminder.values)
+          for (final reminder in Reminder.values)
             Expanded(
               child: Semantics(
                 button: true,
-                selected: r == value,
+                selected: reminder == value,
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(r),
+                  onTap: () => onChanged(reminder),
                   child: ColoredBox(
-                    color: r == value ? colors.highlightSoft : colors.hairline,
+                    color: reminder == value
+                        ? colors.highlightSoft
+                        : colors.hairline,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       child: DefaultTextStyle.merge(
                         style: captionStyle.copyWith(
-                          color: r == value ? colors.highlight : colors.muted,
+                          color: reminder == value
+                              ? colors.highlight
+                              : colors.muted,
                         ),
                         child: Column(
                           spacing: 6,
                           children: [
                             Icon(
-                              r.icon,
+                              reminder.icon,
                               size: rowIconSize,
-                              color: r == value
+                              color: reminder == value
                                   ? colors.highlight
                                   : colors.muted,
                             ),
-                            Text(r.label),
+                            Text(reminder.label),
                           ],
                         ),
                       ),

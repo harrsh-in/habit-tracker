@@ -1,5 +1,4 @@
-// Sizes and timings used in more than one place (docs/visual-design.md
-// section 4). Change a value here, not at each use.
+// Sizes and timings used in more than one place (docs/visual-design.md section 4). Change a value here, not at each use.
 const sidePadding = 24.0;
 const rowHeight = 52.0;
 const rowGap = 16.0;
@@ -7,8 +6,8 @@ const rowIconSize = 22.0;
 // Where the text of a row starts, past its icon: chips and hints line up here.
 const rowTextInset = 60.0;
 const hairlineWidth = 0.5;
-// Corner of small shapes: the title tag of a detail panel, the AM and PM
-// buttons of the time picker.
+
+// Corner of small shapes: the title tag of a detail panel, the AM and PM buttons of the time picker.
 const smallRadius = 8.0;
 const fadeDuration = Duration(milliseconds: 150);
 const slideDuration = Duration(milliseconds: 250);

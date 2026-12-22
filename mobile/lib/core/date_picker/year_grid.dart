@@ -7,8 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _columns = 4;
 
-// Every year from [firstYear] to [lastYear], built only when scrolled into
-// view. Opens with [year] two rows from the top.
+// Every year from [firstYear] to [lastYear], built only when scrolled into view. Opens with [year] two rows from the top.
 class YearGrid extends StatefulWidget {
   const YearGrid({
     super.key,
@@ -50,8 +49,8 @@ class _YearGridState extends State<YearGrid> {
       mainAxisExtent: dateTileRow,
     ),
     itemCount: widget.lastYear - widget.firstYear + 1,
-    itemBuilder: (context, i) {
-      final year = widget.firstYear + i;
+    itemBuilder: (context, yearIndex) {
+      final year = widget.firstYear + yearIndex;
       return DateTile(
         selected: year == widget.year,
         today: year == today().year,

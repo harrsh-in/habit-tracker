@@ -21,8 +21,8 @@ void main() {
       expect((await theEntry()).status, ItemStatus.pending.name);
 
       await saveEntry(db, 'h', testToday, status: ItemStatus.done);
-      final e = await theEntry();
-      expect((e.status, e.note), (ItemStatus.done.name, 'felt good'));
+      final saved = await theEntry();
+      expect((saved.status, saved.note), (ItemStatus.done.name, 'felt good'));
     },
   );
 

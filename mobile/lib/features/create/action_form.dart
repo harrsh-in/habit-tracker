@@ -22,8 +22,7 @@ import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The form to create an item or edit one, with its Save button. Saving or
-// deleting closes the route it is in. Leaving with edits asks first.
+// The form to create an item or edit one, with its Save button. Saving or deleting closes the route it is in. Leaving with edits asks first.
 class ActionForm extends ConsumerStatefulWidget {
   const ActionForm({
     required this.kind,
@@ -56,8 +55,8 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   var _recurrence = const Recurrence();
   int _priority = defaultPriority;
   var _category = categories.last;
-  var _numeric = false;
-  var _saving = false;
+  var _isNumeric = false;
+  var _isSaving = false;
   String? _saveError;
   // The form as first shown, to tell whether the user changed anything.
   late final Object _initial;
@@ -81,7 +80,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     _recurrence.toRule(),
     _priority,
     _category,
-    _numeric,
+    _isNumeric,
   );
 
   void _fill(ActionItem item) {
@@ -95,7 +94,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     _priority = item.priority;
     _category = item.category;
     if (target != null) {
-      _numeric = true;
+      _isNumeric = true;
       _target.text =
           '${target == target.truncate() ? target.truncate() : target}';
       _unit.text = item.unit ?? '';
@@ -111,11 +110,11 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   }
 
   String? get _targetError =>
-      !_numeric || (double.tryParse(_target.text) ?? 0) > 0
+      !_isNumeric || (double.tryParse(_target.text) ?? 0) > 0
       ? null
       : 'Enter a target above 0.';
 
-  String? get _unitError => !_numeric || _unit.text.trim().isNotEmpty
+  String? get _unitError => !_isNumeric || _unit.text.trim().isNotEmpty
       ? null
       : 'Enter a unit, for example km.';
 
@@ -124,43 +123,43 @@ class _ActionFormState extends ConsumerState<ActionForm> {
       _targetError == null &&
       _unitError == null;
 
-  String _format(DateTime d) =>
-      MaterialLocalizations.of(context).formatMediumDate(d);
+  String _format(DateTime date) =>
+      MaterialLocalizations.of(context).formatMediumDate(date);
 
   Future<void> _pickStart() async {
-    final d = await showDatePickerSheet(context, initial: _start);
-    if (d == null) return;
+    final picked = await showDatePickerSheet(context, initial: _start);
+    if (picked == null || !mounted) return;
     setState(() {
-      _start = d;
-      if (_end?.isBefore(d) ?? false) _end = null;
+      _start = picked;
+      if (_end?.isBefore(picked) ?? false) _end = null;
     });
   }
 
   Future<void> _pickEnd() async {
-    final d = await showDatePickerSheet(
+    final picked = await showDatePickerSheet(
       context,
       initial: _end ?? _start,
       firstDate: _start,
     );
-    if (d != null) setState(() => _end = d);
+    if (picked != null && mounted) setState(() => _end = picked);
   }
 
   Future<void> _pickReminder() async {
-    final v = await showReminderDialog(context, initial: _reminder);
-    if (v != null) setState(() => _reminder = v);
+    final picked = await showReminderDialog(context, initial: _reminder);
+    if (picked != null && mounted) setState(() => _reminder = picked);
   }
 
   Future<void> _pickRepeat() async {
-    final v = await Navigator.push<Recurrence>(
+    final picked = await Navigator.push<Recurrence>(
       context,
       MaterialPageRoute(builder: (_) => RepeatScreen(initial: _recurrence)),
     );
-    if (v != null) setState(() => _recurrence = v);
+    if (picked != null && mounted) setState(() => _recurrence = picked);
   }
 
   Future<void> _save() async {
-    if (_saving) return;
-    _saving = true;
+    if (_isSaving) return;
+    _isSaving = true;
     setState(() => _saveError = null);
     try {
       await saveAction(
@@ -174,14 +173,14 @@ class _ActionFormState extends ConsumerState<ActionForm> {
         recurrence: _recurrence,
         priority: _priority,
         category: _category,
-        target: _numeric ? double.parse(_target.text) : null,
-        unit: _numeric ? _unit.text.trim() : null,
+        target: _isNumeric ? double.parse(_target.text) : null,
+        unit: _isNumeric ? _unit.text.trim() : null,
       );
       if (mounted) Navigator.pop(context);
     } on Exception {
       if (mounted) setState(() => _saveError = 'Could not save. Try again.');
     } finally {
-      _saving = false;
+      _isSaving = false;
     }
   }
 
@@ -236,12 +235,13 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                   Dropdown<bool>(
                     title: 'Tracking',
                     icon: Icons.show_chart,
-                    value: _numeric,
+                    value: _isNumeric,
                     values: const [false, true],
-                    label: (n) => n ? 'Numeric' : 'Yes / No',
-                    onChanged: (n) => setState(() => _numeric = n),
+                    label: (isNumeric) => isNumeric ? 'Numeric' : 'Yes / No',
+                    onChanged: (isNumeric) =>
+                        setState(() => _isNumeric = isNumeric),
                   ),
-                  if (_numeric) ...[
+                  if (_isNumeric) ...[
                     InputRow(
                       label: 'Target',
                       icon: Icons.track_changes,
@@ -280,10 +280,10 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                         icon: Icons.layers_outlined,
                         value: _kind,
                         values: creatableKinds.keys.toList(),
-                        label: (k) => creatableKinds[k]!,
-                        onChanged: (k) {
-                          setState(() => _kind = k);
-                          widget.onKindChanged?.call(k);
+                        label: (kind) => creatableKinds[kind]!,
+                        onChanged: (kind) {
+                          setState(() => _kind = kind);
+                          widget.onKindChanged?.call(kind);
                         },
                       ),
                       Dropdown<int>(
@@ -291,16 +291,18 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                         icon: Icons.flag_outlined,
                         value: _priority,
                         values: const [1, 2, 3, 4],
-                        label: (p) => 'P$p',
-                        onChanged: (p) => setState(() => _priority = p),
+                        label: (priority) => 'P$priority',
+                        onChanged: (priority) =>
+                            setState(() => _priority = priority),
                       ),
                       Dropdown<String>(
                         title: 'Category',
                         icon: Icons.category_outlined,
                         value: _category,
                         values: categories,
-                        label: (c) => c,
-                        onChanged: (c) => setState(() => _category = c),
+                        label: (category) => category,
+                        onChanged: (category) =>
+                            setState(() => _category = category),
                       ),
                     ],
                   ),

@@ -17,8 +17,7 @@ import 'close_database.dart';
 
 late AppDatabase testDb;
 
-// The list reads the database, so every pump gets a fresh in-memory one.
-// [routed] runs the real router, for what leaves the Today screen.
+// The list reads the database, so every pump gets a fresh in-memory one. [routed] runs the real router, for what leaves the Today screen.
 Future<ProviderContainer> pumpToday(
   WidgetTester tester, {
   bool routed = false,
@@ -41,8 +40,7 @@ Future<ProviderContainer> pumpToday(
   return container;
 }
 
-// Adds a daily item called "Test 1" that starts today: a habit unless [kind]
-// says otherwise.
+// Adds a daily item called "Test 1" that starts today: a habit unless [kind] says otherwise.
 Future<void> addItem(WidgetTester tester, {String kind = habitKind}) async {
   await tester.runAsync(
     () => saveAction(

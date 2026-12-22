@@ -36,8 +36,7 @@ Future<void> showEntrySheet(
   builder: (_) => EntrySheet(item: item, day: day),
 );
 
-// What a habit did on one day: choose Pending, Done or Fail, then the
-// reminder, a note, Skip or Reset. A choice of the status closes the sheet.
+// What a habit did on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or Reset. A choice of the status closes the sheet.
 class EntrySheet extends ConsumerWidget {
   const EntrySheet({required this.item, required this.day, super.key});
 
@@ -64,7 +63,7 @@ class EntrySheet extends ConsumerWidget {
     String? note,
   ) async {
     final text = await showNoteDialog(context, initial: note);
-    if (text == null) return;
+    if (text == null || !context.mounted) return;
     await saveEntry(
       ref.read(databaseProvider),
       item.id,
@@ -79,7 +78,7 @@ class EntrySheet extends ConsumerWidget {
     ReminderValue? current,
   ) async {
     final value = await showReminderDialog(context, initial: current);
-    if (value == null) return;
+    if (value == null || !context.mounted) return;
     await setReminder(ref.read(databaseProvider), item.id, value);
   }
 
@@ -92,8 +91,7 @@ class EntrySheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The sheet reads the selected date, so it closes when that date moves on
-    // (at midnight) and would no longer be [day].
+    // The sheet reads the selected date, so it closes when that date moves on (at midnight) and would no longer be [day].
     ref.listen(selectedDateProvider, (_, date) {
       if (date != day) Navigator.pop(context);
     });
@@ -102,13 +100,13 @@ class EntrySheet extends ConsumerWidget {
         ref
             .watch(dayItemsProvider)
             .value
-            ?.where((a) => a.id == item.id)
+            ?.where((dayItem) => dayItem.id == item.id)
             .firstOrNull ??
         item;
     final entry = ref.watch(dayEntriesProvider).value?[item.id];
     final result = ItemStatus.resultOf(entry);
     final reminder = live.reminderValue;
-    final future = day.isAfter(ref.watch(todayProvider));
+    final isFuture = day.isAfter(ref.watch(todayProvider));
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -117,7 +115,7 @@ class EntrySheet extends ConsumerWidget {
           const Hairline(),
           StatusCells(
             selected: result ?? ItemStatus.pending,
-            future: future,
+            future: isFuture,
             onSelect: (status) => _mark(context, ref, status),
           ),
           const Hairline(),
@@ -144,7 +142,7 @@ class EntrySheet extends ConsumerWidget {
             onTap: () => _reset(context, ref),
           ),
           FieldHint(
-            future ? 'Days ahead cannot be marked done or failed yet.' : null,
+            isFuture ? 'Days ahead cannot be marked done or failed yet.' : null,
             indent: sidePadding,
           ),
           SheetIconBar(onSelect: (tab) => _openHabit(context, tab)),

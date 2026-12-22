@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 // Sets or clears the tombstone, so sync can carry both the delete and the undo.
 Future<void> _setDeleted(AppDatabase db, String id, {required bool deleted}) {
   final now = DateTime.now().millisecondsSinceEpoch;
-  return (db.update(db.actions)..where((a) => a.id.equals(id))).write(
+  return (db.update(db.actions)..where((action) => action.id.equals(id))).write(
     ActionsCompanion(
       deletedAt: Value(deleted ? now : null),
       updatedAt: Value(now),
@@ -18,8 +18,7 @@ Future<void> _setDeleted(AppDatabase db, String id, {required bool deleted}) {
   );
 }
 
-// Asks first, then deletes the item and offers an undo in a snackbar. Returns
-// true when the item was deleted.
+// Asks first, then deletes the item and offers an undo in a snackbar. Returns true when the item was deleted.
 Future<bool> confirmDeleteAction(
   BuildContext context,
   AppDatabase db,

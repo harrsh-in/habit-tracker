@@ -11,12 +11,9 @@ import 'package:material_ui/material_ui.dart';
 const _extent = 56.0;
 const _glide = 30;
 
-// Horizontal list of every day from [calendarStart] to [calendarEnd]. Items are
-// built only when they scroll into view, so the long range costs nothing.
-//
-// The list grows both ways from the day at the centre of the screen
-// ([_origin]), so scroll offsets stay small and exact. A single huge offset
-// (millions of pixels) stutters and can start at the wrong place.
+/// Horizontal list of every day from [calendarStart] to [calendarEnd]. Items are built only when they scroll into view, so the long range costs nothing.
+///
+/// The list grows both ways from the day at the centre of the screen ([_origin]), so scroll offsets stay small and exact. A single huge offset (millions of pixels) stutters and can start at the wrong place.
 class DateStrip extends ConsumerStatefulWidget {
   const DateStrip({super.key});
 
@@ -31,16 +28,16 @@ class _DateStripState extends ConsumerState<DateStrip> {
 
   // Near dates glide. Far dates (from the date sheet) move the centre instead.
   void _show(DateTime date) {
-    final i = dayIndex(date);
-    if ((i - _origin).abs() <= _glide &&
+    final index = dayIndex(date);
+    if ((index - _origin).abs() <= _glide &&
         !MediaQuery.disableAnimationsOf(context)) {
       _controller.animateTo(
-        (i - _origin) * _extent,
+        (index - _origin) * _extent,
         duration: slideDuration,
         curve: Curves.easeOut,
       );
     } else {
-      setState(() => _origin = i);
+      setState(() => _origin = index);
       _controller.jumpTo(0);
     }
   }
@@ -53,15 +50,15 @@ class _DateStripState extends ConsumerState<DateStrip> {
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(selectedDateProvider, (_, d) => _show(d));
+    ref.listen(selectedDateProvider, (_, date) => _show(date));
     final selected = dayIndex(ref.watch(selectedDateProvider));
     final now = dayIndex(ref.watch(todayProvider));
     final muted = context.colors.muted;
-    Widget cell(int i) {
-      final date = dayAt(i);
+    Widget cell(int index) {
+      final date = dayAt(index);
       return DateTile(
-        selected: i == selected,
-        today: i == now,
+        selected: index == selected,
+        today: index == now,
         radius: 16,
         margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
         onTap: () => ref.read(selectedDateProvider.notifier).select(date),
@@ -72,7 +69,9 @@ class _DateStripState extends ConsumerState<DateStrip> {
             Text(
               abbreviate(weekdayNames[date.weekday - 1]),
               // No color when selected: the tile sets it.
-              style: captionStyle.copyWith(color: i == selected ? null : muted),
+              style: captionStyle.copyWith(
+                color: index == selected ? null : muted,
+              ),
             ),
             Text('${date.day}', style: headingStyle),
           ],
@@ -83,23 +82,25 @@ class _DateStripState extends ConsumerState<DateStrip> {
     return SizedBox(
       height: 80,
       child: LayoutBuilder(
-        builder: (context, box) => CustomScrollView(
+        builder: (context, constraints) => CustomScrollView(
           controller: _controller,
           scrollDirection: Axis.horizontal,
           center: _centerKey,
           // Puts the middle of the origin cell at the middle of the screen.
-          anchor: box.maxWidth == 0 ? 0 : 0.5 - _extent / 2 / box.maxWidth,
+          anchor: constraints.maxWidth == 0
+              ? 0
+              : 0.5 - _extent / 2 / constraints.maxWidth,
           slivers: [
             SliverFixedExtentList.builder(
               itemExtent: _extent,
               itemCount: _origin,
-              itemBuilder: (_, j) => cell(_origin - 1 - j),
+              itemBuilder: (_, offset) => cell(_origin - 1 - offset),
             ),
             SliverFixedExtentList.builder(
               key: _centerKey,
               itemExtent: _extent,
               itemCount: dayCount - _origin,
-              itemBuilder: (_, j) => cell(_origin + j),
+              itemBuilder: (_, offset) => cell(_origin + offset),
             ),
           ],
         ),

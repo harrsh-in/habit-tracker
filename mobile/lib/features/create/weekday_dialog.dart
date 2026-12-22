@@ -27,13 +27,14 @@ class _WeekdayDialogState extends State<_WeekdayDialog> {
     onConfirm: () => Navigator.pop(context, _picked),
     child: Column(
       children: [
-        for (final (i, name) in weekdayNames.indexed)
+        for (final (index, name) in weekdayNames.indexed)
           OptionRow(
             multi: true,
             label: name,
-            selected: _picked.contains(i + 1),
-            onTap: () =>
-                setState(() => _picked.remove(i + 1) || _picked.add(i + 1)),
+            selected: _picked.contains(index + 1),
+            onTap: () => setState(
+              () => _picked.remove(index + 1) || _picked.add(index + 1),
+            ),
           ),
       ],
     ),

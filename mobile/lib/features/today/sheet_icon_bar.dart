@@ -18,8 +18,8 @@ class SheetIconBar extends StatelessWidget {
   Widget build(BuildContext context) => IntrinsicHeight(
     child: Row(
       children: [
-        for (final (i, tab) in HabitTab.values.indexed) ...[
-          if (i > 0) const Hairline(vertical: true),
+        for (final (index, tab) in HabitTab.values.indexed) ...[
+          if (index > 0) const Hairline(vertical: true),
           Expanded(
             child: Semantics(
               button: true,

@@ -5,8 +5,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/features/today/row_metrics.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One choice of the entry sheet: a disc over a label. Chosen, it takes the
-// color of its status. A null [onTap] means it cannot be chosen.
+// One choice of the entry sheet: a disc over a label. Chosen, it takes the color of its status. A null [onTap] means it cannot be chosen.
 class StatusCell extends StatelessWidget {
   const StatusCell({
     required this.status,
@@ -23,9 +22,9 @@ class StatusCell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final style = statusStyle(c, status);
-    final quiet = onTap == null ? c.faint : c.muted;
+    final colors = context.colors;
+    final style = statusStyle(colors, status);
+    final quiet = onTap == null ? colors.faint : colors.muted;
     return Semantics(
       button: true,
       selected: selected,
@@ -43,7 +42,7 @@ class StatusCell extends StatelessWidget {
                 DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: selected ? style.fill : c.cell,
+                    color: selected ? style.fill : colors.cell,
                   ),
                   child: SizedBox.square(
                     dimension: rowTileSize,

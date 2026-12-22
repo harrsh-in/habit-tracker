@@ -6,32 +6,35 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 
-// Items on the selected date: by time (no time last), then priority, then
-// title. A one-off task shows only on its start date.
+// Items on the selected date: by time (no time last), then priority, then title. A one-off task shows only on its start date.
 final dayItemsProvider = StreamProvider<List<ActionItem>>((ref) {
   final db = ref.watch(databaseProvider);
   final date = ref.watch(selectedDateProvider);
-  final iso = isoDate(date);
+  final selectedIsoDate = isoDate(date);
   final query = db.select(db.actions)
     ..where(
-      (a) =>
-          a.deletedAt.isNull() &
-          a.status.equals(activeStatus) &
-          a.startDate.isSmallerOrEqualValue(iso) &
-          (a.endDate.isNull() | a.endDate.isBiggerOrEqualValue(iso)),
+      (action) =>
+          action.deletedAt.isNull() &
+          action.status.equals(activeStatus) &
+          action.startDate.isSmallerOrEqualValue(selectedIsoDate) &
+          (action.endDate.isNull() |
+              action.endDate.isBiggerOrEqualValue(selectedIsoDate)),
     )
     ..orderBy([
-      (a) => OrderingTerm(expression: a.scheduledTime, nulls: NullsOrder.last),
-      (a) => OrderingTerm.asc(a.priority),
-      (a) => OrderingTerm.asc(a.title.lower()),
+      (action) => OrderingTerm(
+        expression: action.scheduledTime,
+        nulls: NullsOrder.last,
+      ),
+      (action) => OrderingTerm.asc(action.priority),
+      (action) => OrderingTerm.asc(action.title.lower()),
     ]);
   return query.watch().map(
     (items) => [
-      for (final a in items)
-        if (a.kind == oneOffKind
-            ? a.startDate == iso
-            : Recurrence.fromRule(a.recurrenceRule).occursOn(date))
-          a,
+      for (final item in items)
+        if (item.kind == oneOffKind
+            ? item.startDate == selectedIsoDate
+            : Recurrence.fromRule(item.recurrenceRule).occursOn(date))
+          item,
     ],
   );
 });

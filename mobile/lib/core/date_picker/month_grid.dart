@@ -6,13 +6,9 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Weekday names and 6 rows of days for [month]. Always the same [height], so
-// the sheet does not jump between months. Days of the months next to it have no
-// fill. Days outside [firstDate] to [lastDate] have a faint number and cannot
-// be tapped. A null [onPick] makes every day inert.
-//
-// With [statusOf] the grid shows how a habit did: a day with a status gets that
-// status's color as fill and outline, and a day with none (null) has no tile.
+/// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped. A null [onPick] makes every day inert.
+///
+/// With [statusOf] the grid shows how a habit did: a day with a status gets that status's color as fill and outline, and a day with none (null) has no tile.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
     super.key,
@@ -36,23 +32,24 @@ class MonthGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     final blanks = month.weekday - 1;
     final now = today();
+    final pick = onPick;
     return Column(
       children: [
         SizedBox(
           height: _weekdayRow,
           child: Row(
             children: [
-              for (final (i, name) in weekdayNames.indexed)
+              for (final (weekdayIndex, name) in weekdayNames.indexed)
                 Expanded(
                   child: Center(
                     child: Text(
                       abbreviate(name),
                       // Saturday and Sunday are brighter.
                       style: captionStyle.copyWith(
-                        color: i < 5 ? c.muted : c.text,
+                        color: weekdayIndex < 5 ? colors.muted : colors.text,
                       ),
                     ),
                   ),
@@ -69,20 +66,24 @@ class MonthGrid extends StatelessWidget {
             mainAxisExtent: dateTileRow,
           ),
           itemCount: 42,
-          itemBuilder: (context, i) {
-            final date = DateTime(month.year, month.month, i - blanks + 1);
-            final enabled = inRange(date, firstDate, lastDate);
-            final inMonth = date.month == month.month;
-            final status = inMonth ? statusOf?.call(date) : null;
-            final style = status == null ? null : statusStyle(c, status);
+          itemBuilder: (context, cellIndex) {
+            final date = DateTime(
+              month.year,
+              month.month,
+              cellIndex - blanks + 1,
+            );
+            final isEnabled = inRange(date, firstDate, lastDate);
+            final isInMonth = date.month == month.month;
+            final status = isInMonth ? statusOf?.call(date) : null;
+            final style = status == null ? null : statusStyle(colors, status);
             return DateTile(
               selected: date == selected,
               today: date == now,
-              filled: statusOf == null ? inMonth : status != null,
+              filled: statusOf == null ? isInMonth : status != null,
               fill: style?.fill,
               outline: style?.color,
-              textColor: inMonth && enabled ? null : c.faint,
-              onTap: enabled && onPick != null ? () => onPick!(date) : null,
+              textColor: isInMonth && isEnabled ? null : colors.faint,
+              onTap: isEnabled && pick != null ? () => pick(date) : null,
               child: Text('${date.day}', style: rowStyle),
             );
           },

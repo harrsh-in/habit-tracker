@@ -17,10 +17,11 @@ typedef ReminderValue = ({TimeOfDay time, Reminder reminder});
 
 extension ItemReminder on ActionItem {
   // The time and reminder of the item, or null when it has no time.
-  ReminderValue? get reminderValue => scheduledTime == null
-      ? null
-      : (
-          time: timeFromDb(scheduledTime!),
-          reminder: Reminder.values.byName(reminder),
-        );
+  ReminderValue? get reminderValue => switch (scheduledTime) {
+    final time? => (
+      time: timeFromDb(time),
+      reminder: Reminder.values.byName(reminder),
+    ),
+    null => null,
+  };
 }

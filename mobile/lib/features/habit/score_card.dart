@@ -13,7 +13,7 @@ class ScoreCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     final score = habitScore(log);
     return SectionPanel(
       icon: Icons.emoji_events_outlined,
@@ -27,8 +27,8 @@ class ScoreCard extends StatelessWidget {
               value: score / 100,
               strokeWidth: 12,
               strokeCap: StrokeCap.round,
-              color: c.highlight,
-              backgroundColor: c.hairline,
+              color: colors.highlight,
+              backgroundColor: colors.hairline,
             ),
             Center(child: Text('$score', style: displayStyle)),
           ],

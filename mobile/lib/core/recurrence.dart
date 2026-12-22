@@ -28,11 +28,11 @@ enum Period {
   final String label;
   final int max;
 
-  // First day of the period that holds [d]. Weeks start on Monday.
-  DateTime startOf(DateTime d) => switch (this) {
-    week => DateUtils.addDaysToDate(d, 1 - d.weekday),
-    month => DateTime(d.year, d.month),
-    year => DateTime(d.year),
+  // First day of the period that holds [date]. Weeks start on Monday.
+  DateTime startOf(DateTime date) => switch (this) {
+    week => DateUtils.addDaysToDate(date, 1 - date.weekday),
+    month => DateTime(date.year, date.month),
+    year => DateTime(date.year),
   };
 
   // First day of the period after the one that starts on [start].
@@ -43,8 +43,7 @@ enum Period {
   };
 }
 
-// `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or
-// `lastDay`, yearly dates as month * 100 + day (June 15 is 615).
+// `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or `lastDay`, yearly dates as month * 100 + day (June 15 is 615).
 class Recurrence {
   const Recurrence({
     this.type = RepeatType.daily,
@@ -81,22 +80,22 @@ class Recurrence {
     _ => days.isEmpty ? 'Pick at least one date.' : null,
   };
 
-  // "Some days per period" counts any day, so it shows on every day. A month
-  // date missing from a short month (the 31st in April) is skipped.
-  bool occursOn(DateTime d) => switch (type) {
+  // "Some days per period" counts any day, so it shows on every day. A month date missing from a short month (the 31st in April) is skipped.
+  bool occursOn(DateTime date) => switch (type) {
     RepeatType.daily || RepeatType.times => true,
-    RepeatType.weekdays => days.contains(d.weekday),
+    RepeatType.weekdays => days.contains(date.weekday),
     RepeatType.monthDates =>
-      days.contains(d.day) ||
+      days.contains(date.day) ||
           (days.contains(lastDay) &&
-              d.day == DateUtils.getDaysInMonth(d.year, d.month)),
-    RepeatType.yearly => days.contains(d.month * 100 + d.day),
+              date.day == DateUtils.getDaysInMonth(date.year, date.month)),
+    RepeatType.yearly => days.contains(date.month * 100 + date.day),
   };
 
   List<int> get sortedDays => days.toList()
     ..sort(
-      (a, b) =>
-          (a == lastDay ? 1 << 20 : a).compareTo(b == lastDay ? 1 << 20 : b),
+      (first, second) => (first == lastDay ? 1 << 20 : first).compareTo(
+        second == lastDay ? 1 << 20 : second,
+      ),
     );
 
   Recurrence copyWith({Set<int>? days, int? count, Period? period}) =>

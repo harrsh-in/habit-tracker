@@ -4,8 +4,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
-// An action of the entry sheet: icon and label, with an optional small
-// [caption] above the label. [color] replaces the text color (a chosen state).
+// An action of the entry sheet: icon and label, with an optional small [caption] above the label. [color] replaces the text color (a chosen state).
 class SheetRow extends StatelessWidget {
   const SheetRow({
     required this.icon,
@@ -24,8 +23,8 @@ class SheetRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
-    final tint = color ?? c.text;
+    final colors = context.colors;
+    final tint = color ?? colors.text;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -37,7 +36,9 @@ class SheetRow extends StatelessWidget {
             horizontal: sidePadding,
             vertical: 10,
           ),
-          decoration: BoxDecoration(border: Border(bottom: hairlineSide(c))),
+          decoration: BoxDecoration(
+            border: Border(bottom: hairlineSide(colors)),
+          ),
           child: Row(
             spacing: rowGap,
             children: [
@@ -46,8 +47,11 @@ class SheetRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (caption != null)
-                      Text(caption!, style: hintStyle.copyWith(color: c.muted)),
+                    if (caption case final captionText?)
+                      Text(
+                        captionText,
+                        style: hintStyle.copyWith(color: colors.muted),
+                      ),
                     Text(
                       label,
                       maxLines: 2,

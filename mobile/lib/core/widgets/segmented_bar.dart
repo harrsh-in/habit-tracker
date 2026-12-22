@@ -12,9 +12,7 @@ class SegmentedBarItem<T> {
   final IconData? icon;
 }
 
-// Equal-width segments with one shared indicator that slides to the selected
-// one. Material's SegmentedButton is not used: its selected fill brings in a
-// theme colour.
+// Equal-width segments with one shared indicator that slides to the selected one. Material's SegmentedButton is not used: its selected fill brings in a theme colour.
 class SegmentedBar<T> extends StatelessWidget {
   const SegmentedBar({
     required this.items,
@@ -37,7 +35,7 @@ class SegmentedBar<T> extends StatelessWidget {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : slideDuration;
-    final index = items.indexWhere((i) => i.value == selected);
+    final index = items.indexWhere((item) => item.value == selected);
     return Container(
       height: 48,
       decoration: BoxDecoration(color: colors.surface, borderRadius: radius),
@@ -73,8 +71,7 @@ class SegmentedBar<T> extends StatelessWidget {
                       child: ExcludeSemantics(
                         child: Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
-                          // Scales the content down instead of cutting it at
-                          // large font sizes; the segments share a narrow row.
+                          // Scales the content down instead of cutting it at large font sizes; the segments share a narrow row.
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,

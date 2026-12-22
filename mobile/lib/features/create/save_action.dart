@@ -6,8 +6,7 @@ import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:uuid/uuid.dart';
 
-// Adds a new item, or updates the one with [id]. An update keeps the stored
-// status.
+// Adds a new item, or updates the one with [id]. An update keeps the stored status.
 Future<void> saveAction(
   AppDatabase db, {
   required String title,
@@ -42,8 +41,7 @@ Future<void> saveAction(
   if (id == null) {
     await db.into(db.actions).insert(row);
   } else {
-    await (db.update(db.actions)..where((a) => a.id.equals(id))).write(
-      row.copyWith(status: const Value.absent()),
-    );
+    await (db.update(db.actions)..where((action) => action.id.equals(id)))
+        .write(row.copyWith(status: const Value.absent()));
   }
 }

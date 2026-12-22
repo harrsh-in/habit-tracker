@@ -10,8 +10,7 @@ import 'package:habit_tracker/features/habit/notes_card.dart';
 import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A month of the habit with each day colored by its status, then the streak and
-// the notes of that month.
+// A month of the habit with each day colored by its status, then the streak and the notes of that month.
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab(this.item, {super.key});
 

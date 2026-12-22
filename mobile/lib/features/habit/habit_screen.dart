@@ -8,8 +8,7 @@ import 'package:habit_tracker/features/habit/habit_provider.dart';
 import 'package:habit_tracker/features/habit/stats_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One habit in three tabs: Calendar, Statistics and Edit. All tabs stay built,
-// so an unsaved edit survives a visit to another tab.
+// One habit in three tabs: Calendar, Statistics and Edit. All tabs stay built, so an unsaved edit survives a visit to another tab.
 class HabitScreen extends ConsumerWidget {
   const HabitScreen({
     required this.id,
@@ -20,8 +19,8 @@ class HabitScreen extends ConsumerWidget {
 
   final String id;
   final HabitTab tab;
-  // Builds the Edit tab. The router passes the form in, so this feature does
-  // not depend on another feature.
+
+  // Builds the Edit tab. The router passes the form in, so this feature does not depend on another feature.
   final Widget Function(ActionItem item) editor;
 
   @override
@@ -44,7 +43,10 @@ class HabitScreen extends ConsumerWidget {
                 ),
               ],
               bottom: TabBar(
-                tabs: [for (final t in HabitTab.values) Tab(text: t.label)],
+                tabs: [
+                  for (final habitTab in HabitTab.values)
+                    Tab(text: habitTab.label),
+                ],
               ),
             ),
             body: ListenableBuilder(

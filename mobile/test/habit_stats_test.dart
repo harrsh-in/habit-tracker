@@ -62,18 +62,18 @@ void main() {
   group('habit score', () {
     test('starts at 0 and reaches 50 after 13 done days', () {
       expect(habitScore(habitLog({}, start: '2026-12-22')), 0);
-      final marks = {for (var d = 10; d <= 22; d++) '2026-12-$d': done};
+      final marks = {for (var day = 10; day <= 22; day++) '2026-12-$day': done};
       expect(habitScore(habitLog(marks, start: '2026-12-10')), 50);
     });
 
     test('a fail lowers it, a skip leaves it', () {
-      final marks = {for (var d = 10; d <= 22; d++) '2026-12-$d': done};
-      Map<String, ItemStatus> with20(ItemStatus s) => {
+      final marks = {for (var day = 10; day <= 22; day++) '2026-12-$day': done};
+      Map<String, ItemStatus> with20(ItemStatus status) => {
         ...marks,
-        '2026-12-20': s,
+        '2026-12-20': status,
       };
-      int score(ItemStatus s) =>
-          habitScore(habitLog(with20(s), start: '2026-12-10'));
+      int score(ItemStatus status) =>
+          habitScore(habitLog(with20(status), start: '2026-12-10'));
       expect(score(ItemStatus.failed), lessThan(score(ItemStatus.skipped)));
       expect(score(ItemStatus.skipped), lessThan(50));
     });
@@ -102,8 +102,9 @@ void main() {
         '2026-12-22': done,
         '2026-12-31': done,
       }, start: '2025-03-01');
-      List<int> counts(Period p) => [
-        for (final b in doneBars(log, p, DateTime(2026, 12, 22))) b.count,
+      List<int> counts(Period period) => [
+        for (final bar in doneBars(log, period, DateTime(2026, 12, 22)))
+          bar.count,
       ];
       // Weeks are cut at the month: Nov 30 is not in December.
       expect(counts(Period.week), [1, 1, 0, 2, 1]);

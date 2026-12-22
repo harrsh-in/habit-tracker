@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// The type scale (docs/visual-design.md section 3). System font, default
-// weight. Add a colour where used with `copyWith(color: ...)`.
+// The type scale (docs/visual-design.md section 3). System font, default weight. Add a colour where used with `copyWith(color: ...)`.
 const displayStyle = TextStyle(fontSize: 48);
 const titleStyle = TextStyle(fontSize: 22);
 const headingStyle = TextStyle(fontSize: 18);

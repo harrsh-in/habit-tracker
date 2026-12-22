@@ -29,15 +29,15 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          for (final o in _options)
+          for (final option in _options)
             Semantics(
               button: true,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  if (creatableKinds.containsKey(o.kind)) {
-                    context.push('/new?kind=${o.kind}');
+                  if (creatableKinds.containsKey(option.kind)) {
+                    context.push('/new?kind=${option.kind}');
                   }
                 },
                 child: Container(
@@ -50,9 +50,9 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Text(kindLabels[o.kind]!, style: dialogTitleStyle),
+                      Text(kindLabels[option.kind]!, style: dialogTitleStyle),
                       Text(
-                        o.description,
+                        option.description,
                         style: hintStyle.copyWith(color: context.colors.muted),
                       ),
                     ],

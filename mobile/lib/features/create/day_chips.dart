@@ -26,16 +26,19 @@ class DayChips extends StatelessWidget {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final d in days)
+          for (final day in days)
             _Chip(
               color: colors.highlightSoft,
-              onTap: () => onRemove(d),
-              semantics: 'Remove ${label(d)}',
+              onTap: () => onRemove(day),
+              semantics: 'Remove ${label(day)}',
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
-                  Text(label(d), style: rowStyle.copyWith(color: colors.text)),
+                  Text(
+                    label(day),
+                    style: rowStyle.copyWith(color: colors.text),
+                  ),
                   Icon(Icons.close, size: 14, color: colors.highlight),
                 ],
               ),

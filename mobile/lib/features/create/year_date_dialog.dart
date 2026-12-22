@@ -72,9 +72,11 @@ class _YearDateDialogState extends State<_YearDateDialog> {
                 Expanded(
                   child: _Wheel(
                     controller: _dayController,
-                    labels: [for (var d = 1; d <= _daysInMonth; d++) '$d'],
+                    labels: [
+                      for (var day = 1; day <= _daysInMonth; day++) '$day',
+                    ],
                     selected: _day - 1,
-                    onChanged: (i) => setState(() => _day = i + 1),
+                    onChanged: (index) => setState(() => _day = index + 1),
                   ),
                 ),
               ],
@@ -108,12 +110,12 @@ class _Wheel extends StatelessWidget {
       physics: const FixedExtentScrollPhysics(),
       onSelectedItemChanged: onChanged,
       children: [
-        for (final (i, label) in labels.indexed)
+        for (final (index, label) in labels.indexed)
           Center(
             child: Text(
               label,
               style: rowStyle.copyWith(
-                color: i == selected ? colors.text : colors.muted,
+                color: index == selected ? colors.text : colors.muted,
               ),
             ),
           ),

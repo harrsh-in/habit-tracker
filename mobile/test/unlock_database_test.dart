@@ -6,9 +6,9 @@ import 'package:sqlite3/sqlite3.dart';
 
 void main() {
   test('a new file is encrypted and opens only with its key', () {
-    final dir = Directory.systemTemp.createTempSync();
-    addTearDown(() => dir.deleteSync(recursive: true));
-    final path = '${dir.path}/test.sqlite';
+    final directory = Directory.systemTemp.createTempSync();
+    addTearDown(() => directory.deleteSync(recursive: true));
+    final path = '${directory.path}/test.sqlite';
 
     String read(String key) {
       final db = sqlite3.open(path);

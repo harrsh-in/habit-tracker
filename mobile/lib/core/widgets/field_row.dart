@@ -27,12 +27,13 @@ class FieldRow extends StatelessWidget {
     final colors = context.colors;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: onTap == null
-          ? null
-          : () {
-              FocusManager.instance.primaryFocus?.unfocus();
-              onTap!();
-            },
+      onTap: switch (onTap) {
+        final tap? => () {
+          FocusManager.instance.primaryFocus?.unfocus();
+          tap();
+        },
+        null => null,
+      },
       child: Container(
         height: rowHeight,
         padding: const EdgeInsets.symmetric(horizontal: sidePadding),
@@ -42,9 +43,9 @@ class FieldRow extends StatelessWidget {
           children: [
             if (icon != null) Icon(icon, size: rowIconSize, color: colors.text),
             Text(label, style: rowStyle),
-            if (trailing case final t?) ...[
+            if (trailing case final trailingWidget?) ...[
               const Spacer(),
-              t,
+              trailingWidget,
             ] else
               Expanded(
                 child: Text(

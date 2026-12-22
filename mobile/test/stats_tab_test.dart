@@ -58,9 +58,9 @@ void main() {
     );
     await openHabitFromSheet(tester, HabitTab.stats);
     List<double> bars() => [
-      for (final g
+      for (final group
           in tester.widget<BarChart>(find.byType(BarChart)).data.barGroups)
-        g.barRods.single.toY,
+        group.barRods.single.toY,
     ];
     final year = today().year;
 
@@ -69,14 +69,14 @@ void main() {
     expect(bars()[today().month - 1], 1);
     await tapAndSettle(tester, find.byTooltip('Next period'));
     expect(find.text('${year + 1}'), findsOneWidget);
-    expect(bars().every((b) => b == 0), isTrue);
+    expect(bars().every((bar) => bar == 0), isTrue);
     await tapAndSettle(tester, find.byTooltip('Previous period'));
 
     await tapAndSettle(tester, find.text('Week'));
     expect(find.text('${monthNames[today().month - 1]} $year'), findsOneWidget);
-    expect(bars().fold<double>(0, (a, b) => a + b), 1);
+    expect(bars().fold<double>(0, (sum, bar) => sum + bar), 1);
     await tapAndSettle(tester, find.byTooltip('Next period'));
-    expect(bars().every((b) => b == 0), isTrue);
+    expect(bars().every((bar) => bar == 0), isTrue);
 
     await tapAndSettle(tester, find.text('Year'));
     expect(find.text('All years'), findsOneWidget);
@@ -106,11 +106,14 @@ void main() {
     );
     await openHabitFromSheet(tester, HabitTab.stats);
     expect(find.byType(StatusShield), findsOneWidget);
-    // Today is scrolled into view: the month is wider than the row, which
-    // runs from 24 to 776 on the 800 px screen.
+    // Today is scrolled into view: the month is wider than the row, which runs from 24 to 776 on the 800 px screen.
     expect(
       tester
-          .getCenter(find.byWidgetPredicate((w) => w is DateTile && w.today))
+          .getCenter(
+            find.byWidgetPredicate(
+              (widget) => widget is DateTile && widget.today,
+            ),
+          )
           .dx,
       inInclusiveRange(24, 776),
     );

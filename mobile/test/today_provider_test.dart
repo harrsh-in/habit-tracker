@@ -20,8 +20,7 @@ void main() {
       (next, next),
     );
 
-    // A date picked by hand stays, and coming back to the app on the same day
-    // changes nothing.
+    // A date picked by hand stays, and coming back to the app on the same day changes nothing.
     container.read(selectedDateProvider.notifier).select(day);
     await tester.pump(const Duration(days: 1));
     tester.binding

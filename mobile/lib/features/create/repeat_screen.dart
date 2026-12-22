@@ -42,7 +42,7 @@ class _RepeatScreenState extends State<RepeatScreen> {
       RepeatType.monthDates => showMonthDatesDialog(context, days),
       _ => showYearDateDialog(
         context,
-      ).then((d) => d == null ? null : {...days, d}),
+      ).then((date) => date == null ? null : {...days, date}),
     };
   }
 
@@ -64,8 +64,8 @@ class _RepeatScreenState extends State<RepeatScreen> {
           hint: '1',
           numeric: true,
           integer: true,
-          onChanged: (v) => setState(
-            () => _rule = _rule.copyWith(count: int.tryParse(v) ?? 0),
+          onChanged: (text) => setState(
+            () => _rule = _rule.copyWith(count: int.tryParse(text) ?? 0),
           ),
         ),
         Dropdown<Period>(
@@ -73,16 +73,17 @@ class _RepeatScreenState extends State<RepeatScreen> {
           icon: Icons.date_range_outlined,
           value: _rule.period,
           values: Period.values,
-          label: (p) => p.label,
-          onChanged: (p) => setState(() => _rule = _rule.copyWith(period: p)),
+          label: (period) => period.label,
+          onChanged: (period) =>
+              setState(() => _rule = _rule.copyWith(period: period)),
         ),
       ],
     ),
     _ => DayChips(
       days: _rule.sortedDays,
       label: _rule.label,
-      onRemove: (d) => setState(
-        () => _rule = _rule.copyWith(days: {..._rule.days}..remove(d)),
+      onRemove: (day) => setState(
+        () => _rule = _rule.copyWith(days: {..._rule.days}..remove(day)),
       ),
       onAdd: _add,
     ),
@@ -95,13 +96,13 @@ class _RepeatScreenState extends State<RepeatScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final t in RepeatType.values) ...[
+          for (final type in RepeatType.values) ...[
             OptionRow(
-              label: t.label,
-              selected: t == _rule.type,
-              onTap: () => _select(t),
+              label: type.label,
+              selected: type == _rule.type,
+              onTap: () => _select(type),
             ),
-            if (t == _rule.type) ...[_details(), FieldHint(_rule.error)],
+            if (type == _rule.type) ...[_details(), FieldHint(_rule.error)],
           ],
         ],
       ),

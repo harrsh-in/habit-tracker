@@ -14,8 +14,7 @@ import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The items of the selected date, one flat list with a hairline under each
-// title (not under the tile). A habit opens its entry sheet on tap.
+// The items of the selected date, one flat list with a hairline under each title (not under the tile). A habit opens its entry sheet on tap.
 class DayList extends ConsumerWidget {
   const DayList({super.key});
 
@@ -34,8 +33,8 @@ class DayList extends ConsumerWidget {
     return ListView.separated(
       padding: const EdgeInsets.only(top: 8, bottom: 88),
       itemCount: items.length,
-      itemBuilder: (context, i) {
-        final item = items[i];
+      itemBuilder: (context, index) {
+        final item = items[index];
         return SwipeableRow(
           item: item,
           child: GestureDetector(

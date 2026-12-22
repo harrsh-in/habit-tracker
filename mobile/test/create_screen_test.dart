@@ -460,11 +460,11 @@ void main() {
 
   testWidgets('saves a habit with defaults', (tester) async {
     final db = await _pumpCreate(tester);
-    bool titleFocused() => tester
+    bool isTitleFocused() => tester
         .widget<EditableText>(find.byType(EditableText).first)
         .focusNode
         .hasFocus;
-    expect(titleFocused(), isTrue);
+    expect(isTitleFocused(), isTrue);
 
     expect(find.text('New habit'), findsOneWidget);
     expect(
@@ -484,7 +484,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('P2'));
     await tester.pumpAndSettle();
-    expect(titleFocused(), isFalse);
+    expect(isTitleFocused(), isFalse);
 
     await _tapSave(tester);
     final rows = await tester.runAsync(() => db.select(db.actions).get());

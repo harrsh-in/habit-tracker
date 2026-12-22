@@ -22,24 +22,24 @@ class Dropdown<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   Future<void> _open(BuildContext context) async {
-    final v = await showDialog<T>(
+    final picked = await showDialog<T>(
       context: context,
       builder: (dialog) => DialogFrame(
         title: title,
         actions: false,
         child: Column(
           children: [
-            for (final o in values)
+            for (final option in values)
               OptionRow(
-                label: label(o),
-                selected: o == value,
-                onTap: () => Navigator.pop(dialog, o),
+                label: label(option),
+                selected: option == value,
+                onTap: () => Navigator.pop(dialog, option),
               ),
           ],
         ),
       ),
     );
-    if (v != null) onChanged(v);
+    if (picked != null) onChanged(picked);
   }
 
   @override

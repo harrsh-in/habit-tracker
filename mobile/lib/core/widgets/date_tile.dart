@@ -4,9 +4,7 @@ import 'package:material_ui/material_ui.dart';
 // Row height the date and year grids give each tile.
 const dateTileRow = 48.0;
 
-// Rounded, softly filled tile for one date or year. [selected] is the strong
-// fill, [today] adds a thin outline. Text inside takes its color from the tile.
-// A tap draws no ripple (app rule), so this is a GestureDetector.
+// Rounded, softly filled tile for one date or year. [selected] is the strong fill, [today] adds a thin outline. Text inside takes its color from the tile. A tap draws no ripple (app rule), so this is a GestureDetector.
 class DateTile extends StatelessWidget {
   const DateTile({
     super.key,
@@ -38,7 +36,7 @@ class DateTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     return Semantics(
       selected: selected,
       enabled: onTap != null,
@@ -51,16 +49,20 @@ class DateTile extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
-              color: selected ? c.highlight : fill ?? (filled ? c.cell : null),
-              border: outline != null
-                  ? Border.all(color: outline!)
-                  : today && !selected
-                  ? Border.all(color: c.highlight)
-                  : null,
+              color: selected
+                  ? colors.highlight
+                  : fill ?? (filled ? colors.cell : null),
+              border: switch (outline) {
+                final color? => Border.all(color: color),
+                _ when today && !selected => Border.all(
+                  color: colors.highlight,
+                ),
+                _ => null,
+              },
             ),
             child: DefaultTextStyle.merge(
               style: TextStyle(
-                color: selected ? c.onHighlight : textColor ?? c.text,
+                color: selected ? colors.onHighlight : textColor ?? colors.text,
               ),
               child: child,
             ),

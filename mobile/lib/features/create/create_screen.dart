@@ -3,8 +3,7 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The form as a whole screen: a close button and a heading that follows the
-// chosen type.
+// The form as a whole screen: a close button and a heading that follows the chosen type.
 class CreateScreen extends StatefulWidget {
   const CreateScreen({required this.kind, this.item, super.key});
 
@@ -30,7 +29,7 @@ class _CreateScreenState extends State<CreateScreen> {
     body: ActionForm(
       kind: widget.kind,
       item: widget.item,
-      onKindChanged: (k) => setState(() => _kind = k),
+      onKindChanged: (kind) => setState(() => _kind = kind),
     ),
   );
 }

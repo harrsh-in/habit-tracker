@@ -83,24 +83,26 @@ final routerProvider = Provider<GoRouter>(
             child: NavigationBar(
               selectedIndex: shell.currentIndex,
               animationDuration: Duration.zero,
-              onDestinationSelected: (i) =>
-                  shell.goBranch(i, initialLocation: i == shell.currentIndex),
+              onDestinationSelected: (index) => shell.goBranch(
+                index,
+                initialLocation: index == shell.currentIndex,
+              ),
               destinations: [
-                for (final t in _tabs)
+                for (final tab in _tabs)
                   NavigationDestination(
-                    icon: Icon(t.icon),
-                    selectedIcon: Icon(t.selectedIcon),
-                    label: t.label,
+                    icon: Icon(tab.icon),
+                    selectedIcon: Icon(tab.selectedIcon),
+                    label: tab.label,
                   ),
               ],
             ),
           ),
         ),
         branches: [
-          for (final t in _tabs)
+          for (final tab in _tabs)
             StatefulShellBranch(
               routes: [
-                GoRoute(path: t.path, builder: (context, state) => t.page),
+                GoRoute(path: tab.path, builder: (context, state) => tab.page),
               ],
             ),
         ],

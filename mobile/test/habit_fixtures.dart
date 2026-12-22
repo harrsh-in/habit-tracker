@@ -49,7 +49,7 @@ HabitLog habitLog(
   Recurrence? recurrence,
   DateTime? today,
 }) => HabitLog(habitItem(start: start, end: end, rule: recurrence?.toRule()), [
-  for (final m in marks.entries) entry(m.key, m.value),
+  for (final mark in marks.entries) entry(mark.key, mark.value),
 ], today ?? testToday);
 
 // "Some days per period": [count] days per [period].

@@ -15,7 +15,7 @@ class StatusDonut extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     final totals = statusTotals(log);
     return SectionPanel(
       icon: Icons.pie_chart_outline,
@@ -30,14 +30,17 @@ class StatusDonut extends StatelessWidget {
                 sectionsSpace: 2,
                 centerSpaceRadius: 48,
                 sections: [
-                  for (final e in totals.entries)
-                    if (e.value > 0)
+                  for (final MapEntry(key: status, value: total)
+                      in totals.entries)
+                    if (total > 0)
                       PieChartSectionData(
-                        value: e.value.toDouble(),
-                        color: statusStyle(c, e.key).color,
+                        value: total.toDouble(),
+                        color: statusStyle(colors, status).color,
                         radius: 48,
-                        title: '${e.value}',
-                        titleStyle: rowStyle.copyWith(color: c.onHighlight),
+                        title: '$total',
+                        titleStyle: rowStyle.copyWith(
+                          color: colors.onHighlight,
+                        ),
                       ),
                 ],
               ),
@@ -47,7 +50,8 @@ class StatusDonut extends StatelessWidget {
             spacing: 16,
             runSpacing: 8,
             children: [
-              for (final e in statusNames.entries)
+              for (final MapEntry(key: status, value: name)
+                  in statusNames.entries)
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   spacing: 8,
@@ -55,11 +59,11 @@ class StatusDonut extends StatelessWidget {
                     DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: statusStyle(c, e.key).color,
+                        color: statusStyle(colors, status).color,
                       ),
                       child: const SizedBox.square(dimension: 10),
                     ),
-                    Text(e.value, style: labelStyle),
+                    Text(name, style: labelStyle),
                   ],
                 ),
             ],

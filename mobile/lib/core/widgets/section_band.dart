@@ -2,8 +2,7 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A full-width band on the surface color with a gap above it, for one block of
-// a detail screen.
+// A full-width band on the surface color with a gap above it, for one block of a detail screen.
 class SectionBand extends StatelessWidget {
   const SectionBand({required this.child, super.key});
 

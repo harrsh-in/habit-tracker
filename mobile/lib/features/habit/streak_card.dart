@@ -42,13 +42,13 @@ class _Value extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     return Column(
       spacing: 4,
       children: [
-        if (label != null)
-          Text(label!, style: labelStyle.copyWith(color: c.muted)),
-        Text(text, style: titleStyle.copyWith(color: c.highlight)),
+        if (label case final labelText?)
+          Text(labelText, style: labelStyle.copyWith(color: colors.muted)),
+        Text(text, style: titleStyle.copyWith(color: colors.highlight)),
       ],
     );
   }

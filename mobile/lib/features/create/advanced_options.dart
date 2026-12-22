@@ -14,7 +14,7 @@ class AdvancedOptions extends StatefulWidget {
 }
 
 class _AdvancedOptionsState extends State<AdvancedOptions> {
-  var _open = false;
+  var _isOpen = false;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -22,11 +22,11 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
     children: [
       const SizedBox(height: 24),
       Semantics(
-        expanded: _open,
+        expanded: _isOpen,
         button: true,
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _open = !_open),
+          onTap: () => setState(() => _isOpen = !_isOpen),
           child: SizedBox(
             height: rowHeight,
             child: Row(
@@ -35,7 +35,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
               children: [
                 const Text('Advanced options', style: rowStyle),
                 AnimatedRotation(
-                  turns: _open ? 0.5 : 0,
+                  turns: _isOpen ? 0.5 : 0,
                   duration: fadeDuration,
                   child: Icon(
                     Icons.expand_more,
@@ -53,7 +53,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
         alignment: Alignment.topCenter,
         child: SizedBox(
           width: double.infinity,
-          child: _open ? Column(children: widget.children) : null,
+          child: _isOpen ? Column(children: widget.children) : null,
         ),
       ),
     ],

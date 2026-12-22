@@ -8,8 +8,7 @@ part 'database.g.dart';
 
 @DataClassName('ActionItem')
 class Actions extends Table {
-  // These getters only describe the table to the code generator. They never
-  // run in the app, so they are left out of the coverage report.
+  // These getters only describe the table to the code generator. They never run in the app, so they are left out of the coverage report.
   // coverage:ignore-start
   TextColumn get id => text()();
   TextColumn get title => text()();
@@ -33,8 +32,7 @@ class Actions extends Table {
   // coverage:ignore-end
 }
 
-// One row per habit per day. `status` is an `ItemStatus` name. A reset keeps the
-// row as a tombstone (`deletedAt`) so sync can carry it.
+// One row per habit per day. `status` is an `ItemStatus` name. A reset keeps the row as a tombstone (`deletedAt`) so sync can carry it.
 @DataClassName('Entry')
 class Entries extends Table {
   // coverage:ignore-start
@@ -65,8 +63,8 @@ class AppDatabase extends _$AppDatabase {
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, from, to) async {
-      if (from < 2) await m.createTable(entries);
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(entries);
     },
   );
 }

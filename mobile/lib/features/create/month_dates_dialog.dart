@@ -38,24 +38,27 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
         mainAxisSpacing: 4,
         crossAxisSpacing: 4,
         children: [
-          for (final d in [...List.generate(31, (i) => i + 1), lastDay])
+          for (final date in [
+            ...List.generate(31, (index) => index + 1),
+            lastDay,
+          ])
             Semantics(
               button: true,
-              selected: _picked.contains(d),
+              selected: _picked.contains(date),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () =>
-                    setState(() => _picked.remove(d) || _picked.add(d)),
+                    setState(() => _picked.remove(date) || _picked.add(date)),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: _picked.contains(d)
+                    color: _picked.contains(date)
                         ? colors.highlightSoft
                         : Colors.transparent,
                   ),
                   child: Center(
                     child: Text(
-                      d == lastDay ? 'Last' : '$d',
+                      date == lastDay ? 'Last' : '$date',
                       style: hintStyle.copyWith(color: colors.text),
                     ),
                   ),

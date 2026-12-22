@@ -3,8 +3,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Two full-width actions at the bottom of a bottom sheet, under a hairline.
-// The start action is quiet ([AppColors.muted]), the end action is the main one.
+// Two full-width actions at the bottom of a bottom sheet, under a hairline. The start action is quiet ([AppColors.muted]), the end action is the main one.
 class SheetFooter extends StatelessWidget {
   const SheetFooter({
     super.key,
@@ -36,15 +35,15 @@ class SheetFooter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.colors;
+    final colors = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const Hairline(),
         Row(
           children: [
-            _button(startLabel, c.muted, onStart),
-            _button(endLabel, c.text, onEnd),
+            _button(startLabel, colors.muted, onStart),
+            _button(endLabel, colors.text, onEnd),
           ],
         ),
       ],

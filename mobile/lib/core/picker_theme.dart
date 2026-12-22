@@ -7,37 +7,37 @@ import 'package:material_ui/material_ui.dart';
 
 WidgetStateColor selectedColor(Color selected, Color other) =>
     WidgetStateColor.resolveWith(
-      (s) => s.contains(WidgetState.selected) ? selected : other,
+      (states) => states.contains(WidgetState.selected) ? selected : other,
     );
 
 const _timeStyle = TextStyle(fontSize: 48);
 
-TimePickerThemeData timePickerTheme(AppColors c) {
-  final hairline = hairlineSide(c);
+TimePickerThemeData timePickerTheme(AppColors colors) {
+  final hairline = hairlineSide(colors);
   return TimePickerThemeData(
-    backgroundColor: c.elevated,
+    backgroundColor: colors.elevated,
     elevation: 0,
-    shape: dialogShape(c, 16),
-    helpTextStyle: captionStyle.copyWith(color: c.text),
-    dialBackgroundColor: c.hairline,
-    dialHandColor: c.highlight,
+    shape: dialogShape(colors, 16),
+    helpTextStyle: captionStyle.copyWith(color: colors.text),
+    dialBackgroundColor: colors.hairline,
+    dialHandColor: colors.highlight,
     dialTextStyle: labelStyle,
-    dialTextColor: selectedColor(c.onHighlight, c.text),
+    dialTextColor: selectedColor(colors.onHighlight, colors.text),
     hourMinuteColor: Colors.transparent,
     hourMinuteTextStyle: _timeStyle,
-    hourMinuteTextColor: selectedColor(c.highlight, c.text),
+    hourMinuteTextColor: selectedColor(colors.highlight, colors.text),
     hourMinuteShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(12),
       side: hairline,
     ),
-    timeSelectorSeparatorColor: WidgetStatePropertyAll(c.text),
+    timeSelectorSeparatorColor: WidgetStatePropertyAll(colors.text),
     timeSelectorSeparatorTextStyle: const WidgetStatePropertyAll(_timeStyle),
-    dayPeriodColor: selectedColor(c.highlight, Colors.transparent),
-    dayPeriodTextColor: selectedColor(c.onHighlight, c.muted),
+    dayPeriodColor: selectedColor(colors.highlight, Colors.transparent),
+    dayPeriodTextColor: selectedColor(colors.onHighlight, colors.muted),
     dayPeriodBorderSide: hairline,
     dayPeriodShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(smallRadius),
     ),
-    entryModeIconColor: c.text,
+    entryModeIconColor: colors.text,
   );
 }

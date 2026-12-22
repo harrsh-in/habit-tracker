@@ -5,8 +5,7 @@ import 'package:habit_tracker/core/widgets/section_band.dart';
 import 'package:habit_tracker/features/habit/timeline_month.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One month of the habit in a row that scrolls sideways, this month to start
-// with. The arrows change the month.
+// One month of the habit in a row that scrolls sideways, this month to start with. The arrows change the month.
 class TimelineStrip extends StatefulWidget {
   const TimelineStrip(this.log, {super.key});
 

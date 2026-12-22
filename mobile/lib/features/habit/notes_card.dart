@@ -24,7 +24,7 @@ class NotesCard extends StatelessWidget {
           : Column(
               spacing: 12,
               children: [
-                for (final n in notes)
+                for (final dayNote in notes)
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 16,
@@ -32,11 +32,11 @@ class NotesCard extends StatelessWidget {
                       SizedBox(
                         width: 56,
                         child: Text(
-                          '${abbreviate(monthNames[n.day.month - 1])} ${n.day.day}',
+                          '${abbreviate(monthNames[dayNote.day.month - 1])} ${dayNote.day.day}',
                           style: muted,
                         ),
                       ),
-                      Expanded(child: Text(n.note, style: rowStyle)),
+                      Expanded(child: Text(dayNote.note, style: rowStyle)),
                     ],
                   ),
               ],

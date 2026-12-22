@@ -6,8 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _cells = [ItemStatus.pending, ItemStatus.done, ItemStatus.failed];
 
-// Pending, Done and Fail side by side. On a future day only Pending can be
-// chosen: nothing can be done or failed yet.
+// Pending, Done and Fail side by side. On a future day only Pending can be chosen: nothing can be done or failed yet.
 class StatusCells extends StatelessWidget {
   const StatusCells({
     required this.selected,
@@ -24,8 +23,8 @@ class StatusCells extends StatelessWidget {
   Widget build(BuildContext context) => IntrinsicHeight(
     child: Row(
       children: [
-        for (final (i, status) in _cells.indexed) ...[
-          if (i > 0) const Hairline(vertical: true),
+        for (final (index, status) in _cells.indexed) ...[
+          if (index > 0) const Hairline(vertical: true),
           Expanded(
             child: StatusCell(
               status: status,
