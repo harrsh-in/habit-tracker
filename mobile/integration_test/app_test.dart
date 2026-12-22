@@ -9,8 +9,9 @@ void main() {
 
   // Real database writes finish outside the frame clock, so pumpAndSettle alone can return too early.
   Future<void> pumpUntil(WidgetTester tester, bool Function() isDone) async {
-    for (var tries = 0; tries < 50 && !isDone(); tries++) {
-      await tester.pump(const Duration(milliseconds: 100));
+    for (var tries = 0; tries < 100 && !isDone(); tries++) {
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+      await tester.pump();
     }
   }
 
@@ -28,8 +29,14 @@ void main() {
     await tester.tap(find.text('Habit').last);
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).first, title);
+    await tester.pump();
+    expect(
+      tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+      isNotNull,
+    );
     await tester.tap(find.text('Save'));
     await pumpUntil(tester, () => find.text('New habit').evaluate().isEmpty);
+    expect(find.text('Could not save. Try again.'), findsNothing);
     expect(find.text('New habit'), findsNothing);
     expect(find.text(title), findsOneWidget);
 
