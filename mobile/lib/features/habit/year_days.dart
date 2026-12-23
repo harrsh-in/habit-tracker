@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 const _daysPerRow = 31;
 
-// The whole year at once: a row per month, a small cell per day. Screen readers get the same facts from the counts and the bars.
+// The whole year at once: a row per month, a small cell per day. Screen readers get the same facts from the counts.
 class YearDays extends StatelessWidget {
   const YearDays({required this.log, required this.year, super.key});
 

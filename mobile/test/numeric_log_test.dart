@@ -139,10 +139,13 @@ void main() {
         ItemStatus.inProgress: 2,
         ItemStatus.done: 1,
       });
-      expect(monthBars(span, log.amountBetween).last, (label: 'Dec', value: 8));
+      expect(monthBars(span).last, (label: 'Dec', value: 8));
 
-      final before = LogSpan(log, Period.month, DateTime(2026, 11));
-      expect((before.total, before.dailyAverage), (0, 0));
+      final LogSpan(previous: before) = span;
+      expect(
+        (before.title, before.total, before.dailyAverage),
+        ('November 2026', 0, null),
+      );
     });
 
     test('a met week needs no reminder on a day in progress', () {

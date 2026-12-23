@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 // The part of [log] inside one month or year: the [period] that holds the given day. Every card of the Statistics tab reads the same span.
 class LogSpan {
@@ -39,11 +40,15 @@ class LogSpan {
   // The sum of the numbers of a numeric item.
   double get total => log.amountBetween(first, next);
 
-  // Over every scheduled day up to today, so an empty day pulls it down (user choice).
-  double get dailyAverage {
+  // Over every scheduled day up to today, so an empty day pulls it down (user choice). Null with no scheduled day.
+  double? get dailyAverage {
     final scheduled = days.where(log.isOn).length;
-    return scheduled == 0 ? 0 : total / scheduled;
+    return scheduled == 0 ? null : total / scheduled;
   }
+
+  // The month or year before this one.
+  LogSpan get previous =>
+      LogSpan(log, period, DateUtils.addDaysToDate(first, -1));
 
   String get title => period.titleOf(first);
 }

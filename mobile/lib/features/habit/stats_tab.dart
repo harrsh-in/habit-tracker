@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
@@ -10,10 +9,8 @@ import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/all_time_card.dart';
 import 'package:habit_tracker/features/habit/amount_card.dart';
-import 'package:habit_tracker/features/habit/bar_chart_card.dart';
 import 'package:habit_tracker/features/habit/days_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
-import 'package:habit_tracker/features/habit/longest_streak_card.dart';
 import 'package:habit_tracker/features/habit/period_bar.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
 import 'package:habit_tracker/features/habit/start_note.dart';
@@ -54,6 +51,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
       _period,
       clampDate(_day ?? last, calendarStart, last),
     );
+    final isNumeric = widget.item.target != null;
     return ListView(
       children: [
         PeriodBar(
@@ -67,11 +65,9 @@ class _StatsTabState extends ConsumerState<StatsTab> {
             children: [
               if (span.first.isBefore(start)) StartNote(log),
               ScoreCard(span),
-              DaysCard(span),
-              if (widget.item.target != null) AmountCard(span),
-              BarChartCard(span),
-              if (widget.item.kind == ActionKind.habit && span.steps.isNotEmpty)
-                LongestStreakCard(span),
+              // The bars of a numeric month already show each day and its status.
+              if (!isNumeric || _period == Period.year) DaysCard(span),
+              if (isNumeric) AmountCard(span),
               AllTimeCard(log),
             ],
           ),

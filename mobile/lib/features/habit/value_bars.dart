@@ -17,7 +17,7 @@ class ValueBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final top = bars.fold<num>(1, (tallest, bar) => max(tallest, bar.value));
+    final top = bars.fold(1.0, (tallest, bar) => max(tallest, bar.value));
     return SizedBox(
       height: 200,
       child: BarChart(
@@ -68,7 +68,7 @@ class ValueBars extends StatelessWidget {
                 showingTooltipIndicators: bar.value > 0 ? [0] : [],
                 barRods: [
                   BarChartRodData(
-                    toY: bar.value.toDouble(),
+                    toY: bar.value,
                     color: colors.done,
                     width: barWidth,
                     borderRadius: barRadius,

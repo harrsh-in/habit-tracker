@@ -8,7 +8,6 @@ import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
-import 'package:habit_tracker/features/habit/longest_streak_card.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
 import 'package:habit_tracker/features/habit/status_ring.dart';
 import 'package:habit_tracker/features/habit/status_shield.dart';
@@ -54,12 +53,6 @@ Future<void> _openStats(
 Finder _inScore(String text) =>
     find.descendant(of: find.byType(ScoreCard), matching: find.text(text));
 
-List<double> _bars(WidgetTester tester) => [
-  for (final group
-      in tester.widget<BarChart>(find.byType(BarChart)).data.barGroups)
-    group.barRods.single.toY,
-];
-
 bool _isEnabled(WidgetTester tester, String tooltip) =>
     tester
         .widget<IconButton>(
@@ -84,13 +77,6 @@ void main() {
     await _mark(tester, today(), ItemStatus.done);
     expect(_inScore('100%'), findsOneWidget);
     expect(_inScore('1 of 1 day done.'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(LongestStreakCard),
-        matching: find.text('1 DAY'),
-      ),
-      findsOneWidget,
-    );
     // Current and best. Only the running streak is green.
     expect(
       tester
@@ -103,8 +89,6 @@ void main() {
   testWidgets('one bar on top drives every card', (tester) async {
     await _openStats(tester, start: _start);
     expect(find.text(_thisMonth), findsOneWidget);
-    expect(_bars(tester).length, inInclusiveRange(4, 6));
-    expect(_bars(tester).reduce((sum, bar) => sum + bar), 1);
     expect(find.byType(StatusShield), findsOneWidget);
     expect(_isEnabled(tester, 'Next month'), isFalse);
 
@@ -112,21 +96,17 @@ void main() {
     await tapAndSettle(tester, find.byTooltip('Previous month'));
     final lastMonth = _monthTitle(DateTime(today().year, today().month - 1));
     expect(find.text(lastMonth), findsOneWidget);
-    expect(find.text('Longest streak in $lastMonth'), findsOneWidget);
     expect(_inScore('0%'), findsOneWidget);
     expect(
       find.textContaining('Past days left pending count as failed.'),
       findsOneWidget,
     );
-    expect(_bars(tester).every((bar) => bar == 0), isTrue);
     expect(find.byType(StatusShield), findsNothing);
     await tapAndSettle(tester, find.byTooltip('Next month'));
     expect(find.text(_thisMonth), findsOneWidget);
 
     await tapAndSettle(tester, find.text('Year'));
     expect(find.text('${today().year}'), findsOneWidget);
-    expect(_bars(tester).length, 12);
-    expect(_bars(tester)[today().month - 1], 1);
     expect(
       find.byType(YearDay),
       findsNWidgets(
@@ -203,7 +183,6 @@ void main() {
     await _openStats(tester, kind: ActionKind.recurring);
     expect(find.text('Results'), findsOneWidget);
     expect(_inScore('Times completed'), findsOneWidget);
-    expect(find.byType(LongestStreakCard), findsNothing);
     expect(find.text('Current streak'), findsNothing);
   });
 
