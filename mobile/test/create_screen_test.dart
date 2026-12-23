@@ -17,26 +17,29 @@ import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'close_database.dart';
+import 'pump_today.dart' show loadDatabase;
+
 Future<AppDatabase> _pumpCreate(
   WidgetTester tester, {
   ActionKind kind = ActionKind.habit,
 }) async {
   final database = AppDatabase(NativeDatabase.memory());
-  addTearDown(database.close);
+  addTearDown(() => closeDatabase(tester, database));
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(database)],
       child: MaterialApp(home: CreateScreen(kind: kind)),
     ),
   );
-  await tester.pumpAndSettle();
+  await loadDatabase(tester);
   return database;
 }
 
 // A saved numeric habit, opened on the edit screen.
 Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
   final database = AppDatabase(NativeDatabase.memory());
-  addTearDown(database.close);
+  addTearDown(() => closeDatabase(tester, database));
   await tester.runAsync(
     () => saveAction(
       database,
@@ -44,7 +47,7 @@ Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
       kind: ActionKind.habit,
       start: today(),
       priority: 3,
-      category: 'Fitness',
+      categoryId: 'sports',
       recurrence: const Recurrence(),
       target: 5,
       unit: 'km',
@@ -448,14 +451,14 @@ void main() {
     );
 
     expect(rows!.single.kind, ActionKind.recurring);
-    expect(rows.single.category, 'Work');
+    expect(rows.single.categoryId, 'work');
   });
 
   testWidgets('closing asks first only when the form was changed', (
     tester,
   ) async {
     final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(database.close);
+    addTearDown(() => closeDatabase(tester, database));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
@@ -555,7 +558,7 @@ void main() {
     // The reminder dialog closes after the form under it was removed.
     final navigatorKey = GlobalKey<NavigatorState>();
     final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(database.close);
+    addTearDown(() => closeDatabase(tester, database));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],

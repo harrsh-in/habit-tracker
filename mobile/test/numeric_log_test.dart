@@ -93,7 +93,7 @@ void main() {
         kind: habitItem().kind,
         start: testToday,
         priority: 4,
-        category: 'Health',
+        categoryId: 'health',
         recurrence: const Recurrence(),
         target: target,
         unit: 'km',

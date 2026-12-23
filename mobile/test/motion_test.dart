@@ -110,7 +110,7 @@ void main() {
         kind: ActionKind.habit,
         start: today(),
         priority: 1,
-        category: 'Learning',
+        categoryId: 'study',
         recurrence: const Recurrence(),
       ),
     );

@@ -17,13 +17,15 @@ class DeleteRow extends StatelessWidget {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: rowHeight,
+        constraints: const BoxConstraints(minHeight: rowHeight),
         padding: const EdgeInsets.symmetric(horizontal: sidePadding),
         child: Row(
           spacing: rowGap,
           children: [
             Icon(Icons.delete_outline, size: rowIconSize, color: color),
-            Text(label, style: rowStyle.copyWith(color: color)),
+            Expanded(
+              child: Text(label, style: rowStyle.copyWith(color: color)),
+            ),
           ],
         ),
       ),

@@ -44,7 +44,7 @@ Future<int> _seed(AppDatabase database) async {
   Future<void> add(
     ActionKind kind,
     String title,
-    String category, {
+    String categoryId, {
     int start = 0,
     int? end,
     int priority = defaultPriority,
@@ -73,7 +73,7 @@ Future<int> _seed(AppDatabase database) async {
       start: _day(start),
       end: end == null ? null : _day(end),
       priority: priority,
-      category: category,
+      categoryId: categoryId,
       reminder: reminder,
       recurrence: recurrence,
       target: target,
@@ -129,7 +129,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Morning run',
-    'Fitness',
+    'sports',
     start: -90,
     priority: 1,
     reminder: _at(6, 0, Reminder.alarm),
@@ -142,7 +142,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Read 10 pages',
-    'Learning',
+    'study',
     start: -45,
     priority: 2,
     reminder: _at(21, 30, Reminder.notification),
@@ -155,7 +155,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Gym',
-    'Health',
+    'health',
     start: -60,
     recurrence: const Recurrence(type: RepeatType.times, count: 3),
     marks: [_done, null, _done, null, _done, null, null],
@@ -164,7 +164,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Review monthly budget',
-    'Finance',
+    'finance',
     start: -200,
     priority: 3,
     recurrence: const Recurrence(
@@ -176,7 +176,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'No sugar challenge',
-    'Personal',
+    'quit',
     start: -10,
     end: 20,
     marks: [_done],
@@ -187,7 +187,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Drink water',
-    'Health',
+    'health',
     start: -40,
     reminder: _at(8, 0, Reminder.notification),
     target: 8,
@@ -198,7 +198,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Walk',
-    'Fitness',
+    'sports',
     start: -120,
     priority: 2,
     target: 10000,
@@ -209,7 +209,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Practice guitar',
-    'Learning',
+    'study',
     start: -60,
     recurrence: const Recurrence(type: RepeatType.weekdays, days: {1, 3, 5, 6}),
     target: 1.5,
@@ -220,7 +220,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     habit,
     'Swim',
-    'Fitness',
+    'sports',
     start: -50,
     recurrence: const Recurrence(type: RepeatType.times, count: 2),
     target: 20,
@@ -233,14 +233,14 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     recurring,
     'Water the plants',
-    'Home',
+    'home',
     start: -30,
     reminder: _at(7, 30, Reminder.notification),
   );
   await add(
     recurring,
     'Weekly team report',
-    'Work',
+    'work',
     start: -30,
     priority: 2,
     reminder: _at(17, 0, Reminder.alarm),
@@ -249,7 +249,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     recurring,
     'Pay house rent',
-    'Finance',
+    'finance',
     start: -60,
     priority: 1,
     recurrence: const Recurrence(type: RepeatType.monthDates, days: {1}),
@@ -257,7 +257,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     recurring,
     'Renew insurance',
-    'Other',
+    'other',
     start: -5,
     priority: 3,
     recurrence: Recurrence(
@@ -268,7 +268,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     recurring,
     'Call parents',
-    'Personal',
+    'social',
     start: -14,
     end: 3,
     reminder: _at(20, 0),
@@ -277,7 +277,7 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     recurring,
     'Clean the kitchen',
-    'Home',
+    'home',
     start: 1,
     target: 20,
     unit: 'minutes',
@@ -285,11 +285,11 @@ Future<int> _seed(AppDatabase database) async {
 
   // One-off tasks: past, today and ahead.
   const task = ActionKind.oneOff;
-  await add(task, 'Return library books', 'Learning', start: -3);
+  await add(task, 'Return library books', 'study', start: -3);
   await add(
     task,
     'Submit expense claim',
-    'Work',
+    'work',
     start: -1,
     priority: 2,
     reminder: _at(11, 0, Reminder.notification),
@@ -297,15 +297,15 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     task,
     'Pay electricity bill',
-    'Finance',
+    'finance',
     priority: 1,
     reminder: _at(10, 0, Reminder.alarm),
   );
-  await add(task, 'Buy groceries', 'Home', priority: 2);
+  await add(task, 'Buy groceries', 'home', priority: 2);
   await add(
     task,
     'Dentist appointment',
-    'Health',
+    'health',
     priority: 3,
     reminder: _at(16, 45, Reminder.notification),
   );
@@ -313,26 +313,26 @@ Future<int> _seed(AppDatabase database) async {
   await add(
     task,
     'Prepare slides for the quarterly planning meeting',
-    'Work',
+    'work',
     reminder: _at(9, 15),
   );
-  await add(task, 'Fix bike', 'Other');
+  await add(task, 'Fix bike', 'other');
   await add(
     task,
     'Book train tickets',
-    'Personal',
+    'outdoor',
     start: 1,
     reminder: _at(8, 0, Reminder.alarm),
   );
-  await add(task, 'Buy running shoes', 'Fitness', start: 1, priority: 3);
-  await add(task, 'Car service', 'Other', start: 4, priority: 2);
+  await add(task, 'Buy running shoes', 'sports', start: 1, priority: 3);
+  await add(task, 'Car service', 'other', start: 4, priority: 2);
   await add(
     task,
     'Online course exam',
-    'Learning',
+    'study',
     start: 10,
     reminder: _at(14, 0, Reminder.alarm),
   );
-  await add(task, 'Renew passport', 'Personal', start: 35);
+  await add(task, 'Renew passport', 'other', start: 35);
   return added;
 }

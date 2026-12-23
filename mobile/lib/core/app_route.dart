@@ -3,6 +3,7 @@ enum AppRoute {
   today('/today'),
   plans('/plans'),
   settings('/settings'),
+  categories('/categories'),
   create('/new'),
   habit('/habit/:actionId'),
   edit('/edit'),

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
@@ -8,7 +9,7 @@ import 'package:habit_tracker/core/widgets/meta_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The card every tab of Plans uses: the title of [item] over [chip] and its category, an optional [body], then the [figures] and the [actions] under a hairline.
-class PlanCard extends StatelessWidget {
+class PlanCard extends ConsumerWidget {
   const PlanCard({
     required this.item,
     required this.chip,
@@ -25,8 +26,9 @@ class PlanCard extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef widgetRef) {
     final colors = context.colors;
+    final category = widgetRef.watch(categoryProvider(item.categoryId));
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -46,7 +48,9 @@ class PlanCard extends StatelessWidget {
               // The chip takes the category color (user choice, from the screenshot).
               chip: MetaChip(
                 chip,
-                color: categoryStyle(colors, item.category).color,
+                color: category == null
+                    ? null
+                    : colors.readable(Color(category.color)),
               ),
             ),
           ),

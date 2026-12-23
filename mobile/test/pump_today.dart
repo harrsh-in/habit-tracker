@@ -56,7 +56,7 @@ Future<void> addItem(
       kind: kind,
       start: start ?? today(),
       priority: defaultPriority,
-      category: 'Learning',
+      categoryId: 'study',
       recurrence: const Recurrence(),
       target: target,
       unit: target == null ? null : 'km',

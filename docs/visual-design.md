@@ -6,12 +6,12 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 
 ## 1. Principles
 
-- **Minimal.** One primary action per screen. One flat list per day. No cards (except on Plans), no shadows.
+- **Minimal.** One primary action per screen. One flat list per day. No cards (except on Plans and Categories), no shadows.
 - **Neutral base, color with a job.** Surfaces and text are stepped neutral shades, like Focus Pomodoro. Color is used only for these (user choice):
   - Violet accent: what is selected and the main action.
   - Status: green for done, red for failed, amber for pending, blue grey for skipped (`done`, `failed`, `pending`, `skipped` and their soft fills in `app_colors.dart`). They show on the status disc, in the entry sheet and on the habit screen. The status disc of the Today list keeps its grey clock for pending.
   - Time on the Today list: amber from 30 minutes before to 30 minutes after it (`dueWindow`), red after that. Only today, and only until the item has a result (`due_color.dart`).
-  - Category: one soft color for each, on its icon. `Other` is the default and stays grey.
+  - Category: a dark icon on a solid tile of its color. The user picks the color.
   - Priority: P1 red, P2 orange, P3 yellow, on the kind chip of the Today list and in the create form. P4 is the default and stays grey.
   - Results: the ring is split by status color, and a running streak is `done` green. A streak of 0 and the best streak stay neutral. The habit score is green from 75%, yellow from 50%, orange from 25% and red below (`scoreColor`).
   - Swipe: red for delete, blue for edit.
@@ -27,7 +27,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 - Shades match Focus Pomodoro: canvas, surface, elevated, hairline, border, three text steps.
 - One accent: `highlight` is violet, light in dark (`#A78BFA`) and deep in light (`#6D28D9`). `onHighlight` is for text and icons on it. `highlightSoft` is the accent at 14% (dark) or 8% (light), for selected chip and cell fills.
 - The accent is for: selected bottom tab, habit tab underline, selected segment, selected radio and checkbox, Confirm and TODAY buttons, add button, filled buttons, selected date and time, today outline. Never for plain headings or values. Selection also has a fill, outline or shape, never hue alone.
-- Category colors come from `categoryStyle` (`core/categories.dart`). `CategoryIcon` draws the icon; `ItemIcon` adds a tile in the same color at 15% (`AppColors.soft`).
+- Category colors are saved with each category. `CategoryTile` draws the tile, and `ItemIcon` draws it for a category id. The icon on it is a dark shade of the color, or white on a very dark color (`onCategoryColor`). Small text in a category color goes through `AppColors.readable`.
 - A past day with no mark is plain pending, with no red time. Disabled uses `muted`.
 - Needs-fixing messages (`FieldHint`) use normal `text` color. Skipped and disabled use `muted`.
 - Contrast uses the WCAG 2.x relative luminance formula (computed with a script, not from a tool). Text needs 4.5:1. Non-text UI parts need 3:1. Disabled controls are exempt.
@@ -68,18 +68,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 
 ### Categories
 
-Each is 4.5:1 or more on its own 15% tint on `background`. The lowest is 4.68 (Health, light).
-
-| Category | Token | Light | Dark |
-|---|---|---|---|
-| Health | `pink` | `#BE185D` | `#F472B6` |
-| Fitness | `orange` | `#B23A0A` | `#FB923C` |
-| Finance | `teal` | `#0E6F67` | `#2DD4BF` |
-| Work | `sky` | `#0369A1` | `#38BDF8` |
-| Learning | `fuchsia` | `#A21CAF` | `#E879F9` |
-| Home | `tan` | `#7C4A21` | `#D2A679` |
-| Personal | `olive` | `#5F6B0E` | `#BEC95A` |
-| Other | `muted` | `#52525B` | `#A1A1AA` |
+The same in both themes. The 20 fixed shades are `categoryPalette` (`core/category_colors.dart`), and the 14 categories of a new database are in `core/default_categories.dart`, both copied from the user's screenshots. `test/categories_test.dart` checks the contrast: 3:1 or more for the icon on its tile, 4.5:1 or more for the text of a chip in a fixed shade.
 
 ### Priorities
 
@@ -174,7 +163,7 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 Planned:
 
 - **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendarIcon`. Tapping a day closes the sheet and moves to it.
-- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 16): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. For a one-off task: only Pending and Done, Reminders, note and an Edit icon that opens the edit form. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Swipe: right deletes, left edits.
+- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 16): left a 40dp category tile (radius 12, `ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. For a one-off task: only Pending and Done, Reminders, note and an Edit icon that opens the edit form. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Swipe: right deletes, left edits.
 - **Priority marker**: "P1", "P2" or "P3" after the kind in the same chip, which takes the priority color. P4 is the default and is not shown (user choice). Sort still uses it. In the create form the value on the Priority row and the flag of each option take the same color.
 - **Streak**: `streakIcon` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
 - **Daily progress** (built, `features/today/day_progress.dart`): one line under the date strip in 13sp `muted`: "3 of 7 done". No bar, no percent. Skipped items are not counted, nor is a "some days per period" item once its goal is met, except on the days it was done. Hidden on an empty day and on a day ahead.
@@ -276,6 +265,8 @@ Planned:
 
 ```
 +--------------------------------------+
+| GENERAL                              |
+| [cat] Categories                   > |
 | NOTIFICATIONS                        |
 | [bell] Notification Reminders   (on) |
 | [alarm] Alarm Reminders         (on) |
@@ -288,6 +279,14 @@ Planned:
 
 - Theme: `SegmentedBar` with Dark, Light, System. Default System. Applies at once, no Save. Not saved after restart yet. Planned: device local storage, not SQLite, not synced (product.md).
 - NOTIFICATIONS section, above the theme: "Notification Reminders" and "Alarm Reminders" have a toggle that shows whether Android lets them through. A tap asks for the permission when it is missing (after two refusals Android does not ask, so its settings page opens), else it opens the Android page of that type (sound, vibration, lock screen). "Snooze" picks 5, 10, 15 or 30 minutes, default 10. "Daily Overview" picks a time, default 9:00. Its cross turns it off ("Not set").
+
+### Categories (from Settings)
+
+- Cards in two columns (one when the text is very large): name on the left, tile on the right. An outlined "Create category" card comes last.
+- A tap opens a sheet: name, Icon (its row shows the tile, not the icon name), Color, Delete category, Save. A new category starts with the icon of "Other". "Other" does not react to a tap.
+- Icon: a tall sheet with a search field and icons in groups, tinted in the category color. The selected one is a solid tile.
+- Color: a dialog with the 20 fixed shades in 4 columns, then Custom: a hex field and sliders for hue, saturation and brightness.
+- Delete asks first and says that the habits and tasks move to "Other".
 
 ### Item sheet (planned, tap a row)
 
@@ -469,7 +468,7 @@ Notification                         Alarm (full screen, lock screen)
 | Type | Size set per use. No `fontWeight` |
 | Radius | Component themes in `appTheme`, `dialogShape` for dialogs |
 | Icons | `Icons.*` from section 4 |
-| Categories | `categoryStyle` in `core/categories.dart`: name to outline icon and color, `categories` is the list of names |
+| Categories | `categoriesProvider` and `categoryProvider` in `core/categories.dart` |
 
 - Cold launch: read the saved theme before `runApp` together with the database open, so there is no flash of the wrong theme (when storage is added).
 

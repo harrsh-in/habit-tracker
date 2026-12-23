@@ -37,7 +37,7 @@ class ItemRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.center,
         spacing: rowGap,
         children: [
-          ItemIcon(item.category),
+          ItemIcon(item.categoryId),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

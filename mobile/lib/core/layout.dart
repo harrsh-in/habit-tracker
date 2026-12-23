@@ -11,6 +11,8 @@ const hairlineWidth = 0.5;
 // Touch targets are at least this big (docs/visual-design.md section 4).
 const tapTargetSize = 48.0;
 const dotSize = 10.0;
+// A category tile in a list or an app bar.
+const smallTileSize = 32.0;
 
 // Spacing scale for gaps and padding.
 const space2 = 2.0;

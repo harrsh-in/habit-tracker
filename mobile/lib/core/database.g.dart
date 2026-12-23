@@ -3,6 +3,472 @@
 part of 'database.dart';
 
 // ignore_for_file: type=lint
+class $CategoriesTable extends Categories
+    with TableInfo<$CategoriesTable, ItemCategory> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
+  );
+  @override
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    categoryId,
+    name,
+    icon,
+    color,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'categories';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ItemCategory> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('category_id')) {
+      context.handle(
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_categoryIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_iconMeta);
+    }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_colorMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {categoryId};
+  @override
+  ItemCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItemCategory(
+      categoryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}category_id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+    );
+  }
+
+  @override
+  $CategoriesTable createAlias(String alias) {
+    return $CategoriesTable(attachedDatabase, alias);
+  }
+}
+
+class ItemCategory extends DataClass implements Insertable<ItemCategory> {
+  final String categoryId;
+  final String name;
+  final String icon;
+  final int color;
+  final int createdAt;
+  final int updatedAt;
+  final int? deletedAt;
+  const ItemCategory({
+    required this.categoryId,
+    required this.name,
+    required this.icon,
+    required this.color,
+    required this.createdAt,
+    required this.updatedAt,
+    this.deletedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['category_id'] = Variable<String>(categoryId);
+    map['name'] = Variable<String>(name);
+    map['icon'] = Variable<String>(icon);
+    map['color'] = Variable<int>(color);
+    map['created_at'] = Variable<int>(createdAt);
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    return map;
+  }
+
+  CategoriesCompanion toCompanion(bool nullToAbsent) {
+    return CategoriesCompanion(
+      categoryId: Value(categoryId),
+      name: Value(name),
+      icon: Value(icon),
+      color: Value(color),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+    );
+  }
+
+  factory ItemCategory.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItemCategory(
+      categoryId: serializer.fromJson<String>(json['categoryId']),
+      name: serializer.fromJson<String>(json['name']),
+      icon: serializer.fromJson<String>(json['icon']),
+      color: serializer.fromJson<int>(json['color']),
+      createdAt: serializer.fromJson<int>(json['createdAt']),
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'categoryId': serializer.toJson<String>(categoryId),
+      'name': serializer.toJson<String>(name),
+      'icon': serializer.toJson<String>(icon),
+      'color': serializer.toJson<int>(color),
+      'createdAt': serializer.toJson<int>(createdAt),
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+    };
+  }
+
+  ItemCategory copyWith({
+    String? categoryId,
+    String? name,
+    String? icon,
+    int? color,
+    int? createdAt,
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+  }) => ItemCategory(
+    categoryId: categoryId ?? this.categoryId,
+    name: name ?? this.name,
+    icon: icon ?? this.icon,
+    color: color ?? this.color,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+  );
+  ItemCategory copyWithCompanion(CategoriesCompanion data) {
+    return ItemCategory(
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
+      name: data.name.present ? data.name.value : this.name,
+      icon: data.icon.present ? data.icon.value : this.icon,
+      color: data.color.present ? data.color.value : this.color,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemCategory(')
+          ..write('categoryId: $categoryId, ')
+          ..write('name: $name, ')
+          ..write('icon: $icon, ')
+          ..write('color: $color, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    categoryId,
+    name,
+    icon,
+    color,
+    createdAt,
+    updatedAt,
+    deletedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItemCategory &&
+          other.categoryId == this.categoryId &&
+          other.name == this.name &&
+          other.icon == this.icon &&
+          other.color == this.color &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt);
+}
+
+class CategoriesCompanion extends UpdateCompanion<ItemCategory> {
+  final Value<String> categoryId;
+  final Value<String> name;
+  final Value<String> icon;
+  final Value<int> color;
+  final Value<int> createdAt;
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int> rowid;
+  const CategoriesCompanion({
+    this.categoryId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.icon = const Value.absent(),
+    this.color = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CategoriesCompanion.insert({
+    required String categoryId,
+    required String name,
+    required String icon,
+    required int color,
+    required int createdAt,
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : categoryId = Value(categoryId),
+       name = Value(name),
+       icon = Value(icon),
+       color = Value(color),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<ItemCategory> custom({
+    Expression<String>? categoryId,
+    Expression<String>? name,
+    Expression<String>? icon,
+    Expression<int>? color,
+    Expression<int>? createdAt,
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (categoryId != null) 'category_id': categoryId,
+      if (name != null) 'name': name,
+      if (icon != null) 'icon': icon,
+      if (color != null) 'color': color,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CategoriesCompanion copyWith({
+    Value<String>? categoryId,
+    Value<String>? name,
+    Value<String>? icon,
+    Value<int>? color,
+    Value<int>? createdAt,
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int>? rowid,
+  }) {
+    return CategoriesCompanion(
+      categoryId: categoryId ?? this.categoryId,
+      name: name ?? this.name,
+      icon: icon ?? this.icon,
+      color: color ?? this.color,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CategoriesCompanion(')
+          ..write('categoryId: $categoryId, ')
+          ..write('name: $name, ')
+          ..write('icon: $icon, ')
+          ..write('color: $color, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -92,16 +558,19 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _categoryMeta = const VerificationMeta(
-    'category',
+  static const VerificationMeta _categoryIdMeta = const VerificationMeta(
+    'categoryId',
   );
   @override
-  late final GeneratedColumn<String> category = GeneratedColumn<String>(
-    'category',
+  late final GeneratedColumn<String> categoryId = GeneratedColumn<String>(
+    'category_id',
     aliasedName,
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES categories (category_id)',
+    ),
   );
   static const VerificationMeta _valueTypeMeta = const VerificationMeta(
     'valueType',
@@ -184,7 +653,7 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     scheduledTime,
     reminder,
     priority,
-    category,
+    categoryId,
     valueType,
     target,
     unit,
@@ -260,13 +729,13 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     } else if (isInserting) {
       context.missing(_priorityMeta);
     }
-    if (data.containsKey('category')) {
+    if (data.containsKey('category_id')) {
       context.handle(
-        _categoryMeta,
-        category.isAcceptableOrUnknown(data['category']!, _categoryMeta),
+        _categoryIdMeta,
+        categoryId.isAcceptableOrUnknown(data['category_id']!, _categoryIdMeta),
       );
     } else if (isInserting) {
-      context.missing(_categoryMeta);
+      context.missing(_categoryIdMeta);
     }
     if (data.containsKey('value_type')) {
       context.handle(
@@ -362,9 +831,9 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
         DriftSqlType.int,
         data['${effectivePrefix}priority'],
       )!,
-      category: attachedDatabase.typeMapping.read(
+      categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
-        data['${effectivePrefix}category'],
+        data['${effectivePrefix}category_id'],
       )!,
       valueType: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
@@ -415,7 +884,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
   final String? scheduledTime;
   final String reminder;
   final int priority;
-  final String category;
+  final String categoryId;
   final String valueType;
   final double? target;
   final String? unit;
@@ -432,7 +901,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     this.scheduledTime,
     required this.reminder,
     required this.priority,
-    required this.category,
+    required this.categoryId,
     required this.valueType,
     this.target,
     this.unit,
@@ -458,7 +927,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     }
     map['reminder'] = Variable<String>(reminder);
     map['priority'] = Variable<int>(priority);
-    map['category'] = Variable<String>(category);
+    map['category_id'] = Variable<String>(categoryId);
     map['value_type'] = Variable<String>(valueType);
     if (!nullToAbsent || target != null) {
       map['target'] = Variable<double>(target);
@@ -491,7 +960,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           : Value(scheduledTime),
       reminder: Value(reminder),
       priority: Value(priority),
-      category: Value(category),
+      categoryId: Value(categoryId),
       valueType: Value(valueType),
       target: target == null && nullToAbsent
           ? const Value.absent()
@@ -524,7 +993,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       scheduledTime: serializer.fromJson<String?>(json['scheduledTime']),
       reminder: serializer.fromJson<String>(json['reminder']),
       priority: serializer.fromJson<int>(json['priority']),
-      category: serializer.fromJson<String>(json['category']),
+      categoryId: serializer.fromJson<String>(json['categoryId']),
       valueType: serializer.fromJson<String>(json['valueType']),
       target: serializer.fromJson<double?>(json['target']),
       unit: serializer.fromJson<String?>(json['unit']),
@@ -548,7 +1017,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       'scheduledTime': serializer.toJson<String?>(scheduledTime),
       'reminder': serializer.toJson<String>(reminder),
       'priority': serializer.toJson<int>(priority),
-      'category': serializer.toJson<String>(category),
+      'categoryId': serializer.toJson<String>(categoryId),
       'valueType': serializer.toJson<String>(valueType),
       'target': serializer.toJson<double?>(target),
       'unit': serializer.toJson<String?>(unit),
@@ -568,7 +1037,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     Value<String?> scheduledTime = const Value.absent(),
     String? reminder,
     int? priority,
-    String? category,
+    String? categoryId,
     String? valueType,
     Value<double?> target = const Value.absent(),
     Value<String?> unit = const Value.absent(),
@@ -587,7 +1056,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
         : this.scheduledTime,
     reminder: reminder ?? this.reminder,
     priority: priority ?? this.priority,
-    category: category ?? this.category,
+    categoryId: categoryId ?? this.categoryId,
     valueType: valueType ?? this.valueType,
     target: target.present ? target.value : this.target,
     unit: unit.present ? unit.value : this.unit,
@@ -610,7 +1079,9 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           : this.scheduledTime,
       reminder: data.reminder.present ? data.reminder.value : this.reminder,
       priority: data.priority.present ? data.priority.value : this.priority,
-      category: data.category.present ? data.category.value : this.category,
+      categoryId: data.categoryId.present
+          ? data.categoryId.value
+          : this.categoryId,
       valueType: data.valueType.present ? data.valueType.value : this.valueType,
       target: data.target.present ? data.target.value : this.target,
       unit: data.unit.present ? data.unit.value : this.unit,
@@ -634,7 +1105,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           ..write('scheduledTime: $scheduledTime, ')
           ..write('reminder: $reminder, ')
           ..write('priority: $priority, ')
-          ..write('category: $category, ')
+          ..write('categoryId: $categoryId, ')
           ..write('valueType: $valueType, ')
           ..write('target: $target, ')
           ..write('unit: $unit, ')
@@ -656,7 +1127,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     scheduledTime,
     reminder,
     priority,
-    category,
+    categoryId,
     valueType,
     target,
     unit,
@@ -677,7 +1148,7 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           other.scheduledTime == this.scheduledTime &&
           other.reminder == this.reminder &&
           other.priority == this.priority &&
-          other.category == this.category &&
+          other.categoryId == this.categoryId &&
           other.valueType == this.valueType &&
           other.target == this.target &&
           other.unit == this.unit &&
@@ -696,7 +1167,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
   final Value<String?> scheduledTime;
   final Value<String> reminder;
   final Value<int> priority;
-  final Value<String> category;
+  final Value<String> categoryId;
   final Value<String> valueType;
   final Value<double?> target;
   final Value<String?> unit;
@@ -714,7 +1185,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     this.scheduledTime = const Value.absent(),
     this.reminder = const Value.absent(),
     this.priority = const Value.absent(),
-    this.category = const Value.absent(),
+    this.categoryId = const Value.absent(),
     this.valueType = const Value.absent(),
     this.target = const Value.absent(),
     this.unit = const Value.absent(),
@@ -733,7 +1204,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     this.scheduledTime = const Value.absent(),
     required String reminder,
     required int priority,
-    required String category,
+    required String categoryId,
     required String valueType,
     this.target = const Value.absent(),
     this.unit = const Value.absent(),
@@ -748,7 +1219,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
        startDate = Value(startDate),
        reminder = Value(reminder),
        priority = Value(priority),
-       category = Value(category),
+       categoryId = Value(categoryId),
        valueType = Value(valueType),
        status = Value(status),
        updatedAt = Value(updatedAt);
@@ -761,7 +1232,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     Expression<String>? scheduledTime,
     Expression<String>? reminder,
     Expression<int>? priority,
-    Expression<String>? category,
+    Expression<String>? categoryId,
     Expression<String>? valueType,
     Expression<double>? target,
     Expression<String>? unit,
@@ -780,7 +1251,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       if (scheduledTime != null) 'scheduled_time': scheduledTime,
       if (reminder != null) 'reminder': reminder,
       if (priority != null) 'priority': priority,
-      if (category != null) 'category': category,
+      if (categoryId != null) 'category_id': categoryId,
       if (valueType != null) 'value_type': valueType,
       if (target != null) 'target': target,
       if (unit != null) 'unit': unit,
@@ -801,7 +1272,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     Value<String?>? scheduledTime,
     Value<String>? reminder,
     Value<int>? priority,
-    Value<String>? category,
+    Value<String>? categoryId,
     Value<String>? valueType,
     Value<double?>? target,
     Value<String?>? unit,
@@ -820,7 +1291,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       scheduledTime: scheduledTime ?? this.scheduledTime,
       reminder: reminder ?? this.reminder,
       priority: priority ?? this.priority,
-      category: category ?? this.category,
+      categoryId: categoryId ?? this.categoryId,
       valueType: valueType ?? this.valueType,
       target: target ?? this.target,
       unit: unit ?? this.unit,
@@ -861,8 +1332,8 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     if (priority.present) {
       map['priority'] = Variable<int>(priority.value);
     }
-    if (category.present) {
-      map['category'] = Variable<String>(category.value);
+    if (categoryId.present) {
+      map['category_id'] = Variable<String>(categoryId.value);
     }
     if (valueType.present) {
       map['value_type'] = Variable<String>(valueType.value);
@@ -902,7 +1373,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
           ..write('scheduledTime: $scheduledTime, ')
           ..write('reminder: $reminder, ')
           ..write('priority: $priority, ')
-          ..write('category: $category, ')
+          ..write('categoryId: $categoryId, ')
           ..write('valueType: $valueType, ')
           ..write('target: $target, ')
           ..write('unit: $unit, ')
@@ -1480,15 +1951,362 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $CategoriesTable categories = $CategoriesTable(this);
   late final $ActionsTable actions = $ActionsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [actions, entries];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    categories,
+    actions,
+    entries,
+  ];
 }
 
+typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  required String categoryId,
+  required String name,
+  required String icon,
+  required int color,
+  required int createdAt,
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<int> rowid,
+});
+typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<String> categoryId,
+  Value<String> name,
+  Value<String> icon,
+  Value<int> color,
+  Value<int> createdAt,
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<int> rowid,
+});
+
+final class $$CategoriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CategoriesTable, ItemCategory> {
+  $$CategoriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ActionsTable, List<ActionItem>> _actionsRefsTable(
+    _$AppDatabase db,
+  ) => MultiTypedResultKey.fromTable(
+    db.actions,
+    aliasName: 'categories__category_id__actions__category_id',
+  );
+
+  $$ActionsTableProcessedTableManager get actionsRefs {
+    final manager = $$ActionsTableTableManager($_db, $_db.actions).filter(
+      (f) => f.categoryId.categoryId.sqlEquals(
+        $_itemColumn<String>('category_id')!,
+      ),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_actionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CategoriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> actionsRefs(
+    Expression<bool> Function($$ActionsTableFilterComposer f) f,
+  ) {
+    final $$ActionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.actions,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActionsTableFilterComposer(
+            $db: $db,
+            $table: $db.actions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get icon => $composableBuilder(
+    column: $table.icon,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CategoriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CategoriesTable> {
+  $$CategoriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get categoryId => $composableBuilder(
+    column: $table.categoryId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get icon =>
+      $composableBuilder(column: $table.icon, builder: (column) => column);
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
+
+  GeneratedColumn<int> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  Expression<T> actionsRefs<T extends Object>(
+    Expression<T> Function($$ActionsTableAnnotationComposer a) f,
+  ) {
+    final $$ActionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.actions,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.actions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CategoriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CategoriesTable,
+          ItemCategory,
+          $$CategoriesTableFilterComposer,
+          $$CategoriesTableOrderingComposer,
+          $$CategoriesTableAnnotationComposer,
+          $$CategoriesTableCreateCompanionBuilder,
+          $$CategoriesTableUpdateCompanionBuilder,
+          (ItemCategory, $$CategoriesTableReferences),
+          ItemCategory,
+          PrefetchHooks Function({bool actionsRefs})
+        > {
+  $$CategoriesTableTableManager(_$AppDatabase db, $CategoriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CategoriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CategoriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CategoriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> categoryId = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> icon = const Value.absent(),
+                Value<int> color = const Value.absent(),
+                Value<int> createdAt = const Value.absent(),
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion(
+                categoryId: categoryId,
+                name: name,
+                icon: icon,
+                color: color,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String categoryId,
+                required String name,
+                required String icon,
+                required int color,
+                required int createdAt,
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CategoriesCompanion.insert(
+                categoryId: categoryId,
+                name: name,
+                icon: icon,
+                color: color,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CategoriesTable, ItemCategory>(table),
+                  $$CategoriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({actionsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (actionsRefs) db.actions],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (actionsRefs)
+                    await $_getPrefetchedDataByColumns<
+                      ItemCategory,
+                      $CategoriesTable,
+                      ActionItem,
+                      $ActionsTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CategoriesTableReferences
+                          ._actionsRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CategoriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).actionsRefs,
+                      currentColumn: 'category_id',
+                      referencedColumn: 'category_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CategoriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CategoriesTable,
+      ItemCategory,
+      $$CategoriesTableFilterComposer,
+      $$CategoriesTableOrderingComposer,
+      $$CategoriesTableAnnotationComposer,
+      $$CategoriesTableCreateCompanionBuilder,
+      $$CategoriesTableUpdateCompanionBuilder,
+      (ItemCategory, $$CategoriesTableReferences),
+      ItemCategory,
+      PrefetchHooks Function({bool actionsRefs})
+    >;
 typedef $$ActionsTableCreateCompanionBuilder = ActionsCompanion Function({
   required String actionId,
   required String title,
@@ -1498,7 +2316,7 @@ typedef $$ActionsTableCreateCompanionBuilder = ActionsCompanion Function({
   Value<String?> scheduledTime,
   required String reminder,
   required int priority,
-  required String category,
+  required String categoryId,
   required String valueType,
   Value<double?> target,
   Value<String?> unit,
@@ -1517,7 +2335,7 @@ typedef $$ActionsTableUpdateCompanionBuilder = ActionsCompanion Function({
   Value<String?> scheduledTime,
   Value<String> reminder,
   Value<int> priority,
-  Value<String> category,
+  Value<String> categoryId,
   Value<String> valueType,
   Value<double?> target,
   Value<String?> unit,
@@ -1531,6 +2349,23 @@ typedef $$ActionsTableUpdateCompanionBuilder = ActionsCompanion Function({
 final class $$ActionsTableReferences
     extends BaseReferences<_$AppDatabase, $ActionsTable, ActionItem> {
   $$ActionsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CategoriesTable _categoryIdTable(_$AppDatabase db) => db.categories
+      .createAlias('actions__category_id__categories__category_id');
+
+  $$CategoriesTableProcessedTableManager get categoryId {
+    final $_column = $_itemColumn<String>('category_id')!;
+
+    final manager = $$CategoriesTableTableManager(
+      $_db,
+      $_db.categories,
+    ).filter((f) => f.categoryId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_categoryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
 
   static MultiTypedResultKey<$EntriesTable, List<Entry>> _entriesRefsTable(
     _$AppDatabase db,
@@ -1601,11 +2436,6 @@ class $$ActionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get valueType => $composableBuilder(
     column: $table.valueType,
     builder: (column) => ColumnFilters(column),
@@ -1640,6 +2470,29 @@ class $$ActionsTableFilterComposer
     column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$CategoriesTableFilterComposer get categoryId {
+    final $$CategoriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableFilterComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<bool> entriesRefs(
     Expression<bool> Function($$EntriesTableFilterComposer f) f,
@@ -1716,11 +2569,6 @@ class $$ActionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get category => $composableBuilder(
-    column: $table.category,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get valueType => $composableBuilder(
     column: $table.valueType,
     builder: (column) => ColumnOrderings(column),
@@ -1755,6 +2603,29 @@ class $$ActionsTableOrderingComposer
     column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$CategoriesTableOrderingComposer get categoryId {
+    final $$CategoriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$ActionsTableAnnotationComposer
@@ -1792,9 +2663,6 @@ class $$ActionsTableAnnotationComposer
   GeneratedColumn<int> get priority =>
       $composableBuilder(column: $table.priority, builder: (column) => column);
 
-  GeneratedColumn<String> get category =>
-      $composableBuilder(column: $table.category, builder: (column) => column);
-
   GeneratedColumn<String> get valueType =>
       $composableBuilder(column: $table.valueType, builder: (column) => column);
 
@@ -1817,6 +2685,29 @@ class $$ActionsTableAnnotationComposer
 
   GeneratedColumn<int> get deletedAt =>
       $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  $$CategoriesTableAnnotationComposer get categoryId {
+    final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.categoryId,
+      referencedTable: $db.categories,
+      getReferencedColumn: (t) => t.categoryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CategoriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.categories,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 
   Expression<T> entriesRefs<T extends Object>(
     Expression<T> Function($$EntriesTableAnnotationComposer a) f,
@@ -1857,7 +2748,7 @@ class $$ActionsTableTableManager
           $$ActionsTableUpdateCompanionBuilder,
           (ActionItem, $$ActionsTableReferences),
           ActionItem,
-          PrefetchHooks Function({bool entriesRefs})
+          PrefetchHooks Function({bool categoryId, bool entriesRefs})
         > {
   $$ActionsTableTableManager(_$AppDatabase db, $ActionsTable table)
     : super(
@@ -1880,7 +2771,7 @@ class $$ActionsTableTableManager
                 Value<String?> scheduledTime = const Value.absent(),
                 Value<String> reminder = const Value.absent(),
                 Value<int> priority = const Value.absent(),
-                Value<String> category = const Value.absent(),
+                Value<String> categoryId = const Value.absent(),
                 Value<String> valueType = const Value.absent(),
                 Value<double?> target = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
@@ -1898,7 +2789,7 @@ class $$ActionsTableTableManager
                 scheduledTime: scheduledTime,
                 reminder: reminder,
                 priority: priority,
-                category: category,
+                categoryId: categoryId,
                 valueType: valueType,
                 target: target,
                 unit: unit,
@@ -1918,7 +2809,7 @@ class $$ActionsTableTableManager
                 Value<String?> scheduledTime = const Value.absent(),
                 required String reminder,
                 required int priority,
-                required String category,
+                required String categoryId,
                 required String valueType,
                 Value<double?> target = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
@@ -1936,7 +2827,7 @@ class $$ActionsTableTableManager
                 scheduledTime: scheduledTime,
                 reminder: reminder,
                 priority: priority,
-                category: category,
+                categoryId: categoryId,
                 valueType: valueType,
                 target: target,
                 unit: unit,
@@ -1954,11 +2845,40 @@ class $$ActionsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({entriesRefs = false}) {
+          prefetchHooksCallback: ({categoryId = false, entriesRefs = false}) {
             return PrefetchHooks(
               db: db,
               explicitlyWatchedTables: [if (entriesRefs) db.entries],
-              addJoins: null,
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (categoryId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.categoryId,
+                        referencedTable: $$ActionsTableReferences
+                            ._categoryIdTable(db),
+                        referencedColumn: $$ActionsTableReferences
+                            ._categoryIdTable(db)
+                            .categoryId,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
               getPrefetchedDataCallback: (items) async {
                 return [
                   if (entriesRefs)
@@ -1997,7 +2917,7 @@ typedef $$ActionsTableProcessedTableManager =
       $$ActionsTableUpdateCompanionBuilder,
       (ActionItem, $$ActionsTableReferences),
       ActionItem,
-      PrefetchHooks Function({bool entriesRefs})
+      PrefetchHooks Function({bool categoryId, bool entriesRefs})
     >;
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   required String entryId,
@@ -2392,6 +3312,8 @@ typedef $$EntriesTableProcessedTableManager =
 class $AppDatabaseManager {
   final _$AppDatabase _db;
   $AppDatabaseManager(this._db);
+  $$CategoriesTableTableManager get categories =>
+      $$CategoriesTableTableManager(_db, _db.categories);
   $$ActionsTableTableManager get actions =>
       $$ActionsTableTableManager(_db, _db.actions);
   $$EntriesTableTableManager get entries =>

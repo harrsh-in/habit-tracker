@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/now_provider.dart';
 import 'package:habit_tracker/features/today/item_row.dart';
@@ -8,6 +9,8 @@ import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'habit_fixtures.dart';
+
+final _noCategories = categoriesProvider.overrideWithValue(const AsyncData([]));
 
 void main() {
   testWidgets('kind takes the priority color, the default stays grey', (
@@ -21,11 +24,14 @@ void main() {
       (4, 'Habit', colors.muted),
     ]) {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ItemRow(
-              item: habitItem(priority: priority),
-              status: ItemStatus.pending,
+        ProviderScope(
+          overrides: [_noCategories],
+          child: MaterialApp(
+            home: Scaffold(
+              body: ItemRow(
+                item: habitItem(priority: priority),
+                status: ItemStatus.pending,
+              ),
             ),
           ),
         ),
@@ -38,6 +44,7 @@ void main() {
     const colors = AppColors.light;
     final container = ProviderContainer(
       overrides: [
+        _noCategories,
         nowProvider.overrideWithValue(testToday.copyWith(hour: 13, minute: 15)),
       ],
     );

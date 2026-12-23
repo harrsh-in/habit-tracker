@@ -38,7 +38,7 @@ void main() {
         kind: ActionKind.habit,
         start: now,
         priority: 2,
-        category: 'Learning',
+        categoryId: 'study',
         recurrence: const Recurrence(),
         reminder: (
           time: const TimeOfDay(hour: 12, minute: 0),
@@ -103,7 +103,7 @@ void main() {
         kind: ActionKind.habit,
         start: start,
         priority: 4,
-        category: 'Other',
+        categoryId: 'other',
         recurrence: const Recurrence(
           type: RepeatType.times,
           period: Period.month,
@@ -159,7 +159,7 @@ void main() {
         kind: ActionKind.oneOff,
         start: now,
         priority: 1,
-        category: 'Other',
+        categoryId: 'other',
         recurrence: const Recurrence(),
       ),
     );

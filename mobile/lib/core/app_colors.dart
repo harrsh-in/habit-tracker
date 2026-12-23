@@ -25,13 +25,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.skippedSoft,
     required this.edit,
     required this.editSoft,
-    required this.pink,
     required this.orange,
-    required this.teal,
-    required this.sky,
-    required this.fuchsia,
-    required this.tan,
-    required this.olive,
     required this.yellow,
   });
 
@@ -58,13 +52,7 @@ class AppColors extends ThemeExtension<AppColors> {
     skippedSoft: Color(0x1F475569),
     edit: Color(0xFF1D4ED8),
     editSoft: Color(0x1F1D4ED8),
-    pink: Color(0xFFBE185D),
     orange: Color(0xFFB23A0A),
-    teal: Color(0xFF0E6F67),
-    sky: Color(0xFF0369A1),
-    fuchsia: Color(0xFFA21CAF),
-    tan: Color(0xFF7C4A21),
-    olive: Color(0xFF5F6B0E),
     yellow: Color(0xFF7A5F00),
   );
 
@@ -91,13 +79,7 @@ class AppColors extends ThemeExtension<AppColors> {
     skippedSoft: Color(0x2E94A3B8),
     edit: Color(0xFF60A5FA),
     editSoft: Color(0x2E60A5FA),
-    pink: Color(0xFFF472B6),
     orange: Color(0xFFFB923C),
-    teal: Color(0xFF2DD4BF),
-    sky: Color(0xFF38BDF8),
-    fuchsia: Color(0xFFE879F9),
-    tan: Color(0xFFD2A679),
-    olive: Color(0xFFBEC95A),
     yellow: Color(0xFFFDE047),
   );
 
@@ -133,20 +115,17 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color edit;
   final Color editSoft;
 
-  // One for each category (`categories.dart`). None is a status color or the accent.
-  final Color pink;
+  // Priority P2.
   final Color orange;
-  final Color teal;
-  final Color sky;
-  final Color fuchsia;
-  final Color tan;
-  final Color olive;
 
-  // Priority P3. P1 shares [failed] and P2 shares [orange] (`priorities.dart`). Dark mustard in light, as bright yellow text cannot be read on white.
+  // Priority P3. P1 shares [failed] (`priorities.dart`). Dark mustard in light, as bright yellow text cannot be read on white.
   final Color yellow;
 
   // The soft fill behind an icon or text in [color].
   Color soft(Color color) => color.withValues(alpha: 0.15);
+
+  // [color], which the user can pick freely, moved towards the text color so that small text in it can be read.
+  Color readable(Color color) => Color.lerp(color, text, 0.6) ?? text;
 
   // Flutter asks for it, but the app never changes a single color.
   // coverage:ignore-start
@@ -183,13 +162,7 @@ class AppColors extends ThemeExtension<AppColors> {
       skippedSoft: mix((colors) => colors.skippedSoft),
       edit: mix((colors) => colors.edit),
       editSoft: mix((colors) => colors.editSoft),
-      pink: mix((colors) => colors.pink),
       orange: mix((colors) => colors.orange),
-      teal: mix((colors) => colors.teal),
-      sky: mix((colors) => colors.sky),
-      fuchsia: mix((colors) => colors.fuchsia),
-      tan: mix((colors) => colors.tan),
-      olive: mix((colors) => colors.olive),
       yellow: mix((colors) => colors.yellow),
     );
   }

@@ -25,7 +25,7 @@ ActionItem habitItem({
   scheduledTime: time,
   reminder: 'none',
   priority: priority,
-  category: 'Health',
+  categoryId: 'health',
   valueType: target == null ? yesNoValueType : numericValueType,
   target: target,
   unit: target == null ? null : 'km',

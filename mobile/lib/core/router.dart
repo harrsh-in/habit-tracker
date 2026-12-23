@@ -9,6 +9,7 @@ import 'package:habit_tracker/core/notifications/app_notification.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/tab_destination.dart';
 import 'package:habit_tracker/features/alarm/alarm_screen.dart';
+import 'package:habit_tracker/features/categories/categories_screen.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/habit/habit_screen.dart';
@@ -87,6 +88,7 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         final item = state.extra as ActionItem;
         return CreateScreen(kind: item.kind, item: item);
       }, redirect: _needsExtra<ActionItem>),
+      _route(AppRoute.categories, (context, state) => const CategoriesScreen()),
       _route(
         AppRoute.alarm,
         (context, state) =>

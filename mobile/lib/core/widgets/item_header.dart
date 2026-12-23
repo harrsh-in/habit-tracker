@@ -31,7 +31,7 @@ class ItemHeader extends StatelessWidget {
           ],
         ),
       ),
-      ItemIcon(item.category),
+      ItemIcon(item.categoryId),
     ],
   );
 }

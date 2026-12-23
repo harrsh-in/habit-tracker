@@ -3,6 +3,7 @@ import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database_key.dart';
+import 'package:habit_tracker/core/default_categories.dart';
 import 'package:habit_tracker/core/unlock_database.dart';
 
 part 'database.g.dart';
@@ -19,7 +20,7 @@ class Actions extends Table {
   TextColumn get scheduledTime => text().nullable()();
   TextColumn get reminder => text()();
   IntColumn get priority => integer()();
-  TextColumn get category => text()();
+  TextColumn get categoryId => text().references(Categories, #categoryId)();
   TextColumn get valueType => text()();
   RealColumn get target => real().nullable()();
   TextColumn get unit => text().nullable()();
@@ -57,12 +58,50 @@ class Entries extends Table {
   // coverage:ignore-end
 }
 
-@DriftDatabase(tables: [Actions, Entries])
+// `icon` is a name from `category_icons.dart` and `color` an ARGB number. Not called `Category`, as Flutter has a class of that name.
+@DataClassName('ItemCategory')
+class Categories extends Table {
+  // coverage:ignore-start
+  TextColumn get categoryId => text()();
+  TextColumn get name => text()();
+  TextColumn get icon => text()();
+  IntColumn get color => integer()();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {categoryId};
+  // coverage:ignore-end
+}
+
+@DriftDatabase(tables: [Actions, Entries, Categories])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
   @override
   int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) async {
+      await migrator.createAll();
+      await batch(
+        (batch) => batch.insertAll(categories, [
+          for (final (index, category) in defaultCategories.indexed)
+            CategoriesCompanion.insert(
+              categoryId: category.categoryId,
+              name: category.name,
+              icon: category.icon,
+              color: category.color.toARGB32(),
+              // Its place in the list. New ones come after, as they have a real time.
+              createdAt: index,
+              updatedAt: 0,
+            ),
+        ]),
+      );
+    },
+  );
 }
 
 // The app's encrypted file. The key is read first, as opening needs it.

@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/default_categories.dart';
 import 'package:habit_tracker/core/delete_action.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
@@ -13,16 +14,16 @@ import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/widgets/category_icon.dart';
+import 'package:habit_tracker/core/widgets/delete_row.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/core/widgets/item_icon.dart';
 import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
+import 'package:habit_tracker/core/widgets/save_bar.dart';
 import 'package:habit_tracker/features/create/advanced_options.dart';
-import 'package:habit_tracker/features/create/delete_row.dart';
 import 'package:habit_tracker/features/create/discard_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
-import 'package:habit_tracker/features/create/save_bar.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
 import 'package:habit_tracker/features/create/tracking_fields.dart';
 import 'package:material_ui/material_ui.dart';
@@ -59,7 +60,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   ReminderValue? _reminder;
   var _recurrence = const Recurrence();
   int _priority = defaultPriority;
-  var _category = categories.last;
+  var _categoryId = otherCategoryId;
   var _isNumeric = false;
   var _isSaving = false;
   String? _saveError;
@@ -84,7 +85,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     _reminder,
     _recurrence.toRule(),
     _priority,
-    _category,
+    _categoryId,
     _isNumeric,
   );
 
@@ -97,7 +98,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     _reminder = item.reminderValue;
     _recurrence = Recurrence.fromRule(item.recurrenceRule);
     _priority = item.priority;
-    _category = item.category;
+    _categoryId = item.categoryId;
     if (target != null) {
       _isNumeric = true;
       _target.text = formatNumber(target);
@@ -176,7 +177,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
         reminder: _reminder,
         recurrence: _recurrence,
         priority: _priority,
-        category: _category,
+        categoryId: _categoryId,
         target: _isNumeric ? double.parse(_target.text) : null,
         unit: _isNumeric ? _unit.text.trim() : null,
       );
@@ -200,6 +201,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    final categories = ref.watch(categoriesProvider).value ?? const [];
     final reminder = _reminder;
     final end = _end;
     // A one-off task has one date: no repeat, tracking, end or other type.
@@ -306,12 +308,17 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                       Dropdown<String>(
                         title: 'Category',
                         icon: Icons.category_outlined,
-                        value: _category,
-                        values: categories,
-                        label: (category) => category,
-                        trailing: CategoryIcon.new,
-                        onChanged: (category) =>
-                            setState(() => _category = category),
+                        value: _categoryId,
+                        values: [
+                          for (final category in categories)
+                            category.categoryId,
+                        ],
+                        label: (categoryId) =>
+                            ref.read(categoryProvider(categoryId))?.name ?? '',
+                        trailing: (categoryId) =>
+                            ItemIcon(categoryId, size: smallTileSize),
+                        onChanged: (categoryId) =>
+                            setState(() => _categoryId = categoryId),
                       ),
                     ],
                   ),
