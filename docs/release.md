@@ -22,14 +22,14 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ### Upload key
 
-- [ ] Make the key and answer its questions:
+- [x] Make the key and answer its questions:
 
 ```bash
 keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -storetype JKS -keysize 2048 -validity 10000 -alias upload
 ```
 
 - [ ] Save the file and its password in a password manager. Never put them in git.
-- [ ] Create `android/key.properties`. Git already ignores it. Use the full path of the key, not `~`:
+- [x] Create `android/key.properties`. Git already ignores it. Use the full path of the key, not `~`:
 
 ```properties
 storePassword=<password>
@@ -38,7 +38,7 @@ keyAlias=upload
 storeFile=/Users/<name>/upload-keystore.jks
 ```
 
-- [ ] Change `android/app/build.gradle.kts` in three places. A computer without the key file still builds with the debug key.
+- [x] Change `android/app/build.gradle.kts` in three places. A computer without the key file still builds with the debug key.
 
 First line of the file:
 
@@ -95,7 +95,7 @@ A build without `google-services.json` works, but collects nothing.
 | Data terms | [Admin](https://analytics.google.com/analytics/web/#/?pagename=admin) > Account details > Data Processing Amendment | Accepted. New accounts accept it automatically |
 
 - [ ] Firebase console > Settings: accept the data processing terms if it shows any.
-- [ ] Install the Firebase CLI and run `firebase login`. It sends the Dart symbols of each release.
+- [x] Install the Firebase CLI and run `firebase login`. It sends the Dart symbols of each release.
 - [x] Check that nothing is sent before consent. Repeat it after an update of the Firebase packages. Install a build with `google-services.json` on a phone without the app, run the commands below, open the app and do not answer the question. The log must not show "Logging event". Then tap Allow and open a few screens: now it must show it.
 
 ```bash
