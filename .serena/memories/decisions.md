@@ -11,7 +11,7 @@
 
 ## Names
 
-- Application id `com.harrsh.habittracker`. Dart package `habit_tracker`, so the Android namespace is `com.harrsh.habit_tracker`.
+- Application id, Android namespace and Kotlin package are all `com.harrsh.habit.tracker`. Dart package `habit_tracker`, as Dart allows no dots.
 - Docker, folders, packages and the ESLint plugin use lowercase words joined by hyphens. Docker volumes and networks get an explicit `name:`.
 - Ids are `actionId`, `entryId` and so on, never `id`.
 - The data class of the `actions` table is `ActionItem`, as Flutter has an `Action` class.
