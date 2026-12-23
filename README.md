@@ -1,6 +1,6 @@
 # Habit Tracker
 
-Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and all data stays encrypted on the phone.
+Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and habits, tasks and notes stay encrypted on the phone. Usage and crash data is sent only if the user allows it.
 
 ## Features
 
@@ -9,12 +9,13 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 - Streaks, scores, a calendar and statistics for each habit.
 - Reminders, alarms over the lock screen, and a daily overview.
 - Own categories with icons and colors. Dark and light theme.
+- No ads and no ad tracking. Usage and crash data is off until allowed ([privacy policy](docs/privacy-policy.md)).
 
 ## Folders
 
 - `mobile/`: the Flutter app (`com.harrsh.habittracker`). Riverpod, go_router, Drift.
 - `api/`: Fastify, PostgreSQL, Drizzle, better-auth. The base for sync and accounts later. The app does not use it yet.
-- `docs/`: [visual design](docs/visual-design.md) and [release steps](docs/release.md).
+- `docs/`: [visual design](docs/visual-design.md), [release steps](docs/release.md) and [privacy policy](docs/privacy-policy.md).
 - `scripts/`: the commands below.
 
 ## Setup

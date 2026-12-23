@@ -12,7 +12,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 | Bundle | `mobile/build/app/outputs/bundle/release/app-release.aab` |
 | Dart symbols | `mobile/build/app/outputs/symbols` |
 | Database schema | Version 1 (`mobile/drift_schemas/`) |
-| Internet permission | None in the release build |
+| Internet permission | Yes, for Firebase only. Nothing is sent before the user allows it |
 
 ## 1. Once, before the first release
 
@@ -77,19 +77,63 @@ In place of the whole `buildTypes` block:
 
 - Google signs the final app with its own key (Play App Signing). If the upload key is lost, ask for a reset in Play Console.
 
+### Firebase
+
+A build without `google-services.json` works, but collects nothing.
+
+- [ ] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.habittracker`.
+- [ ] Download `google-services.json` to `android/app/`. Git ignores it, as this repository is public.
+- [ ] Open Crashlytics and Performance in the console once, so they are on for the project.
+- [ ] Google Analytics > Admin: keep Google signals off, do not link Google Ads, and set the data retention to 14 months or less (the policy says "up to 14 months").
+- [ ] Accept the data processing terms of Firebase and Google Analytics.
+- [ ] Install the Firebase CLI and run `firebase login`. It sends the Dart symbols of each release.
+- [ ] Check that nothing is sent before consent. Install a build with `google-services.json` on a phone without the app, run the commands below, open the app and do not answer the question. The log must not show "Logging event". Then tap Allow and open a few screens: now it must show it.
+
+```bash
+adb shell setprop log.tag.FA VERBOSE
+adb shell setprop log.tag.FA-SVC VERBOSE
+adb logcat -s FA FA-SVC
+```
+
+- [ ] After Allow, use the app for some minutes and look for the data in the Firebase console. It can take hours to show.
+
+### Privacy policy
+
+GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `master` that changes it (`.github/workflows/privacy-policy.yml`). No other file is published. Do these in order:
+
+- [ ] Send a test mail to the contact address in `docs/privacy-policy.md`. It must reach you.
+- [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
+- [ ] Decide on a representative in the European Union. Article 27 of the GDPR asks for one when the maker lives outside the Union and offers the app there, unless the use of data is only occasional and low in risk. Paid services do this. Its name and address go in the policy. Without one, leave the countries of the Union out in Play Console.
+- [ ] On GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions". Do it before the push, or the first run fails.
+- [ ] Commit and push to `master`.
+- [ ] On GitHub: Actions > Privacy policy. The run must be green. If it failed or did not start, press "Run workflow".
+- [ ] Open <https://harrsh-in.github.io/habit-tracker/privacy-policy.html>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
+
 ### Play Console
 
 - [ ] Create the app: name "Habit Tracker", type App.
-- [ ] Privacy policy: put it on a public web page and add the link. It is needed even when no data is collected.
+- [ ] Privacy policy: add the link `https://harrsh-in.github.io/habit-tracker/privacy-policy.html`.
 - [ ] Fill every form on the App content page (Monitor and improve > App content):
 
 | Form | Answer |
 |---|---|
-| Data safety | No data collected or shared. Everything stays on the phone and the app has no internet permission |
+| Data safety | See the table below |
+| Advertising ID | Not used |
 | Full-screen intent | Alarm app: alarm reminders open over the lock screen |
 | Exact alarm | Reminders and alarms ring at the minute the user picks |
 | Ads | None |
 | App access | Everything is open, there is no login |
+| Target audience | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
+
+- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google works on it as a service provider. Every type is optional, with the purpose Analytics:
+
+| Data type | Why |
+|---|---|
+| App interactions | Google Analytics: screens and features |
+| Crash logs | Crashlytics |
+| Diagnostics | Crashlytics and Performance Monitoring |
+| Device or other IDs | Random IDs of the install, made by Firebase |
+| Approximate location | Country or region, worked out from the IP address |
 
 - [ ] Store listing:
 
@@ -114,6 +158,7 @@ In place of the whole `buildTypes` block:
 - [ ] All work is committed on `master`, and `git status` is clean.
 - [ ] Raise `version` in `pubspec.yaml`. The number after `+` must be higher than in every earlier upload.
 - [ ] Did a table change? Follow "Database (Drift)" in `mobile/CLAUDE.md`. A released schema version never changes.
+- [ ] Does the app collect something new? Change `docs/privacy-policy.md`, the consent dialog and the Data safety form, and raise the version in the policy and `policyVersion` in `lib/core/usage_data/consent.dart` to the same number. The push publishes the policy. Check the page before the upload.
 - [ ] `dart pub outdated`: look for packages with security fixes.
 
 ### Check
@@ -135,6 +180,12 @@ flutter build appbundle --release --obfuscate --split-debug-info=build/app/outpu
 keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 ```
 
+- [ ] Send the Dart symbols to Crashlytics, so its reports can be read. The app id is `mobilesdk_app_id` in `google-services.json`:
+
+```bash
+firebase crashlytics:symbols:upload --app=<app id> build/app/outputs/symbols
+```
+
 - [ ] Copy `build/app/outputs/symbols` to a safe place, in a folder named after the version. The next build overwrites it, and a crash report cannot be read without it.
 
 ### Upload
@@ -151,7 +202,9 @@ An app installed from this computer has another signature than the one from Goog
 
 | Step | Expected |
 |---|---|
-| Open the app for the first time | It asks for notifications, then shows Today |
+| Open the app for the first time | It asks for notifications, then for usage data, then shows Today |
+| Press back on the question for usage data, close and open the app | It does not ask again, and the switch in Settings > Privacy is off |
+| Turn the switch on, close and open the app | The switch is still on |
 | Add a habit with a time and an alarm 2 minutes ahead, then lock the phone | The alarm opens over the lock screen and rings |
 | Press Snooze, then Stop on the next ring | It rings again after the snooze, then stops |
 | Set a notification reminder, press "Mark done" on it with the app closed | The habit is Done on Today |
@@ -163,6 +216,7 @@ An app installed from this computer has another signature than the one from Goog
 
 ## 3. After the release
 
+- [ ] Look at Crashlytics in the Firebase console. It has only users who allowed it.
 - [ ] Look at crashes and "not responding" reports in Play Console > Android vitals for the first days.
 - [ ] Read an obfuscated Dart crash with the saved symbols of that version:
 
@@ -182,4 +236,9 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Closed test for new accounts, Google](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [Store listing assets, Google](https://support.google.com/googleplay/android-developer/answer/9866151)
 - [Data safety, Google](https://support.google.com/googleplay/android-developer/answer/10787469)
+- [Data collected by Firebase](https://firebase.google.com/docs/android/play-data-disclosure)
+- [Article 13](https://gdpr-info.eu/art-13-gdpr/), [Article 27](https://gdpr-info.eu/art-27-gdpr/) and [Article 8](https://gdpr-info.eu/art-8-gdpr/) of the GDPR
+- [Retention in Firebase](https://firebase.google.com/support/privacy) and [in Google Analytics](https://support.google.com/analytics/answer/7667196)
+- [Dart symbols in Crashlytics](https://firebase.google.com/docs/crashlytics/flutter/get-deobfuscated-reports)
+- [Publish with GitHub Actions, GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - [Play App Signing, Google](https://support.google.com/googleplay/android-developer/answer/9842756)
