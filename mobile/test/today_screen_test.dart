@@ -173,6 +173,22 @@ void main() {
     expect(find.text('Test 1'), findsOneWidget);
   });
 
+  testWidgets('the undo of a delete goes away on its own', (tester) async {
+    await pumpToday(tester);
+    await addItem(tester);
+    await tester.drag(find.text('Test 1'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    await tapAndLoad(
+      tester,
+      find.descendant(of: find.byType(Dialog), matching: find.text('Delete')),
+    );
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+  });
+
   testWidgets('swiping a row right asks first, deletes it and can undo', (
     tester,
   ) async {

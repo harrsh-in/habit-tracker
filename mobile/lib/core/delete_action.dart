@@ -56,6 +56,8 @@ Future<bool> confirmDeleteAction(
     ..hideCurrentSnackBar()
     ..showSnackBar(
       SnackBar(
+        // Flutter keeps a snackbar with an action open until it is closed by hand.
+        persist: false,
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
