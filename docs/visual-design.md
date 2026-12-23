@@ -160,7 +160,7 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 - **Field row** (`field_row.dart`): 52dp, `muted` outline icon, label, value in `muted` ("Not set" when empty), 0.5 `hairline` below. Optional clear cross.
 - **Input row** (`input_row.dart`): field row with a text field on the right.
 - **Dropdown** (`dropdown.dart`): a field row that opens a centered dialog with a radio list. Picking closes it. Used for Type, Priority, Category, Tracking.
-- **Option row** (`option_row.dart`): radio (circle) or checkbox (square). Selected: `highlight`. Unselected: `border`.
+- **Option row** (`option_row.dart`): radio (circle). Selected: `highlight`. Unselected: `border`.
 - **Dialog frame** (`dialog_frame.dart`): `elevated`, 20dp radius, `hairline` outline. Centered title in `text`. Optional Cancel (`muted`) and Confirm (`highlight`) split by a hairline.
 - **Field hint** (`field_hint.dart`): one line of 13sp `text`, grows in under a row or above a button. Live region for screen readers.
 - **Segmented bar** (`segmented_bar.dart`): 48dp, `surface` track, 12dp radius. One `elevated` indicator with a `highlight` outline slides between segments (250 ms, ease-out). Selected: `highlight` icon and label. Unselected: `muted`. Used for the theme choice.
@@ -178,7 +178,7 @@ Planned:
 - **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 16): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped), grey dots (in progress). Tapping a row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. For a one-off task: only Pending and Done, Reminders, note and an Edit icon that opens the edit form. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "In progress", "Failed" or "Skipped". Swipe: right deletes, left edits.
 - **Priority marker**: "P1", "P2" or "P3" after the kind in the same chip, which takes the priority color. P4 is the default and is not shown (user choice). Sort still uses it. In the create form the value on the Priority row and the flag of each option take the same color.
 - **Streak**: `streakIcon` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
-- **Daily progress** (built, `features/today/day_progress.dart`): one line under the date strip in 13sp `muted`: "3 of 7 done". No bar, no percent. Skipped items are not counted. Hidden on an empty day and on a day ahead.
+- **Daily progress** (built, `features/today/day_progress.dart`): one line under the date strip in 13sp `muted`: "3 of 7 done". No bar, no percent. Skipped items are not counted, nor is a "some days per period" item once its goal is met, except on the days it was done. Hidden on an empty day and on a day ahead.
 - **Info banner** (future date): `surface` strip, `Icons.info_outline`, `muted` text. Not dismissible.
 - **Empty state**: one line of text plus one text button. No illustration.
 - **Snackbar**: `elevated`, floating, text in `text`, "Undo" in `highlight`. 4 s. One at a time.
@@ -224,11 +224,11 @@ Planned:
 +--------------------------------------+
 |                 ----                 |
 | Habit                                |
-| Activity that repeats over time...   |
+| Repeats. Tracks streak and score.    |
 | Recurring task                       |
-| Activity that repeats over time...   |
+| Repeats. No streak or score.         |
 | Task                                 |
-| Single instance activity without...  |
+| Once, on one date.                   |
 +--------------------------------------+
 ```
 
@@ -262,14 +262,15 @@ Planned:
 - Title max 50 characters. Keyboard opens at once. Save stays disabled until the title has text.
 - Target and Unit show only when Tracking is Numeric. Target must be above 0: "Enter a target above 0." (`FieldHint` under the row).
 - End date cannot be before start. A start after the end clears the end.
-- Time row opens a centered reminder dialog: big time (opens the time picker), then 3 icon cells: none, notification, alarm. Cancel and Confirm.
+- Time row opens a centered reminder dialog. With no time set, the time picker comes first. The dialog: big time (opens the time picker), then 3 icon cells: none, notification, alarm. Cancel and Confirm.
 - A disabled button always has a reason in a `FieldHint` line. Rule text comes from `Recurrence.error`.
 - A failed save shows "Could not save. Try again." above Save.
 
 ### Repeat screen (full screen, pushed from the Repeat row)
 
 - Five radio options: every day, days of the week, dates of the month, dates of the year, some days per period.
-- List types show picks as chips with a cross, plus a "+" chip. Weekdays opens a checkbox dialog. Month dates open a number grid with "Last". Yearly opens a sheet with the 12 months, then the days of that month (one date per add). It has the look and steps of the date picker, but no year and no weekdays, as the date repeats every year.
+- Days of the week are 7 tiles in a row (`weekday_row.dart`): a tap picks a day or lets it go, with no dialog.
+- Dates of the month and of the year show picks as chips with a cross, plus a "+" chip. Month dates open a number grid with "Last". Yearly opens a sheet with the 12 months, then the days of that month (one date per add). It has the look and steps of the date picker, but no year and no weekdays, as the date repeats every year.
 - Done returns the rule. Close keeps the old rule. Form data stays intact. Done is disabled with a reason until the rule is valid.
 
 ### Settings
@@ -346,7 +347,7 @@ Sheet (Today and Lists)                  Dialog
 ```
 
 - Three tabs: Calendar, Statistics, Edit. Blocks are full-width bands on `surface` with an 8dp gap (`SectionBand`, `SectionPanel`), not rounded cards.
-- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the notes of the month. A tap on the month or the year above the grid opens the date sheet on the months or the years, with the same steps as every other date picker.
+- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). A tap on a scheduled day up to today opens the same sheet as on Lists. Then the notes of the month. A tap on the month or the year above the grid opens the date sheet on the months or the years, with the same steps as every other date picker.
 - Statistics: a bar at the top (`PeriodBar`) picks Month or Year and which one, and drives every card below. It scrolls with the page, to leave room on small screens. Arrows and picker go back as far as the Home calendar and end at the last day of the item. A month or year with days before the start shows a `muted` note: "Started on Nov 14, 2026. There is nothing to show before that."
   - Cards: ring by status with the score in the middle and a count per status, days, the numbers of a numeric item (bars with `fl_chart`), then All time (current streak, best streak, times completed), which does not change with the bar.
   - Days in Month: a row that scrolls and opens on today. Days in Year: a row per month with a small cell per day. Done is filled, the other results are outlined, so done and failed differ in shape too.
