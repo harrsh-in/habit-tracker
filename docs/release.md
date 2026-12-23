@@ -6,7 +6,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 | Thing | Value |
 |---|---|
-| Application id | `com.harrsh.habit.tracker` (can never change after the first upload) |
+| Application id | `com.harrsh.nudge` (can never change after the first upload) |
 | Version | `version` in `mobile/pubspec.yaml`, as `name+number` (`1.0.0+1`) |
 | Android versions | 7.0 (API 24) and newer, target API 36 |
 | Bundle | `mobile/build/app/outputs/bundle/release/app-release.aab` |
@@ -81,11 +81,11 @@ In place of the whole `buildTypes` block:
 
 A build without `google-services.json` works, but collects nothing.
 
-- [x] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.habit.tracker`.
+- [x] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.nudge`.
 - [x] Download `google-services.json` to `android/app/`. Git ignores it, as this repository is public. Another computer needs its own copy.
-- [x] Open Crashlytics and Performance in the console once.
+- [ ] Open Crashlytics and Performance in the console once.
 - [ ] Performance shows data. "Add SDK" stays until the app has run with consent, normally up to 10 minutes. The SDK is already in the app, so do not follow that button.
-- [x] Google Analytics, in the Habit Tracker property:
+- [ ] Google Analytics, in the property of the project:
 
 | What | Where | Setting |
 |---|---|---|
@@ -108,17 +108,17 @@ adb logcat -s FA FA-SVC
 
 ### Privacy policy
 
-GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `master` that changes it (`.github/workflows/privacy-policy.yml`). No other file is published. The root <https://harrsh-in.github.io/habit-tracker/> opens the policy too. After a change of the workflow only, start it by hand: `gh workflow run privacy-policy.yml`, with an account that can write to the repository.
+GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `master` that changes it (`.github/workflows/privacy-policy.yml`). No other file is published. The root <https://harrsh-in.github.io/nudge/> opens the policy too. After a change of the workflow only, start it by hand: `gh workflow run privacy-policy.yml`, with an account that can write to the repository.
 
 - [ ] Send a test mail to the contact address in `docs/privacy-policy.md`. It must reach you.
 - [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
 - [x] On GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions".
-- [x] Open <https://harrsh-in.github.io/habit-tracker/privacy-policy.html>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
+- [ ] Open <https://harrsh-in.github.io/nudge/privacy-policy.html>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
 
 ### Play Console
 
-- [ ] Create the app: name "Habit Tracker", type App.
-- [ ] Privacy policy: add the link `https://harrsh-in.github.io/habit-tracker/privacy-policy.html`.
+- [ ] Create the app: name "Nudge - Habit Tracker", type App.
+- [ ] Privacy policy: add the link `https://harrsh-in.github.io/nudge/privacy-policy.html`.
 - [ ] Fill every form on the App content page (Monitor and improve > App content):
 
 | Form | Answer |

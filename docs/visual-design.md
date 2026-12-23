@@ -239,7 +239,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Question for usage data
 
-- A dialog on the first open, after the one of Android for notifications: "Help improve Habit Tracker?".
+- A dialog on the first open, after the one of Android for notifications: "Help improve Nudge?".
 - What is sent as four rows with an icon, what is never sent, that Settings can change it, and a link to the policy.
 - "No thanks" and "Allow" have the same size and color. Back or a tap outside is a no.
 

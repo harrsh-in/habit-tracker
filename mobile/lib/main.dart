@@ -41,7 +41,7 @@ class HabitTrackerApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     return MaterialApp.router(
-      title: 'Habit Tracker',
+      title: 'Nudge',
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
       themeMode: widgetRef.watch(themeModeProvider),

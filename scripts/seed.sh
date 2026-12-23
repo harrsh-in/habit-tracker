@@ -7,7 +7,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../mobile"
 
-app_id=com.harrsh.habit.tracker
+app_id=com.harrsh.nudge
 adb="$(command -v adb || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb")"
 built_apk=build/app/outputs/flutter-apk/app-release.apk
 apks="$(mktemp -d)"

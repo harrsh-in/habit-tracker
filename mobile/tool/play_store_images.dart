@@ -119,7 +119,7 @@ void main() {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Habit Tracker', style: TextStyle(fontSize: 72)),
+                  Text('Nudge', style: TextStyle(fontSize: 72)),
                   Text(
                     'Your daily routine planner',
                     style: TextStyle(fontSize: 34),

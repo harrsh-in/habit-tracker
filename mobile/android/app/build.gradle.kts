@@ -17,7 +17,7 @@ val keyFile = rootProject.file("key.properties")
 val keyProperties = Properties().apply { if (keyFile.exists()) keyFile.inputStream().use { load(it) } }
 
 android {
-    namespace = "com.harrsh.habit.tracker"
+    namespace = "com.harrsh.nudge"
     // flutter_local_notifications needs 37, newer than Flutter's own default.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -30,7 +30,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.harrsh.habit.tracker"
+        applicationId = "com.harrsh.nudge"
         // You can update the following values to match your application needs. For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion

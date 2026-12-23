@@ -5,7 +5,7 @@ Copy each text into Play Console > Grow users > Store presence > Main store list
 ## App name (up to 30 characters)
 
 ```text
-Habit Tracker
+Nudge - Habit Tracker
 ```
 
 ## Short description (up to 80 characters)
@@ -19,7 +19,7 @@ Track habits, recurring tasks and to-dos in one daily list, with reminders
 ## Full description (up to 4000 characters)
 
 ```text
-Habit Tracker is a simple planner for your daily routine. Open it and see what is left for today: the habits you are building, the chores that come back and the tasks you do once.
+Nudge is a simple habit tracker and planner for your daily routine. Open it and see what is left for today: the habits you are building, the chores that come back and the tasks you do once.
 
 YOUR DAY AT A GLANCE
 • Everything planned for today, in order of time and priority
@@ -66,7 +66,7 @@ Good to know: uninstalling the app deletes its data, as there is no copy anywher
 |---|---|
 | App category | Productivity |
 | Contact email | `dev@harrsh.com`, the same as in the privacy policy |
-| Privacy policy | <https://harrsh-in.github.io/habit-tracker/privacy-policy.html> |
+| Privacy policy | <https://harrsh-in.github.io/nudge/privacy-policy.html> |
 | App icon | `icon.png` |
 | Feature graphic | `feature-graphic.jpg` |
 | Phone screenshots | `screenshots/`, in the order of their numbers |

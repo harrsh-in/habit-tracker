@@ -1,4 +1,4 @@
-package com.harrsh.habit.tracker
+package com.harrsh.nudge
 
 import android.Manifest
 import android.app.KeyguardManager

@@ -23,7 +23,7 @@ class ConsentDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return DialogFrame(
-      title: 'Help improve Habit Tracker?',
+      title: 'Help improve Nudge?',
       cancelLabel: 'No thanks',
       cancelColor: colors.highlight,
       confirmLabel: 'Allow',

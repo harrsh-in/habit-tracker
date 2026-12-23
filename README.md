@@ -1,4 +1,4 @@
-# Habit Tracker
+# Nudge - Habit Tracker
 
 Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and habits, tasks and notes stay encrypted on the phone. Usage and crash data is sent only if the user allows it.
 
@@ -13,7 +13,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 
 ## Folders
 
-- `mobile/`: the Flutter app (`com.harrsh.habit.tracker`). Riverpod, go_router, Drift.
+- `mobile/`: the Flutter app (`com.harrsh.nudge`). Riverpod, go_router, Drift.
 - `api/`: Fastify, PostgreSQL, Drizzle, better-auth. The base for sync and accounts later. The app does not use it yet.
 - `docs/`: [visual design](docs/visual-design.md), [release steps](docs/release.md) and [privacy policy](docs/privacy-policy.md).
 - `scripts/`: the commands below.
