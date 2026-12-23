@@ -13,7 +13,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
   - Time on the Today list: amber from 30 minutes before to 30 minutes after it (`dueWindow`), red after that. Only today, and only until the item has a result (`due_color.dart`).
   - Category: one soft color for each, on its icon. `Other` is the default and stays grey.
   - Priority: P1 red, P2 orange, P3 yellow, on the kind chip of the Today list and in the create form. P4 is the default and stays grey.
-  - Results: the score ring and a running streak are `done` green. A streak of 0 and the best streak stay neutral.
+  - Results: the ring is split by status color, and a running streak is `done` green. A streak of 0, the best streak and the longest streak stay neutral.
   - Swipe: red for delete, blue for edit.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
 - **Neutral streaks.** Habits show a plain streak number. A skip neither adds to nor breaks the streak. No warning color, no guilt copy. (product.md)
@@ -163,11 +163,11 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 - **Segmented bar** (`segmented_bar.dart`): 48dp, `surface` track, 12dp radius. One `elevated` indicator with a `highlight` outline slides between segments (250 ms, ease-out). Selected: `highlight` icon and label. Unselected: `muted`. Used for the theme choice.
 - **Day chips** (`features/create/day_chips.dart`): `highlightSoft` fill, `text` label, `highlight` cross. A "+" chip in `hairline` adds more.
 - **Time picker** (`core/picker_theme.dart`): Material picker on `elevated`. Time hand and AM/PM in `highlight`.
-- **Date picker** (`core/date_picker/date_picker_sheet.dart`, `showDatePickerSheet`): the one date picker of the app, used on Home and in the create form (Start, End). Our own bottom sheet, not Material. Days outside the optional first and last date are faint and not tappable; TODAY is disabled when today is outside.
+- **Date picker** (`core/date_picker/date_picker_sheet.dart`, `showDatePickerSheet`): the one date picker of the app, used on Home, in the create form (Start, End) and on the Statistics tab, where it picks a month or a year (`DateUnit`). The arrows move a month over the days and a year over the months; over the year grid they are disabled, as it scrolls. Our own bottom sheet, not Material. Days outside the optional first and last date are faint and not tappable; TODAY is disabled when today is outside.
 - **Bottom bar**: Material `NavigationBar` on `background` with a 1dp `hairline` on top, no indicator, no ripple. Selected tab: filled icon in `highlight`. Others: outlined icon in `muted`.
 - **Filled button**: stadium shape, 44dp, `highlight` fill. One per screen.
 - **Date tile** (`date_tile.dart`): rounded tile on `cell`, selected `highlight` fill with `onHighlight` text, today thin `highlight` outline, optional no fill with `faint` text. Shared by the date strip, month grid and year grid. No ripple.
-- **Sheet footer** (`sheet_footer.dart`): two full-width 56dp actions under a `hairline`. Start is `muted`, end is `highlight`. Used by the date sheet (CLOSE, TODAY).
+- **Sheet footer** (`sheet_footer.dart`): one or two full-width 56dp actions under a `hairline`. Start is `muted`, the optional end is `highlight`. Used by the date sheet (CLOSE, TODAY) and the yearly date sheet (CLOSE).
 
 Planned:
 
@@ -266,7 +266,7 @@ Planned:
 ### Repeat screen (full screen, pushed from the Repeat row)
 
 - Five radio options: every day, days of the week, dates of the month, dates of the year, some days per period.
-- List types show picks as chips with a cross, plus a "+" chip. Weekdays opens a checkbox dialog. Month dates open a number grid with "Last". Yearly opens a month and day wheel dialog (one date per add).
+- List types show picks as chips with a cross, plus a "+" chip. Weekdays opens a checkbox dialog. Month dates open a number grid with "Last". Yearly opens a sheet with the 12 months, then the days of that month (one date per add). It has the look and steps of the date picker, but no year and no weekdays, as the date repeats every year.
 - Done returns the rule. Close keeps the old rule. Form data stays intact. Done is disabled with a reason until the rule is valid.
 
 ### Settings
@@ -331,10 +331,12 @@ Planned:
 ```
 
 - Three tabs: Calendar, Statistics, Edit. Blocks are full-width bands on `surface` with an 8dp gap (`SectionBand`, `SectionPanel`), not rounded cards.
-- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the current streak and the notes of the month.
-- Statistics: score ring, streak, times completed, month timeline (scrolls, opens on today), bar chart (`fl_chart`), status donut.
+- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the current streak and the notes of the month. A tap on the month or the year above the grid opens the date sheet on the months or the years, with the same steps as every other date picker.
+- Statistics: a bar at the top (`PeriodBar`) picks Month or Year and which one, and drives every card below. It scrolls with the page, to leave room on small screens. Arrows and picker go back as far as the Home calendar and end at the last day of the item. A month or year with days before the start shows a `muted` note: "Started on Nov 14, 2026. There is nothing to show before that."
+  - Cards: ring by status with the score in the middle and a count per status, days, bars (`fl_chart`; weeks of the month or months of the year), longest streak in the period, then All time (current streak, best streak, times completed), which does not change with the bar.
+  - Days in Month: a row that scrolls and opens on today. Days in Year: a row per month with a small cell per day. Done is filled, the other results are outlined, so done and failed differ in shape too.
 - Edit: the same form as the create screen.
-- A recurring task has the same three tabs, without the streak and score.
+- A recurring task has the same three tabs, without the streak and score. Its ring shows the times completed.
 - Broken streak, calm: "Current 0 days" next to "Best 30 days". No message, no color change.
 - N per period habit: streak counts periods, shown as "3 weeks" (see open questions).
 
