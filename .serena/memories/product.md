@@ -1,24 +1,69 @@
 # Product
 
-Habit Tracker: your daily routine planner. One app for habits, recurring tasks and one-off tasks. No paywall, no clutter.
+Habit Tracker: your daily routine planner. One app for habits, recurring tasks and single tasks. No paywall, no clutter. Everything here is decided by the user.
 
-## Data
+## Items
 
-- One `Action` entity. Fields: `actionId` (client UUIDv4), `title`, `kind` (`habit`, `recurring`, `oneOff`), `start_date`, `end_date` (optional, not for oneOff), `scheduled_time`, `reminder` (`none`, `notification`, `alarm`), `priority` (P1 most urgent to P4 default, sort order and small colored marker only), `categoryId` (a row of the `categories` table: name, icon, color; `other` by default), `value_type` (`yes_no`, `numeric` with target and unit; done means target reached; not for oneOff; fixed once the item is saved), `recurrence_rule`, `status`, `updated_at`, `deleted_at` (tombstone).
-- Recurrence rule is JSON in `recurrence_rule`: `{type, days?, count?, period?}`. `days`: weekdays 1 (Monday) to 7, month dates 1-31 or -1 (Last), yearly dates month*100+day (June 15 = 615). Fixed days (daily, chosen weekdays, chosen month dates, yearly date) or N times per period (week, month, year). N per period: any day counts, shown as "2 of 4 this week". Same rules for habit and recurring.
-- Offline first. Every read and write hits local SQLite first. UI never waits for network.
-- Sync (later, only when backend is added; not in phase 1): `POST /sync/push` (batched changes), `GET /sync/pull?since=<timestamp>`. Last write wins by `updated_at`. Deletes are soft.
-- Theme (System default, Light, Dark) is saved in device local storage.
+- One `Action` entity with a kind: `habit`, `recurring` or `oneOff`.
+- A habit has a streak and a score. A recurring task and a single task are only a record of what happened.
+- A single task has one date. It has no repeat, tracking, end, Skip, Fail, Reset, Calendar or Statistics.
+- Kind and tracking are fixed once the item is saved.
+- Priority P1 (most urgent) to P4 (default) sets the order and a small color.
+- Title up to 50 characters, note up to 200, category name up to 30.
+- Delete is soft and asks first, with an Undo.
 
-## Behaviour
+## Repeat rule
 
-- Date and time are entered manually by the user.
-- Home: top row is a horizontal date strip over a rolling range, 24 years back and 24 ahead of this year (user choice), default today. Any date in that range can be opened. Future items cannot be marked done. Past items can be marked done late.
-- Streaks: habits only, plain numbers, for encouragement. A skip neither adds to nor breaks the streak (user choice, replaces "skipping breaks the streak"). A past day left unmarked counts as missed (failed) for streak and score. Recurring and oneOff tasks are only a record of what happened.
-- Reminder per item: notification or alarm (rings). Both have snooze. Only the notification has a "Mark done" action, except for a numeric item. Alarm needs Android exact-alarm and full-screen permissions.
-- Daily overview notification at a time the user sets in Settings. It lists all of that day's items, early ones (for example 5am) included.
+- JSON in `recurrence_rule`: `{type, days?, count?, period?}`.
+- `days`: weekdays 1 (Monday) to 7, month dates 1 to 31 or -1 (last day), yearly dates as month*100+day (June 15 is 615).
+- Types: every day, days of the week, dates of the month, dates of the year, some days per week, month or year.
+- A month without the chosen date is skipped.
+
+## Results
+
+- One result per item per day: Pending, Done, Failed or Skipped.
+- Past days can be marked late. Days ahead cannot be marked Done or Failed.
+- A past scheduled day with no result shows as pending, but counts as failed for streak and score.
+- Results on days that are no longer on the schedule count nowhere.
+- The day screens of Calendar and Plans offer Pending, Skip, Done and Fail.
+
+## Streak and score
+
+- Streak: done steps in a row. A skip and an open day neither add to it nor break it.
+- Score: done / (done + failed) steps of the shown month or year, in percent. Skipped and open steps are left out.
+- Plans and Statistics always show the same month, so the two scores match.
+- Today counts in Statistics only once it has a result.
+
+## Some days per period
+
+- A step is one whole week, month or year, and the streak counts periods.
+- The goal is never more than the days the item is on in that period.
+- A step belongs to the month or year it starts in. There is no score when the period is longer than the shown one.
+
+## Numeric items
+
+- A day has a number, a target and a unit. The only other choices are Skip and Reset.
+- At or above the target is Done. Below it is open today, and failed once the day is past.
+- The number of a failed or skipped day counts in the totals.
+- A new target judges only today again. Older days keep their result and target.
+- The daily average is over all scheduled days so far, empty days included.
+
+## Categories
+
+- 14 default categories. The user can add, change and delete any of them, with no limit.
+- "Other" is locked. It takes the items of a deleted category.
+- Color: 20 fixed shades or a custom one. Icon: from a fixed set. The icon name is saved, so never rename or remove one.
+
+## Activity
+
+- A log of each change of the status or the number of an item on one day, with the time. Marks from notifications are included. Notes and edits are not.
+- The log is only added to. A reset is a change too, and the log of a deleted item stays.
+- Opened only from the Today sheet.
+
+## Dates
+
+- One range for the whole app: 24 years back to 24 years ahead of the current year.
 
 ## Targets
 
-- Cold launch under 1 s. Create a task in 3 taps or fewer.
-- Visual design: `docs/visual-design.md`.
+- Cold launch under 1 second. Create an item in 3 taps or fewer.

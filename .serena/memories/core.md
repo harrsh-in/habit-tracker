@@ -1,14 +1,22 @@
 # habit-tracker
 
-Two folders, not a monorepo: `api/` and `mobile/`. No Turbo, no pnpm workspace.
+Two folders: `api/` and `mobile/`. Each has its own tooling.
 
-- Product: `mem:product`
-- Decisions: `mem:decisions`
+- Product rules: `mem:product`
+- Look and behaviour of the app: `mem:ui`
+- Reminders, alarms and overview: `mem:notifications`
+- Technical and project decisions: `mem:decisions`
+- Current screens and components: `docs/visual-design.md`
+- Release steps: `docs/release.md`
 
 ## Folders
 
-- `api/`: Fastify, PostgreSQL, Drizzle, better-auth. One package with all tooling config. Not used in phase 1 (offline only, see `mem:decisions`).
-- `mobile/`: Flutter Android, offline first (Drift, UUIDv4).
-- `scripts/dev.sh` runs only the app, as a release build by default, because debug builds lag. `--hot` gives a debug build with hot reload. `scripts/check.sh` is the full gate.
-- `scripts/seed.sh` clears all data of the app on the connected phone, settings included, and adds test data (`mobile/tool/seed.dart`; user choice), through a temporary seed build, because only the app can read the database key.
-- `scripts/manage.sh` is the menu for Docker, migrations and reset. Docker commands live only there.
+- `mobile/`: Flutter Android app, offline first. The only part in use in phase 1.
+- `api/`: Fastify, PostgreSQL, Drizzle, better-auth. For sync and accounts later.
+
+## Scripts
+
+- `scripts/dev.sh`: runs the app as a release build, as debug builds lag. `--hot` gives a debug build with hot reload.
+- `scripts/check.sh`: the full gate for the API and the app.
+- `scripts/seed.sh`: clears all data of the app on the connected phone, settings included, and adds test data (`mobile/tool/seed.dart`). It installs a temporary seed build, because only the app can read the database key.
+- `scripts/manage.sh`: menu for Docker, migrations and reset of the API. All Docker commands are there.

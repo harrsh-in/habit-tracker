@@ -1,0 +1,33 @@
+# Look and behaviour
+
+Decided by the user. The current screens, sizes and colors are in `docs/visual-design.md`.
+
+## Style
+
+- Minimal and delicate: neutral surfaces, thin hairlines, outlined Material icons, system font at default weight, no shadows, no ripple.
+- Violet accent, only for what is selected and the main action.
+- Every color has a meaning. Selection also has a fill, an outline or a shape.
+- Contrast comes before an exact shade: text 4.5:1, disabled text included, outlines 3:1, in both themes.
+- Forms use our own rows, dropdowns and chips. The time picker is the only Material one.
+- One date picker for the whole app, always in the order year, month, day.
+- Icons come from the Material set. Never draw one.
+- Motion is light: things fade or slide, nothing plays on its own.
+- A disabled button always shows its reason in one quiet line.
+
+## Theme
+
+- Dark, Light or System, with System as default. It is read before the first frame, so the wrong theme never shows.
+
+## Screens
+
+- Bottom bar: Today, Plans, Settings.
+- The status disc on Today is display only. Marking goes through the sheet, so Skip and Fail are as easy as Done.
+- Pending is a grey clock on Today and amber on every other screen.
+- The time of an item on Today turns amber within 30 minutes of it and red after that, only today and only while it is pending.
+- A category is always a dark icon on a solid tile of its color.
+- The create form is a full screen. Rarely used fields are under "Advanced options".
+- Leaving a form with changes asks first.
+- A number changes in one place only: the dialog behind the number.
+- Statistics has one bar that drives all cards except "All time", and it scrolls with the page.
+- Months and years before the start of an item can be opened, with a note that says when it started.
+- Settings order: General, Notifications, Appearance.
