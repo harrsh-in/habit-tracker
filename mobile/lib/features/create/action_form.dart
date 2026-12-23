@@ -12,19 +12,19 @@ import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/widgets/category_icon.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
-import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
-import 'package:habit_tracker/core/widgets/reveal.dart';
 import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/delete_row.dart';
 import 'package:habit_tracker/features/create/discard_dialog.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
+import 'package:habit_tracker/features/create/save_bar.dart';
 import 'package:habit_tracker/features/create/title_field.dart';
+import 'package:habit_tracker/features/create/tracking_fields.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The form to create an item or edit one, with its Save button. Saving or deleting closes the route it is in. Leaving with edits asks first.
@@ -182,7 +182,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
       );
       if (mounted) Navigator.pop(context);
     } on Exception {
-      if (mounted) setState(() => _saveError = 'Could not save. Try again.');
+      if (mounted) setState(() => _saveError = saveFailedMessage);
     } finally {
       _isSaving = false;
     }
@@ -247,45 +247,20 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                     onTap: _pickReminder,
                     onClear: () => setState(() => _reminder = null),
                   ),
-                  if (!isOneOff) ...[
-                    // Tracking and Type are fixed once the item is saved (user choice).
-                    Dropdown<bool>(
-                      title: 'Tracking',
-                      icon: Icons.show_chart,
-                      value: _isNumeric,
-                      values: const [false, true],
-                      label: (isNumeric) => isNumeric ? 'Numeric' : 'Yes / No',
-                      onChanged: item == null
+                  // Tracking and Type are fixed once the item is saved (user choice).
+                  if (!isOneOff)
+                    TrackingFields(
+                      numeric: _isNumeric,
+                      onNumeric: item == null
                           ? (isNumeric) =>
                                 setState(() => _isNumeric = isNumeric)
                           : null,
+                      target: _target,
+                      targetError: _targetError,
+                      unit: _unit,
+                      unitError: _unitError,
+                      onEdited: () => setState(() {}),
                     ),
-                    Reveal(
-                      child: _isNumeric
-                          ? Column(
-                              children: [
-                                InputRow(
-                                  label: 'Target',
-                                  icon: Icons.track_changes,
-                                  controller: _target,
-                                  hint: '0',
-                                  numeric: true,
-                                  onChanged: (_) => setState(() {}),
-                                ),
-                                FieldHint(_targetError),
-                                InputRow(
-                                  label: 'Unit',
-                                  icon: Icons.straighten,
-                                  controller: _unit,
-                                  hint: 'e.g. km',
-                                  onChanged: (_) => setState(() {}),
-                                ),
-                                FieldHint(_unitError),
-                              ],
-                            )
-                          : null,
-                    ),
-                  ],
                   AdvancedOptions(
                     children: [
                       if (!isOneOff) ...[
@@ -349,21 +324,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
               ),
             ),
           ),
-          SafeArea(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                FieldHint(_saveError, indent: sidePadding),
-                Padding(
-                  padding: const EdgeInsets.all(sidePadding),
-                  child: FilledButton(
-                    onPressed: _canSave ? _save : null,
-                    child: const Text('Save'),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          SaveBar(error: _saveError, onSave: _canSave ? _save : null),
         ],
       ),
     );
