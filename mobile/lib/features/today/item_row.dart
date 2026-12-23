@@ -18,13 +18,13 @@ class ItemRow extends StatelessWidget {
     super.key,
     required this.item,
     required this.status,
-    this.amount,
+    this.entry,
   });
 
   final ActionItem item;
   final ItemStatus status;
-  // The number entered on the day, for a numeric item.
-  final double? amount;
+  // Holds the number of the day and the target it was judged by, for a numeric item.
+  final Entry? entry;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -47,9 +47,9 @@ class ItemRow extends StatelessWidget {
                   TextSpan(
                     text: item.title,
                     children: [
-                      if (amount case final entered?)
+                      if (entry case Entry(:final amount?, :final target?))
                         TextSpan(
-                          text: '  ${item.amountLabel(entered)}',
+                          text: '  ${item.progressLabel(amount, target)}',
                           style: hintStyle.copyWith(
                             color: context.colors.muted,
                           ),

@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
@@ -55,6 +57,36 @@ void main() {
     await loadDatabase(tester);
     expect(find.text('Test 1'), findsNothing);
     expect(find.text('Nothing on this day.'), findsOneWidget);
+  });
+
+  testWidgets('the line above the list counts done items, not skipped ones', (
+    tester,
+  ) async {
+    final container = await pumpToday(tester);
+    await loadDatabase(tester);
+    expect(find.textContaining(' done'), findsNothing);
+
+    await addItem(tester);
+    await addItem(tester);
+    expect(find.text('0 of 2 done'), findsOneWidget);
+
+    final items = (await tester.runAsync(
+      testDatabase.select(testDatabase.actions).get,
+    ))!;
+    for (final (item, status, line) in [
+      (items.first, ItemStatus.done, '1 of 2 done'),
+      (items.last, ItemStatus.skipped, '1 of 1 done'),
+    ]) {
+      await tester.runAsync(
+        () => saveEntry(testDatabase, item.actionId, now, status: status),
+      );
+      await loadDatabase(tester);
+      expect(find.text(line), findsOneWidget);
+    }
+
+    container.read(selectedDateProvider.notifier).select(tomorrow);
+    await loadDatabase(tester);
+    expect(find.textContaining(' done'), findsNothing);
   });
 
   testWidgets('list: data that cannot be read shows an error, not old rows', (

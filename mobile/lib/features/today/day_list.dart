@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/today_provider.dart';
@@ -8,6 +9,7 @@ import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/today/add_sheet.dart';
 import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
+import 'package:habit_tracker/features/today/day_progress.dart';
 import 'package:habit_tracker/features/today/day_rows.dart';
 import 'package:habit_tracker/features/today/entry_sheet.dart';
 import 'package:habit_tracker/features/today/item_row.dart';
@@ -15,7 +17,7 @@ import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The items of the selected date, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap.
+// How many items of the selected date are done, then the items, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap.
 class DayList extends ConsumerWidget {
   const DayList({super.key});
 
@@ -32,38 +34,46 @@ class DayList extends ConsumerWidget {
         ? null
         : itemsAsync.value;
     final entries = entriesAsync.value ?? const {};
+    ItemStatus statusOf(ActionItem item) =>
+        ItemStatus.resultOf(entries[item.actionId]) ??
+        ItemStatus.forDate(date, now);
     return FadeOnChange(
       value: (date, items == null),
       child: items == null
           ? const SizedBox.shrink()
           // The list stays under the empty text, so the last row can shrink away and the first one can grow in.
-          : Stack(
+          : Column(
               children: [
-                DayRows(
-                  items: items,
-                  rowBuilder: (item) => SwipeableRow(
-                    item: item,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () => showEntrySheet(context, item, date),
-                      child: ItemRow(
-                        item: item,
-                        status:
-                            ItemStatus.resultOf(entries[item.actionId]) ??
-                            ItemStatus.forDate(date, now),
-                        amount: entries[item.actionId]?.amount,
+                DayProgress([for (final item in items) statusOf(item)]),
+                Expanded(
+                  child: Stack(
+                    children: [
+                      DayRows(
+                        items: items,
+                        rowBuilder: (item) => SwipeableRow(
+                          item: item,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => showEntrySheet(context, item, date),
+                            child: ItemRow(
+                              item: item,
+                              status: statusOf(item),
+                              entry: entries[item.actionId],
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
+                      AnimatedSwitcher(
+                        duration: slideDuration,
+                        child: items.isEmpty
+                            ? EmptyState(
+                                'Nothing on this day.',
+                                onAdd: () => showAddSheet(context),
+                              )
+                            : null,
+                      ),
+                    ],
                   ),
-                ),
-                AnimatedSwitcher(
-                  duration: slideDuration,
-                  child: items.isEmpty
-                      ? EmptyState(
-                          'Nothing on this day.',
-                          onAdd: () => showAddSheet(context),
-                        )
-                      : null,
                 ),
               ],
             ),

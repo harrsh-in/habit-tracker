@@ -16,6 +16,7 @@ import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/create/day_chips.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
+import 'package:habit_tracker/features/today/day_rows.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -69,7 +70,10 @@ void main() {
   testWidgets('a new row grows in, a deleted one shrinks away', (tester) async {
     await pumpToday(tester);
     await addItem(tester);
-    final rows = find.byType(SizeTransition);
+    final rows = find.descendant(
+      of: find.byType(DayRows),
+      matching: find.byType(SizeTransition),
+    );
     final height = tester.getSize(rows).height;
 
     // Makes the change, then checks that one of the [count] rows is part of its full height.

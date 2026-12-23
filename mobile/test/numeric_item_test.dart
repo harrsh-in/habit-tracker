@@ -4,16 +4,21 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/log_span.dart';
+import 'package:habit_tracker/core/number_format.dart';
+import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/amount_panel.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/habit/amount_card.dart';
 import 'package:habit_tracker/features/habit/amount_day.dart';
+import 'package:habit_tracker/features/habit/days_card.dart';
 import 'package:habit_tracker/features/lists/habit_card.dart';
 import 'package:habit_tracker/features/today/item_row.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/status_disc.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'habit_fixtures.dart';
 import 'pump_today.dart';
 
 final _panel = find.byType(AmountPanel);
@@ -56,7 +61,10 @@ void main() {
       await _enter(tester, number);
       expect(find.text('$number of 5 km'), findsOneWidget);
       expect(_in(StatusDisc, find.byIcon(icon)), findsOneWidget);
-      expect(_in(ItemRow, find.text('Test 1  $number km')), findsOneWidget);
+      expect(
+        _in(ItemRow, find.text('Test 1  $number of 5 km')),
+        findsOneWidget,
+      );
     }
 
     await tapAndSettle(tester, _panel);
@@ -73,6 +81,28 @@ void main() {
     expect(_panel, findsNothing);
     expect(_in(StatusDisc, find.byIcon(Icons.schedule)), findsOneWidget);
     expect(_in(ItemRow, find.text('Test 1')), findsOneWidget);
+  });
+
+  testWidgets('the plus adds to the number of the day', (tester) async {
+    await pumpToday(tester);
+    await addItem(tester, target: 0.8);
+    await tapAndSettle(tester, find.text('Test 1'));
+
+    Future<void> add(String text) async {
+      await tapAndSettle(tester, find.byTooltip('Add more'));
+      await tester.enterText(_field, text);
+      await tester.pumpAndSettle();
+      await tapAndLoad(tester, find.text('Add'));
+    }
+
+    await add('0.7');
+    expect(find.text('0.7 of 0.8 km'), findsOneWidget);
+    await add('');
+    expect(find.text('0.7 of 0.8 km'), findsOneWidget);
+    // In plain doubles the sum is a little under the target.
+    await add('0.1');
+    expect(find.text('0.8 of 0.8 km'), findsOneWidget);
+    expect(_in(StatusDisc, find.byIcon(Icons.check)), findsOneWidget);
   });
 
   testWidgets('only a number can be saved, with 2 decimals', (tester) async {
@@ -103,8 +133,10 @@ void main() {
       find.text('A number cannot be entered for days ahead yet.'),
       findsOneWidget,
     );
-    await tapAndSettle(tester, _panel);
-    expect(find.byType(Dialog), findsNothing);
+    for (final target in [_panel, find.byTooltip('Add more')]) {
+      await tapAndSettle(tester, target);
+      expect(find.byType(Dialog), findsNothing);
+    }
   });
 
   testWidgets('a day of the Lists card takes a number or a reset', (
@@ -134,12 +166,12 @@ void main() {
   ) async {
     useTallScreen(tester);
     await pumpToday(tester, routed: true);
-    // Yesterday can be in the last month, so both numbers are only in All time.
-    final yesterday = DateUtils.addDaysToDate(today(), -1);
-    await addItem(tester, target: 5, start: yesterday);
+    // The last day of the month before: its number is only in that average and in All time.
+    final lastMonth = DateTime(today().year, today().month, 0);
+    await addItem(tester, target: 5, start: lastMonth);
     final item = await _theItem(tester);
     await openHabitFromSheet(tester, HabitTab.stats);
-    for (final (day, amount) in [(yesterday, 2.0), (today(), 2000.0)]) {
+    for (final (day, amount) in [(lastMonth, 2.0), (today(), 2000.0)]) {
       await tester.runAsync(
         () => saveAmount(
           testDatabase,
@@ -153,14 +185,42 @@ void main() {
       await loadDatabase(tester);
     }
 
-    expect(find.text('Total km'), findsOneWidget);
-    expect(find.text('2002 km'), findsWidgets);
-    expect(_in(AmountCard, find.text('Daily average')), findsOneWidget);
+    expect(find.text('2002 km'), findsOneWidget);
+    expect(
+      _in(AmountCard, find.text('${formatNumber(2000 / today().day)} of 5 km')),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Average in ${Period.month.titleOf(lastMonth)}'),
+      findsOneWidget,
+    );
+    expect(_in(AmountCard, find.text('2 km')), findsOneWidget);
     expect(_in(AmountDay, find.text('2K')), findsOneWidget);
+    // The bars already show each day.
+    expect(find.byType(DaysCard), findsNothing);
 
     await tapAndSettle(tester, find.text('Year'));
+    expect(find.byType(DaysCard), findsOneWidget);
     expect(find.byType(AmountDay), findsNothing);
     expect(_in(AmountCard, find.byType(BarChart)), findsOneWidget);
+  });
+
+  testWidgets('some days per week shows the average with no target', (
+    tester,
+  ) async {
+    final weekly = numericLog({
+      '2026-12-21': 6,
+    }, recurrence: timesPer(1, Period.week));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SingleChildScrollView(
+          child: AmountCard(LogSpan(weekly, Period.month, testToday)),
+        ),
+      ),
+    );
+    expect(find.text('1.5 km'), findsOneWidget);
+    // Nothing is scheduled before December.
+    expect(find.textContaining('Average in'), findsNothing);
   });
 
   testWidgets('tracking and type cannot change once the item is saved', (
