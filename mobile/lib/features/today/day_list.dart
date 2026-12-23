@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
@@ -32,29 +33,36 @@ class DayList extends ConsumerWidget {
         : itemsAsync.value;
     final entries = entriesAsync.value ?? const {};
     return FadeOnChange(
-      value: (date, items?.isEmpty),
-      child: switch (items) {
-        null => const SizedBox.shrink(),
-        [] => const EmptyDay(),
-        _ => DayRows(
-          items: items,
-          rowBuilder: (item) => SwipeableRow(
-            item: item,
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: item.kind == ActionKind.habit
-                  ? () => showEntrySheet(context, item, date)
-                  : null,
-              child: ItemRow(
-                item: item,
-                status:
-                    ItemStatus.resultOf(entries[item.actionId]) ??
-                    ItemStatus.forDate(date, now),
-              ),
+      value: (date, items == null),
+      child: items == null
+          ? const SizedBox.shrink()
+          // The list stays under the empty text, so the last row can shrink away and the first one can grow in.
+          : Stack(
+              children: [
+                DayRows(
+                  items: items,
+                  rowBuilder: (item) => SwipeableRow(
+                    item: item,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: item.kind == ActionKind.habit
+                          ? () => showEntrySheet(context, item, date)
+                          : null,
+                      child: ItemRow(
+                        item: item,
+                        status:
+                            ItemStatus.resultOf(entries[item.actionId]) ??
+                            ItemStatus.forDate(date, now),
+                      ),
+                    ),
+                  ),
+                ),
+                AnimatedSwitcher(
+                  duration: slideDuration,
+                  child: items.isEmpty ? const EmptyDay() : null,
+                ),
+              ],
             ),
-          ),
-        ),
-      },
     );
   }
 }

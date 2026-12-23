@@ -71,8 +71,11 @@ void main() {
     final rows = find.byType(SizeTransition);
     final height = tester.getSize(rows).height;
 
-    // Makes the change, then checks that one of the two rows is part of its full height.
-    Future<void> expectHalfway(Future<void> Function() change) async {
+    // Makes the change, then checks that one of the [count] rows is part of its full height.
+    Future<void> expectHalfway(
+      int count,
+      Future<void> Function() change,
+    ) async {
       await tester.runAsync(() async {
         await change();
         await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -84,12 +87,18 @@ void main() {
       final sizes = [
         for (final element in rows.evaluate()) element.size?.height ?? 0,
       ];
-      expect(sizes, hasLength(2));
+      expect(sizes, hasLength(count));
       expect(sizes.reduce(min), allOf(greaterThan(0), lessThan(height)));
       await tester.pumpAndSettle();
     }
 
+    Future<void> delete(String title) =>
+        (testDatabase.update(testDatabase.actions)
+              ..where((action) => action.title.equals(title)))
+            .write(const ActionsCompanion(deletedAt: Value(1)));
+
     await expectHalfway(
+      2,
       () => saveAction(
         testDatabase,
         title: 'Test 2',
@@ -101,14 +110,14 @@ void main() {
       ),
     );
     expect(rows, findsNWidgets(2));
-    await expectHalfway(
-      () =>
-          (testDatabase.update(testDatabase.actions)
-                ..where((action) => action.title.equals('Test 1')))
-              .write(const ActionsCompanion(deletedAt: Value(1))),
-    );
+    await expectHalfway(2, () => delete('Test 1'));
     expect(find.text('Test 1'), findsNothing);
     expect(find.text('Test 2'), findsOneWidget);
+
+    // The last row shrinks too, while the empty text fades in.
+    await expectHalfway(1, () => delete('Test 2'));
+    expect(rows, findsNothing);
+    expect(find.text('Nothing on this day.'), findsOneWidget);
   });
 
   testWidgets('a picked day grows in, a removed one shrinks away', (
