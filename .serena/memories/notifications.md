@@ -4,7 +4,7 @@ Decided by the user, or forced by Android. Code: `mobile/lib/core/notifications/
 
 ## Behaviour
 
-- The question for permission comes on the first open, and again when the user picks a reminder or an overview time without it.
+- The question for permission comes on the first open, before the separate one for usage data, and again when the user picks a reminder or an overview time without it.
 - One Android channel each for reminders, alarms and the overview. Sound and vibration are on the Android pages.
 - In Settings a switch shows whether Android lets a type through. A tap asks again, or opens the Android settings after two refusals.
 - Reminder: title and time, with Mark done and Snooze. A numeric item has only Snooze.

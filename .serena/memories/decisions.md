@@ -7,7 +7,7 @@
 - Commits go on `master` directly, with no branch, and never include temporary files.
 - One README, at the root.
 - Docs and memories hold only the current state, with no history.
-- No CI/CD yet.
+- The only CI/CD is the workflow that publishes the privacy policy. It runs only when the policy changes.
 
 ## Names
 
@@ -27,6 +27,16 @@
 - Logic for streak, score and counts starts from `HabitLog`, with no database or widgets in it.
 - 100% line coverage of `mobile/lib`, checked by `scripts/check.sh`. Code that never runs in a test is marked with `coverage:ignore`.
 - `integration_test/` runs on a connected phone only, and adds a habit to its database on every run.
+
+## Usage data
+
+- Firebase Analytics, Crashlytics and Performance, only after opt-in consent. Collect as much as possible after a yes (user choice).
+- Never sent, in any case: texts the user typed, categories (a health category would be health data), ids of items, the advertising ID, a user id. Of an exception only its type is sent, as its text can hold typed values.
+- Back or closing the question is a no. It is asked once per version of the privacy policy, also after a no.
+- The answer is kept on the phone with its time and the version of the policy, as proof of the consent.
+- The app is for people aged 16 and older, the highest age of consent in the European Union.
+- `google-services.json` is not in git, as the repository is public. Without it the app builds and collects nothing.
+- The privacy policy is `docs/privacy-policy.md`, published on GitHub Pages without the other docs.
 
 ## API
 

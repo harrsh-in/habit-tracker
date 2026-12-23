@@ -33,4 +33,4 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - Months ahead can be opened on Today and Plans, as an item can start in a later month. A Plans card has only the Edit icon there, and no streak, score or count.
 - A Plans card of an item that has not started says when it starts, in place of its numbers.
 - Months and years before the start of an item can be opened, with a note that says when it started.
-- Settings order: General, Notifications, Appearance.
+- Settings order: General, Notifications, Appearance, Privacy.
