@@ -42,6 +42,7 @@ void main() {
       );
       await loadDatabase(tester);
       expect(_outlined(tester, colors.done), 1);
+      expect(find.bySemanticsLabel('${today().day}, Done'), findsOneWidget);
       expect(find.text('1 DAY'), findsOneWidget);
       expect(find.text('felt good'), findsOneWidget);
     },

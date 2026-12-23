@@ -87,7 +87,11 @@ class MonthGrid extends StatelessWidget {
                 outline: style?.color,
                 textColor: isInMonth && isEnabled ? null : colors.faint,
                 onTap: isEnabled && pick != null ? () => pick(date) : null,
-                child: Text('${date.day}', style: rowStyle),
+                child: Text(
+                  '${date.day}',
+                  style: rowStyle,
+                  semanticsLabel: dayLabel(date, status),
+                ),
               );
             },
           ),

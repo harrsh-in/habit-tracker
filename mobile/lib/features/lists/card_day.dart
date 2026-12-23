@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
@@ -46,7 +47,7 @@ class CardDay extends StatelessWidget {
             child: Text(
               '${day.day}',
               style: rowStyle,
-              semanticsLabel: [day.day, ?status?.label].join(', '),
+              semanticsLabel: dayLabel(day, status),
             ),
           ),
         ),
