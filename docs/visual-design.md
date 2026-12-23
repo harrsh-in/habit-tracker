@@ -2,7 +2,7 @@
 
 Visual design for the Habit Tracker Android app (Flutter). Product rules come from `.serena/memories/product.md` (source of truth). Choices made in chat come from `.serena/memories/decisions.md`. Colors and shapes are copied from the Focus Pomodoro app. Contrast rules come from WCAG 2.2.
 
-Status: Today screen with its item list (display only, no mark done yet), Settings, the create form, the repeat screen and the add sheet are built. Item sheet, habit detail, numeric log and notifications below are planned, with colors mapped to the real tokens.
+Status: Today screen with its item list (display only, no mark done yet), Settings, the create form, the repeat screen and the add sheet are built. Reminders, alarms and the daily overview are built too. Item sheet, habit detail and numeric log below are planned, with colors mapped to the real tokens.
 
 ## 1. Principles
 
@@ -273,13 +273,18 @@ Planned:
 
 ```
 +--------------------------------------+
-| Theme                                |
+| NOTIFICATIONS                        |
+| [bell] Notification Reminders   (on) |
+| [alarm] Alarm Reminders         (on) |
+| [zz]  Snooze              10 minutes |
+| [sun] Daily Overview       9:00 AM x |
+| APPEARANCE                           |
 | [ (moon) Dark | (sun) Light | (pc) System ] |
 +--------------------------------------+
 ```
 
 - Theme: `SegmentedBar` with Dark, Light, System. Default System. Applies at once, no Save. Not saved after restart yet. Planned: device local storage, not SQLite, not synced (product.md).
-- Planned rows: daily overview switch and time, notification and alarm permission status with an "Allow" text button that opens Android settings.
+- NOTIFICATIONS section, above the theme: "Notification Reminders" and "Alarm Reminders" have a toggle that shows whether Android lets them through. A tap asks for the permission when it is missing (after two refusals Android does not ask, so its settings page opens), else it opens the Android page of that type (sound, vibration, lock screen). "Snooze" picks 5, 10, 15 or 30 minutes, default 10. "Daily Overview" picks a time, default 9:00. Its cross turns it off ("Not set").
 
 ### Item sheet (planned, tap a row)
 
@@ -340,7 +345,7 @@ Planned:
 - Broken streak, calm: "Current 0 days" next to "Best 30 days". No message, no color change.
 - N per period habit: streak counts periods, shown as "3 weeks" (see open questions).
 
-### Daily overview notification (planned)
+### Daily overview notification
 
 ```
 +--------------------------------------+
@@ -353,9 +358,9 @@ Planned:
 +--------------------------------------+
 ```
 
-- Lists all of that day's items in Home order, early ones included (product.md). Tap opens Home on today. Zero items: "Nothing planned today."
+- Lists all of that day's items in Home order, early ones included (product.md). Tap opens the app. Zero items: "Nothing planned today."
 
-### Reminder notification and alarm screen (planned)
+### Reminder notification and alarm screen
 
 ```
 Notification                         Alarm (full screen, lock screen)
@@ -369,7 +374,7 @@ Notification                         Alarm (full screen, lock screen)
                                    +------------------------------+
 ```
 
-- Alarm: large time, title below. Rings until Snooze, Stop or Mark done. Snooze length is not set yet. Numeric items: "Mark done" becomes "Open" (log needs a number).
+- Alarm: large time, title below. Rings until Snooze, Stop or Mark done, at most 10 minutes. The alarm notification has Snooze and Mark done too. Full screen only when the phone is locked; in use, Android shows a banner. The category is shown under the title of both.
 
 ## 7. States
 
@@ -428,7 +433,8 @@ Notification                         Alarm (full screen, lock screen)
 - `core/dialog_shape.dart`: dialog corner and `hairline` outline, shared by the dialog theme and the pickers.
 - `core/theme_mode.dart`: Riverpod `themeModeProvider`, default `ThemeMode.system`, in memory only.
 - `main.dart`: `MaterialApp.router` with `theme`, `darkTheme` and `themeMode`.
-- Theme storage: `shared_preferences` (device local storage, product.md). Not added yet.
+- `core/notifications/`: planning, scheduling and answering of reminders, alarms and the daily overview.
+- Theme storage: `shared_preferences` (device local storage, product.md). It holds the snooze length and the overview time; the theme is not saved yet.
 
 | Token | Flutter |
 |---|---|
