@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/date_picker/month_header.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -25,6 +26,18 @@ class CalendarTab extends ConsumerStatefulWidget {
 
 class _CalendarTabState extends ConsumerState<CalendarTab>
     with MonthPaging<CalendarTab> {
+  // Picks a month, starting from the months or the years.
+  Future<void> _pick(DateUnit view) async {
+    final picked = await showDatePickerSheet(
+      context,
+      initial: month,
+      unit: DateUnit.month,
+      view: view,
+    );
+    if (picked == null || !mounted) return;
+    setState(() => month = DateTime(picked.year, picked.month));
+  }
+
   @override
   Widget build(BuildContext context) {
     final logAsync = ref.watch(habitLogProvider(widget.item));
@@ -37,7 +50,13 @@ class _CalendarTabState extends ConsumerState<CalendarTab>
           padding: const EdgeInsets.fromLTRB(space12, space8, space12, space16),
           child: Column(
             children: [
-              MonthHeader(month: month, onPrevious: step(-1), onNext: step(1)),
+              MonthHeader(
+                month: month,
+                onMonthTap: () => _pick(DateUnit.month),
+                onYearTap: () => _pick(DateUnit.year),
+                onPrevious: step(-1),
+                onNext: step(1),
+              ),
               MonthGrid(
                 month: month,
                 firstDate: calendarStart,

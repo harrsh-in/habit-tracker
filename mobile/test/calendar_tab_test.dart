@@ -71,4 +71,30 @@ void main() {
     await tapAndSettle(tester, find.byTooltip('Previous month'));
     expect(find.text('this month'), findsNothing);
   });
+
+  testWidgets('a tap on the month or the year picks another one', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester);
+    await openHabitFromSheet(tester, HabitTab.calendar);
+    final year = today().year;
+    await tapAndSettle(tester, find.text(monthNames[today().month - 1]));
+    await tapAndSettle(tester, find.byTooltip('Next year'));
+    await tapAndSettle(tester, find.text('Mar'));
+    expect(find.text('March'), findsOneWidget);
+    expect(find.text('${year + 1}'), findsOneWidget);
+
+    // After a year the sheet asks for the month, as on every date picker.
+    await tapAndSettle(tester, find.text('${year + 1}'));
+    await tapAndSettle(tester, find.text('${year - 1}'));
+    await tapAndSettle(tester, find.text('Apr'));
+    expect(find.text('April'), findsOneWidget);
+    expect(find.text('${year - 1}'), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('April'));
+    await tapAndSettle(tester, find.text('CLOSE'));
+    expect(find.text('April'), findsOneWidget);
+  });
 }
