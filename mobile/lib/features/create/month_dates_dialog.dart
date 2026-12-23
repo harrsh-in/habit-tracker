@@ -4,6 +4,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 Future<Set<int>?> showMonthDatesDialog(
   BuildContext context,
@@ -46,8 +47,7 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
             Semantics(
               button: true,
               selected: _picked.contains(date),
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: Tappable(
                 onTap: () =>
                     setState(() => _picked.remove(date) || _picked.add(date)),
                 child: AnimatedContainer(

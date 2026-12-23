@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/text_styles.dart';
@@ -76,7 +77,10 @@ Future<bool> confirmDeleteAction(
         ),
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () => setDeleted(deleted: false),
+          onPressed: () {
+            haptic();
+            setDeleted(deleted: false);
+          },
         ),
       ),
     );

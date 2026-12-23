@@ -8,6 +8,7 @@ import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/status_style.dart';
 import 'package:nudge/core/widgets/status_sheet.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 import 'package:nudge/features/plans/card_action.dart';
 import 'package:nudge/features/plans/card_figure.dart';
 import 'package:nudge/features/plans/plan_card.dart';
@@ -23,8 +24,7 @@ class TaskCard extends ConsumerWidget {
     final HabitLog(:item, :start, :today) = log;
     final status = log.statusOn(start) ?? ItemStatus.pending;
     final (:icon, :color, fill: _) = statusStyle(context.colors, status);
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Tappable(
       onTap: start.isAfter(today)
           ? null
           : () => changeStatus(context, widgetRef, log, start),

@@ -4,6 +4,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 import 'package:nudge/features/categories/color_dot.dart';
 import 'package:nudge/features/categories/custom_color_dialog.dart';
 
@@ -43,7 +44,7 @@ class _ColorDialog extends StatelessWidget {
                 button: true,
                 selected: color == selected,
                 label: colorHex(color),
-                child: GestureDetector(
+                child: Tappable(
                   onTap: () => Navigator.pop(context, color),
                   child: ColorDot(color, selected: color == selected),
                 ),

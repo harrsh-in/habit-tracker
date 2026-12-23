@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/theme_mode.dart';
 import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/main.dart' as app;
@@ -21,6 +22,10 @@ final class _BrokenPreferences extends InMemorySharedPreferencesAsync {
       throw PlatformException(code: 'damaged');
 
   @override
+  Future<bool?> getBool(String key, SharedPreferencesOptions options) =>
+      throw PlatformException(code: 'damaged');
+
+  @override
   Future<List<String>?> getStringList(
     String key,
     SharedPreferencesOptions options,
@@ -32,6 +37,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance = _BrokenPreferences();
     expect(await readThemeMode(), ThemeMode.system);
     expect(await readConsent(), Consent.notAsked);
+    await loadHaptics();
   });
 
   testWidgets(

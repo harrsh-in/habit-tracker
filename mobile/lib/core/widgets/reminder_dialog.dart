@@ -5,6 +5,7 @@ import 'package:nudge/core/notifications/android_notifications.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // With no time yet, the clock opens first, then the dialog with the picked time.
 Future<ReminderValue?> showReminderDialog(
@@ -84,8 +85,7 @@ class _TimeHeader extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
+  Widget build(BuildContext context) => Tappable(
     onTap: onTap,
     child: Text(time.format(context), style: const TextStyle(fontSize: 36)),
   );
@@ -109,8 +109,7 @@ class _TypeCells extends StatelessWidget {
               child: Semantics(
                 button: true,
                 selected: reminder == value,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: Tappable(
                   onTap: () => onChanged(reminder),
                   child: AnimatedContainer(
                     duration: fadeDuration,

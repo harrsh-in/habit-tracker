@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/date_picker/date_picker_sheet.dart';
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/today_provider.dart';
@@ -45,7 +46,7 @@ class DateHeader extends ConsumerWidget {
           IconButton(
             tooltip: 'Pick date',
             icon: const Icon(calendarIcon),
-            onPressed: () => _pick(context, widgetRef),
+            onPressed: withHaptic(() => _pick(context, widgetRef)),
           ),
         ],
       ),

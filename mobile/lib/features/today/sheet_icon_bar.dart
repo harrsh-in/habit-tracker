@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // The foot of the entry sheet: one icon for each of [tabs].
 class SheetIconBar extends StatelessWidget {
@@ -21,8 +22,7 @@ class SheetIconBar extends StatelessWidget {
               button: true,
               label: tab.label,
               child: ExcludeSemantics(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: Tappable(
                   onTap: () => onSelect(tab),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: space16),

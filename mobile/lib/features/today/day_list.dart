@@ -7,6 +7,7 @@ import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/core/widgets/empty_state.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 import 'package:nudge/features/today/add_sheet.dart';
 import 'package:nudge/features/today/day_entries.dart';
 import 'package:nudge/features/today/day_items.dart';
@@ -65,8 +66,7 @@ class DayList extends ConsumerWidget {
                   items: items,
                   rowBuilder: (item) => SwipeableRow(
                     item: item,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                    child: Tappable(
                       onTap: () => showEntrySheet(context, item, date),
                       child: ItemRow(
                         item: item,

@@ -4,6 +4,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 class FieldRow extends StatelessWidget {
   const FieldRow({
@@ -32,8 +33,7 @@ class FieldRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final canClear = value != null && onClear != null;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Tappable(
       onTap: switch (onTap) {
         final tap? => () {
           FocusManager.instance.primaryFocus?.unfocus();
@@ -87,8 +87,7 @@ class FieldRow extends StatelessWidget {
               Semantics(
                 button: true,
                 label: 'Clear',
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
+                child: Tappable(
                   onTap: onClear,
                   // The gap before the cross and the side padding after it take taps too.
                   child: Container(

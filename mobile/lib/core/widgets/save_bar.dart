@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 
@@ -17,7 +18,10 @@ class SaveBar extends StatelessWidget {
         FieldHint(error, indent: sidePadding),
         Padding(
           padding: const EdgeInsets.all(sidePadding),
-          child: FilledButton(onPressed: onSave, child: const Text('Save')),
+          child: FilledButton(
+            onPressed: withHaptic(onSave),
+            child: const Text('Save'),
+          ),
         ),
       ],
     ),

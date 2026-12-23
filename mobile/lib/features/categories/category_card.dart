@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // One cell of the Categories screen. The one that creates a category is [isOutlined], so it does not look like a category.
 class CategoryCard extends StatelessWidget {
@@ -25,8 +26,7 @@ class CategoryCard extends StatelessWidget {
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Tappable(
           onTap: onTap,
           child: Container(
             padding: const EdgeInsets.only(left: space12, right: space8),

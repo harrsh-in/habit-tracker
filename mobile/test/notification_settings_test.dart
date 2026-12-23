@@ -12,7 +12,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'fake_phone.dart';
-import 'pump_today.dart' show tapAndSettle;
+import 'pump_today.dart' show tapAndSettle, useTallScreen;
 
 // Reads as empty, and refuses every write.
 base class _BrokenPreferences extends InMemorySharedPreferencesAsync {
@@ -29,6 +29,13 @@ base class _BrokenPreferences extends InMemorySharedPreferencesAsync {
   Future<bool> setStringList(
     String key,
     List<String> value,
+    SharedPreferencesOptions options,
+  ) => throw PlatformException(code: 'refused');
+
+  @override
+  Future<bool> setBool(
+    String key,
+    bool value,
     SharedPreferencesOptions options,
   ) => throw PlatformException(code: 'refused');
 
@@ -135,9 +142,11 @@ void main() {
     tester,
   ) async {
     SharedPreferencesAsyncPlatform.instance = _BrokenPreferences();
+    useTallScreen(tester);
     await _pumpSettings(tester);
 
     for (final choose in [
+      () => tapAndSettle(tester, find.text('Haptic feedback')),
       () => tapAndSettle(tester, find.text('Dark')),
       () => tapAndSettle(tester, find.byIcon(Icons.close)),
       () async {

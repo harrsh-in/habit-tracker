@@ -5,6 +5,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/row_metrics.dart';
 import 'package:nudge/core/status_style.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // One choice of the entry sheet: a disc over a label. Chosen, it takes the color of its status. A null [onTap] means it cannot be chosen.
 class StatusCell extends StatelessWidget {
@@ -32,8 +33,7 @@ class StatusCell extends StatelessWidget {
       enabled: onTap != null,
       label: label,
       child: ExcludeSemantics(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Tappable(
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: space16),

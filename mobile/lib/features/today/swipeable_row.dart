@@ -7,6 +7,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/delete_action.dart';
 import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/open_item.dart';
 import 'package:nudge/features/today/swipe_background.dart';
 
@@ -37,6 +38,7 @@ class SwipeableRow extends ConsumerWidget {
         alignment: Alignment.centerRight,
       ),
       confirmDismiss: (direction) async {
+        haptic();
         unawaited(
           direction == DismissDirection.startToEnd
               ? confirmDeleteAction(

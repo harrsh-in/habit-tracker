@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/hairline.dart';
@@ -99,7 +100,7 @@ class _Action extends StatelessWidget {
       minimumSize: const Size.fromHeight(52),
       shape: const RoundedRectangleBorder(),
     ),
-    onPressed: onPressed,
+    onPressed: withHaptic(onPressed),
     child: Text(label),
   );
 }

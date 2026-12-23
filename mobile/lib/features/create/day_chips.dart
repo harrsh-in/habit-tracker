@@ -3,6 +3,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 import 'package:nudge/features/create/growing_chip.dart';
 
 // The picked days as chips with a cross, then a "+" chip. A removed day stays in the row until its chip has shrunk away.
@@ -110,8 +111,7 @@ class _Chip extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     label: semantics,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    child: Tappable(
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: space12, vertical: 7),

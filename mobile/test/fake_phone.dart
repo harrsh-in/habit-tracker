@@ -19,7 +19,8 @@ class FakePhone {
         InMemorySharedPreferencesAsync.empty();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       ..setMockMethodCallHandler(_plugin, _answer)
-      ..setMockMethodCallHandler(phoneChannel, _answer);
+      ..setMockMethodCallHandler(phoneChannel, _answer)
+      ..setMockMethodCallHandler(SystemChannels.platform, _answer);
   }
 
   final calls = <MethodCall>[];

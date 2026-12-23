@@ -89,7 +89,8 @@ Each has a soft fill (`doneSoft` and so on): 12% in light, 18% in dark.
 - **Corners:** 4 for bars, 8 for small tags, 12 for tiles, cells and the segmented bar, 16 for pills and picked-day chips, 20 for sheets, dialogs and Plans cards.
 - **Elevation:** none. Shade and hairlines separate surfaces.
 - **Touch:** `tapTargetSize` is 48. Rows, day tiles, icon buttons and the add button are at least that high. Picked-day chips are smaller.
-- **No ripple** on any tap. Custom tap areas use `GestureDetector`.
+- **No ripple** on any tap. Custom tap areas use `Tappable` (`core/widgets/tappable.dart`).
+- **Haptic feedback:** one light vibration for each tap and each swipe that takes a step (`core/haptics.dart`). Settings turns it off, except in the time picker, which vibrates on its own.
 - **Icons:** Material, outlined. No drawn icons, no emoji.
 
 | Meaning | Icon |
@@ -232,7 +233,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Settings
 
-- GENERAL: Categories.
+- GENERAL: Categories, and Haptic feedback with a switch.
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
 - PRIVACY: "Share usage & crash data" with a switch, and Privacy policy, which opens the browser.

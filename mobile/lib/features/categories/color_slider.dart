@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 
@@ -55,7 +56,12 @@ class ColorSlider extends StatelessWidget {
                 ),
                 child: SizedBox(
                   height: tapTargetSize,
-                  child: Slider(value: value, max: max, onChanged: onChanged),
+                  child: Slider(
+                    value: value,
+                    max: max,
+                    onChanged: onChanged,
+                    onChangeStart: (_) => haptic(),
+                  ),
                 ),
               ),
             ],

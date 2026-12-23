@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/privacy_policy.dart';
 import 'package:nudge/core/text_styles.dart';
@@ -56,7 +57,7 @@ class ConsentDialog extends StatelessWidget {
             ),
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: openPrivacyPolicy,
+              onPressed: withHaptic(openPrivacyPolicy),
               child: const Text(privacyPolicyLabel),
             ),
           ],

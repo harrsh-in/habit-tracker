@@ -6,6 +6,7 @@ import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/category_tile.dart';
+import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/features/categories/category_card.dart';
 import 'package:nudge/features/categories/category_sheet.dart';
@@ -19,7 +20,10 @@ class CategoriesScreen extends ConsumerWidget {
     final textScaler = MediaQuery.textScalerOf(context);
     final categoriesAsync = widgetRef.watch(categoriesProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Categories')),
+      appBar: AppBar(
+        leading: const LeaveButton(),
+        title: const Text('Categories'),
+      ),
       body: switch (categoriesAsync) {
         AsyncValue(hasError: true) => const LoadError(),
         AsyncValue(:final value?) => ListView(

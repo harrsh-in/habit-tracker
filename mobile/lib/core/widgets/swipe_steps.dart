@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 
 // How much of the finger's way the content moves: a hint of the step, and barely at all where there is no step.
@@ -50,6 +51,7 @@ class _SwipeStepsState extends State<SwipeSteps>
         ? _stepTo(isFlick ? speed : _dragged)
         : null;
     if (step != null) {
+      haptic();
       step();
       _moveTo(-_offset.value);
     }

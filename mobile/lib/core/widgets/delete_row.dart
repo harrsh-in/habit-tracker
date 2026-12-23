@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // The last row of the edit form: a red outline icon and label, like the rows above it.
 class DeleteRow extends StatelessWidget {
@@ -13,8 +14,7 @@ class DeleteRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = context.colors.failed;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
+    return Tappable(
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: rowHeight),

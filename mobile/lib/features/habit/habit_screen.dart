@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/item_icon.dart';
+import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/core/widgets/tab_pages.dart';
 import 'package:nudge/features/habit/calendar_tab.dart';
@@ -36,7 +38,7 @@ class HabitScreen extends ConsumerWidget {
     if (item == null) {
       // The bar has the back button, so the screen is never a dead end.
       return Scaffold(
-        appBar: AppBar(),
+        appBar: AppBar(leading: const LeaveButton()),
         body: itemAsync.hasError ? const LoadError() : null,
       );
     }
@@ -45,6 +47,7 @@ class HabitScreen extends ConsumerWidget {
       initialIndex: tab.index,
       child: Scaffold(
         appBar: AppBar(
+          leading: const LeaveButton(),
           title: Text(item.title),
           actions: [
             Padding(
@@ -53,7 +56,10 @@ class HabitScreen extends ConsumerWidget {
             ),
           ],
           bottom: TabBar(
-            onTap: (index) => HabitTab.values[index].logOpened(),
+            onTap: (index) {
+              haptic();
+              HabitTab.values[index].logOpened();
+            },
             tabs: [
               for (final habitTab in HabitTab.values) Tab(text: habitTab.label),
             ],

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 
 // A row with a switch. A tap anywhere on it calls [onTap].
@@ -26,7 +27,10 @@ class SwitchRow extends StatelessWidget {
       padding: EdgeInsets.zero,
       // No tap highlight (user rule).
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      onChanged: (_) => onTap(),
+      onChanged: (_) {
+        haptic();
+        onTap();
+      },
     ),
     onTap: onTap,
   );

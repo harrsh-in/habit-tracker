@@ -4,6 +4,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // An action of a bottom sheet: icon and label, with an optional small [caption] above the label. [color] replaces the text color (a chosen state).
 class SheetRow extends StatelessWidget {
@@ -28,8 +29,7 @@ class SheetRow extends StatelessWidget {
     final tint = color ?? colors.text;
     return Semantics(
       button: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: Tappable(
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: rowHeight),

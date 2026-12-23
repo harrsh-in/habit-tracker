@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/option_row.dart';
 import 'package:nudge/core/widgets/reveal.dart';
 import 'package:nudge/features/create/day_chips.dart';
@@ -94,7 +96,10 @@ class _RepeatScreenState extends State<RepeatScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(leading: const CloseButton(), title: const Text('Repeat')),
+    appBar: AppBar(
+      leading: const LeaveButton(isClose: true),
+      title: const Text('Repeat'),
+    ),
     body: SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -121,9 +126,9 @@ class _RepeatScreenState extends State<RepeatScreen> {
       child: Padding(
         padding: const EdgeInsets.all(sidePadding),
         child: FilledButton(
-          onPressed: _rule.error == null
-              ? () => Navigator.pop(context, _rule)
-              : null,
+          onPressed: withHaptic(
+            _rule.error == null ? () => Navigator.pop(context, _rule) : null,
+          ),
           child: const Text('Done'),
         ),
       ),

@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // Row height the date and year grids give each tile.
 const dateTileRow = 48.0;
 
-// Rounded, softly filled tile for one date or year. [selected] is the strong fill, [today] adds a thin outline. Text inside takes its color from the tile. A tap draws no ripple (app rule), so this is a GestureDetector.
+// Rounded, softly filled tile for one date or year. [selected] is the strong fill, [today] adds a thin outline. Text inside takes its color from the tile.
 class DateTile extends StatelessWidget {
   const DateTile({
     super.key,
@@ -41,9 +42,8 @@ class DateTile extends StatelessWidget {
     return Semantics(
       selected: selected,
       enabled: onTap != null,
-      child: GestureDetector(
+      child: Tappable(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: margin,
           child: AnimatedContainer(

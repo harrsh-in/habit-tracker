@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 class SegmentedBarItem<T> {
   const SegmentedBarItem({required this.value, required this.label, this.icon});
@@ -62,8 +63,7 @@ class SegmentedBar<T> extends StatelessWidget {
                     button: true,
                     selected: item.value == selected,
                     label: item.label,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
+                    child: Tappable(
                       onTap: () => onSelected(item.value),
                       child: ExcludeSemantics(
                         child: Padding(

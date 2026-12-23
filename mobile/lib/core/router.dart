@@ -6,6 +6,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
@@ -112,10 +113,13 @@ final routerProvider = Provider<GoRouter>((providerRef) {
               child: NavigationBar(
                 selectedIndex: shell.currentIndex,
                 animationDuration: Duration.zero,
-                onDestinationSelected: (index) => shell.goBranch(
-                  index,
-                  initialLocation: index == shell.currentIndex,
-                ),
+                onDestinationSelected: (index) {
+                  haptic();
+                  shell.goBranch(
+                    index,
+                    initialLocation: index == shell.currentIndex,
+                  );
+                },
                 destinations: [
                   for (final (index, tab) in _tabs.indexed)
                     TabDestination(

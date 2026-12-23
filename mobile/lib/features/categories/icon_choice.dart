@@ -3,6 +3,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/category_colors.dart';
 import 'package:nudge/core/category_icons.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // One icon of the icon sheet, in the color of the category. The selected one looks like the category tile.
 class IconChoice extends StatelessWidget {
@@ -26,7 +27,7 @@ class IconChoice extends StatelessWidget {
       button: true,
       selected: selected,
       label: name,
-      child: GestureDetector(
+      child: Tappable(
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(

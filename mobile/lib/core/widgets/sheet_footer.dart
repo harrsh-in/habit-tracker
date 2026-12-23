@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 
@@ -28,7 +29,7 @@ class SheetFooter extends StatelessWidget {
             shape: const RoundedRectangleBorder(),
             textStyle: spacedLabelStyle,
           ),
-          onPressed: onPressed,
+          onPressed: withHaptic(onPressed),
           child: Text(label),
         ),
       );

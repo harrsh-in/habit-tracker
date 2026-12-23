@@ -3,6 +3,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/reveal.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 // A row that shows or hides rarely changed fields, so the form stays short.
 class AdvancedOptions extends StatefulWidget {
@@ -25,8 +26,7 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
       Semantics(
         expanded: _isOpen,
         button: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
+        child: Tappable(
           onTap: () => setState(() => _isOpen = !_isOpen),
           child: SizedBox(
             height: rowHeight,

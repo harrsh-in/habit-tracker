@@ -4,6 +4,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/open_create.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 const _options = [
   (kind: ActionKind.habit, description: 'Repeats. Tracks streak and score.'),
@@ -23,8 +24,7 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
           for (final option in _options)
             Semantics(
               button: true,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
+              child: Tappable(
                 onTap: () {
                   Navigator.pop(sheetContext);
                   openCreate(context, option.kind);

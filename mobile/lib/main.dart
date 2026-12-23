@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_theme.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/notifications/start_notifications.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/theme_mode.dart';
@@ -13,7 +14,11 @@ import 'package:nudge/features/consent/ask_consent.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // Read before the first frame, so the app never flashes the wrong theme.
-  final (savedMode, consent) = await (readThemeMode(), readConsent()).wait;
+  final (savedMode, consent, _) = await (
+    readThemeMode(),
+    readConsent(),
+    loadHaptics(),
+  ).wait;
   final container = ProviderContainer(
     overrides: [
       themeModeProvider.overrideWith(() => ThemeModeNotifier(savedMode)),

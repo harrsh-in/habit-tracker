@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/text_styles.dart';
@@ -81,7 +82,9 @@ class _AmountDialogState extends State<_AmountDialog> {
                 IconButton(
                   tooltip: 'Subtract 1',
                   color: colors.highlight,
-                  onPressed: amount > 0 ? () => _step(amount - 1) : null,
+                  onPressed: withHaptic(
+                    amount > 0 ? () => _step(amount - 1) : null,
+                  ),
                   icon: const Icon(Icons.remove),
                 ),
                 Expanded(
@@ -101,7 +104,7 @@ class _AmountDialogState extends State<_AmountDialog> {
                 IconButton(
                   tooltip: 'Add 1',
                   color: colors.highlight,
-                  onPressed: () => _step(amount + 1),
+                  onPressed: withHaptic(() => _step(amount + 1)),
                   icon: const Icon(Icons.add),
                 ),
               ],

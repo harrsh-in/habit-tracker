@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/snooze_minutes.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tappable.dart';
 
 const _snoozeCircleSize = 160.0;
 const _stopHeight = 64.0;
@@ -63,7 +65,7 @@ class AlarmScreen extends ConsumerWidget {
                     child: MergeSemantics(
                       child: Semantics(
                         button: true,
-                        child: GestureDetector(
+                        child: Tappable(
                           onTap: () => Navigator.pop(context, snoozeAction),
                           child: Container(
                             width: _snoozeCircleSize,
@@ -111,7 +113,7 @@ class AlarmScreen extends ConsumerWidget {
                       borderRadius: BorderRadius.circular(largeRadius),
                     ),
                   ),
-                  onPressed: () => Navigator.pop(context),
+                  onPressed: withHaptic(() => Navigator.pop(context)),
                   child: const Text(stopLabel),
                 ),
               ),
