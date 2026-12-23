@@ -18,7 +18,7 @@ class DateTile extends StatelessWidget {
     this.outline,
     this.textColor,
     this.margin = const EdgeInsets.all(space4),
-    this.radius = 12,
+    this.radius = mediumRadius,
   });
 
   final Widget child;

@@ -36,8 +36,8 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         padding: const EdgeInsets.all(space16),
-        mainAxisSpacing: 4,
-        crossAxisSpacing: 4,
+        mainAxisSpacing: space4,
+        crossAxisSpacing: space4,
         children: [
           for (final date in [
             ...List.generate(31, (index) => index + 1),

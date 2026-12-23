@@ -8,7 +8,8 @@ import 'package:habit_tracker/core/widgets/day_number.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped.///
+/// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped.
+///
 /// With [statusOf] the grid shows how a habit did: a day with a status gets that status's color as fill and outline, and a day with none (null) has no tile.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({

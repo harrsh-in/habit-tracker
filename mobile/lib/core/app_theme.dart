@@ -128,7 +128,7 @@ ThemeData appTheme(Brightness brightness) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: colors.elevated,
       elevation: 0,
-      shape: dialogShape(colors, 12),
+      shape: dialogShape(colors, mediumRadius),
       contentTextStyle: rowStyle.copyWith(color: colors.text),
       actionTextColor: colors.highlight,
     ),
