@@ -1,6 +1,6 @@
 # Google Play listing
 
-Copy each text into Play Console > Grow users > Store presence > Main store listing. The pictures are in this folder.
+Copy each text into Play Console > Grow users > Store presence > Main store listing. The pictures are in this folder. The release notes are in `release-notes/`, one file for each version.
 
 ## App name (up to 30 characters)
 
@@ -10,18 +10,20 @@ Habit Tracker
 
 ## Short description (up to 80 characters)
 
+Google advises against offers ("free", "no ads"), calls to action and emojis here.
+
 ```text
-Habits, recurring tasks and to-dos in one simple daily list. No ads, no account.
+Track habits, recurring tasks and to-dos in one daily list, with reminders
 ```
 
 ## Full description (up to 4000 characters)
 
 ```text
-Habit Tracker is a simple daily routine planner. Your habits, recurring tasks and single tasks are in one list, so you always know what is left for today.
+Habit Tracker is a simple planner for your daily routine. Open it and see what is left for today: the habits you are building, the chores that come back and the tasks you do once.
 
-ONE LIST FOR THE DAY
-• See everything planned for today, in order of time and priority
-• Mark an item as done, failed or skipped
+YOUR DAY AT A GLANCE
+• Everything planned for today, in order of time and priority
+• Mark a habit as done, failed or skipped in two taps
 • Open any other day to look back or plan ahead
 
 REPEAT IT YOUR WAY
@@ -33,34 +35,29 @@ TRACK NUMBERS TOO
 • Set a target with your own unit: 8 glasses, 5 km, 20 pages
 • The day is done when you reach the target
 
-REMINDERS
-• A quiet notification, or an alarm that opens over the lock screen
-• Mark an item as done from its notification, or snooze it
-• A daily overview of what is planned
+REMINDERS AND ALARMS
+• Choose a notification, or an alarm that opens over the lock screen
+• Mark a habit as done from its notification, or snooze it
+• Get an overview of the day at the time you choose
 
 SEE HOW YOU ARE DOING
-• Streak and score for every habit
+• Current streak, best streak and score for every habit
 • Calendar with the result of each day
 • Statistics for a month or a year
 • Notes for any day
 
-MADE TO STAY SIMPLE
+MAKE IT YOURS
 • Light and dark theme
 • Your own categories, with colors and icons
-• Works without internet
+• Priorities from P1 to P4
 
-PRIVATE
+PRIVATE AND OFFLINE
 • Your habits, tasks and notes stay on your phone, in an encrypted file
-• No account and no ads
+• No account needed, and it works without internet
+• No ads and no ad tracking
 • Usage and crash data is sent only if you allow it, and you can turn it off at any time
 
-Uninstalling the app deletes its data, as there is no copy anywhere else.
-```
-
-## Release notes of 1.0.0 (up to 500 characters)
-
-```text
-First release: habits, recurring tasks and single tasks in one daily list, with reminders, streaks and statistics.
+Good to know: uninstalling the app deletes its data, as there is no copy anywhere else.
 ```
 
 ## Other fields

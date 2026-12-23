@@ -166,6 +166,15 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 - [ ] Did a table change? Follow "Database (Drift)" in `mobile/CLAUDE.md`. A released schema version never changes.
 - [ ] Does the app collect something new? Change `docs/privacy-policy.md`, the consent dialog and the Data safety form, and raise the version in the policy and `policyVersion` in `lib/core/usage_data/consent.dart` to the same number. The push publishes the policy. Check the page before the upload.
 - [ ] `dart pub outdated`: look for packages with security fixes.
+- [ ] Write the release notes in a new file, `docs/play-store/release-notes/<version>.md`, with the same layout as the one before. Take the commit from the file of the last published version and look at what changed since. Say only what is new for the user. The first release has no earlier commit.
+
+```bash
+git log --oneline <commit>..HEAD
+git diff <commit> -- lib
+```
+
+- [ ] Compare every line of the short and the full description in `docs/play-store/listing.md` with the app, also when they did not change. Correct what is no longer true and add what is new.
+- [ ] Did the look change? Draw the screenshots again: `flutter test tool/play_store_images.dart`.
 
 ### Check
 
@@ -200,7 +209,8 @@ firebase crashlytics:symbols:upload --app=<app id> build/app/outputs/symbols
 - [ ] Install it from Google Play on a real phone. From the second release on, install it over the older version and check that all data is still there.
 - [ ] Repeat the phone test.
 - [ ] Move the same release to Production. Start with a small part of the users, then raise it.
-- [ ] Tag the commit: `git tag v1.0.0 && git push origin v1.0.0`.
+- [ ] Tag the commit the bundle was built from: `git tag v1.0.0 <commit> && git push origin v1.0.0`.
+- [ ] Write that commit and the date in `docs/play-store/release-notes/<version>.md`.
 
 An app installed from this computer has another signature than the one from Google Play. It must be uninstalled first, and that deletes all its data for good.
 
