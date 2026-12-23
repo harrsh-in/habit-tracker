@@ -4,7 +4,6 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
@@ -21,6 +20,7 @@ import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
 import 'package:habit_tracker/core/widgets/sheet_row.dart';
+import 'package:habit_tracker/core/widgets/skip_row.dart';
 import 'package:habit_tracker/core/widgets/status_cells.dart';
 import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
@@ -40,7 +40,7 @@ Future<void> showEntrySheet(
   builder: (_) => EntrySheet(item: item, day: day),
 );
 
-// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or Reset. A one-off task is only Pending or Done, with no Skip or Reset (user choice). A numeric item has its number in place of the status and no Skip (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
+// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or Reset. A one-off task is only Pending or Done, with no Skip or Reset (user choice). A numeric item has its number in place of the status (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
 class EntrySheet extends ConsumerWidget {
   const EntrySheet({required this.item, required this.day, super.key});
 
@@ -142,9 +142,10 @@ class EntrySheet extends ConsumerWidget {
             .firstOrNull ??
         item;
     final entry = widgetRef.watch(dayEntriesProvider).value?[item.actionId];
-    final result = ItemStatus.resultOf(entry);
+    final now = widgetRef.watch(todayProvider);
+    final result = ItemStatus.resultOf(entry, now);
     final reminder = live.reminderValue;
-    final isFuture = day.isAfter(widgetRef.watch(todayProvider));
+    final isFuture = day.isAfter(now);
     final isOneOff = item.kind == ActionKind.oneOff;
     final target = entry?.target ?? item.target;
     return SafeArea(
@@ -183,15 +184,10 @@ class EntrySheet extends ConsumerWidget {
               onTap: () => _editNote(context, widgetRef, entry?.note),
             ),
             if (!isOneOff) ...[
-              if (target == null)
-                SheetRow(
-                  icon: Icons.remove_circle_outline,
-                  label: 'Skip',
-                  color: result == ItemStatus.skipped
-                      ? context.colors.skipped
-                      : null,
-                  onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
-                ),
+              SkipRow(
+                selected: result == ItemStatus.skipped,
+                onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
+              ),
               SheetRow(
                 icon: Icons.refresh,
                 label: 'Reset entry',

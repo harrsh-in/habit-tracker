@@ -8,8 +8,6 @@ extension OpenDays on HabitLog {
       isPlannedOn(day) &&
       switch (statusOn(day)) {
         ItemStatus.pending || ItemStatus.upcoming => true,
-        // A started day needs no reminder once its period has enough done days.
-        ItemStatus.inProgress => !isByPeriod || isGoalOpen(day),
         _ => false,
       };
 

@@ -12,7 +12,6 @@ void main() {
     for (final (status, icon, color) in [
       (ItemStatus.pending, Icons.schedule, colors.muted),
       (ItemStatus.upcoming, Icons.schedule, colors.faint),
-      (ItemStatus.inProgress, Icons.more_horiz, colors.muted),
       (ItemStatus.done, Icons.check, colors.done),
       (ItemStatus.failed, Icons.close, colors.failed),
       (ItemStatus.skipped, Icons.remove, colors.skipped),

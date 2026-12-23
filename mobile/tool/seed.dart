@@ -183,7 +183,7 @@ Future<int> _seed(AppDatabase database) async {
     todayMark: _failed,
   );
 
-  // Numeric habits: small, large and decimal numbers. Today is in progress, above the target or not started.
+  // Numeric habits: small, large and decimal numbers. Today is below the target, above the target or not started.
   await add(
     habit,
     'Drink water',

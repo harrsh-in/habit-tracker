@@ -48,15 +48,15 @@ void main() {
     await addItem(tester, target: 5);
     await tapAndSettle(tester, find.text('Test 1'));
     expect(find.text('0 of 5 km'), findsOneWidget);
-    for (final label in ['Pending', 'Done', 'Fail', 'Skip']) {
+    for (final label in ['Pending', 'Done', 'Fail']) {
       expect(find.text(label), findsNothing, reason: label);
     }
 
     for (final (number, icon) in [
-      ('3', Icons.more_horiz),
+      ('3', Icons.schedule),
       ('5', Icons.check),
       ('7.5', Icons.check),
-      ('2', Icons.more_horiz),
+      ('2', Icons.schedule),
     ]) {
       await _enter(tester, number);
       expect(find.text('$number of 5 km'), findsOneWidget);
@@ -81,6 +81,11 @@ void main() {
     expect(_panel, findsNothing);
     expect(_in(StatusDisc, find.byIcon(Icons.schedule)), findsOneWidget);
     expect(_in(ItemRow, find.text('Test 1')), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Test 1'));
+    await tapAndLoad(tester, find.text('Skip'));
+    expect(_panel, findsNothing);
+    expect(_in(StatusDisc, find.byIcon(Icons.remove)), findsOneWidget);
   });
 
   testWidgets('the plus adds to the number of the day', (tester) async {
@@ -139,7 +144,7 @@ void main() {
     }
   });
 
-  testWidgets('a day of the Lists card takes a number or a reset', (
+  testWidgets('a day of the Lists card takes a number, a skip or a reset', (
     tester,
   ) async {
     await pumpToday(tester, routed: true);
@@ -147,18 +152,22 @@ void main() {
     await tester.tap(find.text('Lists'));
     await loadDatabase(tester);
     final day = _in(HabitCard, find.byType(DateTile)).at(today().day - 1);
-    final dots = _in(HabitCard, find.byIcon(Icons.more_horiz));
+    final skipped = find.bySemanticsLabel('${today().day}, Skipped');
 
     await tapAndSettle(tester, day);
     await _enter(tester, '3');
     expect(_panel, findsNothing);
-    expect(dots, findsOneWidget);
 
     await tapAndSettle(tester, day);
     expect(find.text('3 of 5 km'), findsOneWidget);
+    await tapAndLoad(tester, find.text('Skip'));
+    expect(_panel, findsNothing);
+    expect(skipped, findsOneWidget);
+
+    await tapAndSettle(tester, day);
     await tapAndLoad(tester, find.text('Reset entry'));
     expect(_panel, findsNothing);
-    expect(dots, findsNothing);
+    expect(skipped, findsNothing);
   });
 
   testWidgets('Statistics shows the total, the average and a bar per day', (
@@ -252,7 +261,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Lists'));
     await loadDatabase(tester);
-    expect(find.byIcon(Icons.more_horiz), findsOneWidget);
     await tester.ensureVisible(find.byTooltip('Statistics'));
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.byTooltip('Statistics'));

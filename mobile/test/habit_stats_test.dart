@@ -119,8 +119,13 @@ void main() {
 
     test('a past day with no mark is missed, an open today is not', () {
       expect(december.hasMissedDay, isTrue);
-      final fresh = habitLog({}, start: '2026-12-22');
-      expect(LogSpan(fresh, Period.month, testToday).hasMissedDay, isFalse);
+      final fresh = LogSpan(
+        habitLog({}, start: '2026-12-22'),
+        Period.month,
+        testToday,
+      );
+      expect(fresh.hasMissedDay, isFalse);
+      expect(statusTotals(fresh).values, everyElement(0));
     });
 
     test('has no steps when one step is longer than the span', () {

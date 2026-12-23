@@ -28,7 +28,7 @@ class TimeChip extends ConsumerWidget {
       ),
       icon: reminder == Reminder.none ? null : reminder.icon,
       color: switch (status) {
-        ItemStatus.pending || ItemStatus.inProgress => dueColor(
+        ItemStatus.pending => dueColor(
           context.colors,
           due,
           widgetRef.watch(nowProvider),

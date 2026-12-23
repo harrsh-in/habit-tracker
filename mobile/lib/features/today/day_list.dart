@@ -37,7 +37,7 @@ class DayList extends ConsumerWidget {
     final entries = entriesAsync.value ?? const {};
     final metGoals = widgetRef.watch(metGoalsProvider).value ?? const {};
     ItemStatus statusOf(ActionItem item) =>
-        ItemStatus.resultOf(entries[item.actionId]) ??
+        ItemStatus.resultOf(entries[item.actionId], now) ??
         ItemStatus.forDate(date, now);
     return FadeOnChange(
       value: (date, items == null),

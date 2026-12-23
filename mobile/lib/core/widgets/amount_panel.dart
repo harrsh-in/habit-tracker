@@ -89,7 +89,8 @@ class AmountPanel extends ConsumerWidget {
     final colors = context.colors;
     final now = widgetRef.watch(todayProvider);
     final isFuture = day.isAfter(now);
-    final status = ItemStatus.resultOf(entry) ?? ItemStatus.forDate(day, now);
+    final status =
+        ItemStatus.resultOf(entry, now) ?? ItemStatus.forDate(day, now);
     final (:icon, :color, fill: _) = statusStyle(colors, status);
     final amount = entry?.amount ?? 0;
     return Row(

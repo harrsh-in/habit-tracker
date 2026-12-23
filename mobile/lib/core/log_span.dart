@@ -25,16 +25,11 @@ class LogSpan {
       ? const []
       : log.steps.where((step) => _holds(step.day)).toList();
 
-  // True when a past day has no mark or is in progress. It shows as open but counts as failed. "Some days per period" is judged per period, so a single day is never missed.
+  // True when a past day has no mark. It shows as open but counts as failed. "Some days per period" is judged per period, so a single day is never missed.
   bool get hasMissedDay =>
       !log.isByPeriod &&
       days.any(
-        (day) =>
-            day != log.today &&
-            const {
-              ItemStatus.pending,
-              ItemStatus.inProgress,
-            }.contains(log.statusOn(day)),
+        (day) => day != log.today && log.statusOn(day) == ItemStatus.pending,
       );
 
   // The sum of the numbers of a numeric item.

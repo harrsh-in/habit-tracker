@@ -40,12 +40,6 @@ StatusStyle statusStyle(AppColors colors, ItemStatus status) =>
         color: colors.faint,
         fill: null,
       ),
-      // Amber like pending, as it is still open. The dots tell them apart.
-      ItemStatus.inProgress => (
-        icon: Icons.more_horiz,
-        color: colors.pending,
-        fill: colors.pendingSoft,
-      ),
       ItemStatus.done => (
         icon: Icons.check,
         color: colors.done,

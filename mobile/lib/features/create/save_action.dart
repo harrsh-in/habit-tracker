@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:uuid/uuid.dart';
@@ -51,7 +52,7 @@ Future<void> saveAction(
   });
 }
 
-// Checks the number of today against the new [target]. Older days keep their result (user choice).
+// Checks the number of today against the new [target]. Older days keep their result (user choice), and a skipped today stays skipped.
 Future<void> _judgeToday(
   AppDatabase database,
   String actionId,
@@ -64,7 +65,8 @@ Future<void> _judgeToday(
                 entry.date.equals(isoDate(today())),
           ))
           .getSingleOrNull();
-  if (entry?.amount case final amount?) {
+  if (entry case Entry(:final amount?, :final status)
+      when status != ItemStatus.skipped.name) {
     await saveAmount(
       database,
       actionId,

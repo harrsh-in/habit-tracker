@@ -46,7 +46,7 @@ Future<void> saveEntry(
       );
 }
 
-// Saves the number of [day] for a numeric item, judged by [target]. It is the only way such an item gets a status (user choice). A null [amount] clears the number and keeps the note.
+// Saves the number of [day] for a numeric item, judged by [target]. Such an item gets its status only from this or a skip (user choice). A null [amount] clears the number and keeps the note.
 Future<void> saveAmount(
   AppDatabase database,
   String actionId,

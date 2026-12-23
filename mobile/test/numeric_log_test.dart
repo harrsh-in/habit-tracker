@@ -52,10 +52,10 @@ void main() {
 
     test('the number decides the status, and an edit decides again', () async {
       for (final (amount, status) in [
-        (3.0, ItemStatus.inProgress),
+        (3.0, ItemStatus.pending),
         (5.0, ItemStatus.done),
         (7.5, ItemStatus.done),
-        (4.99, ItemStatus.inProgress),
+        (4.99, ItemStatus.pending),
         (0.0, ItemStatus.pending),
         (null, ItemStatus.pending),
       ]) {
@@ -78,7 +78,7 @@ void main() {
       await resetEntry(database, 'h', testToday);
       final reset = await entryOf(testToday);
       expect((reset.amount, reset.target, reset.note), (null, null, null));
-      expect(ItemStatus.resultOf(reset), isNull);
+      expect(ItemStatus.resultOf(reset, testToday), isNull);
     });
 
     test('a new target judges today again, but no older day', () async {
@@ -105,14 +105,18 @@ void main() {
       await save(4, day: today());
       for (final (target, status) in [
         (3.0, ItemStatus.done),
-        (8.0, ItemStatus.inProgress),
+        (8.0, ItemStatus.pending),
       ]) {
         await setTarget(target);
         final entry = await entryOf(today());
         expect((entry.status, entry.target), (status.name, target));
       }
       final old = await entryOf(yesterday);
-      expect((old.status, old.target), (ItemStatus.inProgress.name, 5));
+      expect((old.status, old.target), (ItemStatus.pending.name, 5));
+
+      await saveEntry(database, 'h', today(), status: ItemStatus.skipped);
+      await setTarget(3);
+      expect((await entryOf(today())).status, ItemStatus.skipped.name);
     });
   });
 
@@ -120,7 +124,7 @@ void main() {
     // Saturday the 19th has no number.
     final log = numericLog({'2026-12-20': 5, '2026-12-21': 2, '2026-12-22': 1});
 
-    test('a day in progress is missed once it is past, open today', () {
+    test('a number below the target is failed once past, open today', () {
       expect(log.steps.map((step) => step.status), [
         ItemStatus.failed,
         ItemStatus.done,
@@ -128,8 +132,17 @@ void main() {
         ItemStatus.pending,
       ]);
       expect(streak(log.steps), (current: 0, best: 1));
-      expect(log.statusOn(testToday), ItemStatus.inProgress);
+      expect(log.statusOn(DateTime(2026, 12, 21)), ItemStatus.failed);
+      expect(log.statusOn(testToday), ItemStatus.pending);
       expect(log.isOpenOn(testToday), isTrue);
+    });
+
+    test('a day stored as in progress by an older version is failed', () {
+      final old = entry(
+        '2026-12-21',
+        ItemStatus.pending,
+      ).copyWith(status: 'inProgress', amount: const Value(2));
+      expect(ItemStatus.resultOf(old, testToday), ItemStatus.failed);
     });
 
     test('every number counts in the total, over all scheduled days', () {
@@ -138,8 +151,9 @@ void main() {
       expect(span.hasMissedDay, isTrue);
       expect(statusTotals(span), {
         ItemStatus.pending: 1,
-        ItemStatus.inProgress: 2,
         ItemStatus.done: 1,
+        ItemStatus.failed: 1,
+        ItemStatus.skipped: 0,
       });
       expect(monthBars(span).last, (label: 'Dec', value: 8));
 
@@ -150,12 +164,11 @@ void main() {
       );
     });
 
-    test('a met week needs no reminder on a day in progress', () {
+    test('a met week needs no reminder on a day below the target', () {
       final weekly = numericLog({
         '2026-12-21': 5,
         '2026-12-22': 1,
       }, recurrence: timesPer(1, Period.week));
-      expect(weekly.statusOn(testToday), ItemStatus.inProgress);
       expect(weekly.isOpenOn(testToday), isFalse);
       expect(LogSpan(weekly, Period.month, testToday).hasMissedDay, isFalse);
     });

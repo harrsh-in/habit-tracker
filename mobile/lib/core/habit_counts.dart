@@ -17,22 +17,12 @@ List<Bar> monthBars(LogSpan span) => [
     ),
 ];
 
-// Days of each status in the span, up to today. A numeric item cannot be failed or skipped, but it can be in progress.
+// Days of each status in the span, up to today. Today counts only once it has a result (user choice).
 Map<ItemStatus, int> statusTotals(LogSpan span) {
-  final totals = {
-    for (final status
-        in span.log.item.target == null
-            ? statusNames.keys
-            : const [
-                ItemStatus.pending,
-                ItemStatus.inProgress,
-                ItemStatus.done,
-              ])
-      status: 0,
-  };
+  final totals = {for (final status in statusNames.keys) status: 0};
   for (final day in span.days) {
     if (span.log.statusOn(day) case final status?
-        when totals.containsKey(status)) {
+        when day != span.log.today || status != ItemStatus.pending) {
       totals.update(status, (count) => count + 1);
     }
   }
