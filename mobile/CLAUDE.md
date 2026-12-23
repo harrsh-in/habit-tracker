@@ -59,7 +59,6 @@ Flutter Android app, offline-first. Dart package `habit_tracker`, application id
 
 ## Release (Google Play)
 
-- Raise `version` in `pubspec.yaml` first. Google Play refuses a build number it has seen.
-- Build: `flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols`. Keep the symbols of each release outside `build/`, as `flutter symbolize` needs them to read a crash.
-- The release build is still signed with the debug key (`android/app/build.gradle.kts`), which Google Play refuses. The upload key goes in `android/key.properties`, never in git.
+- Follow `../docs/release.md`. It has the signing, the build command and the phone test.
+- Keys and `android/key.properties` never go in git.
 - Android only. There is no `ios/` folder.
