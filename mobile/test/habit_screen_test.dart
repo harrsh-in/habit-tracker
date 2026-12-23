@@ -35,7 +35,7 @@ void main() {
 
     for (final tab in HabitTab.values) {
       await openHabitFromSheet(tester, tab);
-      expect(find.text('Reminders'), findsNothing);
+      expect(find.textContaining('Reminders'), findsNothing);
       expect(habitTabIndex(tester), tab.index);
       await tapAndSettle(tester, find.byType(BackButton));
       expect(find.byType(TabBar), findsNothing);

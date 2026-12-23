@@ -55,7 +55,7 @@ void main() {
     await pumpUntil(
       tester,
       () =>
-          find.text('Reset entry').evaluate().isEmpty &&
+          find.text('Skip').evaluate().isEmpty &&
           find.byIcon(Icons.check).evaluate().length > doneBefore,
     );
     expect(find.byIcon(Icons.check), findsNWidgets(doneBefore + 1));

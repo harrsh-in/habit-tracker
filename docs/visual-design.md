@@ -181,12 +181,12 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - A late task is an open single task of an earlier day. It shows only on today, and stays there until the end of the day it is done on.
 - A tap on the status disc marks the item done, and a done one pending again. For a numeric item it opens the number dialog. On a day ahead it opens the entry sheet.
 - A tap on the rest of the row opens the entry sheet. Swipe right deletes after a question, swipe left edits.
-- Add button opens the add sheet: Habit, Recurring task, Task.
+- Add button opens the add sheet: Habit, Recurring task, Task, each with what it does and an example.
 
 ### Entry sheet
 
 - Pending, Done and Fail as cells. A numeric item has the amount panel in their place.
-- Then Reminders, note, Skip, Reset entry and Activity.
+- Then "Reminders for all days", note, Skip and Activity. A numeric item also has Reset entry.
 - Foot: icons for Calendar, Statistics and Edit.
 - A single task has Pending and Done, Reminders, note, Activity and Edit.
 - A choice of status closes the sheet. A number or a note keeps it open.

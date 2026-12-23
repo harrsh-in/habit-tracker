@@ -20,7 +20,7 @@ void main() {
       await tapAndLoad(tester, _button);
       expect(find.byIcon(icon), findsOneWidget);
       expect(find.text(line), findsOneWidget);
-      expect(find.text('Reminders'), findsNothing);
+      expect(find.textContaining('Reminders'), findsNothing);
     }
   });
 
@@ -54,7 +54,7 @@ void main() {
         .select(DateUtils.addDaysToDate(today(), 1));
     await loadDatabase(tester);
     await tapAndSettle(tester, _button);
-    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.textContaining('Reminders'), findsOneWidget);
   });
 
   testWidgets('a mark that cannot be saved says so', (tester) async {

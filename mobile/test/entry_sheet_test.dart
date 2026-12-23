@@ -22,35 +22,37 @@ final _dialogField = find.descendant(
 );
 
 void main() {
-  testWidgets('Done, Fail, Skip and Reset change the row and close the sheet', (
-    tester,
-  ) async {
-    await pumpToday(tester);
-    await addItem(tester);
-    await _openSheet(tester);
-    for (final label in ['Reminders', 'Add note ...', 'Skip', 'Reset entry']) {
-      expect(find.text(label), findsOneWidget);
-    }
-
-    for (final (action, icon) in [
-      ('Done', Icons.check),
-      ('Fail', Icons.close),
-      ('Skip', Icons.remove),
-      ('Reset entry', Icons.schedule),
-    ]) {
-      await tapAndLoad(tester, find.text(action));
-      expect(find.text('Reminders'), findsNothing);
-      expect(find.byIcon(icon), findsOneWidget);
+  testWidgets(
+    'Done, Fail, Skip and Pending change the row and close the sheet',
+    (tester) async {
+      await pumpToday(tester);
+      await addItem(tester);
       await _openSheet(tester);
-    }
+      for (final label in ['Reminders for all days', 'Add note ...', 'Skip']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      expect(find.text('Reset entry'), findsNothing);
 
-    await tapAndLoad(tester, find.text('Skip'));
-    await _openSheet(tester);
-    expect(
-      tester.widget<Text>(find.text('Skip')).style!.color,
-      AppColors.light.skipped,
-    );
-  });
+      for (final (action, icon) in [
+        ('Done', Icons.check),
+        ('Fail', Icons.close),
+        ('Skip', Icons.remove),
+        ('Pending', Icons.schedule),
+      ]) {
+        await tapAndLoad(tester, find.text(action));
+        expect(find.textContaining('Reminders'), findsNothing);
+        expect(find.byIcon(icon), findsOneWidget);
+        await _openSheet(tester);
+      }
+
+      await tapAndLoad(tester, find.text('Skip'));
+      await _openSheet(tester);
+      expect(
+        tester.widget<Text>(find.text('Skip')).style!.color,
+        AppColors.light.skipped,
+      );
+    },
+  );
 
   testWidgets('a status that cannot be saved says so', (tester) async {
     await pumpToday(tester);
@@ -68,7 +70,7 @@ void main() {
   ) async {
     await pumpToday(tester, routed: true);
     await addItem(tester);
-    for (final action in ['Done', 'Reset entry']) {
+    for (final action in ['Done', 'Skip']) {
       await _openSheet(tester);
       // Other writes wait until this transaction ends.
       final slowWrite = Completer<void>();
@@ -77,7 +79,7 @@ void main() {
       await tester.tap(find.text(action), warnIfMissed: false);
       slowWrite.complete();
       await loadDatabase(tester);
-      expect(find.text('Reminders'), findsNothing, reason: action);
+      expect(find.textContaining('Reminders'), findsNothing, reason: action);
       expect(find.text('Test 1'), findsOneWidget, reason: action);
     }
   });
@@ -95,7 +97,7 @@ void main() {
       );
       await loadDatabase(tester);
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Reminders'), findsNothing);
+      expect(find.textContaining('Reminders'), findsNothing);
       expect(find.text('Test 1'), findsOneWidget);
     }
   });
@@ -109,7 +111,7 @@ void main() {
     await tester.enterText(_dialogField, ' felt good ');
     await tapAndLoad(tester, find.text('Save'));
     expect(find.text('felt good'), findsOneWidget);
-    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.textContaining('Reminders'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('felt good'));
     await tapAndSettle(tester, find.text('Cancel'));
@@ -152,7 +154,7 @@ void main() {
 
     await tester.runAsync(() => testDatabase.delete(testDatabase.actions).go());
     await loadDatabase(tester);
-    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.textContaining('Reminders'), findsOneWidget);
   });
 
   testWidgets('a day ahead can only be skipped, not done or failed', (
@@ -169,7 +171,7 @@ void main() {
 
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    expect(find.text('Reminders'), findsOneWidget);
+    expect(find.textContaining('Reminders'), findsOneWidget);
 
     await tapAndLoad(tester, find.text('Skip'));
     expect(find.byIcon(Icons.remove), findsOneWidget);
@@ -190,7 +192,7 @@ void main() {
       ('Pending', Icons.schedule),
     ]) {
       await tapAndLoad(tester, find.text(action));
-      expect(find.text('Reminders'), findsNothing);
+      expect(find.textContaining('Reminders'), findsNothing);
       expect(find.byIcon(icon), findsOneWidget);
       await _openSheet(tester);
     }

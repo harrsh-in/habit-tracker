@@ -7,9 +7,15 @@ import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 const _options = [
-  (kind: ActionKind.habit, description: 'Repeats. Tracks streak and score.'),
-  (kind: ActionKind.recurring, description: 'Repeats. No streak or score.'),
-  (kind: ActionKind.oneOff, description: 'Once, on one date.'),
+  (
+    kind: ActionKind.habit,
+    description: 'Repeats, and builds a streak. Such as reading.',
+  ),
+  (
+    kind: ActionKind.recurring,
+    description: 'Repeats, with no streak. Such as laundry.',
+  ),
+  (kind: ActionKind.oneOff, description: 'Once, on one date. Such as a bill.'),
 ];
 
 Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(

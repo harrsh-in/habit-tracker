@@ -41,7 +41,7 @@ Future<void> showEntrySheet(
   builder: (_) => EntrySheet(item: item, day: day),
 );
 
-// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip, Reset or the activity of the day. A one-off task is only Pending or Done, with no Skip or Reset (user choice). A numeric item has its number in place of the status (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
+// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or the activity of the day. A one-off task is only Pending or Done, with no Skip (user choice). A numeric item has its number in place of the status, and Reset (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
 class EntrySheet extends ConsumerWidget {
   const EntrySheet({required this.item, required this.day, super.key});
 
@@ -174,7 +174,7 @@ class EntrySheet extends ConsumerWidget {
             const Hairline(),
             SheetRow(
               icon: Icons.notifications_outlined,
-              caption: 'Reminders',
+              caption: isOneOff ? 'Reminders' : 'Reminders for all days',
               label: reminder == null
                   ? 'Not set'
                   : reminder.time.format(context),
@@ -185,17 +185,17 @@ class EntrySheet extends ConsumerWidget {
               label: entry?.note ?? 'Add note ...',
               onTap: () => _editNote(context, widgetRef, entry?.note),
             ),
-            if (!isOneOff) ...[
+            if (!isOneOff)
               SkipRow(
                 selected: result == ItemStatus.skipped,
                 onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
               ),
+            if (target != null)
               SheetRow(
                 icon: Icons.refresh,
                 label: 'Reset entry',
                 onTap: () => _reset(context, widgetRef),
               ),
-            ],
             SheetRow(
               icon: Icons.history,
               label: 'Activity',
