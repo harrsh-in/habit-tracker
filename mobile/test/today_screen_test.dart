@@ -118,22 +118,22 @@ void main() {
     expect(find.text('Test 1'), findsOneWidget);
   });
 
-  testWidgets('swiping a task left opens the edit screen, filled in', (
+  testWidgets('swiping a one-off task left opens the edit screen, filled in', (
     tester,
   ) async {
     await pumpToday(tester, routed: true);
-    await addItem(tester, kind: ActionKind.recurring);
+    await addItem(tester, kind: ActionKind.oneOff);
 
     await tester.drag(find.text('Test 1'), const Offset(-500, 0));
     await tester.pumpAndSettle();
-    expect(find.text('Edit recurring task'), findsOneWidget);
+    expect(find.text('Edit task'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField).first).controller!.text,
       'Test 1',
     );
 
     await tapAndSettle(tester, find.byType(CloseButton));
-    expect(find.text('Edit recurring task'), findsNothing);
+    expect(find.text('Edit task'), findsNothing);
     expect(find.text('Test 1'), findsOneWidget);
   });
 

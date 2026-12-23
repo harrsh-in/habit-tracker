@@ -1,8 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
+import 'package:habit_tracker/features/habit/completed_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
+import 'package:habit_tracker/features/habit/score_card.dart';
+import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pump_today.dart';
@@ -35,6 +40,22 @@ void main() {
       expect(container.read(habitProvider(item.actionId).exists), isFalse);
       expect(container.read(habitLogProvider(item).exists), isFalse);
     }
+  });
+
+  testWidgets('a recurring task has the same tabs, with no streak or score', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester, kind: ActionKind.recurring);
+    await openHabitFromSheet(tester, HabitTab.calendar);
+    expect(find.byType(MonthGrid), findsOneWidget);
+    expect(find.byType(StreakCard), findsNothing);
+
+    await tapAndSettle(tester, find.widgetWithText(Tab, 'Statistics'));
+    expect(find.byType(CompletedCard), findsOneWidget);
+    expect(find.byType(StreakCard), findsNothing);
+    expect(find.byType(ScoreCard), findsNothing);
   });
 
   testWidgets('a habit that cannot be read shows an error on its tabs', (

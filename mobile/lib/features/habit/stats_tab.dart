@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/bar_chart_card.dart';
@@ -10,7 +11,7 @@ import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:habit_tracker/features/habit/timeline_strip.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The score, streaks, counts, a month timeline and the charts of the habit.
+// The counts, a month timeline and the charts of the item, with the score and streaks first for a habit only (user choice).
 class StatsTab extends ConsumerWidget {
   const StatsTab(this.item, {super.key});
 
@@ -24,8 +25,10 @@ class StatsTab extends ConsumerWidget {
     if (log == null) return const SizedBox.shrink();
     return ListView(
       children: [
-        ScoreCard(log),
-        StreakCard(log, showBest: true),
+        if (item.kind == ActionKind.habit) ...[
+          ScoreCard(log),
+          StreakCard(log, showBest: true),
+        ],
         CompletedCard(log),
         TimelineStrip(log),
         BarChartCard(log),

@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/today_provider.dart';
@@ -15,7 +14,7 @@ import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The items of the selected date, one flat list with a hairline under each title (not under the tile). A habit opens its entry sheet on tap.
+// The items of the selected date, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap.
 class DayList extends ConsumerWidget {
   const DayList({super.key});
 
@@ -45,9 +44,7 @@ class DayList extends ConsumerWidget {
                     item: item,
                     child: GestureDetector(
                       behavior: HitTestBehavior.opaque,
-                      onTap: item.kind == ActionKind.habit
-                          ? () => showEntrySheet(context, item, date)
-                          : null,
+                      onTap: () => showEntrySheet(context, item, date),
                       child: ItemRow(
                         item: item,
                         status:

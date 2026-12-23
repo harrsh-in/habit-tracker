@@ -3,10 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/today/entry_sheet.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pump_today.dart';
@@ -132,24 +131,38 @@ void main() {
     expect(find.byIcon(Icons.remove), findsOneWidget);
   });
 
-  testWidgets('a task that is not a habit does not open the sheet', (
+  testWidgets('a one-off task is only pending or done, and can be edited', (
     tester,
   ) async {
-    await pumpToday(tester);
-    await tester.runAsync(
-      () => saveAction(
-        testDatabase,
-        title: 'One time',
-        kind: ActionKind.oneOff,
-        start: today(),
-        priority: 1,
-        category: 'Other',
-        recurrence: const Recurrence(),
+    await pumpToday(tester, routed: true);
+    await addItem(tester, kind: ActionKind.oneOff);
+    await _openSheet(tester);
+    for (final label in ['Fail', 'Skip', 'Reset entry']) {
+      expect(find.text(label), findsNothing);
+    }
+
+    for (final (action, icon) in [
+      ('Done', Icons.check),
+      ('Pending', Icons.schedule),
+    ]) {
+      await tapAndLoad(tester, find.text(action));
+      expect(find.text('Reminders'), findsNothing);
+      expect(find.byIcon(icon), findsOneWidget);
+      await _openSheet(tester);
+    }
+
+    // The form gets the reminder just set in the sheet.
+    await tapAndSettle(tester, find.text('Not set'));
+    await tapAndLoad(tester, find.text('Confirm'));
+    await tapAndSettle(
+      tester,
+      find.descendant(
+        of: find.byType(SheetIconBar),
+        matching: find.byType(Icon),
       ),
     );
-    await loadDatabase(tester);
-    await tapAndSettle(tester, find.text('One time'));
-    expect(find.text('Reminders'), findsNothing);
+    expect(find.text('Edit task'), findsOneWidget);
+    expect(find.text('Not set'), findsNothing);
   });
 
   testWidgets('a note saved after the sheet is gone changes nothing', (

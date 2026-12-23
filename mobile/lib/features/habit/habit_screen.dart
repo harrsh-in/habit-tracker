@@ -9,7 +9,7 @@ import 'package:habit_tracker/features/habit/habit_provider.dart';
 import 'package:habit_tracker/features/habit/stats_tab.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One habit in three tabs: Calendar, Statistics and Edit. All tabs stay built, so an unsaved edit survives a visit to another tab.
+// One habit or recurring task in three tabs: Calendar, Statistics and Edit. All tabs stay built, so an unsaved edit survives a visit to another tab.
 class HabitScreen extends ConsumerWidget {
   const HabitScreen({
     required this.actionId,

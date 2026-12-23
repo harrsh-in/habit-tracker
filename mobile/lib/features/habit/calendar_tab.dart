@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/date_picker/month_header.dart';
@@ -12,7 +13,7 @@ import 'package:habit_tracker/features/habit/notes_card.dart';
 import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A month of the habit with each day colored by its status, then the streak and the notes of that month.
+// A month of the item with each day colored by its status, then the streak (habits only) and the notes of that month.
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab(this.item, {super.key});
 
@@ -46,7 +47,7 @@ class _CalendarTabState extends ConsumerState<CalendarTab>
             ],
           ),
         ),
-        StreakCard(log),
+        if (widget.item.kind == ActionKind.habit) StreakCard(log),
         FadeOnChange(
           value: month,
           child: NotesCard(log: log, month: month),

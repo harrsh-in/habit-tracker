@@ -9,17 +9,18 @@ const _icons = {
   HabitTab.edit: Icons.edit_outlined,
 };
 
-// The foot of the entry sheet: one icon for each tab of the habit screen.
+// The foot of the entry sheet: one icon for each of [tabs].
 class SheetIconBar extends StatelessWidget {
-  const SheetIconBar({required this.onSelect, super.key});
+  const SheetIconBar({required this.tabs, required this.onSelect, super.key});
 
+  final List<HabitTab> tabs;
   final ValueChanged<HabitTab> onSelect;
 
   @override
   Widget build(BuildContext context) => IntrinsicHeight(
     child: Row(
       children: [
-        for (final (index, tab) in HabitTab.values.indexed) ...[
+        for (final (index, tab) in tabs.indexed) ...[
           if (index > 0) const Hairline(vertical: true),
           Expanded(
             child: Semantics(

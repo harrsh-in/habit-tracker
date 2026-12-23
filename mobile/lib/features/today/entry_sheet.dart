@@ -3,12 +3,14 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/open_item.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/set_reminder.dart';
 import 'package:habit_tracker/core/today_provider.dart';
@@ -36,7 +38,7 @@ Future<void> showEntrySheet(
   builder: (_) => EntrySheet(item: item, day: day),
 );
 
-// What a habit did on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or Reset. A choice of the status closes the sheet.
+// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or Reset. A one-off task is only Pending or Done, with no Skip or Reset (user choice). A choice of the status closes the sheet.
 class EntrySheet extends ConsumerWidget {
   const EntrySheet({required this.item, required this.day, super.key});
 
@@ -87,11 +89,11 @@ class EntrySheet extends ConsumerWidget {
     await setReminder(widgetRef.read(databaseProvider), item.actionId, value);
   }
 
-  // Closes the sheet, then opens the habit screen on [tab].
-  void _openHabit(BuildContext context, HabitTab tab) {
+  // Closes the sheet, then opens [live] full screen on [tab].
+  void _open(BuildContext context, ActionItem live, HabitTab tab) {
     final router = GoRouter.of(context);
     Navigator.pop(context);
-    unawaited(router.push<void>(tab.path(item.actionId)));
+    unawaited(openItem(router, live, tab));
   }
 
   @override
@@ -112,6 +114,7 @@ class EntrySheet extends ConsumerWidget {
     final result = ItemStatus.resultOf(entry);
     final reminder = live.reminderValue;
     final isFuture = day.isAfter(widgetRef.watch(todayProvider));
+    final isOneOff = item.kind == ActionKind.oneOff;
     return SafeArea(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -119,6 +122,11 @@ class EntrySheet extends ConsumerWidget {
           EntrySheetHeader(item: item, day: day),
           const Hairline(),
           StatusCells(
+            statuses: [
+              ItemStatus.pending,
+              ItemStatus.done,
+              if (!isOneOff) ItemStatus.failed,
+            ],
             selected: result ?? ItemStatus.pending,
             future: isFuture,
             onSelect: (status) => _mark(context, widgetRef, status),
@@ -135,22 +143,31 @@ class EntrySheet extends ConsumerWidget {
             label: entry?.note ?? 'Add note ...',
             onTap: () => _editNote(context, widgetRef, entry?.note),
           ),
-          SheetRow(
-            icon: Icons.remove_circle_outline,
-            label: 'Skip',
-            color: result == ItemStatus.skipped ? context.colors.skipped : null,
-            onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
-          ),
-          SheetRow(
-            icon: Icons.refresh,
-            label: 'Reset entry',
-            onTap: () => _reset(context, widgetRef),
-          ),
+          if (!isOneOff) ...[
+            SheetRow(
+              icon: Icons.remove_circle_outline,
+              label: 'Skip',
+              color: result == ItemStatus.skipped
+                  ? context.colors.skipped
+                  : null,
+              onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
+            ),
+            SheetRow(
+              icon: Icons.refresh,
+              label: 'Reset entry',
+              onTap: () => _reset(context, widgetRef),
+            ),
+          ],
           FieldHint(
-            isFuture ? 'Days ahead cannot be marked done or failed yet.' : null,
+            isFuture
+                ? 'Days ahead cannot be marked done${isOneOff ? '' : ' or failed'} yet.'
+                : null,
             indent: sidePadding,
           ),
-          SheetIconBar(onSelect: (tab) => _openHabit(context, tab)),
+          SheetIconBar(
+            tabs: isOneOff ? const [HabitTab.edit] : HabitTab.values,
+            onSelect: (tab) => _open(context, live, tab),
+          ),
         ],
       ),
     );
