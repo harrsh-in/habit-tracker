@@ -14,7 +14,7 @@ Use Serena for code symbols:
 - Edit a few lines inside a symbol: `replace_content` with `mode="literal"`. No regex mode.
 - Check a file for type errors after an edit: `get_diagnostics_for_file`.
 
-Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). There is no text search tool: find code by name with `find_symbol` and `substring_matching`. For file names use Glob. To read a whole file use Read.
+Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). For text search use `search_for_pattern`. For file names use Glob. To read a whole file use Read.
 
 Use the built-in tools (Read, Glob, Edit, Bash) for:
 
@@ -25,7 +25,7 @@ Use the built-in tools (Read, Glob, Edit, Bash) for:
 
 If Serena fails or returns nothing, fall back to the built-in tools and say so.
 
-Serena tools are deferred. Load them with ToolSearch before first use. Use the session id from `initial_instructions`. Serena line numbers are 0-based.
+Serena tools are deferred. Load them with ToolSearch before first use. Serena line numbers are 0-based.
 
 ## Layout
 
