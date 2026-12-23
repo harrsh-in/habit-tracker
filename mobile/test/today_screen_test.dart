@@ -233,6 +233,11 @@ void main() {
     expect(find.text('Test 1'), findsOneWidget);
   });
 
+  testWidgets('a screen reader can name the add button', (tester) async {
+    await pumpToday(tester);
+    expect(find.byTooltip('New item'), findsOneWidget);
+  });
+
   testWidgets('swiping a one-off task left opens the edit screen, filled in', (
     tester,
   ) async {

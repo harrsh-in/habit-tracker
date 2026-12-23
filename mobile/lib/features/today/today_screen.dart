@@ -19,6 +19,7 @@ class TodayScreen extends StatelessWidget {
       ),
     ),
     floatingActionButton: FloatingActionButton(
+      tooltip: 'New item',
       onPressed: () => showAddSheet(context),
       child: const Icon(Icons.add),
     ),
