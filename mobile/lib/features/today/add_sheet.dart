@@ -6,18 +6,9 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _options = [
-  (
-    kind: ActionKind.habit,
-    description: 'Activity that repeats over time. It has detailed tracking and statistics.',
-  ),
-  (
-    kind: ActionKind.recurring,
-    description: 'Activity that repeats over time with basic statistics.',
-  ),
-  (
-    kind: ActionKind.oneOff,
-    description: 'Single instance activity without tracking or statistics.',
-  ),
+  (kind: ActionKind.habit, description: 'Repeats. Tracks streak and score.'),
+  (kind: ActionKind.recurring, description: 'Repeats. No streak or score.'),
+  (kind: ActionKind.oneOff, description: 'Once, on one date.'),
 ];
 
 Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
