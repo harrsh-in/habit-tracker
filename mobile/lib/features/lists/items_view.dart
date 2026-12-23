@@ -41,9 +41,9 @@ class ItemsView extends ConsumerWidget {
           : ListView.separated(
               // Room at the end, so the add button never covers the last card.
               padding: const EdgeInsets.fromLTRB(
-                space16,
                 space8,
-                space16,
+                space8,
+                space8,
                 tapTargetSize + 2 * space16,
               ),
               itemCount: logs.length + 1,

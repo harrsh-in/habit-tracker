@@ -30,7 +30,7 @@ class DateHeader extends ConsumerWidget {
       widgetRef.watch(todayProvider),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(space20, space8, space8, 0),
+      padding: const EdgeInsets.fromLTRB(sidePadding, space8, space8, 0),
       child: Row(
         children: [
           Expanded(

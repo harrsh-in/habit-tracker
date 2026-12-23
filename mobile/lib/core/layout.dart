@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart' show Curves;
 
 // Sizes and timings used in more than one place (docs/visual-design.md section 4). Change a value here, not at each use.
-const sidePadding = 24.0;
+const sidePadding = 16.0;
 const rowHeight = 52.0;
 const rowGap = 16.0;
 const rowIconSize = 22.0;
 // Where the text of a row starts, past its icon: chips and hints line up here.
-const rowTextInset = 60.0;
+const rowTextInset = 52.0;
 const hairlineWidth = 0.5;
 // Touch targets are at least this big (docs/visual-design.md section 4).
 const tapTargetSize = 48.0;

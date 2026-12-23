@@ -44,7 +44,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
     title: 'Time',
     onConfirm: () => Navigator.pop(context, (time: _time, reminder: _reminder)),
     child: Padding(
-      padding: const EdgeInsets.all(space24),
+      padding: const EdgeInsets.all(sidePadding),
       child: Column(
         spacing: space24,
         children: [

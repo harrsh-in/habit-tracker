@@ -34,9 +34,9 @@ class ListsScreen extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(
+              sidePadding,
               space20,
-              space20,
-              space20,
+              sidePadding,
               space8,
             ),
             child: Semantics(
@@ -48,7 +48,7 @@ class ListsScreen extends StatelessWidget {
             // Scrolls when large text makes the names too wide for the screen.
             isScrollable: true,
             tabAlignment: TabAlignment.start,
-            padding: const EdgeInsets.symmetric(horizontal: space8),
+            padding: const EdgeInsets.symmetric(horizontal: space4),
             labelPadding: const EdgeInsets.symmetric(horizontal: space12),
             tabs: [for (final tab in _tabs) Tab(text: tab.label)],
           ),

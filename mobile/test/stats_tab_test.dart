@@ -169,7 +169,7 @@ void main() {
 
   testWidgets('the days open on today', (tester) async {
     await _openStats(tester);
-    // The month is wider than the row, which runs from 24 to 776 on the 800 px screen.
+    // The month is wider than the row, which runs from 16 to 784 on the 800 px screen.
     expect(
       tester
           .getCenter(
@@ -178,7 +178,7 @@ void main() {
             ),
           )
           .dx,
-      inInclusiveRange(24, 776),
+      inInclusiveRange(16, 784),
     );
   });
 
