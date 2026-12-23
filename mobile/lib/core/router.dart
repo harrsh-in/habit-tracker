@@ -86,6 +86,9 @@ final routerProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/alarm',
+        // Same here: only a notification brings its own data.
+        redirect: (context, state) =>
+            state.extra is AppNotification ? null : _tabs.first.path,
         pageBuilder: (context, state) => _page(
           state,
           AlarmScreen(notification: state.extra as AppNotification),

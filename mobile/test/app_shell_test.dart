@@ -78,13 +78,15 @@ void main() {
     expect(layout(), closed);
   });
 
-  testWidgets('the edit screen with no item goes to Today', (tester) async {
+  testWidgets('a screen opened without its data goes to Today', (tester) async {
     await _pumpApp(tester);
-    await _tap(tester, _tab('Settings'));
 
-    GoRouter.of(tester.element(find.byType(NavigationBar))).go('/edit');
-    await tester.pumpAndSettle();
-    expect(find.byType(FloatingActionButton), findsOneWidget);
+    for (final path in ['/edit', '/alarm']) {
+      await _tap(tester, _tab('Settings'));
+      GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
+      await tester.pumpAndSettle();
+      expect(find.byType(FloatingActionButton), findsOneWidget, reason: path);
+    }
   });
 
   testWidgets('settings change the theme mode', (tester) async {

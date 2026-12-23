@@ -47,21 +47,23 @@ class FakePhone {
 
   // Android tells the open app that [notification] was tapped.
   Future<void> tap(AppNotification notification) =>
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .handlePlatformMessage(
-            _plugin.name,
-            _plugin.codec.encodeMethodCall(
-              MethodCall(
-                'didReceiveNotificationResponse',
-                _response(notification),
-              ),
-            ),
-            null,
-          );
+      open(notification.id, notification.toPayload());
 
-  static Map<String, Object?> _response(AppNotification notification) => {
-    'notificationId': notification.id,
-    'payload': notification.toPayload(),
+  // The same with any [payload], as another app can send it.
+  Future<void> open(int id, String payload) => TestDefaultBinaryMessengerBinding
+      .instance
+      .defaultBinaryMessenger
+      .handlePlatformMessage(
+        _plugin.name,
+        _plugin.codec.encodeMethodCall(
+          MethodCall('didReceiveNotificationResponse', _response(id, payload)),
+        ),
+        null,
+      );
+
+  static Map<String, Object?> _response(int id, String payload) => {
+    'notificationId': id,
+    'payload': payload,
     'notificationResponseType':
         NotificationResponseType.selectedNotification.index,
   };
@@ -88,7 +90,10 @@ class FakePhone {
         return {
           'notificationLaunchedApp': notification != null,
           if (notification != null)
-            'notificationResponse': _response(notification),
+            'notificationResponse': _response(
+              notification.id,
+              notification.toPayload(),
+            ),
         };
       case 'requestNotificationsPermission':
         if (!isAllowed && refusals < 2) {

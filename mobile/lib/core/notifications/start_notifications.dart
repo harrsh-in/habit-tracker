@@ -51,7 +51,14 @@ Future<void> _open(
   ProviderContainer container,
   NotificationResponse response,
 ) async {
-  final notification = AppNotification.fromPayload(response.payload ?? '');
+  final AppNotification notification;
+  try {
+    notification = AppNotification.fromPayload(response.payload ?? '');
+  } on Object {
+    // Another app can start this one with any text. MainActivity.kt may have taken it for an alarm, so go back behind the lock screen.
+    if (_openAlarms == 0) await closeAlarm();
+    return;
+  }
   if (notification.channel != NotificationChannel.alarm) return;
   _openAlarms++;
   final router = container.read(routerProvider);

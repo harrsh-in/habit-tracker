@@ -185,6 +185,17 @@ void main() {
     expect(find.byType(AlarmScreen), findsNothing);
   });
 
+  testWidgets('a broken alarm from another app leaves the lock screen', (
+    tester,
+  ) async {
+    await start(tester);
+    unawaited(fakePhone.open(1, '{"channel":"alarm"}'));
+    await loadDatabase(tester);
+
+    expect(find.byType(AlarmScreen), findsNothing);
+    expect(fakePhone.argumentsOf('closeAlarm'), hasLength(1));
+  });
+
   testWidgets('quick changes share one waiting sync', (tester) async {
     await start(tester);
     fakePhone.calls.clear();
