@@ -20,6 +20,7 @@ import 'package:nudge/core/notifications/overview_time.dart';
 import 'package:nudge/core/notifications/snooze_minutes.dart';
 import 'package:nudge/core/notifications/sync_notifications.dart';
 import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/write_in_background.dart';
 
 import 'fake_phone.dart';
 import 'habit_fixtures.dart';

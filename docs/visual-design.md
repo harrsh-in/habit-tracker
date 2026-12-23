@@ -266,6 +266,13 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Daily overview: "Today: 6 items" with a line for each item, or "Nothing planned today."
 - The app icon has the violet accent. Times are in the 12-hour format.
 
+### Home screen widget
+
+- "Today" with the progress line, then the same items in the same order as the Today screen, in a list that scrolls. A row has the title, then the time, the number, the goal or the due date, and the status disc.
+- A tap on the disc marks the item done, and a done one pending again. For a numeric item it opens the app. A tap anywhere else opens the app.
+- It follows the light or dark theme of the phone, not the one chosen in Settings. Code: `TodayWidget.kt`, with the data from `core/home_widget/`.
+- With no list for today: "Open Nudge to see your day."
+
 ## 7. States
 
 | State | Look | Text |
