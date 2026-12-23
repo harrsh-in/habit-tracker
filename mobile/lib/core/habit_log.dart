@@ -40,9 +40,10 @@ class HabitLog {
         (day: DateTime.parse(dayNote.key), note: dayNote.value),
   ];
 
-  DateTime get start => DateTime.parse(item.startDate);
+  // Kept, as [isOn] reads both dates for every day and every mark.
+  late final DateTime start = DateTime.parse(item.startDate);
 
-  DateTime? get _end => switch (item.endDate) {
+  late final DateTime? _end = switch (item.endDate) {
     final endDate? => DateTime.parse(endDate),
     null => null,
   };
