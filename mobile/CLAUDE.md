@@ -1,6 +1,6 @@
 # Mobile
 
-Flutter Android app, offline-first. Dart package `habit_tracker`, application id `com.harrsh.habittracker`.
+Flutter Android app, offline-first. Dart package `habit_tracker`, application id `com.harrsh.habit.tracker`.
 
 ## Always enforced
 

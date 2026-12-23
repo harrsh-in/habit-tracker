@@ -6,7 +6,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 | Thing | Value |
 |---|---|
-| Application id | `com.harrsh.habittracker` (can never change after the first upload) |
+| Application id | `com.harrsh.habit.tracker` (can never change after the first upload) |
 | Version | `version` in `mobile/pubspec.yaml`, as `name+number` (`1.0.0+1`) |
 | Android versions | 7.0 (API 24) and newer, target API 36 |
 | Bundle | `mobile/build/app/outputs/bundle/release/app-release.aab` |
@@ -81,7 +81,7 @@ In place of the whole `buildTypes` block:
 
 A build without `google-services.json` works, but collects nothing.
 
-- [ ] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.habittracker`.
+- [ ] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.habit.tracker`.
 - [ ] Download `google-services.json` to `android/app/`. Git ignores it, as this repository is public.
 - [ ] Open Crashlytics and Performance in the console once, so they are on for the project.
 - [ ] Google Analytics > Admin: keep Google signals off, do not link Google Ads, and set the data retention to 14 months or less (the policy says "up to 14 months").
@@ -103,7 +103,6 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 
 - [ ] Send a test mail to the contact address in `docs/privacy-policy.md`. It must reach you.
 - [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
-- [ ] Decide on a representative in the European Union. Article 27 of the GDPR asks for one when the maker lives outside the Union and offers the app there, unless the use of data is only occasional and low in risk. Paid services do this. Its name and address go in the policy. Without one, leave the countries of the Union out in Play Console.
 - [ ] On GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions". Do it before the push, or the first run fails.
 - [ ] Commit and push to `master`.
 - [ ] On GitHub: Actions > Privacy policy. The run must be green. If it failed or did not start, press "Run workflow".
@@ -237,7 +236,7 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Store listing assets, Google](https://support.google.com/googleplay/android-developer/answer/9866151)
 - [Data safety, Google](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Data collected by Firebase](https://firebase.google.com/docs/android/play-data-disclosure)
-- [Article 13](https://gdpr-info.eu/art-13-gdpr/), [Article 27](https://gdpr-info.eu/art-27-gdpr/) and [Article 8](https://gdpr-info.eu/art-8-gdpr/) of the GDPR
+- [Article 13](https://gdpr-info.eu/art-13-gdpr/) and [Article 8](https://gdpr-info.eu/art-8-gdpr/) of the GDPR
 - [Retention in Firebase](https://firebase.google.com/support/privacy) and [in Google Analytics](https://support.google.com/analytics/answer/7667196)
 - [Dart symbols in Crashlytics](https://firebase.google.com/docs/crashlytics/flutter/get-deobfuscated-reports)
 - [Publish with GitHub Actions, GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)

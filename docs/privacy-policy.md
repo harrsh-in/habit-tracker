@@ -2,7 +2,7 @@
 
 Version 1, 23 December 2026
 
-This policy is for the Android app Habit Tracker (`com.harrsh.habittracker`). The app is made by Harsh Patel, who is responsible for the data described here.
+This policy is for the Android app Habit Tracker (`com.harrsh.habit.tracker`). The app is made by Harsh Patel, who is responsible for the data described here.
 
 Contact: [dev@harrsh.com](mailto:dev@harrsh.com)
 

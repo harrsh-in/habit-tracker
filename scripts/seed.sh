@@ -7,7 +7,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../mobile"
 
-app_id=com.harrsh.habittracker
+app_id=com.harrsh.habit.tracker
 adb="$(command -v adb || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb")"
 built_apk=build/app/outputs/flutter-apk/app-release.apk
 apks="$(mktemp -d)"
@@ -24,7 +24,7 @@ build tool/seed.dart "$apks/seed.apk"
 build lib/main.dart "$apks/app.apk"
 
 open_app() {
-  "$adb" shell am start -W -n "$app_id/com.harrsh.habit_tracker.MainActivity" >/dev/null
+  "$adb" shell am start -W -n "$app_id/.MainActivity" >/dev/null
 }
 
 # "install -r" fails on a signature mismatch, it never uninstalls. It keeps the data, so the seed build clears it and the app build after it finds the test data.

@@ -11,7 +11,7 @@ if (file("google-services.json").exists()) {
 }
 
 android {
-    namespace = "com.harrsh.habit_tracker"
+    namespace = "com.harrsh.habit.tracker"
     // flutter_local_notifications needs 37, newer than Flutter's own default.
     compileSdk = 37
     ndkVersion = flutter.ndkVersion
@@ -24,8 +24,7 @@ android {
     }
 
     defaultConfig {
-        // The namespace stays com.harrsh.habit_tracker, because it must match the Kotlin package of MainActivity.
-        applicationId = "com.harrsh.habittracker"
+        applicationId = "com.harrsh.habit.tracker"
         // You can update the following values to match your application needs. For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
