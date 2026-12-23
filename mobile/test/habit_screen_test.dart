@@ -7,7 +7,6 @@ import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/all_time_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
-import 'package:habit_tracker/features/habit/streak_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pump_today.dart';
@@ -50,7 +49,6 @@ void main() {
     await addItem(tester, kind: ActionKind.recurring);
     await openHabitFromSheet(tester, HabitTab.calendar);
     expect(find.byType(MonthGrid), findsOneWidget);
-    expect(find.byType(StreakCard), findsNothing);
 
     await tapAndSettle(tester, find.widgetWithText(Tab, 'Statistics'));
     expect(find.byType(AllTimeCard), findsOneWidget);

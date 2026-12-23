@@ -17,36 +17,32 @@ int _outlined(WidgetTester tester, Color color) => tester
     .length;
 
 void main() {
-  testWidgets(
-    'days take the color of their status, and notes and streak show',
-    (tester) async {
-      useTallScreen(tester);
-      await pumpToday(tester, routed: true);
-      await addItem(tester);
-      await openHabitFromSheet(tester, HabitTab.calendar);
-      const colors = AppColors.light;
-      expect(find.text('0 DAYS'), findsOneWidget);
-      expect(find.text('No notes for this month'), findsOneWidget);
-      expect(_outlined(tester, colors.pending), 1);
-      expect(_outlined(tester, colors.done), 0);
+  testWidgets('days take the color of their status, and notes show', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester);
+    await openHabitFromSheet(tester, HabitTab.calendar);
+    const colors = AppColors.light;
+    expect(find.text('No notes for this month'), findsOneWidget);
+    expect(_outlined(tester, colors.pending), 1);
+    expect(_outlined(tester, colors.done), 0);
 
-      await tester.runAsync(
-        () async => saveEntry(
-          testDatabase,
-          (await testDatabase.select(testDatabase.actions).getSingle())
-              .actionId,
-          today(),
-          status: ItemStatus.done,
-          note: const Value('felt good'),
-        ),
-      );
-      await loadDatabase(tester);
-      expect(_outlined(tester, colors.done), 1);
-      expect(find.bySemanticsLabel('${today().day}, Done'), findsOneWidget);
-      expect(find.text('1 DAY'), findsOneWidget);
-      expect(find.text('felt good'), findsOneWidget);
-    },
-  );
+    await tester.runAsync(
+      () async => saveEntry(
+        testDatabase,
+        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
+        today(),
+        status: ItemStatus.done,
+        note: const Value('felt good'),
+      ),
+    );
+    await loadDatabase(tester);
+    expect(_outlined(tester, colors.done), 1);
+    expect(find.bySemanticsLabel('${today().day}, Done'), findsOneWidget);
+    expect(find.text('felt good'), findsOneWidget);
+  });
 
   testWidgets('the arrows change the month and its notes', (tester) async {
     useTallScreen(tester);
