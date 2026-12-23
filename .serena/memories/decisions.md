@@ -4,9 +4,11 @@
 
 - Phase 1 is offline only: `mobile/` alone, with no login and no sync. `api/` is built further when a feature needs it.
 - The app will be published on Google Play. Android only.
+- Release notes have one file per version, `docs/play-store/release-notes/<version>.md`, with the commit it was published from. The next notes are written from the changes since that commit. Old files stay.
+- The store descriptions in `docs/play-store/listing.md` are checked against the app at every release.
 - Commits go on `master` directly, with no branch, and never include temporary files.
 - One README, at the root.
-- Docs and memories hold only the current state, with no history.
+- Docs and memories hold only the current state, with no history. Only the release notes keep one file per version.
 - The only CI/CD is the workflow that publishes the privacy policy. It runs only when the policy changes.
 
 ## Names
