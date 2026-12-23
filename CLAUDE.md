@@ -6,15 +6,16 @@ Serena MCP is set up for this repo (TypeScript and Dart language servers, `.sere
 
 Use Serena for code symbols:
 
-- Overview of a file: `get_symbols_overview`, before reading any code file.
-- Find a function, class, type or constant: `find_symbol`. Read bodies only for the symbols needed.
-- Find callers and usages: `find_referencing_symbols`, not grep.
-- Rename or delete a symbol: `rename_symbol`, `safe_delete_symbol`.
-- Edit a whole function or class: `replace_symbol_body`, `insert_before_symbol`, `insert_after_symbol`.
-- Edit a few lines inside a symbol: `replace_content` with `mode="literal"`. No regex mode.
-- Check a file for type errors after an edit: `get_diagnostics_for_file`.
+- Overview of a file: `s.lsp.get_symbols_overview`, before reading any code file.
+- Find a function, class, type or constant: `s.lsp.find_symbol`. Read bodies only for the symbols needed.
+- Find callers and usages: `s.lsp.find_referencing_symbols`, not grep.
+- Rename or delete a symbol: `s.lsp.rename_symbol`, `s.lsp.safe_delete_symbol`.
+- Edit a whole function or class: `s.edit.replace_symbol_body`, `s.edit.insert_before_symbol`, `s.edit.insert_after_symbol`.
+- Edit a few lines inside a symbol: `s.edit.replace_content` with `mode="literal"`. No regex mode.
+- Check a file for type errors after an edit: `s.lsp.get_diagnostics_for_file`.
+- Memories: `s.mem.read_memory`, `s.mem.edit_memory`, `s.mem.write_memory`.
 
-Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). For text search use `search_for_pattern`. For file names use Glob. To read a whole file use Read.
+Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). For text search use `s.fs.search_for_pattern`. For file names use `s.fs.find_file`. To read a whole file use `s.fs.read_file`.
 
 Use the built-in tools (Read, Glob, Edit, Bash) for:
 
@@ -25,7 +26,7 @@ Use the built-in tools (Read, Glob, Edit, Bash) for:
 
 If Serena fails or returns nothing, fall back to the built-in tools and say so.
 
-Serena tools are deferred. Load them with ToolSearch before first use. Serena line numbers are 0-based.
+Serena needs version 2 or newer. It has one tool, `serena_repl`, which runs Python code on the object `s`. It is deferred: load it and `initial_instructions` with ToolSearch before first use, and pass the session id from `initial_instructions`. Use only the facades of `s` in it. A hook (`.claude/hooks/guard-serena-repl.sh`) blocks shell commands, direct file access and secret files. Serena line numbers are 0-based.
 
 ## Layout
 

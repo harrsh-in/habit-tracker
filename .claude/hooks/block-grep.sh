@@ -6,7 +6,7 @@ set -u
 input=$(cat)
 tool=$(jq -r '.tool_name // ""' <<<"$input")
 
-message='grep and sed are disabled in this repo. Use Serena: search_for_pattern (text), find_symbol (names), find_referencing_symbols (usages), replace_content (edit). Use Glob for file names and Read for a whole file.'
+message='grep and sed are disabled in this repo. Use serena_repl: s.fs.search_for_pattern (text), s.lsp.find_symbol (names), s.lsp.find_referencing_symbols (usages), s.fs.find_file (file names), s.fs.read_file (whole file), s.edit.replace_content (edit).'
 
 if [ "$tool" = "Grep" ]; then
   echo "$message" >&2
@@ -30,7 +30,7 @@ fi
 pattern="$position"'(cat|bat|head|tail|less|more|nl|awk)[[:space:]][^|;&'$'\n'']*\.(dart|ts|js|mjs)([^[:alnum:].]|$)'
 
 if [[ "$command" =~ $pattern ]]; then
-  echo 'Reading code files with cat, head, tail or awk is disabled in this repo. Use Serena: get_symbols_overview first, then find_symbol with include_body. Use the Read tool only when the full file is needed.' >&2
+  echo 'Reading code files with cat, head, tail or awk is disabled in this repo. Use serena_repl: s.lsp.get_symbols_overview first, then s.lsp.find_symbol with include_body. Use s.fs.read_file only when the full file is needed.' >&2
   exit 2
 fi
 
