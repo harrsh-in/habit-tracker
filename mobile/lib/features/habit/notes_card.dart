@@ -33,7 +33,7 @@ class NotesCard extends StatelessWidget {
                       SizedBox(
                         width: 56,
                         child: Text(
-                          '${abbreviate(monthNames[dayNote.day.month - 1])} ${dayNote.day.day}',
+                          monthDay(dayNote.day.month, dayNote.day.day),
                           style: muted,
                         ),
                       ),

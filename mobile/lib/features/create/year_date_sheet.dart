@@ -2,6 +2,7 @@ import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
@@ -12,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 // The date repeats every year, so no year is shown. A leap year gives February its 29 days.
 const _year = 2024;
 
-// Picks a month, then a day, with the look and steps of the date sheet. Returns month * 100 + day, or null on CLOSE.
+// Picks a month, then a day, with the look and steps of the date sheet. Returns a [yearlyDate], or null on CLOSE.
 Future<int?> showYearDateSheet(BuildContext context) =>
     showModalBottomSheet<int>(
       context: context,
@@ -69,7 +70,7 @@ class _YearDateSheetState extends State<_YearDateSheet> {
             ),
             MonthDaysGrid(
               count: DateUtils.getDaysInMonth(_year, month),
-              onPick: (day) => Navigator.pop(context, month * 100 + day),
+              onPick: (day) => Navigator.pop(context, yearlyDate(month, day)),
             ),
           );
     return SafeArea(

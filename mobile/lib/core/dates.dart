@@ -75,7 +75,10 @@ TimeOfDay timeFromDb(String time) => TimeOfDay(
   minute: int.parse(time.substring(3)),
 );
 
+// "Dec 24".
+String monthDay(int month, int day) =>
+    '${abbreviate(monthNames[month - 1])} $day';
+
 // "Today" when [date] is [now], else "Dec 24, 2026".
-String dateTitle(DateTime date, DateTime now) => date == now
-    ? 'Today'
-    : '${abbreviate(monthNames[date.month - 1])} ${date.day}, ${date.year}';
+String dateTitle(DateTime date, DateTime now) =>
+    date == now ? 'Today' : '${monthDay(date.month, date.day)}, ${date.year}';

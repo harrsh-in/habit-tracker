@@ -262,7 +262,7 @@ Future<int> _seed(AppDatabase database) async {
     priority: 3,
     recurrence: Recurrence(
       type: RepeatType.yearly,
-      days: {_day(2).month * 100 + _day(2).day, 615},
+      days: {yearlyDate(_day(2).month, _day(2).day), yearlyDate(6, 15)},
     ),
   );
   await add(

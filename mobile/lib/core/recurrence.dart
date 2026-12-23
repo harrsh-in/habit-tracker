@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 // Month date meaning "last day of the month".
 const lastDay = -1;
 
+// How a yearly date is stored: June 15 is 615.
+int yearlyDate(int month, int day) => month * 100 + day;
+
 enum RepeatType {
   daily('Every day'),
   weekdays('Specific days of the week'),
@@ -48,7 +51,7 @@ enum Period {
       : '${monthNames[date.month - 1]} ${date.year}';
 }
 
-// `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or `lastDay`, yearly dates as month * 100 + day (June 15 is 615).
+// `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or `lastDay`, yearly dates as [yearlyDate].
 class Recurrence {
   const Recurrence({
     this.type = RepeatType.daily,
@@ -93,7 +96,7 @@ class Recurrence {
       days.contains(date.day) ||
           (days.contains(lastDay) &&
               date.day == DateUtils.getDaysInMonth(date.year, date.month)),
-    RepeatType.yearly => days.contains(date.month * 100 + date.day),
+    RepeatType.yearly => days.contains(yearlyDate(date.month, date.day)),
   };
 
   List<int> get sortedDays => sortDays(days);
@@ -116,8 +119,7 @@ class Recurrence {
 
   String label(int day) => switch (type) {
     RepeatType.weekdays => abbreviate(weekdayNames[day - 1]),
-    RepeatType.yearly =>
-      '${abbreviate(monthNames[day ~/ 100 - 1])} ${day % 100}',
+    RepeatType.yearly => monthDay(day ~/ 100, day % 100),
     _ => day == lastDay ? 'Last' : '$day',
   };
 
