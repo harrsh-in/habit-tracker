@@ -4,11 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 const _key = 'theme_mode';
 
-Future<ThemeMode> readThemeMode() async =>
-    ThemeMode.values.asNameMap()[await SharedPreferencesAsync().getString(
-      _key,
-    )] ??
-    ThemeMode.system;
+Future<ThemeMode> readThemeMode() async {
+  try {
+    return ThemeMode.values.asNameMap()[await SharedPreferencesAsync()
+            .getString(_key)] ??
+        ThemeMode.system;
+  } on Exception {
+    // Runs before the first frame, so settings that cannot be read must not keep the app from opening.
+    return ThemeMode.system;
+  }
+}
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   ThemeModeNotifier([this._saved = ThemeMode.system]);

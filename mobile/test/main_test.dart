@@ -1,11 +1,28 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:habit_tracker/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
+
+final class _BrokenPreferences extends InMemorySharedPreferencesAsync {
+  _BrokenPreferences() : super.empty();
+
+  @override
+  Future<String?> getString(String key, SharedPreferencesOptions options) =>
+      throw PlatformException(code: 'damaged');
+}
 
 void main() {
+  test('settings that cannot be read do not stop the app', () async {
+    SharedPreferencesAsyncPlatform.instance = _BrokenPreferences();
+    expect(await readThemeMode(), ThemeMode.system);
+  });
+
   testWidgets('main starts the app with the theme chosen last time', (
     tester,
   ) async {
