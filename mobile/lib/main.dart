@@ -1,11 +1,21 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/app_theme.dart';
+import 'package:habit_tracker/core/notifications/start_notifications.dart';
 import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
-  runApp(const ProviderScope(child: HabitTrackerApp()));
+  final container = ProviderContainer();
+  runApp(
+    UncontrolledProviderScope(
+      container: container,
+      child: const HabitTrackerApp(),
+    ),
+  );
+  unawaited(startNotifications(container));
 }
 
 class HabitTrackerApp extends ConsumerWidget {

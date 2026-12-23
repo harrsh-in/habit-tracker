@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/option_row.dart';
@@ -13,6 +14,7 @@ class Dropdown<T> extends StatelessWidget {
     this.icon,
     this.trailing,
     this.valueColor,
+    this.inset = sidePadding,
     super.key,
   });
 
@@ -25,6 +27,8 @@ class Dropdown<T> extends StatelessWidget {
   final Widget Function(T)? trailing;
   final Color? valueColor;
   final ValueChanged<T> onChanged;
+  // See [FieldRow.inset].
+  final double inset;
 
   Future<void> _open(BuildContext context) async {
     final picked = await showDialog<T>(
@@ -54,6 +58,7 @@ class Dropdown<T> extends StatelessWidget {
     icon: icon,
     value: label(value),
     valueColor: valueColor,
+    inset: inset,
     onTap: () => _open(context),
   );
 }

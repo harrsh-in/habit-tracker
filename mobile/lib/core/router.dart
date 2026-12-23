@@ -4,8 +4,10 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/notifications/app_notification.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/tab_destination.dart';
+import 'package:habit_tracker/features/alarm/alarm_screen.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/habit/habit_screen.dart';
@@ -86,6 +88,13 @@ final routerProvider = Provider<GoRouter>(
           final item = state.extra as ActionItem;
           return _page(state, CreateScreen(kind: item.kind, item: item));
         },
+      ),
+      GoRoute(
+        path: '/alarm',
+        pageBuilder: (context, state) => _page(
+          state,
+          AlarmScreen(notification: state.extra as AppNotification),
+        ),
       ),
       StatefulShellRoute.indexedStack(
         pageBuilder: (context, state, shell) => _page(

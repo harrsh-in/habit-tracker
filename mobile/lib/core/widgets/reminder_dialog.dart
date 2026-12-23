@@ -1,5 +1,6 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/notifications/android_notifications.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
@@ -8,10 +9,17 @@ import 'package:material_ui/material_ui.dart';
 Future<ReminderValue?> showReminderDialog(
   BuildContext context, {
   ReminderValue? initial,
-}) => showDialog<ReminderValue>(
-  context: context,
-  builder: (_) => _ReminderDialog(initial),
-);
+}) async {
+  final value = await showDialog<ReminderValue>(
+    context: context,
+    builder: (_) => _ReminderDialog(initial),
+  );
+  // A reminder needs it, so ask again if it was refused when the app first opened.
+  if (value != null && value.reminder != Reminder.none) {
+    await androidNotifications?.requestNotificationsPermission();
+  }
+  return value;
+}
 
 class _ReminderDialog extends StatefulWidget {
   const _ReminderDialog(this.initial);

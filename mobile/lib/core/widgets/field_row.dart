@@ -14,6 +14,7 @@ class FieldRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.onClear,
+    this.inset = sidePadding,
     super.key,
   });
 
@@ -24,6 +25,8 @@ class FieldRow extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onClear;
+  // Space at both sides. 0 on a page that has its own padding.
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
@@ -39,17 +42,23 @@ class FieldRow extends StatelessWidget {
       },
       child: Container(
         height: rowHeight,
-        padding: const EdgeInsets.symmetric(horizontal: sidePadding),
+        padding: EdgeInsets.symmetric(horizontal: inset),
         decoration: BoxDecoration(border: Border(bottom: hairlineSide(colors))),
         child: Row(
           spacing: rowGap,
           children: [
             if (icon != null) Icon(icon, size: rowIconSize, color: colors.text),
-            Text(label, style: rowStyle),
             if (trailing case final trailingWidget?) ...[
-              const Spacer(),
+              Expanded(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: rowStyle,
+                ),
+              ),
               trailingWidget,
-            ] else
+            ] else ...[
+              Text(label, style: rowStyle),
               Expanded(
                 child: FadeOnChange(
                   value: value,
@@ -65,6 +74,7 @@ class FieldRow extends StatelessWidget {
                   ),
                 ),
               ),
+            ],
             if (value != null && onClear != null)
               Semantics(
                 button: true,

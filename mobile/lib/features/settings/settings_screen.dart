@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:habit_tracker/core/widgets/section_header.dart';
 import 'package:habit_tracker/core/widgets/segmented_bar.dart';
+import 'package:habit_tracker/features/settings/notification_settings.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _modes = [
@@ -36,6 +37,9 @@ class SettingsScreen extends ConsumerWidget {
           header: true,
           child: const Text('Settings', style: titleStyle),
         ),
+        const SizedBox(height: space24),
+        const SectionHeader('NOTIFICATIONS'),
+        const NotificationSettings(),
         const SizedBox(height: space24),
         const SectionHeader('APPEARANCE'),
         SegmentedBar(

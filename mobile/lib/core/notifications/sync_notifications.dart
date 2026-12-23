@@ -1,0 +1,85 @@
+import 'package:clock/clock.dart';
+import 'package:drift/drift.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:habit_tracker/core/active_items.dart';
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/notifications/app_notification.dart';
+import 'package:habit_tracker/core/notifications/notification_channel.dart';
+import 'package:habit_tracker/core/notifications/open_days.dart';
+import 'package:habit_tracker/core/notifications/overview_time.dart';
+import 'package:habit_tracker/core/notifications/plan_notifications.dart';
+import 'package:habit_tracker/core/notifications/schedule_notification.dart';
+import 'package:habit_tracker/core/reminder.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
+
+// Makes the notifications on the phone match the database: plans the missing ones and removes the ones that no longer apply. Only the difference is sent, as Android handles them one by one.
+Future<void> syncNotifications(AppDatabase database) async {
+  final now = clock.now();
+  final day = DateUtils.dateOnly(now);
+  final logs = await _readLogs(database, day);
+  final planned = {
+    for (final notification in planNotifications(
+      logs,
+      now,
+      overviewTime: await readOverviewTime(),
+    ))
+      notification.id: notification,
+  };
+  // What may be on screen or snoozed: the reminders of yesterday and today that are not answered yet.
+  final openIds = {
+    for (final log in logs)
+      if (![null, Reminder.none].contains(log.item.reminderValue?.reminder))
+        for (final openDay in [DateUtils.addDaysToDate(day, -1), day])
+          if (log.isOpenOn(openDay))
+            AppNotification.idOf(log.item.actionId, openDay),
+  };
+
+  final plugin = FlutterLocalNotificationsPlugin();
+  for (final request in await plugin.pendingNotificationRequests()) {
+    if (planned[request.id] case final wanted?) {
+      if (wanted.toPayload() == request.payload) planned.remove(request.id);
+      continue;
+    }
+    final pending = AppNotification.fromPayload(request.payload ?? '');
+    // One whose time has just come is about to show, so it stays, like a snoozed one.
+    final canStay = pending.isSnoozed || !pending.time.isAfter(now);
+    if (!canStay || !openIds.contains(request.id)) {
+      await plugin.cancel(id: request.id);
+    }
+  }
+  for (final shown in await plugin.getActiveNotifications()) {
+    final id = shown.id;
+    if (id != null &&
+        shown.channelId != NotificationChannel.overview.id &&
+        !openIds.contains(id)) {
+      await plugin.cancel(id: id);
+    }
+  }
+  for (final notification in planned.values) {
+    // The ones before it take time, and the plugin refuses a past time.
+    if (notification.time.isAfter(clock.now())) {
+      await scheduleNotification(notification);
+    }
+  }
+}
+
+Future<List<HabitLog>> _readLogs(AppDatabase database, DateTime day) async {
+  final items = await activeItems(database).get();
+  // The longest period is a year, and the week that holds January 1 can start in December.
+  final entries =
+      await (database.select(database.entries)..where(
+            (entry) => entry.date.isBiggerOrEqualValue(
+              isoDate(DateTime(day.year - 1, 12)),
+            ),
+          ))
+          .get();
+  return [
+    for (final item in items)
+      HabitLog(item, [
+        for (final entry in entries)
+          if (entry.actionId == item.actionId) entry,
+      ], day),
+  ];
+}

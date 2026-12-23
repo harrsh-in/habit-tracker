@@ -1,0 +1,66 @@
+import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/limits.dart';
+import 'package:habit_tracker/core/notifications/app_notification.dart';
+import 'package:habit_tracker/core/notifications/notification_channel.dart';
+import 'package:habit_tracker/core/notifications/open_days.dart';
+import 'package:habit_tracker/core/reminder.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
+
+// Every notification after [now], soonest first, up to the limits in `limits.dart`. [logs] come in Home order, which the overview keeps.
+List<AppNotification> planNotifications(
+  List<HabitLog> logs,
+  DateTime now, {
+  TimeOfDay? overviewTime,
+}) {
+  final planned =
+      [
+          for (var offset = 0; offset < plannedDays; offset++)
+            ..._planDay(
+              logs,
+              DateUtils.addDaysToDate(DateUtils.dateOnly(now), offset),
+              overviewTime,
+            ),
+        ].where((notification) => notification.time.isAfter(now)).toList()
+        ..sort((first, second) => first.time.compareTo(second.time));
+  return planned.take(maxPlannedNotifications).toList();
+}
+
+Iterable<AppNotification> _planDay(
+  List<HabitLog> logs,
+  DateTime day,
+  TimeOfDay? overviewTime,
+) sync* {
+  if (overviewTime != null) {
+    final items = [
+      for (final log in logs)
+        if (log.isPlannedOn(day)) log.item,
+    ];
+    yield AppNotification(
+      channel: NotificationChannel.overview,
+      day: day,
+      time: _at(day, overviewTime),
+      title: items.isEmpty
+          ? 'Nothing planned today.'
+          : 'Today: ${items.length} ${items.length == 1 ? 'item' : 'items'}',
+      body: [
+        for (final item in items) [?item.scheduledTime, item.title].join(' '),
+      ].join('\n'),
+    );
+  }
+  for (final log in logs) {
+    final value = log.item.reminderValue;
+    if (value == null || value.reminder == Reminder.none) continue;
+    if (!log.isOpenOn(day)) continue;
+    yield AppNotification(
+      channel: NotificationChannel.values.byName(value.reminder.name),
+      day: day,
+      time: _at(day, value.time),
+      title: log.item.title,
+      body: log.item.category,
+      actionId: log.item.actionId,
+    );
+  }
+}
+
+DateTime _at(DateTime day, TimeOfDay time) =>
+    DateTime(day.year, day.month, day.day, time.hour, time.minute);
