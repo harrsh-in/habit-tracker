@@ -12,6 +12,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - One date picker for the whole app, always in the order year, month, day.
 - Icons come from the Material set. Never draw one. Only the app icon is drawn: a repeat arrow with a check on violet, "do it again, and done". Its message must be simple to understand at once.
 - Motion is light: things fade or slide, nothing plays on its own.
+- A swipe sideways does what the arrows do: over a month or year title everywhere, and over the date picker, the yearly date, Calendar and Statistics. On Plans a swipe below the title changes the tab. Rows on Today keep swipe to delete and edit, so a swipe there never changes the day.
 - A disabled button always shows its reason in one quiet line.
 
 ## Theme
