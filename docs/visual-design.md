@@ -153,7 +153,7 @@ From `priorityColor` (`core/priorities.dart`). Used for small text, so each is 4
 Built (files in `mobile/lib/core/widgets/` unless noted):
 
 - **Add button** (Today): flat circle 48dp, `highlight` fill, `onHighlight` plus, no shadow. Opens the add sheet.
-- **Add sheet** (`features/today/add_sheet.dart`): bottom sheet on `surface` with drag handle. Three rows: Habit, Recurring task, Task. Each has a title and a one-line description in `muted`. Habit and Recurring task open the create form. Task does nothing yet.
+- **Add sheet** (`features/today/add_sheet.dart`): bottom sheet on `surface` with drag handle. Three rows: Habit, Recurring task, Task. Each has a title and a one-line description in `muted`. Each opens the create form.
 - **Field row** (`field_row.dart`): 52dp, `muted` outline icon, label, value in `muted` ("Not set" when empty), 0.5 `hairline` below. Optional clear cross.
 - **Input row** (`input_row.dart`): field row with a text field on the right.
 - **Dropdown** (`dropdown.dart`): a field row that opens a centered dialog with a radio list. Picking closes it. Used for Type, Priority, Category, Tracking.
@@ -172,7 +172,7 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 Planned:
 
 - **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendar_month_outlined`. Tapping a day closes the sheet and moves to it.
-- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a habit row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
+- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. For a one-off task: only Pending and Done, Reminders, note and an Edit icon that opens the edit form. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
 - **Priority marker**: "P1", "P2" or "P3" after the kind in the same chip, which takes the priority color. P4 is the default and is not shown (user choice). Sort still uses it. In the create form the value on the Priority row and the flag of each option take the same color.
 - **Streak**: `Icons.link` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
 - **Daily progress**: one line under the date strip in `muted`: "3 of 7 done". No bar, no percent.
@@ -229,10 +229,11 @@ Planned:
 +--------------------------------------+
 ```
 
-### Create form (full screen, habit or recurring task)
+### Create form (full screen)
 
-- Route `/new?kind=habit|recurring`, outside the tabs. Never a bottom sheet (user choice).
-- App bar: close button and "New habit" or "New recurring task". Save is a filled button pinned at the bottom.
+- Route `/new?kind=habit|recurring|oneOff`, outside the tabs. Never a bottom sheet (user choice).
+- App bar: close button and "New habit", "New recurring task" or "New task". Save is a filled button pinned at the bottom.
+- One-off task: a Date row in place of Repeat, and no Tracking, Start, End or Type.
 
 ```
 +--------------------------------------+
@@ -333,6 +334,7 @@ Planned:
 - Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the current streak and the notes of the month.
 - Statistics: score ring, streak, times completed, month timeline (scrolls, opens on today), bar chart (`fl_chart`), status donut.
 - Edit: the same form as the create screen.
+- A recurring task has the same three tabs, without the streak and score.
 - Broken streak, calm: "Current 0 days" next to "Best 30 days". No message, no color change.
 - N per period habit: streak counts periods, shown as "3 weeks" (see open questions).
 
@@ -439,7 +441,7 @@ Notification                         Alarm (full screen, lock screen)
 ## 11. Create flow tap count
 
 - Target: 3 taps or fewer (product.md). Typing the title is not a tap.
-- Fastest path: 1. Add button. 2. Habit or Recurring task. Type title. 3. Save. **3 taps from Today.** Uses the defaults above.
+- Fastest path: 1. Add button. 2. Habit, Recurring task or Task. Type title. 3. Save. **3 taps from Today.** Uses the defaults above.
 - With a time: plus Time row plus time picker plus Confirm = 5 or more taps. The 3-tap target holds for the default path only.
 
 ## Open questions
