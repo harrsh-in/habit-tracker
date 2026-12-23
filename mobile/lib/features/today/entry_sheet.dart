@@ -99,9 +99,12 @@ class EntrySheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    // The sheet reads the selected date, so it closes when that date moves on (at midnight) and would no longer be [day].
+    // The sheet reads the selected date, so it closes when that date moves on (at midnight) and would no longer be [day]. A dialog open over it closes first.
     widgetRef.listen(selectedDateProvider, (_, date) {
-      if (date != day) Navigator.pop(context);
+      if (date == day) return;
+      Navigator.of(context)
+        ..popUntil((route) => route is ModalBottomSheetRoute)
+        ..pop();
     });
     // The reminder can change while the sheet is open, so read the live item.
     final live =

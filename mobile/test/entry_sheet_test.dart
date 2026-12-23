@@ -75,12 +75,17 @@ void main() {
   ) async {
     await pumpToday(tester);
     await addItem(tester);
-    await _openSheet(tester);
-    await tester.pump(
-      DateUtils.addDaysToDate(today(), 1).difference(clock.now()),
-    );
-    await loadDatabase(tester);
-    expect(find.text('Reminders'), findsNothing);
+    for (final dialogRow in [null, 'Add note ...']) {
+      await _openSheet(tester);
+      if (dialogRow != null) await tapAndSettle(tester, find.text(dialogRow));
+      await tester.pump(
+        DateUtils.addDaysToDate(today(), 1).difference(clock.now()),
+      );
+      await loadDatabase(tester);
+      expect(find.byType(Dialog), findsNothing);
+      expect(find.text('Reminders'), findsNothing);
+      expect(find.text('Test 1'), findsOneWidget);
+    }
   });
 
   testWidgets('a note is added, kept, cleared or cancelled', (tester) async {
