@@ -19,6 +19,10 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 
 - Dark, Light or System, with System as default. It is read before the first frame, so the wrong theme never shows.
 
+## Google Play screenshots
+
+- A mix of light and dark, in high resolution. Drawn by `mobile/tool/play_store_images.dart` from the real screens. Captures from a phone only if that cannot do it.
+
 ## Screens
 
 - Bottom bar: Today, Plans, Settings.
