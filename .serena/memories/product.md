@@ -6,7 +6,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 
 - One `Action` entity with a kind: `habit`, `recurring` or `oneOff`.
 - A habit has a streak and a score. A recurring task and a single task are only a record of what happened.
-- A single task has one date. It has no repeat, tracking, end, Skip, Fail, Reset, Calendar or Statistics.
+- A single task has one date. It has no repeat, tracking, end, Skip, Fail, Calendar or Statistics.
 - A single task that is not done stays on today, on top of the list, with its due date. It leaves on the day after it is done. Its result is always kept on its own date.
 - Kind and tracking are fixed once the item is saved.
 - Priority P1 (most urgent) to P4 (default) sets the order and a small color.
@@ -26,6 +26,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - Past days can be marked late. Days ahead cannot be marked Done or Failed.
 - A past scheduled day with no result shows as pending, but counts as failed for streak and score.
 - Results on days that are no longer on the schedule count nowhere.
+- Only a numeric item has Reset. For the others Pending does the same, except that it keeps the note.
 - The day screens of Calendar and Plans offer Pending, Skip, Done and Fail.
 
 ## Streak and score
