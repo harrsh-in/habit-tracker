@@ -2,10 +2,10 @@ import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/features/habit/habit_counts.dart';
 import 'package:material_ui/material_ui.dart';
 
 // One bar for each of [bars], with its value above it (none for an empty bar) and its label under the axis.

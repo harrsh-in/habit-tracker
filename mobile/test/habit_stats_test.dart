@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/habit_score.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/streak.dart';
+import 'package:habit_tracker/features/habit/habit_counts.dart';
 
 import 'habit_fixtures.dart';
 

@@ -3,7 +3,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/section_panel.dart';
+import 'package:habit_tracker/features/habit/section_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The notes written in [month], one row for each day.

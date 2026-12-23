@@ -12,7 +12,6 @@ import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/open_item.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/set_reminder.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/amount_panel.dart';
 import 'package:habit_tracker/core/widgets/entry_sheet_header.dart';
@@ -27,6 +26,7 @@ import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
 import 'package:habit_tracker/features/today/note_dialog.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:habit_tracker/features/today/set_reminder.dart';
 import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:material_ui/material_ui.dart';
 

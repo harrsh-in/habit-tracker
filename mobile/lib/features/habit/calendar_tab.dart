@@ -5,11 +5,11 @@ import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/date_picker/month_header.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/month_paging.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/core/widgets/status_sheet.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
+import 'package:habit_tracker/features/habit/month_paging.dart';
 import 'package:habit_tracker/features/habit/notes_card.dart';
 import 'package:material_ui/material_ui.dart';
 

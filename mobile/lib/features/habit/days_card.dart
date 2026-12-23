@@ -1,7 +1,7 @@
 import 'package:habit_tracker/core/app_icons.dart';
 import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/widgets/section_panel.dart';
+import 'package:habit_tracker/features/habit/section_panel.dart';
 import 'package:habit_tracker/features/habit/timeline_month.dart';
 import 'package:habit_tracker/features/habit/year_days.dart';
 import 'package:material_ui/material_ui.dart';

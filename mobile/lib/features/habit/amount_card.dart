@@ -1,11 +1,11 @@
-import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/widgets/section_panel.dart';
 import 'package:habit_tracker/features/habit/amount_month.dart';
 import 'package:habit_tracker/features/habit/figure_row.dart';
+import 'package:habit_tracker/features/habit/habit_counts.dart';
+import 'package:habit_tracker/features/habit/section_panel.dart';
 import 'package:habit_tracker/features/habit/value_bars.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -5,8 +5,8 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/streak.dart';
-import 'package:habit_tracker/core/widgets/section_panel.dart';
 import 'package:habit_tracker/features/habit/figure_row.dart';
+import 'package:habit_tracker/features/habit/section_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
 // What does not depend on the chosen month or year: the streaks (habits only), how many times the item was done and the total of a numeric item.
