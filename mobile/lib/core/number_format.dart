@@ -6,7 +6,8 @@ String formatNumber(num value, {int decimals = 2}) =>
 
 // "950", "10K", "1.2M": short enough to stand above a narrow bar.
 String compactNumber(num value) => switch (value) {
-  >= 1000000 => '${formatNumber(value / 1000000, decimals: 1)}M',
+  // From here on, one decimal would round up to "1000K".
+  >= 999950 => '${formatNumber(value / 1000000, decimals: 1)}M',
   >= 1000 => '${formatNumber(value / 1000, decimals: 1)}K',
   _ => formatNumber(value),
 };
