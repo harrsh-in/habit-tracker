@@ -7,7 +7,7 @@ Your daily routine planner. One app for habits, recurring tasks and one-off task
 
 ## Commands
 
-- `bash scripts/dev.sh`: start the API and the Flutter app together.
+- `bash scripts/dev.sh`: run the Flutter app as a release build. Add `--hot` for a debug build with hot reload. Does not start the API.
 - `bash scripts/manage.sh`: menu for Docker (local Postgres), migrations, Drizzle Studio and reset. All Docker commands are in this file. Asks before anything destructive.
 - `bash scripts/check.sh`: fix, format and verify the API and the app.
 - First run: `cd api && pnpm install`.

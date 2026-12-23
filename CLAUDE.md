@@ -32,7 +32,7 @@ Serena tools are deferred. Load them with ToolSearch before first use. Use the s
 - Two folders only. Not a monorepo.
 - `api/`: Fastify API (TypeScript), one pnpm package. Docker, ESLint, Prettier, TypeScript and Drizzle config live here. Skill: `fastify-api`.
 - `mobile/`: Flutter Android app. Own lints in `mobile/analysis_options.yaml`.
-- Start both: `bash scripts/dev.sh`.
+- Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`. It does not start the API.
 - Full gate: `bash scripts/check.sh`. It covers the API and Flutter.
 
 ## Errors
