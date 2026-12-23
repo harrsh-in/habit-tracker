@@ -16,13 +16,16 @@ import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:material_ui/material_ui.dart';
 
-Future<AppDatabase> _pumpCreate(WidgetTester tester) async {
+Future<AppDatabase> _pumpCreate(
+  WidgetTester tester, {
+  ActionKind kind = ActionKind.habit,
+}) async {
   final database = AppDatabase(NativeDatabase.memory());
   addTearDown(database.close);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(database)],
-      child: const MaterialApp(home: CreateScreen(kind: ActionKind.habit)),
+      child: MaterialApp(home: CreateScreen(kind: kind)),
     ),
   );
   await tester.pumpAndSettle();
@@ -69,6 +72,19 @@ Future<void> _tapSave(WidgetTester tester) => tester.runAsync(() async {
   await tester.tap(find.text('Save'));
   await Future<void>.delayed(const Duration(milliseconds: 200));
 });
+
+// Picks [day] of the shown month in the date sheet that [row] opens.
+Future<void> _pickDay(WidgetTester tester, String row, int day) async {
+  await tester.tap(find.text(row));
+  await tester.pumpAndSettle();
+  // The first match is in the month; grey days of other months come around.
+  await tester.tap(
+    find
+        .descendant(of: find.byType(MonthGrid), matching: find.text('$day'))
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
 
 void main() {
   test('recurrence rule drops unused fields', () {
@@ -355,20 +371,9 @@ void main() {
     final now = today();
     String format(int day) => const DefaultMaterialLocalizations()
         .formatMediumDate(DateTime(now.year, now.month, day));
-    Future<void> pick(String row, int day) async {
-      await tester.tap(find.text(row));
-      await tester.pumpAndSettle();
-      // The first match is in the month; grey days of other months come around.
-      await tester.tap(
-        find
-            .descendant(of: find.byType(MonthGrid), matching: find.text('$day'))
-            .first,
-      );
-      await tester.pumpAndSettle();
-    }
 
-    await pick('Start', 15);
-    await pick('End', 20);
+    await _pickDay(tester, 'Start', 15);
+    await _pickDay(tester, 'End', 20);
     expect(find.text(format(15)), findsOneWidget);
     expect(find.text(format(20)), findsOneWidget);
 
@@ -381,10 +386,32 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(format(20)), findsNothing);
 
-    await pick('End', 20);
-    await pick('Start', 22);
+    await _pickDay(tester, 'End', 20);
+    await _pickDay(tester, 'Start', 22);
     expect(find.text(format(22)), findsOneWidget);
     expect(find.text(format(20)), findsNothing);
+  });
+
+  testWidgets('a one-off task has one date and no repeat fields', (
+    tester,
+  ) async {
+    final database = await _pumpCreate(tester, kind: ActionKind.oneOff);
+    await tester.enterText(find.byType(TextField).first, 'Pay bill');
+    await _pickDay(tester, 'Date', 15);
+    await tester.tap(find.text('Advanced options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Priority'), findsOneWidget);
+    for (final row in ['Repeat', 'Tracking', 'Start', 'End', 'Type']) {
+      expect(find.text(row), findsNothing, reason: row);
+    }
+
+    await _tapSave(tester);
+    final item = (await tester.runAsync(
+      database.select(database.actions).getSingle,
+    ))!;
+    final now = today();
+    expect(item.kind, ActionKind.oneOff);
+    expect(item.startDate, isoDate(DateTime(now.year, now.month, 15)));
   });
 
   testWidgets('type and category are picked from their lists', (tester) async {

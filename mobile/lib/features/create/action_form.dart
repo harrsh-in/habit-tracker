@@ -202,6 +202,14 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     final item = widget.item;
     final reminder = _reminder;
     final end = _end;
+    // A one-off task has one date: no repeat, tracking, end or other type.
+    final isOneOff = _kind == ActionKind.oneOff;
+    final startRow = FieldRow(
+      label: isOneOff ? 'Date' : 'Start',
+      icon: Icons.event_outlined,
+      value: _format(_start),
+      onTap: _pickStart,
+    );
     return PopScope(
       canPop: _snapshot == _initial,
       onPopInvokedWithResult: (didPop, _) async {
@@ -221,12 +229,15 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                     autofocus: widget.autofocus,
                     onChanged: (_) => setState(() {}),
                   ),
-                  FieldRow(
-                    label: 'Repeat',
-                    icon: Icons.repeat,
-                    value: _recurrence.summary,
-                    onTap: _pickRepeat,
-                  ),
+                  if (isOneOff)
+                    startRow
+                  else
+                    FieldRow(
+                      label: 'Repeat',
+                      icon: Icons.repeat,
+                      value: _recurrence.summary,
+                      onTap: _pickRepeat,
+                    ),
                   FieldRow(
                     label: 'Time',
                     icon: Icons.notifications_outlined,
@@ -236,66 +247,65 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                     onTap: _pickReminder,
                     onClear: () => setState(() => _reminder = null),
                   ),
-                  Dropdown<bool>(
-                    title: 'Tracking',
-                    icon: Icons.show_chart,
-                    value: _isNumeric,
-                    values: const [false, true],
-                    label: (isNumeric) => isNumeric ? 'Numeric' : 'Yes / No',
-                    onChanged: (isNumeric) =>
-                        setState(() => _isNumeric = isNumeric),
-                  ),
-                  Reveal(
-                    child: _isNumeric
-                        ? Column(
-                            children: [
-                              InputRow(
-                                label: 'Target',
-                                icon: Icons.track_changes,
-                                controller: _target,
-                                hint: '0',
-                                numeric: true,
-                                onChanged: (_) => setState(() {}),
-                              ),
-                              FieldHint(_targetError),
-                              InputRow(
-                                label: 'Unit',
-                                icon: Icons.straighten,
-                                controller: _unit,
-                                hint: 'e.g. km',
-                                onChanged: (_) => setState(() {}),
-                              ),
-                              FieldHint(_unitError),
-                            ],
-                          )
-                        : null,
-                  ),
+                  if (!isOneOff) ...[
+                    Dropdown<bool>(
+                      title: 'Tracking',
+                      icon: Icons.show_chart,
+                      value: _isNumeric,
+                      values: const [false, true],
+                      label: (isNumeric) => isNumeric ? 'Numeric' : 'Yes / No',
+                      onChanged: (isNumeric) =>
+                          setState(() => _isNumeric = isNumeric),
+                    ),
+                    Reveal(
+                      child: _isNumeric
+                          ? Column(
+                              children: [
+                                InputRow(
+                                  label: 'Target',
+                                  icon: Icons.track_changes,
+                                  controller: _target,
+                                  hint: '0',
+                                  numeric: true,
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                                FieldHint(_targetError),
+                                InputRow(
+                                  label: 'Unit',
+                                  icon: Icons.straighten,
+                                  controller: _unit,
+                                  hint: 'e.g. km',
+                                  onChanged: (_) => setState(() {}),
+                                ),
+                                FieldHint(_unitError),
+                              ],
+                            )
+                          : null,
+                    ),
+                  ],
                   AdvancedOptions(
                     children: [
-                      FieldRow(
-                        label: 'Start',
-                        icon: Icons.event_outlined,
-                        value: _format(_start),
-                        onTap: _pickStart,
-                      ),
-                      FieldRow(
-                        label: 'End',
-                        icon: Icons.event_busy_outlined,
-                        value: end == null ? null : _format(end),
-                        onTap: _pickEnd,
-                        onClear: () => setState(() => _end = null),
-                      ),
-                      Dropdown<ActionKind>(
-                        title: 'Type',
-                        icon: Icons.layers_outlined,
-                        value: _kind,
-                        values: ActionKind.creatable,
-                        label: (kind) => kind.label,
-                        onChanged: (kind) {
-                          setState(() => _kind = kind);
-                          widget.onKindChanged?.call(kind);
-                        },
-                      ),
+                      if (!isOneOff) ...[
+                        startRow,
+                        FieldRow(
+                          label: 'End',
+                          icon: Icons.event_busy_outlined,
+                          value: end == null ? null : _format(end),
+                          onTap: _pickEnd,
+                          onClear: () => setState(() => _end = null),
+                        ),
+                        Dropdown<ActionKind>(
+                          title: 'Type',
+                          icon: Icons.layers_outlined,
+                          value: _kind,
+                          values: ActionKind.repeating,
+                          label: (kind) => kind.label,
+                          onChanged: (kind) {
+                            setState(() => _kind = kind);
+                            widget.onKindChanged?.call(kind);
+                          },
+                        ),
+                      ],
                       Dropdown<int>(
                         title: 'Priority',
                         icon: Icons.flag_outlined,

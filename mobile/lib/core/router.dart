@@ -57,9 +57,10 @@ final routerProvider = Provider<GoRouter>(
         pageBuilder: (context, state) => _page(
           state,
           CreateScreen(
-            kind: state.uri.queryParameters['kind'] == ActionKind.recurring.name
-                ? ActionKind.recurring
-                : ActionKind.habit,
+            kind:
+                ActionKind.values
+                    .asNameMap()[state.uri.queryParameters['kind']] ??
+                ActionKind.habit,
           ),
         ),
       ),

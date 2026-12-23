@@ -36,9 +36,7 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  if (ActionKind.creatable.contains(option.kind)) {
-                    context.push('/new?kind=${option.kind.name}');
-                  }
+                  context.push('/new?kind=${option.kind.name}');
                 },
                 child: Container(
                   width: double.infinity,

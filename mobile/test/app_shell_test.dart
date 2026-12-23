@@ -89,21 +89,13 @@ void main() {
     for (final (label, title) in [
       ('Habit', 'New habit'),
       ('Recurring task', 'New recurring task'),
+      ('Task', 'New task'),
     ]) {
       await _tap(tester, find.byType(FloatingActionButton));
       await _tap(tester, find.text(label));
       expect(find.text(title), findsOneWidget, reason: label);
       await _tap(tester, find.byType(CloseButton));
     }
-
-    // A one-off task has no create screen yet: the sheet only closes.
-    await _tap(tester, find.byType(FloatingActionButton));
-    await _tap(tester, find.text('Task'));
-    expect(
-      find.text('Single instance activity without tracking or statistics.'),
-      findsNothing,
-    );
-    expect(find.textContaining('New '), findsNothing);
   });
 
   testWidgets('the Add button of an empty day opens the sheet', (tester) async {

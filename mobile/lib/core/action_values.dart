@@ -15,6 +15,6 @@ enum ActionKind {
 
   final String label;
 
-  // Kinds the create form offers: a one-off task has no create flow yet.
-  static const creatable = [habit, recurring];
+  // Kinds the form can switch between. A one-off task does not repeat, so it stays a task.
+  static const repeating = [habit, recurring];
 }
