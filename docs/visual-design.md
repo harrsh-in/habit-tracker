@@ -349,10 +349,12 @@ Planned:
 
 ### Lists
 
-- Bottom tab in place of Calendar (user choice). "Lists" title, then three tabs: Habits, Recurring tasks, Single tasks. Only Habits is built.
-- Habits: one card per habit (`features/lists/habit_card.dart`) on `surface`, `largeRadius`, 12dp apart. This is the only screen with cards (user choice, copied from a screenshot).
+- Bottom tab in place of Calendar (user choice). "Lists" title, then three tabs: Habits, Recurring tasks, Single tasks.
+- One card per item (`features/lists/list_card.dart`) on `surface`, `largeRadius`, 12dp apart. This is the only screen with cards (user choice, copied from a screenshot).
 - Card: title, repeat rule in a chip in the category color, category tile. Then the days of the month in a row that scrolls sideways (`MonthRow`), each in its status color; it opens with today at the end, or on the first day for another month. A day ahead or off the schedule is faint and cannot be tapped. Then a hairline, the streak and the score of the month, and the Calendar, Statistics and Edit icons.
-- One month selector on top drives every card and scrolls away with them (`PeriodHeader`, shared with Statistics; no year view). It ends at the current month. Calendar and Statistics open on the same month.
+- Recurring tasks: the same card, with the times completed in the month in place of the streak and score.
+- Single tasks (`task_card.dart`): no month and no days. The chip has the date and time, the foot has the status and an Edit icon. A tap on the card opens the sheet with Pending and Done only; a task of a day ahead cannot be marked. Open tasks come first, the oldest on top, then done ones from the latest.
+- Habits and Recurring tasks: one month selector on top drives every card and scrolls away with them (`PeriodHeader`, shared with Statistics; no year view). It ends at the current month. Calendar and Statistics open on the same month.
 - A tap on a day opens a bottom sheet with Pending, Skip, Done and Fail, the current one selected. A choice closes it.
 
 ### Daily overview notification
