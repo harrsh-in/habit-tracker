@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/recurrence.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/recurrence.dart';
 
 import 'habit_fixtures.dart';
 

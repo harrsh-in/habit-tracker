@@ -1,4 +1,4 @@
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const privacyPolicyLabel = 'Privacy policy';

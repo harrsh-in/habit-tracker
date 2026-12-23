@@ -1,10 +1,10 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/text_styles.dart';
 
 const _barArea = 120.0;
 

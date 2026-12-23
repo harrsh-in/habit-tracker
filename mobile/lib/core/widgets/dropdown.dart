@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/dialog_frame.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/core/widgets/option_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/core/widgets/option_row.dart';
 
 class Dropdown<T> extends StatelessWidget {
   const Dropdown({

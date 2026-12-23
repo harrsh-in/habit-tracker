@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_icons.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart' show IconData, Icons;
+import 'package:nudge/core/app_icons.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 
 // The tabs of the habit screen, named in its address: `/habit/<actionId>?tab=stats`.
 enum HabitTab {

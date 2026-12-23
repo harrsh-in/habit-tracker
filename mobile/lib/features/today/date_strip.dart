@@ -1,18 +1,18 @@
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/today_provider.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/month_row.dart';
-import 'package:habit_tracker/core/widgets/period_header.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/month_row.dart';
+import 'package:nudge/core/widgets/period_header.dart';
+import 'package:nudge/features/today/selected_date.dart';
 
 const _cellWidth = 56.0;
 const _height = 80.0;

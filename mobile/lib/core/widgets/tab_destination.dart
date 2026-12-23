@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
 
 // One tab of the bottom bar. Its icon and label fade in the same time as the screen above it: NavigationBar on its own switches both at once.
 class TabDestination extends StatelessWidget {

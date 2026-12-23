@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database.dart';
 
 // Items that are not deleted, in Home order: by time (no time last), then priority, then title.
 SimpleSelectStatement<$ActionsTable, ActionItem> activeItems(

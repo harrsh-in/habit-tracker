@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const defaultOverviewTime = TimeOfDay(hour: 9, minute: 0);

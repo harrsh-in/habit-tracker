@@ -3,11 +3,11 @@ import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/notifications/answer_in_background.dart';
-import 'package:habit_tracker/core/notifications/overview_time.dart';
-import 'package:habit_tracker/core/notifications/sync_notifications.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/notifications/answer_in_background.dart';
+import 'package:nudge/core/notifications/overview_time.dart';
+import 'package:nudge/core/notifications/sync_notifications.dart';
 
 // Keeps the notifications in step while the app runs: at the start, after every change of the data or the overview time, and when the app comes back to the front, which also plans the days ahead.
 final notificationSyncProvider = Provider<void>((providerRef) {

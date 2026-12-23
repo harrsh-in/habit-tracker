@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
-import 'package:habit_tracker/core/widgets/status_cell.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/status_cell.dart';
 
 // The [statuses] to choose from, side by side. On a future day only Pending can be chosen: nothing can be done or failed yet.
 class StatusCells extends StatelessWidget {

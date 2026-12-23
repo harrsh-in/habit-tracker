@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
 
 // Small tag under an item title: kind with priority, reminder time. [color] replaces the grey of the text and tints the fill.
 class MetaChip extends StatelessWidget {

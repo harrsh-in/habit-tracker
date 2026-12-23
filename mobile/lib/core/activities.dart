@@ -1,9 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
 extension ActivityTime on Activity {

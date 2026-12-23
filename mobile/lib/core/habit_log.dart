@@ -1,10 +1,10 @@
 import 'dart:math';
 
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/recurrence.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/recurrence.dart';
 
 typedef HabitStep = ({DateTime day, ItemStatus status});
 

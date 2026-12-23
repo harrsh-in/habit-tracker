@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/swipe_steps.dart';
 
 // A title over an optional muted subtitle, with an arrow on each side. A swipe over the title does the same as the arrows. A null [onPrevious] or [onNext] disables that arrow. The title and the subtitle are separate buttons ([onTitleTap], [onSubtitleTap]), plain text when null.
 class ArrowHeader extends StatelessWidget {

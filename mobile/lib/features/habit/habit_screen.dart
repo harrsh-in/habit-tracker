@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/item_icon.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/core/widgets/tab_pages.dart';
-import 'package:habit_tracker/features/habit/calendar_tab.dart';
-import 'package:habit_tracker/features/habit/habit_provider.dart';
-import 'package:habit_tracker/features/habit/stats_tab.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/item_icon.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/core/widgets/tab_pages.dart';
+import 'package:nudge/features/habit/calendar_tab.dart';
+import 'package:nudge/features/habit/habit_provider.dart';
+import 'package:nudge/features/habit/stats_tab.dart';
 
 // One habit or recurring task in three tabs: Calendar, Statistics and Edit. All tabs stay built, so an unsaved edit survives a visit to another tab.
 class HabitScreen extends ConsumerWidget {

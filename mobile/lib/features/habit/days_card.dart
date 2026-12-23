@@ -1,10 +1,10 @@
-import 'package:habit_tracker/core/app_icons.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/features/habit/section_panel.dart';
-import 'package:habit_tracker/features/habit/timeline_month.dart';
-import 'package:habit_tracker/features/habit/year_days.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_icons.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/features/habit/section_panel.dart';
+import 'package:nudge/features/habit/timeline_month.dart';
+import 'package:nudge/features/habit/year_days.dart';
 
 // Every day of the month in a row that scrolls sideways, or every day of the year in a grid.
 class DaysCard extends StatelessWidget {

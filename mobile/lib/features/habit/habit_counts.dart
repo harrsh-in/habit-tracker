@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/status_style.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/status_style.dart';
 
 typedef Bar = ({String label, double value});
 

@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/widgets/field_row.dart';
 
 // A row with a switch. A tap anywhere on it calls [onTap].
 class SwitchRow extends StatelessWidget {

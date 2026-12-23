@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/app_route.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/theme_mode.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/core/widgets/section_header.dart';
-import 'package:habit_tracker/core/widgets/segmented_bar.dart';
-import 'package:habit_tracker/features/settings/notification_settings.dart';
-import 'package:habit_tracker/features/settings/privacy_settings.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/theme_mode.dart';
+import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/core/widgets/section_header.dart';
+import 'package:nudge/core/widgets/segmented_bar.dart';
+import 'package:nudge/features/settings/notification_settings.dart';
+import 'package:nudge/features/settings/privacy_settings.dart';
 
 const _modes = [
   SegmentedBarItem(

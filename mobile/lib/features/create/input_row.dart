@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/widgets/field_row.dart';
 
 class InputRow extends StatelessWidget {
   const InputRow({

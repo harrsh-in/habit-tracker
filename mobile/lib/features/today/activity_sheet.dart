@@ -1,15 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/today_provider.dart';
-import 'package:habit_tracker/core/widgets/entry_sheet_header.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/features/today/activity_row.dart';
-import 'package:habit_tracker/features/today/day_activities.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/widgets/entry_sheet_header.dart';
+import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/features/today/activity_row.dart';
+import 'package:nudge/features/today/day_activities.dart';
 
 Future<void> showActivitySheet(
   BuildContext context,

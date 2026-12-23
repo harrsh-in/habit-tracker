@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/dialog_shape.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/picker_theme.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/dialog_shape.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/picker_theme.dart';
+import 'package:nudge/core/text_styles.dart';
 
 ThemeData appTheme(Brightness brightness) {
   final colors = AppColors.of(brightness);

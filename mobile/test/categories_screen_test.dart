@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/category_colors.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/widgets/category_tile.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/features/categories/categories_screen.dart';
-import 'package:habit_tracker/features/categories/category_card.dart';
-import 'package:habit_tracker/features/categories/color_dot.dart';
-import 'package:habit_tracker/features/categories/color_slider.dart';
-import 'package:habit_tracker/features/categories/icon_choice.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/category_colors.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/widgets/category_tile.dart';
+import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/features/categories/categories_screen.dart';
+import 'package:nudge/features/categories/category_card.dart';
+import 'package:nudge/features/categories/color_dot.dart';
+import 'package:nudge/features/categories/color_slider.dart';
+import 'package:nudge/features/categories/icon_choice.dart';
 
 import 'pump_today.dart';
 

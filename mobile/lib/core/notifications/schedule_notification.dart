@@ -1,6 +1,6 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:timezone/timezone.dart';
 
 // Hands [notification] to Android, in place of an earlier one with the same id.

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/categories.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/now_provider.dart';
-import 'package:habit_tracker/features/today/item_row.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/categories.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/now_provider.dart';
+import 'package:nudge/features/today/item_row.dart';
+import 'package:nudge/features/today/selected_date.dart';
 
 import 'habit_fixtures.dart';
 

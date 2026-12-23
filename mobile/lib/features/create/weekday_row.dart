@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
 
 // The 7 weekdays side by side, 1 (Monday) to 7. A tap picks a day or lets it go, with no dialog in between.
 class WeekdayRow extends StatelessWidget {

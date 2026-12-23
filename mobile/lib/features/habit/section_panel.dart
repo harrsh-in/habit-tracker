@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/features/habit/section_band.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/features/habit/section_band.dart';
 
 // A [SectionBand] with a thin icon on the left and the [title] in a small tag in the middle, then the [child].
 class SectionPanel extends StatelessWidget {

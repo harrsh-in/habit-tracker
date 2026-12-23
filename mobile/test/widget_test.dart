@@ -1,8 +1,8 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/main.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/main.dart';
 
 import 'close_database.dart';
 
@@ -12,11 +12,11 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],
-        child: const HabitTrackerApp(),
+        child: const NudgeApp(),
       ),
     );
 
-    expect(find.byType(HabitTrackerApp), findsOneWidget);
+    expect(find.byType(NudgeApp), findsOneWidget);
     await closeDatabase(tester, database);
   });
 }

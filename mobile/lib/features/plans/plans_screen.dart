@@ -1,12 +1,12 @@
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/tab_pages.dart';
-import 'package:habit_tracker/features/plans/items_view.dart';
-import 'package:habit_tracker/features/plans/repeating_tab.dart';
-import 'package:habit_tracker/features/plans/sort_tasks.dart';
-import 'package:habit_tracker/features/plans/task_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/tab_pages.dart';
+import 'package:nudge/features/plans/items_view.dart';
+import 'package:nudge/features/plans/repeating_tab.dart';
+import 'package:nudge/features/plans/sort_tasks.dart';
+import 'package:nudge/features/plans/task_card.dart';
 
 const _tabs = [
   (label: 'Habits', page: RepeatingTab(ActionKind.habit)),

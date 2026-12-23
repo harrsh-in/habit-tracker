@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _key = 'theme_mode';

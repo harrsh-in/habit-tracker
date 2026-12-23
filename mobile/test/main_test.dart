@@ -2,10 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/theme_mode.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
-import 'package:habit_tracker/main.dart' as app;
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/theme_mode.dart';
+import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/main.dart' as app;
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
@@ -57,7 +57,7 @@ void main() {
 
       // `main` makes the container, so it is closed here, with its real database. Pump once so the timer that ends the database streams can run.
       final container = ProviderScope.containerOf(
-        tester.element(find.byType(app.HabitTrackerApp)),
+        tester.element(find.byType(app.NudgeApp)),
       );
       await tester.pumpWidget(const SizedBox());
       container.dispose();

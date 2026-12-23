@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
 
 // How much of the finger's way the content moves: a hint of the step, and barely at all where there is no step.
 const _follow = 0.4;

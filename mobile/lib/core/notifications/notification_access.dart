@@ -1,8 +1,8 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/notifications/android_notifications.dart';
-import 'package:habit_tracker/core/notifications/phone.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/notifications/android_notifications.dart';
+import 'package:nudge/core/notifications/phone.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _askedKey = 'asked_notification_permission';

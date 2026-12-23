@@ -1,10 +1,10 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/category_icons.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/section_header.dart';
-import 'package:habit_tracker/features/categories/icon_choice.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/category_icons.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/section_header.dart';
+import 'package:nudge/features/categories/icon_choice.dart';
 
 // Picks an icon by its group or by search. Returns its name, or null when closed.
 Future<String?> showIconSheet(

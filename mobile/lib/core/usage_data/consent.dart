@@ -1,6 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // The version of docs/privacy-policy.md the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.

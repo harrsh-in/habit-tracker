@@ -1,22 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/period_steps.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/core/widgets/swipe_steps.dart';
-import 'package:habit_tracker/features/habit/all_time_card.dart';
-import 'package:habit_tracker/features/habit/amount_card.dart';
-import 'package:habit_tracker/features/habit/days_card.dart';
-import 'package:habit_tracker/features/habit/habit_log_provider.dart';
-import 'package:habit_tracker/features/habit/period_bar.dart';
-import 'package:habit_tracker/features/habit/score_card.dart';
-import 'package:habit_tracker/features/habit/start_note.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/period_steps.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/core/widgets/swipe_steps.dart';
+import 'package:nudge/features/habit/all_time_card.dart';
+import 'package:nudge/features/habit/amount_card.dart';
+import 'package:nudge/features/habit/days_card.dart';
+import 'package:nudge/features/habit/habit_log_provider.dart';
+import 'package:nudge/features/habit/period_bar.dart';
+import 'package:nudge/features/habit/score_card.dart';
+import 'package:nudge/features/habit/start_note.dart';
 
 // One month or year of the item. The bar on top drives every card below it, except All time, and scrolls away with them to leave room on small screens (user choice). A swipe over the cards does the same as its arrows.
 class StatsTab extends ConsumerStatefulWidget {

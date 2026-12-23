@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 
 import 'fake_firebase.dart';
 import 'fake_phone.dart';

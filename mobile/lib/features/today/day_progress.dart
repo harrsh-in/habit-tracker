@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/reveal.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/reveal.dart';
 
 // "3 of 6 done" above the list. Skipped items are left out, as in the habit score. Hidden with nothing to count, and on a day ahead, where nothing can be done yet.
 class DayProgress extends StatelessWidget {

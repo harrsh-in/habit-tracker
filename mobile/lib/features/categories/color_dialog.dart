@@ -1,11 +1,11 @@
-import 'package:habit_tracker/core/category_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/dialog_frame.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
-import 'package:habit_tracker/features/categories/color_dot.dart';
-import 'package:habit_tracker/features/categories/custom_color_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/category_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/features/categories/color_dot.dart';
+import 'package:nudge/features/categories/custom_color_dialog.dart';
 
 // Picks one of the fixed shades, or a custom color. Returns null when closed.
 Future<Color?> showColorDialog(

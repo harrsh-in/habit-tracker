@@ -1,10 +1,10 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
-import 'package:habit_tracker/features/habit/status_shield.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
+import 'package:nudge/features/habit/status_shield.dart';
 
 const _marked = {ItemStatus.done, ItemStatus.failed, ItemStatus.skipped};
 

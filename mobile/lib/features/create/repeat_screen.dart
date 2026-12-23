@@ -1,15 +1,15 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/widgets/dropdown.dart';
-import 'package:habit_tracker/core/widgets/field_hint.dart';
-import 'package:habit_tracker/core/widgets/option_row.dart';
-import 'package:habit_tracker/core/widgets/reveal.dart';
-import 'package:habit_tracker/features/create/day_chips.dart';
-import 'package:habit_tracker/features/create/input_row.dart';
-import 'package:habit_tracker/features/create/month_dates_dialog.dart';
-import 'package:habit_tracker/features/create/weekday_row.dart';
-import 'package:habit_tracker/features/create/year_date_sheet.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/widgets/dropdown.dart';
+import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/core/widgets/option_row.dart';
+import 'package:nudge/core/widgets/reveal.dart';
+import 'package:nudge/features/create/day_chips.dart';
+import 'package:nudge/features/create/input_row.dart';
+import 'package:nudge/features/create/month_dates_dialog.dart';
+import 'package:nudge/features/create/weekday_row.dart';
+import 'package:nudge/features/create/year_date_sheet.dart';
 
 class RepeatScreen extends StatefulWidget {
   const RepeatScreen({required this.initial, super.key});

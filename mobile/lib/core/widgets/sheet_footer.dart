@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/hairline.dart';
 
 // Full-width actions at the bottom of a bottom sheet, under a hairline. The start action is quiet ([AppColors.muted]), the optional end action is the main one.
 class SheetFooter extends StatelessWidget {

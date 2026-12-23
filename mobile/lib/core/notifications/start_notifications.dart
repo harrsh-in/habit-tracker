@@ -2,19 +2,19 @@ import 'dart:async';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_route.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/notifications/android_notifications.dart';
-import 'package:habit_tracker/core/notifications/answer_in_background.dart';
-import 'package:habit_tracker/core/notifications/answer_notification.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/notification_access.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/notifications/notification_sync_provider.dart';
-import 'package:habit_tracker/core/notifications/phone.dart';
-import 'package:habit_tracker/core/router.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/notifications/android_notifications.dart';
+import 'package:nudge/core/notifications/answer_in_background.dart';
+import 'package:nudge/core/notifications/answer_notification.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/notification_access.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/notification_sync_provider.dart';
+import 'package:nudge/core/notifications/phone.dart';
+import 'package:nudge/core/router.dart';
+import 'package:nudge/core/save_or_tell.dart';
 
 // Called after `runApp`, so it does not slow the launch down.
 Future<void> startNotifications(ProviderContainer container) async {

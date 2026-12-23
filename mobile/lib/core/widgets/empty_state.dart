@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/text_styles.dart';
 
 // Shown in place of an empty list: what is missing and a button to add it.
 class EmptyState extends StatelessWidget {

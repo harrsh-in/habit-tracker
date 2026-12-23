@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
-import 'package:habit_tracker/core/period_steps.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/usage_data/log_period.dart';
-import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/date_picker/date_picker_sheet.dart';
+import 'package:nudge/core/period_steps.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/usage_data/log_period.dart';
+import 'package:nudge/core/widgets/arrow_header.dart';
 
 // The shown month or year between two arrows. A tap on the title opens the picker. Both go back as far as the Home calendar and end at the month or year of [last].
 class PeriodHeader extends StatelessWidget {

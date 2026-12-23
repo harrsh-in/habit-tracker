@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/today_provider.dart';
-import 'package:habit_tracker/core/widgets/amount_dialog.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/widgets/amount_dialog.dart';
 
 // The number of a numeric item on [day], in place of the Pending, Done and Fail cells: how far it is to the target, as text and as a bar in the color of the status. A tap edits the number, the only way to change it (user choice). A day ahead cannot be edited.
 class AmountPanel extends ConsumerWidget {

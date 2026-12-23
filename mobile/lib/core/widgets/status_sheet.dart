@@ -1,20 +1,20 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/widgets/amount_panel.dart';
-import 'package:habit_tracker/core/widgets/entry_sheet_header.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
-import 'package:habit_tracker/core/widgets/sheet_row.dart';
-import 'package:habit_tracker/core/widgets/skip_row.dart';
-import 'package:habit_tracker/core/widgets/status_cells.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/widgets/amount_panel.dart';
+import 'package:nudge/core/widgets/entry_sheet_header.dart';
+import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/sheet_row.dart';
+import 'package:nudge/core/widgets/skip_row.dart';
+import 'package:nudge/core/widgets/status_cells.dart';
 
 // Asks for the status of the item on [day], today or earlier, and saves it. Closing the sheet with no choice changes nothing. A single task is only Pending or Done, and a numeric item has only its number, Skip and Reset (user choice).
 Future<void> changeStatus(

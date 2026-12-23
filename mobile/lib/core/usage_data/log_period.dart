@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 
 // The user moved to the month or year that holds [day]. Firebase adds the screen.
 void logPeriod(Period period, DateTime day) {

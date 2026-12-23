@@ -1,12 +1,12 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
-import 'package:habit_tracker/core/widgets/day_number.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
+import 'package:nudge/core/widgets/day_number.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
 
 /// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill and a muted number. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped.
 ///

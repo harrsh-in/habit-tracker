@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/widgets/period_header.dart';
-import 'package:habit_tracker/core/widgets/segmented_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/widgets/period_header.dart';
+import 'package:nudge/core/widgets/segmented_bar.dart';
 
 // The one choice that drives the Statistics tab: month or year, and which one. It goes back before the start of the item too (user choice), and ends at its last day.
 class PeriodBar extends StatelessWidget {

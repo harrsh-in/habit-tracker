@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
 
 // The share of done steps, as a percent, with the counts behind it. Skipped and open steps are left out (user choice). Null when no step counts yet.
 ({int percent, int done, int total})? habitScore(List<HabitStep> steps) {

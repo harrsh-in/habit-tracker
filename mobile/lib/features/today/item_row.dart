@@ -1,17 +1,17 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/limits.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/priorities.dart';
-import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/item_icon.dart';
-import 'package:habit_tracker/core/widgets/meta_chip.dart';
-import 'package:habit_tracker/features/today/status_disc.dart';
-import 'package:habit_tracker/features/today/time_chip.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/priorities.dart';
+import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/item_icon.dart';
+import 'package:nudge/core/widgets/meta_chip.dart';
+import 'package:nudge/features/today/status_disc.dart';
+import 'package:nudge/features/today/time_chip.dart';
 
 class ItemRow extends StatelessWidget {
   const ItemRow({

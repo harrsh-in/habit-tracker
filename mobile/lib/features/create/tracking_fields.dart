@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/widgets/dropdown.dart';
-import 'package:habit_tracker/core/widgets/field_hint.dart';
-import 'package:habit_tracker/core/widgets/reveal.dart';
-import 'package:habit_tracker/features/create/input_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/widgets/dropdown.dart';
+import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/core/widgets/reveal.dart';
+import 'package:nudge/features/create/input_row.dart';
 
 // How an item is tracked: yes or no, or a number with a target and a unit.
 class TrackingFields extends StatelessWidget {

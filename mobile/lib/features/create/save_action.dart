@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
 // Adds a new item, or updates the one with [actionId]. An update keeps the stored status.

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/features/today/selected_date.dart';
 
 // The entries of the selected date, by item id.
 final dayEntriesProvider = StreamProvider<Map<String, Entry>>((providerRef) {

@@ -1,14 +1,14 @@
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/categories.dart';
-import 'package:habit_tracker/core/category_colors.dart';
-import 'package:habit_tracker/core/category_icons.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/default_categories.dart';
-import 'package:habit_tracker/features/categories/save_category.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/categories.dart';
+import 'package:nudge/core/category_colors.dart';
+import 'package:nudge/core/category_icons.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/default_categories.dart';
+import 'package:nudge/features/categories/save_category.dart';
 
 import 'contrast.dart';
 import 'habit_fixtures.dart';

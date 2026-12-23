@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/features/create/growing_chip.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/features/create/growing_chip.dart';
 
 // The picked days as chips with a cross, then a "+" chip. A removed day stays in the row until its chip has shrunk away.
 class DayChips extends StatefulWidget {

@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/now_provider.dart';
-import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/core/widgets/meta_chip.dart';
-import 'package:habit_tracker/features/today/due_color.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/now_provider.dart';
+import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/widgets/meta_chip.dart';
+import 'package:nudge/features/today/due_color.dart';
+import 'package:nudge/features/today/selected_date.dart';
 
 // The time of an item on the selected date, with its reminder icon. It takes the color of [dueColor] until the item has a result.
 class TimeChip extends ConsumerWidget {

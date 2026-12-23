@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
 
 // What a row shows behind it while it is swiped: a soft fill with an icon and a label in the action's colour, on the side the swipe starts from.
 class SwipeBackground extends StatelessWidget {

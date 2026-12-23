@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/categories.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
-import 'package:habit_tracker/core/widgets/item_header.dart';
-import 'package:habit_tracker/core/widgets/meta_chip.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/categories.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/item_header.dart';
+import 'package:nudge/core/widgets/meta_chip.dart';
 
 // The card every tab of Plans uses: the title of [item] over [chip] and its category, an optional [body], then the [figures] and the [actions] under a hairline.
 class PlanCard extends ConsumerWidget {

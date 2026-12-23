@@ -43,7 +43,7 @@ class MainActivity : FlutterActivity() {
     // The other side is lib/core/notifications/phone.dart.
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "habit_tracker/phone")
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "nudge/phone")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
                     "openChannelSettings" -> {

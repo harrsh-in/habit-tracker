@@ -1,5 +1,5 @@
 import 'package:flutter/services.dart';
-import 'package:habit_tracker/core/database.dart';
+import 'package:nudge/core/database.dart';
 
 // One point and 2 decimals, as numbers are shown with no more. 9 digits keep a total readable.
 final decimalInput = FilteringTextInputFormatter.allow(

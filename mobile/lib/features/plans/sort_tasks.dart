@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart' show mergeSort;
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
 
 // Open tasks first, the oldest date on top, as it waits the longest. Then the done ones, the latest date on top. Tasks of one day keep their Home order, which is why this is not `List.sort`: it can swap equal items.
 List<HabitLog> sortTasks(List<HabitLog> logs) {

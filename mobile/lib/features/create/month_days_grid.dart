@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
 
 // The days 1 to [count] of a month with no year, so with no weekdays either: they change every year.
 class MonthDaysGrid extends StatelessWidget {

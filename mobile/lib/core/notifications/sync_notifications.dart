@@ -1,20 +1,20 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/active_items.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/notifications/open_days.dart';
-import 'package:habit_tracker/core/notifications/overview_time.dart';
-import 'package:habit_tracker/core/notifications/plan_notifications.dart';
-import 'package:habit_tracker/core/notifications/schedule_notification.dart';
-import 'package:habit_tracker/core/reminder.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/active_items.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/open_days.dart';
+import 'package:nudge/core/notifications/overview_time.dart';
+import 'package:nudge/core/notifications/plan_notifications.dart';
+import 'package:nudge/core/notifications/schedule_notification.dart';
+import 'package:nudge/core/reminder.dart';
 
 // Makes the notifications on the phone match the database: plans the missing ones and removes the ones that no longer apply. Only the difference is sent, as Android handles them one by one.
 Future<void> syncNotifications(AppDatabase database) async {

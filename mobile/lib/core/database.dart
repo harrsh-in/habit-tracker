@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database_key.dart';
-import 'package:habit_tracker/core/default_categories.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/unlock_database.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database_key.dart';
+import 'package:nudge/core/default_categories.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/unlock_database.dart';
 
 part 'database.g.dart';
 
@@ -130,7 +130,7 @@ class AppDatabase extends _$AppDatabase {
 QueryExecutor _open() => DatabaseConnection.delayed(
   databaseKey().then(
     (key) => driftDatabase(
-      name: 'habit_tracker',
+      name: 'nudge',
       native: DriftNativeOptions(setup: (file) => unlockDatabase(file, key)),
     ),
   ),

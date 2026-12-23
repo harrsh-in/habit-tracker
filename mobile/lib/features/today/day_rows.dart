@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/row_metrics.dart';
-import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/row_metrics.dart';
+import 'package:nudge/core/widgets/hairline.dart';
 
 // The rows of one day with a hairline between them. A row that is added grows in and one that is deleted shrinks away, so the rows below it glide. A sliver.
 class DayRows extends StatefulWidget {

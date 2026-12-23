@@ -1,11 +1,11 @@
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/limits.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/notifications/open_days.dart';
-import 'package:habit_tracker/core/reminder.dart';
 import 'package:material_ui/material_ui.dart'
     show DateUtils, DefaultMaterialLocalizations, TimeOfDay;
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/open_days.dart';
+import 'package:nudge/core/reminder.dart';
 
 // Every notification after [now], soonest first, up to the limits in `limits.dart`. [logs] come in Home order, which the overview keeps.
 List<AppNotification> planNotifications(

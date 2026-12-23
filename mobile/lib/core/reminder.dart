@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
 
 enum Reminder {
   none("Don't remind", Icons.notifications_off_outlined),

@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/usage_data/log_period.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/usage_data/log_period.dart';
 
 // A month shown with arrows, this month to start with, that moves only inside [calendarStart] to [calendarEnd]. For screens with a `MonthHeader`.
 mixin MonthPaging<T extends StatefulWidget> on State<T> {

@@ -2,9 +2,9 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/main.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/main.dart';
 
 import 'close_database.dart';
 
@@ -19,7 +19,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(database)],
-      child: const HabitTrackerApp(),
+      child: const NudgeApp(),
     ),
   );
   // The empty list appears once the database answers (real async).

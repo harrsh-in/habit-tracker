@@ -3,16 +3,16 @@ import 'dart:async';
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/app_route.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/router.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
-import 'package:habit_tracker/features/consent/ask_consent.dart';
-import 'package:habit_tracker/features/consent/consent_dialog.dart';
-import 'package:habit_tracker/main.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/router.dart';
+import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/features/consent/ask_consent.dart';
+import 'package:nudge/features/consent/consent_dialog.dart';
+import 'package:nudge/main.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'close_database.dart';
@@ -32,10 +32,7 @@ void main() {
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      UncontrolledProviderScope(
-        container: container,
-        child: const HabitTrackerApp(),
-      ),
+      UncontrolledProviderScope(container: container, child: const NudgeApp()),
     );
     await loadDatabase(tester);
   }

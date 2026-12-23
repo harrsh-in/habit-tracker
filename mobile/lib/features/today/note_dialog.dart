@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/limits.dart';
-import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
 
 // Returns the new note (empty clears it), or null when cancelled.
 Future<String?> showNoteDialog(BuildContext context, {String? initial}) =>

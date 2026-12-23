@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/date_picker/month_grid.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/features/create/save_action.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/features/create/save_action.dart';
+import 'package:nudge/features/today/selected_date.dart';
 
 import 'pump_today.dart';
 

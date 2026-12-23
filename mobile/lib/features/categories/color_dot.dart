@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/category_colors.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/category_colors.dart';
 
 // A round sample of a category color, with a check when it is [selected].
 class ColorDot extends StatelessWidget {

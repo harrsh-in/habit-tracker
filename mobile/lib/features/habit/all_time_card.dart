@@ -1,13 +1,13 @@
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/streak.dart';
-import 'package:habit_tracker/features/habit/figure_row.dart';
-import 'package:habit_tracker/features/habit/section_panel.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/streak.dart';
+import 'package:nudge/features/habit/figure_row.dart';
+import 'package:nudge/features/habit/section_panel.dart';
 
 // What does not depend on the chosen month or year: the streaks (habits only), how many times the item was done and the total of a numeric item.
 class AllTimeCard extends StatelessWidget {

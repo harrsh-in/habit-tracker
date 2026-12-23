@@ -1,4 +1,4 @@
-import 'package:habit_tracker/core/category_colors.dart';
+import 'package:nudge/core/category_colors.dart';
 
 // Takes the items of a deleted category, so it can never be changed or deleted (user choice).
 const otherCategoryId = 'other';

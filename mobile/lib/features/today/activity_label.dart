@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/status_style.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/status_style.dart';
 
 // "3 to 5 km" when the number changed, else "Pending to Done". [older] is the change before it, null for the first one of the day.
 String activityLabel(ActionItem item, Activity activity, Activity? older) {

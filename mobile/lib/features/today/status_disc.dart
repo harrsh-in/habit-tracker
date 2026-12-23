@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/row_metrics.dart';
-import 'package:habit_tracker/core/status_style.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/row_metrics.dart';
+import 'package:nudge/core/status_style.dart';
 
 // Grey clock while waiting (faint with no fill on a future date), green check when done, red cross when failed, grey minus when skipped. It does nothing on tap: the row opens the entry sheet.
 class StatusDisc extends StatelessWidget {

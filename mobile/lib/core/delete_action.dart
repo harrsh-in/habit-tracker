@@ -1,12 +1,12 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
-import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
 
 // Sets or clears the tombstone, so sync can carry both the delete and the undo.
 Future<void> _setDeleted(

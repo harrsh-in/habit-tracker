@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
-import 'package:habit_tracker/core/date_picker/month_grid.dart';
-import 'package:habit_tracker/core/date_picker/month_header.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/core/widgets/status_sheet.dart';
-import 'package:habit_tracker/core/widgets/swipe_steps.dart';
-import 'package:habit_tracker/features/habit/habit_log_provider.dart';
-import 'package:habit_tracker/features/habit/month_paging.dart';
-import 'package:habit_tracker/features/habit/notes_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/date_picker/date_picker_sheet.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
+import 'package:nudge/core/date_picker/month_header.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/core/widgets/status_sheet.dart';
+import 'package:nudge/core/widgets/swipe_steps.dart';
+import 'package:nudge/features/habit/habit_log_provider.dart';
+import 'package:nudge/features/habit/month_paging.dart';
+import 'package:nudge/features/habit/notes_card.dart';
 
 // A month of the item with each day colored by its status, then the notes of that month. A tap on a day changes its status, a swipe shows another month.
 class CalendarTab extends ConsumerStatefulWidget {

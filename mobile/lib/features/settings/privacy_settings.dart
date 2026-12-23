@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/privacy_policy.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/features/settings/switch_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/privacy_policy.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/features/settings/switch_row.dart';
 
 class PrivacySettings extends ConsumerWidget {
   const PrivacySettings({super.key});

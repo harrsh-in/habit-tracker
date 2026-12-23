@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
 
 // Fades [child] in again each time [value] changes, so new content does not snap into place. The child keeps its state, and the old content is never drawn next to the new one. With [isSliver] the child is a sliver.
 class FadeOnChange extends StatefulWidget {

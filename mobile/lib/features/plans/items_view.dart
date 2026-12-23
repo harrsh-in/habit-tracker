@@ -1,12 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/open_create.dart';
-import 'package:habit_tracker/core/widgets/empty_state.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/features/plans/item_logs_provider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/open_create.dart';
+import 'package:nudge/core/widgets/empty_state.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/features/plans/item_logs_provider.dart';
 
 // The items of one [kind], a card for each, under an optional [header] that scrolls away with them. The add button goes straight to a new item, as the tab already says the kind.
 class ItemsView extends ConsumerWidget {

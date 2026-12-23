@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/limits.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/limits.dart';
 
 // Most urgent first. Stored as the number, which also sorts the Today list.
 const priorities = [1, 2, 3, defaultPriority];

@@ -1,17 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/widgets/month_row.dart';
-import 'package:habit_tracker/core/widgets/status_sheet.dart';
-import 'package:habit_tracker/features/plans/card_action.dart';
-import 'package:habit_tracker/features/plans/card_day.dart';
-import 'package:habit_tracker/features/plans/habit_figures.dart';
-import 'package:habit_tracker/features/plans/plan_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/widgets/month_row.dart';
+import 'package:nudge/core/widgets/status_sheet.dart';
+import 'package:nudge/features/plans/card_action.dart';
+import 'package:nudge/features/plans/card_day.dart';
+import 'package:nudge/features/plans/habit_figures.dart';
+import 'package:nudge/features/plans/plan_card.dart';
 
 // One habit or recurring task: how often it repeats, the days of [month], its numbers, and the way to its other screens, which open on [month] too. A month ahead has no results yet, so only Edit is left there. A tap on a day changes the status of that day.
 class HabitCard extends ConsumerWidget {

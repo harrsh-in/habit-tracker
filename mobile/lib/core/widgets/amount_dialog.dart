@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/dialog_frame.dart';
-import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/field_hint.dart';
 
 // Returns the typed number (a null amount for an empty field), or null when cancelled. [hint] is the line under the field.
 Future<({double? amount})?> showAmountDialog(

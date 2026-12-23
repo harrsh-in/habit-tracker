@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/item_status.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/item_status.dart';
 
 // The short names shown next to a status color: the entry sheet and the counts of the statistics ring.
 const statusNames = {

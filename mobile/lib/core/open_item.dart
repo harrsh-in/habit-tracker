@@ -1,9 +1,9 @@
 import 'package:go_router/go_router.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/app_route.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_tab.dart';
 
 // Opens [item] full screen: a habit or a recurring task on [tab] and [month] (null is the current one), a one-off task in the edit form, as it has no calendar or statistics.
 Future<void> openItem(

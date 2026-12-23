@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
 
 // An icon and a number. [name] says what the number is, for screen readers.
 class CardFigure extends StatelessWidget {

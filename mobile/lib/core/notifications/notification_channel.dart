@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/limits.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/limits.dart';
 
 // Names of the notification buttons, sent back when one is pressed.
 const markDoneAction = 'done';

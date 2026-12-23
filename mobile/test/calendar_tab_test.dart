@@ -1,13 +1,13 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/date_picker/month_grid.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
 
 import 'pump_today.dart';
 

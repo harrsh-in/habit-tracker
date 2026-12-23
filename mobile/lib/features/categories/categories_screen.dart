@@ -1,14 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/categories.dart';
-import 'package:habit_tracker/core/default_categories.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/category_tile.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/features/categories/category_card.dart';
-import 'package:habit_tracker/features/categories/category_sheet.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/categories.dart';
+import 'package:nudge/core/default_categories.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/category_tile.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/features/categories/category_card.dart';
+import 'package:nudge/features/categories/category_sheet.dart';
 
 class CategoriesScreen extends ConsumerWidget {
   const CategoriesScreen({super.key});

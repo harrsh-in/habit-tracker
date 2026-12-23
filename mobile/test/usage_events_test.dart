@@ -1,9 +1,9 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/privacy_policy.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/privacy_policy.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'fake_browser.dart';

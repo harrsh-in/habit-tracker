@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
 
 // What only MainActivity.kt can do.
-const phoneChannel = MethodChannel('habit_tracker/phone');
+const phoneChannel = MethodChannel('nudge/phone');
 
 // Opens the Android page with the sound, vibration and more of [channel].
 Future<void> openChannelSettings(NotificationChannel channel) =>

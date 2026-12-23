@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/category_colors.dart';
-import 'package:habit_tracker/core/category_icons.dart';
-import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/category_colors.dart';
+import 'package:nudge/core/category_icons.dart';
+import 'package:nudge/core/layout.dart';
 
 // One icon of the icon sheet, in the color of the category. The selected one looks like the category tile.
 class IconChoice extends StatelessWidget {

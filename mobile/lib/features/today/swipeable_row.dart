@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/delete_action.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/open_item.dart';
-import 'package:habit_tracker/features/today/swipe_background.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/delete_action.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/open_item.dart';
+import 'package:nudge/features/today/swipe_background.dart';
 
 // Left to right deletes (after a confirmation), right to left opens the edit screen. The row springs back at once, before the dialog or screen shows; it leaves the list only when the database updates.
 class SwipeableRow extends ConsumerWidget {

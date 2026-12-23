@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/features/create/action_form.dart';
 
 // The form as a whole screen: a close button and a heading that follows the chosen type.
 class CreateScreen extends StatefulWidget {

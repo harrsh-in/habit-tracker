@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/widgets/month_row.dart';
-import 'package:habit_tracker/features/habit/timeline_day.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/widgets/month_row.dart';
+import 'package:nudge/features/habit/timeline_day.dart';
 
 // The days of [month] on one axis, with today in the middle.
 class TimelineMonth extends StatelessWidget {

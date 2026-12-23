@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/recurrence.dart';
+import 'package:nudge/core/recurrence.dart';
 
 void main() {
   test('fromRule reads what toRule wrote', () {

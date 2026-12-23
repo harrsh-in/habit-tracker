@@ -1,11 +1,11 @@
 import 'dart:math';
 
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/month_row.dart';
-import 'package:habit_tracker/features/habit/amount_day.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/month_row.dart';
+import 'package:nudge/features/habit/amount_day.dart';
 
 // A bar for each day of [month], in a row that scrolls sideways. The tallest one is the best day of the month.
 class AmountMonth extends StatelessWidget {

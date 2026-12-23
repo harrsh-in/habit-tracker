@@ -1,8 +1,8 @@
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/item_header.dart';
-import 'package:habit_tracker/core/widgets/meta_chip.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/item_header.dart';
+import 'package:nudge/core/widgets/meta_chip.dart';
 
 // The item a sheet is about, with the [day] it changes.
 class EntrySheetHeader extends StatelessWidget {

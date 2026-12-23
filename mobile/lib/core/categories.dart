@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/default_categories.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/default_categories.dart';
 
 // Every category that is not deleted, oldest first.
 final categoriesProvider = StreamProvider<List<ItemCategory>>((providerRef) {

@@ -1,9 +1,9 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/today_provider.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/features/today/selected_date.dart';
 
 void main() {
   // Widget tests run on a fake clock, so a pump can pass midnight.

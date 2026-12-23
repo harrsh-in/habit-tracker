@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
 
 // Every day of [month] in a row that scrolls sideways, each [extent] wide. The month of [focusDay] opens with that day at [anchor] of the width (0.5 the middle, 1 the end), or as near as the ends of the month allow. Other months open at their first day. A new [focusDay] glides into place.
 class MonthRow extends StatefulWidget {

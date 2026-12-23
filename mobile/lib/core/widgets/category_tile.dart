@@ -1,7 +1,7 @@
-import 'package:habit_tracker/core/category_colors.dart';
-import 'package:habit_tracker/core/category_icons.dart';
-import 'package:habit_tracker/core/row_metrics.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/category_colors.dart';
+import 'package:nudge/core/category_icons.dart';
+import 'package:nudge/core/row_metrics.dart';
 
 // How a category looks wherever it is drawn: a dark icon on a solid square of its color (user choice, from the user's screenshot).
 class CategoryTile extends StatelessWidget {

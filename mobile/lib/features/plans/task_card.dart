@@ -1,16 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/widgets/status_sheet.dart';
-import 'package:habit_tracker/features/plans/card_action.dart';
-import 'package:habit_tracker/features/plans/card_figure.dart';
-import 'package:habit_tracker/features/plans/plan_card.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/widgets/status_sheet.dart';
+import 'package:nudge/features/plans/card_action.dart';
+import 'package:nudge/features/plans/card_figure.dart';
+import 'package:nudge/features/plans/plan_card.dart';
 
 // One single task: its date and time, and its status. A tap changes the status, but not before its day has come.
 class TaskCard extends ConsumerWidget {

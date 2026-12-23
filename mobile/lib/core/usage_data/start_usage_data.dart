@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/usage_data/consent.dart';
 
 // Applies the saved [consent] to Firebase, which is off in AndroidManifest.xml until then. Called after `runApp`, so it does not slow the launch down.
 Future<void> startUsageData(Consent consent) async {

@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
 
 // One notification, planned or shown. It travels as the payload, so a tap or a button gives it back whole.
 class AppNotification {

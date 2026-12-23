@@ -1,13 +1,13 @@
-import 'package:habit_tracker/core/date_picker/month_grid.dart';
-import 'package:habit_tracker/core/date_picker/month_header.dart';
-import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
-import 'package:habit_tracker/core/date_picker/year_grid.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/sheet_footer.dart';
-import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
+import 'package:nudge/core/date_picker/month_header.dart';
+import 'package:nudge/core/date_picker/month_of_year_grid.dart';
+import 'package:nudge/core/date_picker/year_grid.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/sheet_footer.dart';
+import 'package:nudge/core/widgets/swipe_steps.dart';
 
 // What the picker returns, and the grid that shows it.
 enum DateUnit {

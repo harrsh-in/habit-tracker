@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/features/today/entry_sheet.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
-import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/features/today/entry_sheet.dart';
+import 'package:nudge/features/today/selected_date.dart';
+import 'package:nudge/features/today/sheet_icon_bar.dart';
 
 import 'pump_today.dart';
 

@@ -1,7 +1,7 @@
 import 'dart:math';
 
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
 
 // "1 day", "3 days". For "some days per period" the unit is the period: "2 weeks".
 String stepLabel(HabitLog log, int count) {

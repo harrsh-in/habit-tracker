@@ -1,11 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/limits.dart';
-import 'package:habit_tracker/core/recurrence.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/recurrence.dart';
 
 // Tuesday. Monday the 21st starts this week.
 final testToday = DateTime(2026, 12, 22);

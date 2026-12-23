@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/activities.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/entries.dart';
+import 'package:nudge/core/activities.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/entries.dart';
 
 import 'habit_fixtures.dart';
 

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
-import 'package:habit_tracker/core/date_picker/month_grid.dart';
-import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
-import 'package:habit_tracker/core/dates.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/date_picker/date_picker_sheet.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
+import 'package:nudge/core/date_picker/month_of_year_grid.dart';
+import 'package:nudge/core/dates.dart';
 
 import 'pump_today.dart' show swipeAndSettle;
 

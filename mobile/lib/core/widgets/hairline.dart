@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
 
 // The thin line between rows. Use [hairlineSide] where a border is needed.
 class Hairline extends StatelessWidget {

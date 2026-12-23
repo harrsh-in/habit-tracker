@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
 
 // What a screen reader says for a day that shows its status only as a color: "22, Done".
 String dayLabel(DateTime day, ItemStatus? status) =>

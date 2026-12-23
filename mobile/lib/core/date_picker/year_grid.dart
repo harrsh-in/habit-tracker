@@ -1,9 +1,9 @@
 import 'dart:math';
 
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
 
 const _columns = 4;
 

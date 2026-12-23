@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/widgets/sheet_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/widgets/sheet_row.dart';
 
 // Skips the day of a sheet, in the skipped color when it already is.
 class SkipRow extends StatelessWidget {

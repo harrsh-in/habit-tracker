@@ -1,15 +1,15 @@
-import 'package:habit_tracker/core/date_picker/month_grid.dart';
-import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/arrow_header.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/sheet_footer.dart';
-import 'package:habit_tracker/core/widgets/swipe_steps.dart';
-import 'package:habit_tracker/features/create/month_days_grid.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
+import 'package:nudge/core/date_picker/month_of_year_grid.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/arrow_header.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/sheet_footer.dart';
+import 'package:nudge/core/widgets/swipe_steps.dart';
+import 'package:nudge/features/create/month_days_grid.dart';
 
 // The date repeats every year, so no year is shown. A leap year gives February its 29 days.
 const _year = 2024;

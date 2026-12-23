@@ -1,15 +1,15 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/limits.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/reminder.dart';
-import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/reminder.dart';
+import 'package:nudge/features/create/save_action.dart';
 
 const _done = ItemStatus.done;
 const _failed = ItemStatus.failed;

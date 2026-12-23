@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
-import 'package:habit_tracker/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/main.dart' as app;
 
 // Runs the real app on a phone or emulator: the encrypted database, the Keystore key and the router, none of them faked. It cannot run on the computer itself, as there is no Keystore there.
 void main() {

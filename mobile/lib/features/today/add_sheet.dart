@@ -1,9 +1,9 @@
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/open_create.dart';
-import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/open_create.dart';
+import 'package:nudge/core/text_styles.dart';
 
 const _options = [
   (kind: ActionKind.habit, description: 'Repeats. Tracks streak and score.'),

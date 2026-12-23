@@ -1,8 +1,8 @@
-import 'package:habit_tracker/features/today/add_sheet.dart';
-import 'package:habit_tracker/features/today/date_header.dart';
-import 'package:habit_tracker/features/today/date_strip.dart';
-import 'package:habit_tracker/features/today/day_list.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/features/today/add_sheet.dart';
+import 'package:nudge/features/today/date_header.dart';
+import 'package:nudge/features/today/date_strip.dart';
+import 'package:nudge/features/today/day_list.dart';
 
 class TodayScreen extends StatelessWidget {
   const TodayScreen({super.key});

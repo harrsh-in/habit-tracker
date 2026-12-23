@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/app_theme.dart';
-import 'package:habit_tracker/core/notifications/start_notifications.dart';
-import 'package:habit_tracker/core/router.dart';
-import 'package:habit_tracker/core/theme_mode.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
-import 'package:habit_tracker/core/usage_data/start_usage_data.dart';
-import 'package:habit_tracker/features/consent/ask_consent.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_theme.dart';
+import 'package:nudge/core/notifications/start_notifications.dart';
+import 'package:nudge/core/router.dart';
+import 'package:nudge/core/theme_mode.dart';
+import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/start_usage_data.dart';
+import 'package:nudge/features/consent/ask_consent.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,10 +21,7 @@ Future<void> main() async {
     ],
   );
   runApp(
-    UncontrolledProviderScope(
-      container: container,
-      child: const HabitTrackerApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const NudgeApp()),
   );
   unawaited(_start(container, consent));
 }
@@ -35,8 +32,8 @@ Future<void> _start(ProviderContainer container, Consent consent) async {
   await askConsent(container);
 }
 
-class HabitTrackerApp extends ConsumerWidget {
-  const HabitTrackerApp({super.key});
+class NudgeApp extends ConsumerWidget {
+  const NudgeApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {

@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/default_categories.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart' show Color;
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/default_categories.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
 // Adds a new category, or updates the one with [categoryId].

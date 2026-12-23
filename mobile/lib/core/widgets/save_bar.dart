@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/field_hint.dart';
 
 // The Save button at the foot of the form, under the reason the last save failed. A null [onSave] disables it.
 class SaveBar extends StatelessWidget {

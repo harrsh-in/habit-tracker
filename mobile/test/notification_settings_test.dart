@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/notifications/overview_time.dart';
-import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/features/settings/channel_row.dart';
-import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/notifications/overview_time.dart';
+import 'package:nudge/core/notifications/snooze_minutes.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/features/settings/channel_row.dart';
+import 'package:nudge/features/settings/settings_screen.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';

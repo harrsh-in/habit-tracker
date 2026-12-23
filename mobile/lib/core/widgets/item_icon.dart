@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/categories.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/row_metrics.dart';
-import 'package:habit_tracker/core/widgets/category_tile.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/categories.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/row_metrics.dart';
+import 'package:nudge/core/widgets/category_tile.dart';
 
 // The tile of the category with [categoryId]. It keeps its place empty until the categories are loaded.
 class ItemIcon extends ConsumerWidget {

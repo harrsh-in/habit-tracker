@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/dates.dart';
+import 'package:nudge/core/dates.dart';
 
 void main() {
   test('range rolls with the year: 24 years back, 24 ahead', () {

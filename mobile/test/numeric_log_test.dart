@@ -1,16 +1,16 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/notifications/open_days.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/streak.dart';
-import 'package:habit_tracker/features/create/save_action.dart';
-import 'package:habit_tracker/features/habit/habit_counts.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/notifications/open_days.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/streak.dart';
+import 'package:nudge/features/create/save_action.dart';
+import 'package:nudge/features/habit/habit_counts.dart';
 
 import 'habit_fixtures.dart';
 

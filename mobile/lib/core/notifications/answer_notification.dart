@@ -1,12 +1,12 @@
 import 'package:clock/clock.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/notifications/schedule_notification.dart';
-import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/schedule_notification.dart';
+import 'package:nudge/core/notifications/snooze_minutes.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 
 // Does what the button [answer] of [notification] says. No answer changes nothing.
 Future<void> answerNotification(

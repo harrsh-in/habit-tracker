@@ -1,5 +1,5 @@
-import 'package:habit_tracker/core/layout.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
 
 // Full-width content that grows and fades in when [child] is set, and shrinks and fades away when it is null.
 class Reveal extends StatelessWidget {

@@ -1,22 +1,22 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/item_status.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/today_provider.dart';
-import 'package:habit_tracker/core/widgets/empty_state.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/load_error.dart';
-import 'package:habit_tracker/features/today/add_sheet.dart';
-import 'package:habit_tracker/features/today/day_entries.dart';
-import 'package:habit_tracker/features/today/day_items.dart';
-import 'package:habit_tracker/features/today/day_progress.dart';
-import 'package:habit_tracker/features/today/day_rows.dart';
-import 'package:habit_tracker/features/today/entry_sheet.dart';
-import 'package:habit_tracker/features/today/item_row.dart';
-import 'package:habit_tracker/features/today/met_goals.dart';
-import 'package:habit_tracker/features/today/selected_date.dart';
-import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/widgets/empty_state.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/features/today/add_sheet.dart';
+import 'package:nudge/features/today/day_entries.dart';
+import 'package:nudge/features/today/day_items.dart';
+import 'package:nudge/features/today/day_progress.dart';
+import 'package:nudge/features/today/day_rows.dart';
+import 'package:nudge/features/today/entry_sheet.dart';
+import 'package:nudge/features/today/item_row.dart';
+import 'package:nudge/features/today/met_goals.dart';
+import 'package:nudge/features/today/selected_date.dart';
+import 'package:nudge/features/today/swipeable_row.dart';
 
 // How many items of the selected date are done, then the items, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap. A sliver, as it scrolls together with the dates.
 class DayList extends ConsumerWidget {

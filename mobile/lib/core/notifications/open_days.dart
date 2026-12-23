@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/item_status.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_status.dart';
 
 extension OpenDays on HabitLog {
   // Whether the item is still to do on [day], so a reminder makes sense.

@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/widgets/arrow_header.dart';
 
 // Month name over the year, with an arrow on each side. A null [onPrevious] or [onNext] disables that arrow. The month and the year are separate buttons: [onMonthTap] and [onYearTap] (plain text when null).
 class MonthHeader extends StatelessWidget {

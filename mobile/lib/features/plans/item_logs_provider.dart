@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/active_items.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/entries.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/today_provider.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/active_items.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/entries.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/today_provider.dart';
 
 final _itemsProvider = StreamProvider.family<List<ActionItem>, ActionKind>(
   (providerRef, kind) => (activeItems(

@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/core/today_provider.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/period_header.dart';
-import 'package:habit_tracker/features/plans/habit_card.dart';
-import 'package:habit_tracker/features/plans/items_view.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/period_header.dart';
+import 'package:nudge/features/plans/habit_card.dart';
+import 'package:nudge/features/plans/items_view.dart';
 
 // The habits or the recurring tasks, all on the month picked at the top.
 class RepeatingTab extends ConsumerStatefulWidget {

@@ -1,13 +1,13 @@
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/log_span.dart';
-import 'package:habit_tracker/core/number_format.dart';
-import 'package:habit_tracker/core/recurrence.dart';
-import 'package:habit_tracker/features/habit/amount_month.dart';
-import 'package:habit_tracker/features/habit/figure_row.dart';
-import 'package:habit_tracker/features/habit/habit_counts.dart';
-import 'package:habit_tracker/features/habit/section_panel.dart';
-import 'package:habit_tracker/features/habit/value_bars.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/log_span.dart';
+import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/features/habit/amount_month.dart';
+import 'package:nudge/features/habit/figure_row.dart';
+import 'package:nudge/features/habit/habit_counts.dart';
+import 'package:nudge/features/habit/section_panel.dart';
+import 'package:nudge/features/habit/value_bars.dart';
 
 // The numbers of a numeric item in the month or year: the total, the average per scheduled day next to the one of the month or year before, and a bar per day or per month.
 class AmountCard extends StatelessWidget {

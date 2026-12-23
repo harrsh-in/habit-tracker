@@ -1,9 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/notifications/notification_access.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/notifications/phone.dart';
-import 'package:habit_tracker/features/settings/switch_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/notifications/notification_access.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/phone.dart';
+import 'package:nudge/features/settings/switch_row.dart';
 
 // A reminder type with a toggle that shows whether Android lets it through. Only Android can change that: a tap asks for the permission while it is missing, and else opens the Android page of [channel].
 class ChannelRow extends ConsumerWidget {

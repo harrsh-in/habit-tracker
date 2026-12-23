@@ -1,12 +1,12 @@
 import 'package:flutter/services.dart';
-import 'package:habit_tracker/core/category_colors.dart';
-import 'package:habit_tracker/core/layout.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/dialog_frame.dart';
-import 'package:habit_tracker/core/widgets/field_hint.dart';
-import 'package:habit_tracker/features/categories/color_dot.dart';
-import 'package:habit_tracker/features/categories/color_slider.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/category_colors.dart';
+import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/features/categories/color_dot.dart';
+import 'package:nudge/features/categories/color_slider.dart';
 
 const _hexLength = 6;
 

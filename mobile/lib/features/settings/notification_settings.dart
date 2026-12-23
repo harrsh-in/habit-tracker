@@ -1,13 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/notifications/android_notifications.dart';
-import 'package:habit_tracker/core/notifications/notification_channel.dart';
-import 'package:habit_tracker/core/notifications/overview_time.dart';
-import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
-import 'package:habit_tracker/core/save_or_tell.dart';
-import 'package:habit_tracker/core/widgets/dropdown.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
-import 'package:habit_tracker/features/settings/channel_row.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/notifications/android_notifications.dart';
+import 'package:nudge/core/notifications/notification_channel.dart';
+import 'package:nudge/core/notifications/overview_time.dart';
+import 'package:nudge/core/notifications/snooze_minutes.dart';
+import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/widgets/dropdown.dart';
+import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/features/settings/channel_row.dart';
 
 // Sound and vibration of each reminder type are on Android's own pages. Snooze and the overview time are ours.
 class NotificationSettings extends ConsumerWidget {

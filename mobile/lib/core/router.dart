@@ -1,23 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:habit_tracker/core/action_values.dart';
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/app_route.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/habit_tab.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/tab_destination.dart';
-import 'package:habit_tracker/features/alarm/alarm_screen.dart';
-import 'package:habit_tracker/features/categories/categories_screen.dart';
-import 'package:habit_tracker/features/create/action_form.dart';
-import 'package:habit_tracker/features/create/create_screen.dart';
-import 'package:habit_tracker/features/habit/habit_screen.dart';
-import 'package:habit_tracker/features/plans/plans_screen.dart';
-import 'package:habit_tracker/features/settings/settings_screen.dart';
-import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/tab_destination.dart';
+import 'package:nudge/features/alarm/alarm_screen.dart';
+import 'package:nudge/features/categories/categories_screen.dart';
+import 'package:nudge/features/create/action_form.dart';
+import 'package:nudge/features/create/create_screen.dart';
+import 'package:nudge/features/habit/habit_screen.dart';
+import 'package:nudge/features/plans/plans_screen.dart';
+import 'package:nudge/features/settings/settings_screen.dart';
+import 'package:nudge/features/today/today_screen.dart';
 
 const _tabs = [
   (

@@ -1,11 +1,11 @@
-import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/dates.dart';
-import 'package:habit_tracker/core/habit_log.dart';
-import 'package:habit_tracker/core/status_style.dart';
-import 'package:habit_tracker/core/text_styles.dart';
-import 'package:habit_tracker/core/widgets/date_tile.dart';
-import 'package:habit_tracker/core/widgets/day_number.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/date_tile.dart';
+import 'package:nudge/core/widgets/day_number.dart';
 
 // A weekday over its date, in the color of its status. A day ahead, or one the habit is not on, is faint and cannot be tapped.
 class CardDay extends StatelessWidget {

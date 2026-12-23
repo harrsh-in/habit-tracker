@@ -2,14 +2,14 @@ import 'dart:ui';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/notifications/answer_notification.dart';
-import 'package:habit_tracker/core/notifications/app_notification.dart';
-import 'package:habit_tracker/core/notifications/show_save_failed.dart';
-import 'package:habit_tracker/core/notifications/sync_notifications.dart';
-import 'package:habit_tracker/core/usage_data/collection.dart';
-import 'package:habit_tracker/core/usage_data/consent.dart';
-import 'package:habit_tracker/core/usage_data/start_usage_data.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/notifications/answer_notification.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
+import 'package:nudge/core/notifications/show_save_failed.dart';
+import 'package:nudge/core/notifications/sync_notifications.dart';
+import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/start_usage_data.dart';
 
 // Where the open app listens for a change made here.
 const databaseChangedPort = 'database_changed';

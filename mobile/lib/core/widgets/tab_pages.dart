@@ -1,6 +1,6 @@
-import 'package:habit_tracker/core/widgets/fade_on_change.dart';
-import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/swipe_steps.dart';
 
 // The page of the open tab of the [DefaultTabController] above. All pages stay built, so what the user typed or scrolled survives a visit to another tab. Riverpod pauses the listeners under a disabled [TickerMode], so a hidden page is not rebuilt for each change, only once when it is opened. With [canSwipe] a swipe opens the tab next to it, for pages where a swipe has no other meaning.
 class TabPages extends StatelessWidget {
