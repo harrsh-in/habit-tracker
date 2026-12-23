@@ -1,4 +1,5 @@
-import 'package:drift/drift.dart' show BooleanExpressionOperators, Value;
+import 'package:clock/clock.dart';
+import 'package:drift/drift.dart' show Value;
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -34,13 +35,9 @@ ReminderValue _at(int hour, int minute, [Reminder reminder = Reminder.none]) =>
     (time: TimeOfDay(hour: hour, minute: minute), reminder: reminder);
 
 Future<int> _seed(AppDatabase database) async {
-  final existing = await (database.select(
-    database.actions,
-  )..where((action) => action.deletedAt.isNull())).get();
-  final titles = {for (final item in existing) item.title};
   var added = 0;
 
-  // [start] and [end] are days from today. [marks] repeats over the scheduled days before today (null leaves a day unmarked), [todayMark] is for today. A numeric item (with a [target]) has [amounts] and [todayAmount] in their place.
+  // [start] and [end] are days from today. [marks] repeats over the scheduled days before today (null leaves a day unmarked), [todayMarks] are the changes of today, one after the other. A numeric item (with a [target]) has [amounts] and [todayAmounts] in their place, and reaches the number of a past day in two steps. [lateMark] is a change made today to the last scheduled day before it.
   Future<void> add(
     ActionKind kind,
     String title,
@@ -53,19 +50,12 @@ Future<int> _seed(AppDatabase database) async {
     double? target,
     String? unit,
     List<ItemStatus?> marks = const [],
-    ItemStatus? todayMark,
+    List<ItemStatus> todayMarks = const [],
+    ItemStatus? lateMark,
     List<double?> amounts = const [],
-    double? todayAmount,
+    List<double> todayAmounts = const [],
     String? note,
   }) async {
-    // A second run adds only what is missing, and puts the priority of the rest back to the one below.
-    if (!titles.add(title)) {
-      await (database.update(database.actions)..where(
-            (action) => action.title.equals(title) & action.deletedAt.isNull(),
-          ))
-          .write(ActionsCompanion(priority: Value(priority)));
-      return;
-    }
     await saveAction(
       database,
       title: title,
@@ -81,37 +71,58 @@ Future<int> _seed(AppDatabase database) async {
     );
     added++;
     if (marks.isEmpty && amounts.isEmpty) return;
-    final item =
-        await (database.select(database.actions)..where(
-              (action) =>
-                  action.title.equals(title) & action.deletedAt.isNull(),
-            ))
-            .getSingle();
+    final item = await (database.select(
+      database.actions,
+    )..where((action) => action.title.equals(title))).getSingle();
     final pastDays = [
       for (var offset = start; offset < 0; offset++)
         if (recurrence.occursOn(_day(offset))) _day(offset),
     ];
-    Future<void> log(DateTime day, {ItemStatus? status, double? amount}) async {
-      if (status != null) {
-        await saveEntry(database, item.actionId, day, status: status);
-      }
-      if (amount != null && target != null) {
-        await saveAmount(
-          database,
-          item.actionId,
-          day,
-          amount: amount,
-          target: target,
-        );
+    // Makes the changes of [day] one after the other, spread over its hours up to now, so its activity has real times.
+    Future<void> log(
+      DateTime day, {
+      List<ItemStatus> statuses = const [],
+      List<double> numbers = const [],
+    }) async {
+      final writes = [
+        for (final status in statuses)
+          () => saveEntry(database, item.actionId, day, status: status),
+        if (target != null)
+          for (final number in numbers)
+            () => saveAmount(
+              database,
+              item.actionId,
+              day,
+              amount: number,
+              target: target,
+            ),
+      ];
+      final hours = clampDate(
+        clock.now(),
+        day,
+        DateUtils.addDaysToDate(day, 1),
+      ).difference(day);
+      for (final (index, write) in writes.indexed) {
+        final time = day.add(hours * ((index + 1) / (writes.length + 1)));
+        await withClock(Clock.fixed(time), write);
       }
     }
 
     for (final (index, day) in pastDays.indexed) {
       await log(
         day,
-        status: marks.isEmpty ? null : marks[index % marks.length],
-        amount: amounts.isEmpty ? null : amounts[index % amounts.length],
+        statuses: [if (marks.isNotEmpty) ?marks[index % marks.length]],
+        numbers: [
+          if (amounts.isNotEmpty)
+            if (amounts[index % amounts.length] case final amount?) ...[
+              (amount / 2).roundToDouble(),
+              amount,
+            ],
+        ],
       );
+    }
+    if (lateMark != null) {
+      await saveEntry(database, item.actionId, pastDays.last, status: lateMark);
     }
     if (note != null) {
       await saveEntry(
@@ -121,7 +132,7 @@ Future<int> _seed(AppDatabase database) async {
         note: Value(note),
       );
     }
-    await log(today(), status: todayMark, amount: todayAmount);
+    await log(today(), statuses: todayMarks, numbers: todayAmounts);
   }
 
   // Habits: one per repeat type.
@@ -136,7 +147,7 @@ Future<int> _seed(AppDatabase database) async {
     target: 5,
     unit: 'km',
     amounts: [5, 5.5, 6, 2.5, 5, 7.25, null, 5],
-    todayAmount: 5,
+    todayAmounts: [2, 5],
     note: 'Felt good, light rain',
   );
   await add(
@@ -180,7 +191,8 @@ Future<int> _seed(AppDatabase database) async {
     start: -10,
     end: 20,
     marks: [_done],
-    todayMark: _failed,
+    todayMarks: [_done, _failed],
+    lateMark: _failed,
   );
 
   // Numeric habits: small, large and decimal numbers. Today is below the target, above the target or not started.
@@ -193,7 +205,7 @@ Future<int> _seed(AppDatabase database) async {
     target: 8,
     unit: 'glasses',
     amounts: [8, 6, 9, 8, 8, 3, 10],
-    todayAmount: 3,
+    todayAmounts: [1, 2, 3],
   );
   await add(
     habit,
@@ -204,7 +216,7 @@ Future<int> _seed(AppDatabase database) async {
     target: 10000,
     unit: 'steps',
     amounts: [10250, 8400, 12030, null, 10000, 4310, 15600, 11200],
-    todayAmount: 12480,
+    todayAmounts: [4200, 9100, 12480],
   );
   await add(
     habit,

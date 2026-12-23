@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Adds test habits, tasks and recurring tasks to the app on the connected phone. Existing data stays. An item whose title is already there is not added again, only its priority is set back to the one in mobile/tool/seed.dart.
+# WARNING: removes all data of the app on the connected phone for good (habits, tasks, marks, categories, settings), without asking.
+# Then adds the test habits, tasks and recurring tasks of mobile/tool/seed.dart, with their marks and activity.
 # The database is encrypted with a key only the app can read, so a seed build of the app writes the data. The normal release build is then put back.
 # More than one phone connected: set ANDROID_SERIAL=<serial>.
 set -euo pipefail
@@ -22,13 +23,14 @@ build() {
 build tool/seed.dart "$apks/seed.apk"
 build lib/main.dart "$apks/app.apk"
 
-# "install -r" keeps the data. On a signature mismatch it fails, it never uninstalls.
-start() {
-  "$adb" install -r "$1"
+open_app() {
   "$adb" shell am start -W -n "$app_id/com.harrsh.habit_tracker.MainActivity" >/dev/null
 }
 
-start "$apks/seed.apk"
+# "install -r" fails on a signature mismatch, it never uninstalls. It keeps the data, so the seed build clears it and the app build after it finds the test data.
+"$adb" install -r "$apks/seed.apk"
+"$adb" shell pm clear "$app_id"
+open_app
 result=""
 for _ in $(seq 30); do
   pid="$("$adb" shell pidof "$app_id" | tr -d '\r' || true)"
@@ -39,6 +41,7 @@ for _ in $(seq 30); do
   sleep 1
 done
 
-start "$apks/app.apk"
+"$adb" install -r "$apks/app.apk"
+open_app
 echo "${result:-Seed failed: no answer from the app in 30 seconds}"
 [[ "$result" == "Seed done"* ]]
