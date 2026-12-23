@@ -53,6 +53,7 @@ class HabitScreen extends ConsumerWidget {
             ),
           ],
           bottom: TabBar(
+            onTap: (index) => HabitTab.values[index].logOpened(),
             tabs: [
               for (final habitTab in HabitTab.values) Tab(text: habitTab.label),
             ],

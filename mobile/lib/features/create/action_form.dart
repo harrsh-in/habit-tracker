@@ -217,7 +217,16 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     return PopScope(
       canPop: _snapshot == _initial,
       onPopInvokedWithResult: (didPop, _) async {
-        if (didPop) return;
+        if (didPop) {
+          // A save closes the form too, while it is still saving.
+          if (item == null && !_isSaving) {
+            logEvent('form_abandoned', {
+              'kind': _kind.name,
+              'has_changes': '${_snapshot != _initial}',
+            });
+          }
+          return;
+        }
         final discard = await confirmDiscard(context);
         if (discard && context.mounted) Navigator.pop(context);
       },

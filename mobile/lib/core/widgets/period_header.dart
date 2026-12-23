@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/usage_data/log_period.dart';
 import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,11 @@ class PeriodHeader extends StatelessWidget {
   // Any day of the month or year to show.
   final ValueChanged<DateTime> onDay;
 
+  void _show(DateTime day) {
+    logPeriod(period, day);
+    onDay(day);
+  }
+
   Future<void> _pick(BuildContext context) async {
     final picked = await showDatePickerSheet(
       context,
@@ -28,7 +34,7 @@ class PeriodHeader extends StatelessWidget {
       lastDate: last,
       unit: period == Period.year ? DateUnit.year : DateUnit.month,
     );
-    if (picked != null) onDay(picked);
+    if (picked != null) _show(picked);
   }
 
   @override
@@ -41,9 +47,9 @@ class PeriodHeader extends StatelessWidget {
       nextLabel: 'Next $unitName',
       onTitleTap: () => _pick(context),
       onPrevious: first.isAfter(calendarStart)
-          ? () => onDay(DateUtils.addDaysToDate(first, -1))
+          ? () => _show(DateUtils.addDaysToDate(first, -1))
           : null,
-      onNext: next.isAfter(last) ? null : () => onDay(next),
+      onNext: next.isAfter(last) ? null : () => _show(next),
     );
   }
 }

@@ -11,13 +11,17 @@ Future<void> openItem(
   ActionItem item,
   HabitTab tab, {
   DateTime? month,
-}) => item.kind == ActionKind.oneOff
-    ? router.pushNamed<void>(AppRoute.edit.name, extra: item)
-    : router.pushNamed<void>(
-        AppRoute.habit.name,
-        pathParameters: {'actionId': item.actionId},
-        queryParameters: {
-          'tab': tab.name,
-          if (month != null) 'month': isoDate(month),
-        },
-      );
+}) {
+  if (item.kind == ActionKind.oneOff) {
+    return router.pushNamed<void>(AppRoute.edit.name, extra: item);
+  }
+  tab.logOpened();
+  return router.pushNamed<void>(
+    AppRoute.habit.name,
+    pathParameters: {'actionId': item.actionId},
+    queryParameters: {
+      'tab': tab.name,
+      if (month != null) 'month': isoDate(month),
+    },
+  );
+}

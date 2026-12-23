@@ -13,26 +13,13 @@ import 'package:habit_tracker/features/consent/ask_consent.dart';
 import 'package:habit_tracker/features/consent/consent_dialog.dart';
 import 'package:habit_tracker/main.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'close_database.dart';
+import 'fake_browser.dart';
 import 'habit_fixtures.dart';
 import 'pump_today.dart'
     show loadDatabase, tapAndSettle, useLargeText, useTallScreen;
-
-class _Browser extends UrlLauncherPlatform {
-  final opened = <String>[];
-
-  @override
-  LinkDelegate? get linkDelegate => null;
-
-  @override
-  Future<bool> launchUrl(String url, LaunchOptions options) async {
-    opened.add(url);
-    return true;
-  }
-}
 
 void main() {
   late ProviderContainer container;
@@ -145,7 +132,7 @@ void main() {
   testWidgets(
     'the prompt and Settings open the policy, and Settings changes the answer',
     (tester) async {
-      final browser = _Browser();
+      final browser = FakeBrowser();
       UrlLauncherPlatform.instance = browser;
       useTallScreen(tester);
       await start(tester);

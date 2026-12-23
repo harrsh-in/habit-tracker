@@ -42,7 +42,7 @@ class _CalendarTabState extends ConsumerState<CalendarTab>
       view: view,
     );
     if (picked == null || !mounted) return;
-    setState(() => month = DateTime(picked.year, picked.month));
+    showMonth(DateTime(picked.year, picked.month));
   }
 
   @override

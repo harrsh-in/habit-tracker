@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const privacyPolicyLabel = 'Privacy policy';
@@ -8,5 +9,7 @@ final _address = Uri.https(
   '/habit-tracker/privacy-policy.html',
 );
 
-Future<void> openPrivacyPolicy() =>
-    launchUrl(_address, mode: LaunchMode.externalApplication);
+Future<void> openPrivacyPolicy() {
+  logEvent('privacy_policy_opened');
+  return launchUrl(_address, mode: LaunchMode.externalApplication);
+}
