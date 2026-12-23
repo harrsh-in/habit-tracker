@@ -14,7 +14,7 @@ Use Serena for code symbols:
 - Edit a few lines inside a symbol: `edit.replace_content` with `mode="literal"`. No regex mode.
 - Check a file for type errors after an edit: `lsp.get_diagnostics_for_file`.
 
-Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. For text search use `fs.search_for_pattern`. For file names use `fs.find_file`. To read a file use `fs.read_file`.
+Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). For text search use `fs.search_for_pattern`. For file names use `fs.find_file`. To read a file use `fs.read_file`.
 
 Use the built-in tools (Read, Glob, Edit, Bash) for:
 
