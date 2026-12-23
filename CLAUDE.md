@@ -6,20 +6,20 @@ Serena MCP is set up for this repo (TypeScript and Dart language servers, `.sere
 
 Use Serena for code symbols:
 
-- Overview of a file: `lsp.get_symbols_overview`, before reading any code file.
-- Find a function, class, type or constant: `lsp.find_symbol`. Read bodies only for the symbols needed.
-- Find callers and usages: `lsp.find_referencing_symbols`, not grep.
-- Rename or delete a symbol: `lsp.rename_symbol`, `lsp.safe_delete_symbol`.
-- Edit a whole function or class: `edit.replace_symbol_body`, `edit.insert_before_symbol`, `edit.insert_after_symbol`.
-- Edit a few lines inside a symbol: `edit.replace_content` with `mode="literal"`. No regex mode.
-- Check a file for type errors after an edit: `lsp.get_diagnostics_for_file`.
+- Overview of a file: `get_symbols_overview`, before reading any code file.
+- Find a function, class, type or constant: `find_symbol`. Read bodies only for the symbols needed.
+- Find callers and usages: `find_referencing_symbols`, not grep.
+- Rename or delete a symbol: `rename_symbol`, `safe_delete_symbol`.
+- Edit a whole function or class: `replace_symbol_body`, `insert_before_symbol`, `insert_after_symbol`.
+- Edit a few lines inside a symbol: `replace_content` with `mode="literal"`. No regex mode.
+- Check a file for type errors after an edit: `get_diagnostics_for_file`.
 
-Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). For text search use `fs.search_for_pattern`. For file names use `fs.find_file`. To read a file use `fs.read_file`.
+Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). There is no text search tool: find code by name with `find_symbol` and `substring_matching`. For file names use Glob. To read a whole file use Read.
 
 Use the built-in tools (Read, Glob, Edit, Bash) for:
 
 - Config, Docker, YAML, JSON, SQL, markdown, `.env.example`.
-- Logs and error messages (search them with `fs.search_for_pattern`).
+- Logs and error messages.
 - Reading a full file when full context is needed.
 - Git, build, lint and test commands.
 

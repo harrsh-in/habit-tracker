@@ -6,7 +6,7 @@ set -u
 input=$(cat)
 tool=$(jq -r '.tool_name // ""' <<<"$input")
 
-message='grep and sed are disabled in this repo. Use Serena (reads and text edits): lsp.find_symbol, lsp.find_referencing_symbols, fs.search_for_pattern (text), fs.find_file (names), fs.read_file (read), edit.replace_content (edit).'
+message='grep and sed are disabled in this repo. Use Serena: find_symbol (substring_matching for part of a name), find_referencing_symbols (usages), replace_content (edit). Use Glob for file names and Read for a whole file.'
 
 if [ "$tool" = "Grep" ]; then
   echo "$message" >&2
