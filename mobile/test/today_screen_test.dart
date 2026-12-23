@@ -89,6 +89,56 @@ void main() {
     expect(find.textContaining(' done'), findsNothing);
   });
 
+  testWidgets('an item with its goal met is not counted as waiting', (
+    tester,
+  ) async {
+    final container = await pumpToday(tester);
+    final start = DateTime(now.year - 1, 6);
+    final doneDay = DateTime(now.year - 1, 6, 10);
+    await tester.runAsync(
+      () => saveAction(
+        testDatabase,
+        title: 'Once a month',
+        kind: ActionKind.habit,
+        start: start,
+        priority: 4,
+        category: 'Other',
+        recurrence: const Recurrence(
+          type: RepeatType.times,
+          period: Period.month,
+        ),
+      ),
+    );
+    final item = (await tester.runAsync(
+      testDatabase.select(testDatabase.actions).getSingle,
+    ))!;
+    await addItem(tester, start: start);
+
+    Future<void> show(DateTime day) async {
+      container.read(selectedDateProvider.notifier).select(day);
+      await loadDatabase(tester);
+    }
+
+    await show(DateTime(now.year - 1, 6, 15));
+    expect(find.text('0 of 2 done'), findsOneWidget);
+    await tester.runAsync(
+      () => saveEntry(
+        testDatabase,
+        item.actionId,
+        doneDay,
+        status: ItemStatus.done,
+      ),
+    );
+    await loadDatabase(tester);
+    expect(find.text('0 of 1 done'), findsOneWidget);
+
+    // On the day it was done it still counts.
+    await show(doneDay);
+    expect(find.text('1 of 2 done'), findsOneWidget);
+    await show(DateTime(now.year - 1, 7));
+    expect(find.text('0 of 2 done'), findsOneWidget);
+  });
+
   testWidgets('list: data that cannot be read shows an error, not old rows', (
     tester,
   ) async {

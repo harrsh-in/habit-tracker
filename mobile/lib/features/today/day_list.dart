@@ -13,6 +13,7 @@ import 'package:habit_tracker/features/today/day_progress.dart';
 import 'package:habit_tracker/features/today/day_rows.dart';
 import 'package:habit_tracker/features/today/entry_sheet.dart';
 import 'package:habit_tracker/features/today/item_row.dart';
+import 'package:habit_tracker/features/today/met_goals.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,7 @@ class DayList extends ConsumerWidget {
         ? null
         : itemsAsync.value;
     final entries = entriesAsync.value ?? const {};
+    final metGoals = widgetRef.watch(metGoalsProvider).value ?? const {};
     ItemStatus statusOf(ActionItem item) =>
         ItemStatus.resultOf(entries[item.actionId]) ??
         ItemStatus.forDate(date, now);
@@ -44,7 +46,13 @@ class DayList extends ConsumerWidget {
           // The list stays under the empty text, so the last row can shrink away and the first one can grow in.
           : Column(
               children: [
-                DayProgress([for (final item in items) statusOf(item)]),
+                DayProgress([
+                  for (final item in items)
+                    // With its goal met, an item not done today is not waiting for anything.
+                    if (statusOf(item) == ItemStatus.done ||
+                        !metGoals.contains(item.actionId))
+                      statusOf(item),
+                ]),
                 Expanded(
                   child: Stack(
                     children: [
