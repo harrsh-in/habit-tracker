@@ -6,13 +6,21 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
+// With no time yet, the clock opens first, then the dialog with the picked time.
 Future<ReminderValue?> showReminderDialog(
   BuildContext context, {
   ReminderValue? initial,
 }) async {
+  final time =
+      initial?.time ??
+      await showTimePicker(context: context, initialTime: TimeOfDay.now());
+  if (time == null || !context.mounted) return null;
   final value = await showDialog<ReminderValue>(
     context: context,
-    builder: (_) => _ReminderDialog(initial),
+    builder: (_) => _ReminderDialog((
+      time: time,
+      reminder: initial?.reminder ?? Reminder.notification,
+    )),
   );
   // A reminder needs it, so ask again if it was refused when the app first opened.
   if (value != null && value.reminder != Reminder.none) {
@@ -24,15 +32,15 @@ Future<ReminderValue?> showReminderDialog(
 class _ReminderDialog extends StatefulWidget {
   const _ReminderDialog(this.initial);
 
-  final ReminderValue? initial;
+  final ReminderValue initial;
 
   @override
   State<_ReminderDialog> createState() => _ReminderDialogState();
 }
 
 class _ReminderDialogState extends State<_ReminderDialog> {
-  late TimeOfDay _time = widget.initial?.time ?? TimeOfDay.now();
-  late Reminder _reminder = widget.initial?.reminder ?? Reminder.notification;
+  late TimeOfDay _time = widget.initial.time;
+  late Reminder _reminder = widget.initial.reminder;
 
   Future<void> _pickTime() async {
     final picked = await showTimePicker(context: context, initialTime: _time);

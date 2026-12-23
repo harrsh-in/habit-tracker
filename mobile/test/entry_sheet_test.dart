@@ -116,11 +116,17 @@ void main() {
     await addItem(tester);
     await _openSheet(tester);
 
+    // The first Cancel is on the clock, the second on the dialog after it.
     await tapAndSettle(tester, find.text('Not set'));
+    await tapAndSettle(tester, find.text('Cancel'));
+    expect(find.text('Not set'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Not set'));
+    await tapAndSettle(tester, find.text('OK'));
     await tapAndSettle(tester, find.text('Cancel'));
     expect(find.text('Not set'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('Not set'));
+    await tapAndSettle(tester, find.text('OK'));
     await tapAndLoad(tester, find.text('Confirm'));
     expect(find.text('Not set'), findsNothing);
   });
@@ -179,6 +185,7 @@ void main() {
 
     // The form gets the reminder just set in the sheet.
     await tapAndSettle(tester, find.text('Not set'));
+    await tapAndSettle(tester, find.text('OK'));
     await tapAndLoad(tester, find.text('Confirm'));
     await tapAndSettle(
       tester,
