@@ -13,11 +13,20 @@ import 'package:material_ui/material_ui.dart';
 final notificationSyncProvider = Provider<void>((providerRef) {
   final database = providerRef.watch(databaseProvider);
   final requests = StreamController<void>();
-  void request() => requests.add(null);
+  // One waiting sync is enough: it reads every change made before it starts.
+  var isWaiting = false;
+  void request() {
+    if (isWaiting) return;
+    isWaiting = true;
+    requests.add(null);
+  }
 
   // asyncMap runs one sync at a time.
   final syncs = requests.stream
-      .asyncMap((_) => syncNotifications(database))
+      .asyncMap((_) {
+        isWaiting = false;
+        return syncNotifications(database);
+      })
       .listen(null);
   final changes = database.tableUpdates().listen((_) => request());
   final lifecycle = AppLifecycleListener(onResume: request);

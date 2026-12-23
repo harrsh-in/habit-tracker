@@ -155,6 +155,20 @@ void main() {
     expect(find.byType(AlarmScreen), findsNothing);
   });
 
+  testWidgets('quick changes share one waiting sync', (tester) async {
+    await start(tester);
+    fakePhone.calls.clear();
+    for (var changes = 0; changes < 5; changes++) {
+      database.markTablesUpdated(database.allTables);
+    }
+    await loadDatabase(tester);
+    // The one that runs and the one that waits for it.
+    expect(
+      fakePhone.argumentsOf('pendingNotificationRequests').length,
+      inInclusiveRange(1, 2),
+    );
+  });
+
   testWidgets('the overview time and a change from outside plan again', (
     tester,
   ) async {
