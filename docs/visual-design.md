@@ -11,7 +11,8 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
   - Violet accent: what is selected and the main action.
   - Status: green for done, red for failed, amber for pending, blue grey for skipped (`done`, `failed`, `pending`, `skipped` and their soft fills in `app_colors.dart`). They show on the status disc, in the entry sheet and on the habit screen. The status disc of the Today list keeps its grey clock for pending.
   - Time on the Today list: amber from 30 minutes before to 30 minutes after it (`dueWindow`), red after that. Only today, and only until the item has a result (`due_color.dart`).
-  - Category: one soft color for each, on its icon and on the kind chip of the Today list. `Other` is the default and stays grey.
+  - Category: one soft color for each, on its icon. `Other` is the default and stays grey.
+  - Priority: P1 red, P2 orange, P3 yellow, on the kind chip of the Today list and in the create form. P4 is the default and stays grey.
   - Results: the score ring and a running streak are `done` green. A streak of 0 and the best streak stay neutral.
   - Swipe: red for delete, blue for edit.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
@@ -67,7 +68,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 
 ### Categories
 
-Used for small text too (kind chip), so each is 4.5:1 or more on its own 15% tint on `background`. The lowest is 4.68 (Health, light).
+Each is 4.5:1 or more on its own 15% tint on `background`. The lowest is 4.68 (Health, light).
 
 | Category | Token | Light | Dark |
 |---|---|---|---|
@@ -79,6 +80,17 @@ Used for small text too (kind chip), so each is 4.5:1 or more on its own 15% tin
 | Home | `tan` | `#7C4A21` | `#D2A679` |
 | Personal | `olive` | `#5F6B0E` | `#BEC95A` |
 | Other | `muted` | `#52525B` | `#A1A1AA` |
+
+### Priorities
+
+From `priorityColor` (`core/priorities.dart`). Used for small text, so each is 4.5:1 or more on its own 15% tint on `background`. The lowest is 4.76 (P2, light). Light yellow is a dark mustard, as bright yellow text cannot be read on white.
+
+| Priority | Token | Light | Dark |
+|---|---|---|---|
+| P1 | `failed` | `#B91C1C` | `#F87171` |
+| P2 | `orange` | `#B23A0A` | `#FB923C` |
+| P3 | `yellow` | `#7A5F00` | `#FDE047` |
+| P4 (default) | `muted` | `#52525B` | `#A1A1AA` |
 
 ### Rules and known gaps
 
@@ -160,8 +172,8 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 Planned:
 
 - **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendar_month_outlined`. Tapping a day closes the sheet and moves to it.
-- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind ("Habit", "Recurring task", "Task"), priority, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a habit row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
-- **Priority marker**: chip text "P2", "P3", "P4". P1 is the default and is not shown (user choice). Sort still uses it.
+- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a habit row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
+- **Priority marker**: "P1", "P2" or "P3" after the kind in the same chip, which takes the priority color. P4 is the default and is not shown (user choice). Sort still uses it. In the create form the value on the Priority row and the flag of each option take the same color.
 - **Streak**: `Icons.link` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
 - **Daily progress**: one line under the date strip in `muted`: "3 of 7 done". No bar, no percent.
 - **Info banner** (future date): `surface` strip, `Icons.info_outline`, `muted` text. Not dismissible.
@@ -231,7 +243,7 @@ Planned:
 | [rep] Repeat                 Every day|
 | [bell] Time                  Not set |
 | [lay] Type                     Habit |
-| [flag] Priority                   P1 |
+| [flag] Priority                   P4 |
 | [cat] Category                 Other |
 | [chart] Tracking             Yes / No|
 | [trk] Target                       0 |
@@ -242,7 +254,7 @@ Planned:
 +--------------------------------------+
 ```
 
-- Defaults: start today, no end, repeat every day, no time or reminder, Type from the add sheet, P1, Other, Yes / No.
+- Defaults: start today, no end, repeat every day, no time or reminder, Type from the add sheet, P4, Other, Yes / No.
 - Title max 50 characters. Keyboard opens at once. Save stays disabled until the title has text.
 - Target and Unit show only when Tracking is Numeric. Target must be above 0: "Enter a target above 0." (`FieldHint` under the row).
 - End date cannot be before start. A start after the end clears the end.
