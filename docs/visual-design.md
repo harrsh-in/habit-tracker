@@ -149,7 +149,7 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 - **Add button** (Today): flat circle 48dp, `highlight` fill, `onHighlight` plus, no shadow. Opens the add sheet.
 - **Add sheet** (`features/today/add_sheet.dart`): bottom sheet on `surface` with drag handle. Three rows: Habit, Recurring task, Task. Each has a title and a one-line description in `muted`. Each opens the create form.
 - **Field row** (`field_row.dart`): 52dp, `muted` outline icon, label, value in `muted` ("Not set" when empty), 0.5 `hairline` below. Optional clear cross.
-- **Input row** (`input_row.dart`): field row with a text field on the right.
+- **Input row** (`features/create/input_row.dart`): field row with a text field on the right.
 - **Dropdown** (`dropdown.dart`): a field row that opens a centered dialog with a radio list. Picking closes it. Used for Type, Priority, Category, Tracking.
 - **Option row** (`option_row.dart`): radio (circle). Selected: `highlight`. Unselected: `border`.
 - **Dialog frame** (`dialog_frame.dart`): `elevated`, 20dp radius, `hairline` outline. Centered title in `text`. Optional Cancel (`muted`) and Confirm (`highlight`) split by a hairline.

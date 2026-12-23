@@ -36,6 +36,23 @@ Flutter Android app, offline-first. Dart package `habit_tracker`, application id
 - Theme: light, dark and system (default), chosen in Settings. Never force one mode. Colors, text sizes and sizes come from `lib/core/` (see the root `CLAUDE.md`).
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
 - Screens only compose widgets. Prefer small widget classes over `_build*()` helper methods.
+- A snackbar with an action needs `persist: false`. Flutter keeps it on screen until it is closed by hand otherwise.
+- What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
 - Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
 - `integration_test/` runs the real app with the Keystore, so only on a phone or emulator: `flutter test integration_test -d <device>`. The gate does not run it.
 - Spacing, radii, icon sizes and tap targets come from `lib/core/layout.dart` (`space4`, `mediumRadius`, `smallIconSize`, `tapTargetSize`). Add a value there before a second use.
+
+## State and routing (Riverpod, go_router)
+
+- Watch the smallest value: `todayProvider` for the day, `nowProvider` only in the widget that shows a time. Use `read` in callbacks, `watch` only in `build` and providers.
+- A query for one screen or sheet is a `StreamProvider.autoDispose`, so it stops when the screen closes. Only data the bottom tabs always show stays alive.
+- Pages behind a `TabBar` go in `TabPages`. It mutes hidden pages with `TickerMode`, and Riverpod then pauses their listeners. The bottom tabs get the same from `StatefulShellRoute.indexedStack`.
+- A `redirect` only checks what the route was given. No database read in a redirect or a route builder.
+- Work that runs after every change of the data reads only the items and dates that can matter, such as `syncNotifications` and `metGoalsProvider` (`oldestCountedDate`).
+
+## Release (Google Play)
+
+- Raise `version` in `pubspec.yaml` first. Google Play refuses a build number it has seen.
+- Build: `flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols`. Keep the symbols of each release outside `build/`, as `flutter symbolize` needs them to read a crash.
+- The release build is still signed with the debug key (`android/app/build.gradle.kts`), which Google Play refuses. The upload key goes in `android/key.properties`, never in git.
+- Android only. There is no `ios/` folder.
