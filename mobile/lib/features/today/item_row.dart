@@ -1,5 +1,6 @@
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
@@ -8,6 +9,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/features/today/item_icon.dart';
 import 'package:habit_tracker/features/today/meta_chip.dart';
 import 'package:habit_tracker/features/today/status_disc.dart';
+import 'package:habit_tracker/features/today/time_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ItemRow extends StatelessWidget {
@@ -17,53 +19,43 @@ class ItemRow extends StatelessWidget {
   final ItemStatus status;
 
   @override
-  Widget build(BuildContext context) {
-    final time = item.scheduledTime;
-    final reminder = Reminder.values.byName(item.reminder);
-    return MergeSemantics(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: sidePadding,
-          vertical: space12,
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          spacing: rowGap,
-          children: [
-            ItemIcon(item.category),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: space6,
-                children: [
-                  Text(item.title, style: rowStyle),
-                  Wrap(
-                    spacing: space6,
-                    runSpacing: space4,
-                    children: [
-                      MetaChip(item.kind.label),
-                      if (item.priority != defaultPriority)
-                        MetaChip('P${item.priority}'),
-                      if (time != null)
-                        MetaChip(
-                          MaterialLocalizations.of(context).formatTimeOfDay(
-                            timeFromDb(time),
-                            alwaysUse24HourFormat:
-                                MediaQuery.alwaysUse24HourFormatOf(context),
-                          ),
-                          icon: reminder == Reminder.none
-                              ? null
-                              : reminder.icon,
-                        ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            StatusDisc(status),
-          ],
-        ),
+  Widget build(BuildContext context) => MergeSemantics(
+    child: Padding(
+      padding: const EdgeInsets.symmetric(
+        horizontal: sidePadding,
+        vertical: space12,
       ),
-    );
-  }
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: rowGap,
+        children: [
+          ItemIcon(item.category),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: space6,
+              children: [
+                Text(item.title, style: rowStyle),
+                Wrap(
+                  spacing: space6,
+                  runSpacing: space4,
+                  children: [
+                    MetaChip(
+                      item.kind.label,
+                      color: categoryStyle(context.colors, item.category).color,
+                    ),
+                    if (item.priority != defaultPriority)
+                      MetaChip('P${item.priority}'),
+                    if (item.reminderValue case final value?)
+                      TimeChip(value: value, status: status),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          StatusDisc(status),
+        ],
+      ),
+    ),
+  );
 }
