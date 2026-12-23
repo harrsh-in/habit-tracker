@@ -18,10 +18,11 @@ import 'close_database.dart';
 
 late AppDatabase testDatabase;
 
-// The list reads the database, so every pump gets a fresh in-memory one. [routed] runs the real router, for what leaves the Today screen.
+// The list reads the database, so every pump gets a fresh in-memory one. [routed] runs the real router, for what leaves the Today screen. Without it only [home] is built.
 Future<ProviderContainer> pumpToday(
   WidgetTester tester, {
   bool routed = false,
+  Widget home = const TodayScreen(),
 }) async {
   testDatabase = AppDatabase(NativeDatabase.memory());
   final database = testDatabase;
@@ -35,7 +36,7 @@ Future<ProviderContainer> pumpToday(
       container: container,
       child: routed
           ? MaterialApp.router(routerConfig: container.read(routerProvider))
-          : const MaterialApp(home: TodayScreen()),
+          : MaterialApp(home: home),
     ),
   );
   return container;
@@ -77,6 +78,16 @@ void useTallScreen(WidgetTester tester) {
     ..devicePixelRatio = 1
     ..physicalSize = const Size(800, 2000);
   addTearDown(tester.view.reset);
+}
+
+// A small phone with the text size at 200%.
+void useLargeText(WidgetTester tester) {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(360, 640);
+  tester.platformDispatcher.textScaleFactorTestValue = 2;
+  addTearDown(tester.view.reset);
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
 
 // Taps the "Test 1" row, then the icon of [tab] at the foot of its sheet.

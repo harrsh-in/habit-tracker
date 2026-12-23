@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -9,7 +11,8 @@ import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _extent = 56.0;
+const _cellWidth = 56.0;
+const _height = 80.0;
 const _glide = 30;
 
 /// Horizontal list of every day from [calendarStart] to [calendarEnd]. Items are built only when they scroll into view, so the long range costs nothing.
@@ -26,6 +29,14 @@ class _DateStripState extends ConsumerState<DateStrip> {
   final _controller = ScrollController();
   final _centerKey = UniqueKey();
   late int _origin = dayIndex(ref.read(selectedDateProvider));
+
+  // How much larger the phone shows the weekday. The cells grow with it, so large text fits, but never shrink below the tap size. Measured on the smallest text, as Android enlarges it the most.
+  double get _textScale {
+    const size = 12.0;
+    return max(1, MediaQuery.textScalerOf(context).scale(size) / size);
+  }
+
+  double get _extent => _cellWidth * _textScale;
 
   // Near dates glide. Far dates (from the date sheet) move the centre and fade in instead.
   void _show(DateTime date) {
@@ -84,7 +95,7 @@ class _DateStripState extends ConsumerState<DateStrip> {
     }
 
     return SizedBox(
-      height: 80,
+      height: _height * _textScale,
       child: FadeOnChange(
         value: _origin,
         child: LayoutBuilder(

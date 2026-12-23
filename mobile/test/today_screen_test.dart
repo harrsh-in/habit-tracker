@@ -155,6 +155,20 @@ void main() {
     expect(tester.getCenter(find.text('15')).dx, closeTo(_middle(tester), 1));
   });
 
+  testWidgets('strip fits large text and still glides to the centre', (
+    tester,
+  ) async {
+    useLargeText(tester);
+    final container = await pumpToday(tester);
+    container.read(selectedDateProvider.notifier).select(tomorrow);
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getCenter(find.text('${tomorrow.day}')).dx,
+      closeTo(_middle(tester), 1),
+    );
+  });
+
   test('selecting a date outside the range clamps it', () {
     final container = ProviderContainer();
     addTearDown(container.dispose);
