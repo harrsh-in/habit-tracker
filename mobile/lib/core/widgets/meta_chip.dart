@@ -30,7 +30,14 @@ class MetaChip extends StatelessWidget {
           spacing: space4,
           children: [
             if (icon != null) Icon(icon, size: 12, color: tint),
-            Text(label, style: captionStyle.copyWith(color: tint)),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: captionStyle.copyWith(color: tint),
+              ),
+            ),
           ],
         ),
       ),

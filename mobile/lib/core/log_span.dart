@@ -1,4 +1,3 @@
-import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
@@ -30,8 +29,5 @@ class LogSpan {
     (day) => day != log.today && log.statusOn(day) == ItemStatus.pending,
   );
 
-  // "December 2026" or "2026".
-  String get title => period == Period.year
-      ? '${first.year}'
-      : '${monthNames[first.month - 1]} ${first.year}';
+  String get title => period.titleOf(first);
 }

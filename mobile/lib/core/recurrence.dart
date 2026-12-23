@@ -41,6 +41,11 @@ enum Period {
     month => DateTime(start.year, start.month + 1),
     year => DateTime(start.year + 1),
   };
+
+  // "December 2026" or "2026". A week has no title of its own.
+  String titleOf(DateTime date) => this == year
+      ? '${date.year}'
+      : '${monthNames[date.month - 1]} ${date.year}';
 }
 
 // `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or `lastDay`, yearly dates as month * 100 + day (June 15 is 615).

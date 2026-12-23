@@ -1,8 +1,8 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/row_metrics.dart';
 import 'package:habit_tracker/core/widgets/category_icon.dart';
-import 'package:habit_tracker/features/today/row_metrics.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The category icon on a square in a soft tint of its color.

@@ -1,7 +1,7 @@
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
-import 'package:habit_tracker/features/today/status_cell.dart';
+import 'package:habit_tracker/core/widgets/status_cell.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The [statuses] to choose from, side by side. On a future day only Pending can be chosen: nothing can be done or failed yet.
@@ -28,7 +28,7 @@ class StatusCells extends StatelessWidget {
           Expanded(
             child: StatusCell(
               status: status,
-              label: statusNames[status] ?? status.label,
+              label: statusActions[status] ?? status.label,
               selected: status == selected,
               onTap: future && status != ItemStatus.pending
                   ? null

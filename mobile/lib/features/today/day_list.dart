@@ -2,12 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/today_provider.dart';
+import 'package:habit_tracker/core/widgets/empty_state.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
+import 'package:habit_tracker/features/today/add_sheet.dart';
 import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
 import 'package:habit_tracker/features/today/day_rows.dart';
-import 'package:habit_tracker/features/today/empty_day.dart';
 import 'package:habit_tracker/features/today/entry_sheet.dart';
 import 'package:habit_tracker/features/today/item_row.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
@@ -56,7 +57,12 @@ class DayList extends ConsumerWidget {
                 ),
                 AnimatedSwitcher(
                   duration: slideDuration,
-                  child: items.isEmpty ? const EmptyDay() : null,
+                  child: items.isEmpty
+                      ? EmptyState(
+                          'Nothing on this day.',
+                          onAdd: () => showAddSheet(context),
+                        )
+                      : null,
                 ),
               ],
             ),

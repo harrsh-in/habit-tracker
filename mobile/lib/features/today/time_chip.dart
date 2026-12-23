@@ -3,8 +3,8 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/now_provider.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/widgets/meta_chip.dart';
 import 'package:habit_tracker/features/today/due_color.dart';
-import 'package:habit_tracker/features/today/meta_chip.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
 
