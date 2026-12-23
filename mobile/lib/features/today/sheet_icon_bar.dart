@@ -3,12 +3,6 @@ import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _icons = {
-  HabitTab.calendar: Icons.calendar_month_outlined,
-  HabitTab.stats: Icons.bar_chart,
-  HabitTab.edit: Icons.edit_outlined,
-};
-
 // The foot of the entry sheet: one icon for each of [tabs].
 class SheetIconBar extends StatelessWidget {
   const SheetIconBar({required this.tabs, required this.onSelect, super.key});
@@ -32,7 +26,7 @@ class SheetIconBar extends StatelessWidget {
                   onTap: () => onSelect(tab),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: space16),
-                    child: Icon(_icons[tab], size: largeIconSize),
+                    child: Icon(tab.icon, size: largeIconSize),
                   ),
                 ),
               ),

@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/app_icons.dart';
 import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/section_panel.dart';
@@ -13,7 +14,7 @@ class DaysCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SectionPanel(
-    icon: Icons.calendar_month_outlined,
+    icon: calendarIcon,
     title: 'Days',
     child: span.period == Period.year
         ? YearDays(log: span.log, year: span.first.year)

@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/app_icons.dart';
 import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/streak.dart';
 import 'package:habit_tracker/core/text_styles.dart';
@@ -12,7 +13,7 @@ class LongestStreakCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SectionPanel(
-    icon: Icons.link,
+    icon: streakIcon,
     title: 'Longest streak in ${span.title}',
     child: Text(
       stepLabel(span.log, streak(span.steps).best).toUpperCase(),

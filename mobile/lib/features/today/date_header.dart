@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/app_icons.dart';
 import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
@@ -29,7 +30,7 @@ class DateHeader extends ConsumerWidget {
       widgetRef.watch(todayProvider),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, space8, space8, 0),
+      padding: const EdgeInsets.fromLTRB(space20, space8, space8, 0),
       child: Row(
         children: [
           Expanded(
@@ -43,7 +44,7 @@ class DateHeader extends ConsumerWidget {
           ),
           IconButton(
             tooltip: 'Pick date',
-            icon: const Icon(Icons.calendar_month_outlined),
+            icon: const Icon(calendarIcon),
             onPressed: () => _pick(context, widgetRef),
           ),
         ],

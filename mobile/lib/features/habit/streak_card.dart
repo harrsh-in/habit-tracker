@@ -1,4 +1,5 @@
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/app_icons.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/streak.dart';
@@ -16,7 +17,7 @@ class StreakCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final current = streak(log.steps).current;
     return SectionPanel(
-      icon: Icons.link,
+      icon: streakIcon,
       title: 'Streak',
       child: Text(
         stepLabel(log, current).toUpperCase(),
