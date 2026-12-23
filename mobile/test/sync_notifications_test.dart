@@ -76,13 +76,13 @@ void main() {
   });
 
   test('a result removes a shown reminder, but never the overview', () async {
-    final id = AppNotification.idOf('h', _day);
+    final reminderId = AppNotification.idOf('h', _day);
     fakePhone.shown.addAll({
-      id: NotificationChannel.alarm.id,
+      reminderId: NotificationChannel.alarm.id,
       1: NotificationChannel.overview.id,
     });
     await sync();
-    expect(fakePhone.shown, contains(id));
+    expect(fakePhone.shown, contains(reminderId));
 
     await markDone();
     await sync();

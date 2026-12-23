@@ -71,7 +71,7 @@ class _DateStripState extends ConsumerState<DateStrip> {
       return DateTile(
         selected: index == selected,
         today: index == now,
-        radius: 16,
+        radius: pillRadius,
         margin: const EdgeInsets.symmetric(
           horizontal: space4,
           vertical: space6,

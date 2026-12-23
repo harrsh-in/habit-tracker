@@ -52,19 +52,21 @@ class FakePhone {
       open(notification.id, notification.toPayload());
 
   // The same with any [payload], as another app can send it.
-  Future<void> open(int id, String payload) => TestDefaultBinaryMessengerBinding
-      .instance
-      .defaultBinaryMessenger
-      .handlePlatformMessage(
-        _plugin.name,
-        _plugin.codec.encodeMethodCall(
-          MethodCall('didReceiveNotificationResponse', _response(id, payload)),
-        ),
-        null,
-      );
+  Future<void> open(int notificationId, String payload) =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            _plugin.name,
+            _plugin.codec.encodeMethodCall(
+              MethodCall(
+                'didReceiveNotificationResponse',
+                _response(notificationId, payload),
+              ),
+            ),
+            null,
+          );
 
-  static Map<String, Object?> _response(int id, String payload) => {
-    'notificationId': id,
+  static Map<String, Object?> _response(int notificationId, String payload) => {
+    'notificationId': notificationId,
     'payload': payload,
     'notificationResponseType':
         NotificationResponseType.selectedNotification.index,
@@ -78,9 +80,9 @@ class FakePhone {
         final request = call.arguments as Map<Object?, Object?>;
         _planned[request['id']! as int] = request;
       case 'cancel':
-        final id = (call.arguments as Map<Object?, Object?>)['id'];
-        _planned.remove(id);
-        shown.remove(id);
+        final notificationId = (call.arguments as Map<Object?, Object?>)['id'];
+        _planned.remove(notificationId);
+        shown.remove(notificationId);
       case 'pendingNotificationRequests':
         return [..._planned.values];
       case 'getActiveNotifications':

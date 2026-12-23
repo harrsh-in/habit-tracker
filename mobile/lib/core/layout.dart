@@ -34,6 +34,8 @@ const largeIconSize = 24.0;
 const smallRadius = 8.0;
 const tinyRadius = 4.0;
 const mediumRadius = 12.0;
+// Corner of pills and chips: the days of the date strip, the picked days of a repeat rule.
+const pillRadius = 16.0;
 // Corner of large surfaces: bottom sheets, dialogs, the cards of the Plans screen.
 const largeRadius = 20.0;
 

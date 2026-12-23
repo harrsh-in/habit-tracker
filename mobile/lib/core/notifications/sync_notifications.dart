@@ -52,11 +52,11 @@ Future<void> syncNotifications(AppDatabase database) async {
     }
   }
   for (final shown in await plugin.getActiveNotifications()) {
-    final id = shown.id;
-    if (id != null &&
+    final shownId = shown.id;
+    if (shownId != null &&
         shown.channelId != NotificationChannel.overview.id &&
-        !openIds.contains(id)) {
-      await plugin.cancel(id: id);
+        !openIds.contains(shownId)) {
+      await plugin.cancel(id: shownId);
     }
   }
   for (final notification in planned.values) {
