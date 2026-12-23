@@ -87,9 +87,9 @@ void main() {
   ) async {
     await pumpToday(tester);
     await addItem(tester);
-    for (final dialogRow in [null, 'Add note ...']) {
+    for (final openRow in [null, 'Add note ...', 'Activity']) {
       await _openSheet(tester);
-      if (dialogRow != null) await tapAndSettle(tester, find.text(dialogRow));
+      if (openRow != null) await tapAndSettle(tester, find.text(openRow));
       await tester.pump(
         DateUtils.addDaysToDate(today(), 1).difference(clock.now()),
       );

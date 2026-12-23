@@ -22,6 +22,7 @@ import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
 import 'package:habit_tracker/core/widgets/sheet_row.dart';
 import 'package:habit_tracker/core/widgets/skip_row.dart';
 import 'package:habit_tracker/core/widgets/status_cells.dart';
+import 'package:habit_tracker/features/today/activity_sheet.dart';
 import 'package:habit_tracker/features/today/day_entries.dart';
 import 'package:habit_tracker/features/today/day_items.dart';
 import 'package:habit_tracker/features/today/note_dialog.dart';
@@ -40,7 +41,7 @@ Future<void> showEntrySheet(
   builder: (_) => EntrySheet(item: item, day: day),
 );
 
-// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or Reset. A one-off task is only Pending or Done, with no Skip or Reset (user choice). A numeric item has its number in place of the status (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
+// The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip, Reset or the activity of the day. A one-off task is only Pending or Done, with no Skip or Reset (user choice). A numeric item has its number in place of the status (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
 class EntrySheet extends ConsumerWidget {
   const EntrySheet({required this.item, required this.day, super.key});
 
@@ -126,11 +127,12 @@ class EntrySheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    // The sheet reads the selected date, so it closes when that date moves on (at midnight) and would no longer be [day]. A dialog open over it closes first.
+    final sheet = ModalRoute.of(context);
+    // The sheet reads the selected date, so it closes when that date moves on (at midnight) and would no longer be [day]. A dialog or the activity sheet open over it closes first.
     widgetRef.listen(selectedDateProvider, (_, date) {
       if (date == day) return;
       Navigator.of(context)
-        ..popUntil((route) => route is ModalBottomSheetRoute)
+        ..popUntil((route) => route == sheet)
         ..pop();
     });
     // The reminder can change while the sheet is open, so read the live item.
@@ -194,6 +196,11 @@ class EntrySheet extends ConsumerWidget {
                 onTap: () => _reset(context, widgetRef),
               ),
             ],
+            SheetRow(
+              icon: Icons.history,
+              label: 'Activity',
+              onTap: () => showActivitySheet(context, live, day),
+            ),
             FieldHint(
               isFuture
                   ? target == null

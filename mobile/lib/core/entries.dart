@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:habit_tracker/core/activities.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
@@ -31,19 +32,22 @@ Future<void> saveEntry(
     updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
     deletedAt: const Value(null),
   );
-  return database
-      .into(database.entries)
-      .insert(
-        changes.copyWith(
-          entryId: Value(const Uuid().v4()),
-          actionId: Value(actionId),
-          date: Value(isoDate(day)),
-        ),
-        onConflict: DoUpdate(
-          (_) => changes,
-          target: [database.entries.actionId, database.entries.date],
-        ),
-      );
+  return database.transaction(() async {
+    await database
+        .into(database.entries)
+        .insert(
+          changes.copyWith(
+            entryId: Value(const Uuid().v4()),
+            actionId: Value(actionId),
+            date: Value(isoDate(day)),
+          ),
+          onConflict: DoUpdate(
+            (_) => changes,
+            target: [database.entries.actionId, database.entries.date],
+          ),
+        );
+    await logActivity(database, actionId, day);
+  });
 }
 
 // Saves the number of [day] for a numeric item, judged by [target]. Such an item gets its status only from this or a skip (user choice). A null [amount] clears the number and keeps the note.
@@ -65,18 +69,21 @@ Future<void> saveAmount(
 // Clears the result, the number and the note of [day]. The row stays as a tombstone.
 Future<void> resetEntry(AppDatabase database, String actionId, DateTime day) {
   final now = DateTime.now().millisecondsSinceEpoch;
-  return (database.update(database.entries)..where(
-        (entry) =>
-            entry.actionId.equals(actionId) & entry.date.equals(isoDate(day)),
-      ))
-      .write(
-        EntriesCompanion(
-          status: Value(ItemStatus.pending.name),
-          note: const Value(null),
-          amount: const Value(null),
-          target: const Value(null),
-          updatedAt: Value(now),
-          deletedAt: Value(now),
-        ),
-      );
+  return database.transaction(() async {
+    await (database.update(database.entries)..where(
+          (entry) =>
+              entry.actionId.equals(actionId) & entry.date.equals(isoDate(day)),
+        ))
+        .write(
+          EntriesCompanion(
+            status: Value(ItemStatus.pending.name),
+            note: const Value(null),
+            amount: const Value(null),
+            target: const Value(null),
+            updatedAt: Value(now),
+            deletedAt: Value(now),
+          ),
+        );
+    await logActivity(database, actionId, day);
+  });
 }

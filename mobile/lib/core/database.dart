@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database_key.dart';
 import 'package:habit_tracker/core/default_categories.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/unlock_database.dart';
 
 part 'database.g.dart';
@@ -58,6 +59,22 @@ class Entries extends Table {
   // coverage:ignore-end
 }
 
+// One row each time the status or the number of a day changes, with what it changed to. The row before it, or pending and 0, is what it changed from. Rows are only added.
+@DataClassName('Activity')
+class Activities extends Table {
+  // coverage:ignore-start
+  TextColumn get activityId => text()();
+  TextColumn get actionId => text().references(Actions, #actionId)();
+  TextColumn get date => text()();
+  TextColumn get status => textEnum<ItemStatus>()();
+  RealColumn get amount => real()();
+  IntColumn get changedAt => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {activityId};
+  // coverage:ignore-end
+}
+
 // `icon` is a name from `category_icons.dart` and `color` an ARGB number. Not called `Category`, as Flutter has a class of that name.
 @DataClassName('ItemCategory')
 class Categories extends Table {
@@ -75,7 +92,7 @@ class Categories extends Table {
   // coverage:ignore-end
 }
 
-@DriftDatabase(tables: [Actions, Entries, Categories])
+@DriftDatabase(tables: [Actions, Entries, Activities, Categories])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
