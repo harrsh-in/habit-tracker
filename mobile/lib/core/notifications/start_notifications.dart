@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/app_route.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/notifications/android_notifications.dart';
 import 'package:habit_tracker/core/notifications/answer_in_background.dart';
@@ -62,7 +63,10 @@ Future<void> _open(
   if (notification.channel != NotificationChannel.alarm) return;
   _openAlarms++;
   final router = container.read(routerProvider);
-  final answer = await router.push<String>('/alarm', extra: notification);
+  final answer = await router.pushNamed<String>(
+    AppRoute.alarm.name,
+    extra: notification,
+  );
   _openAlarms--;
   // With another alarm below, the app stays over the lock screen for it.
   if (_openAlarms == 0) await closeAlarm();

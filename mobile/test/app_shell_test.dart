@@ -78,10 +78,16 @@ void main() {
     expect(layout(), closed);
   });
 
-  testWidgets('a screen opened without its data goes to Today', (tester) async {
+  testWidgets('an address picked by another app never opens a screen', (
+    tester,
+  ) async {
+    tester.platformDispatcher.defaultRouteNameTestValue = '/settings';
+    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await _pumpApp(tester);
+    expect(find.byType(FloatingActionButton), findsOneWidget);
 
-    for (final path in ['/edit', '/alarm']) {
+    // Without their data, and one that does not exist.
+    for (final path in ['/edit', '/alarm', '/nowhere']) {
       await _tap(tester, _tab('Settings'));
       GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
       await tester.pumpAndSettle();

@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/open_create.dart';
 import 'package:habit_tracker/core/widgets/empty_state.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/lists/item_logs_provider.dart';
@@ -27,7 +27,7 @@ class ItemsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final name = kind.label.toLowerCase();
-    void add() => context.push('/new?kind=${kind.name}');
+    void add() => openCreate(context, kind);
     final logsAsync = widgetRef.watch(itemLogsProvider(kind));
     final loaded = logsAsync.value;
     final logs = loaded == null ? null : sort?.call(loaded) ?? loaded;

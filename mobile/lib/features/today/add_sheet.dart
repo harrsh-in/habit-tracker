@@ -1,7 +1,7 @@
-import 'package:go_router/go_router.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/open_create.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +27,7 @@ Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
                 behavior: HitTestBehavior.opaque,
                 onTap: () {
                   Navigator.pop(sheetContext);
-                  context.push('/new?kind=${option.kind.name}');
+                  openCreate(context, option.kind);
                 },
                 child: Container(
                   width: double.infinity,
