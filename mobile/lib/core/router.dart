@@ -96,30 +96,37 @@ final routerProvider = Provider<GoRouter>(
           state,
           // `pageBuilder` gets the context above the page, so the colors are read with one inside it.
           Builder(
-            builder: (context) => Scaffold(
-              body: FadeOnChange(value: shell.currentIndex, child: shell),
-              bottomNavigationBar: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    top: BorderSide(color: context.colors.hairline),
+            // No tab has a text field, so the tabs ignore the keyboard. Otherwise they leave a blank space while it closes after the edit screen.
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                viewInsets: EdgeInsets.zero,
+                padding: MediaQuery.viewPaddingOf(context),
+              ),
+              child: Scaffold(
+                body: FadeOnChange(value: shell.currentIndex, child: shell),
+                bottomNavigationBar: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: context.colors.hairline),
+                    ),
                   ),
-                ),
-                child: NavigationBar(
-                  selectedIndex: shell.currentIndex,
-                  animationDuration: Duration.zero,
-                  onDestinationSelected: (index) => shell.goBranch(
-                    index,
-                    initialLocation: index == shell.currentIndex,
+                  child: NavigationBar(
+                    selectedIndex: shell.currentIndex,
+                    animationDuration: Duration.zero,
+                    onDestinationSelected: (index) => shell.goBranch(
+                      index,
+                      initialLocation: index == shell.currentIndex,
+                    ),
+                    destinations: [
+                      for (final (index, tab) in _tabs.indexed)
+                        TabDestination(
+                          icon: tab.icon,
+                          selectedIcon: tab.selectedIcon,
+                          label: tab.label,
+                          selected: index == shell.currentIndex,
+                        ),
+                    ],
                   ),
-                  destinations: [
-                    for (final (index, tab) in _tabs.indexed)
-                      TabDestination(
-                        icon: tab.icon,
-                        selectedIcon: tab.selectedIcon,
-                        label: tab.label,
-                        selected: index == shell.currentIndex,
-                      ),
-                  ],
                 ),
               ),
             ),

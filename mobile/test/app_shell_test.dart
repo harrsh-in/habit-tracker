@@ -57,6 +57,27 @@ void main() {
     expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 
+  testWidgets('a closing keyboard does not move the tabs', (tester) async {
+    await _pumpApp(tester);
+    const systemBar = FakeViewPadding(bottom: 24);
+    tester.view
+      ..viewPadding = systemBar
+      ..padding = systemBar;
+    await tester.pumpAndSettle();
+    List<Rect> layout() => [
+      tester.getRect(find.byType(NavigationBar)),
+      tester.getRect(find.byType(FloatingActionButton)),
+    ];
+    final closed = layout();
+
+    // Android drops the padding of the system bar while the keyboard covers it.
+    tester.view
+      ..viewInsets = const FakeViewPadding(bottom: 300)
+      ..padding = FakeViewPadding.zero;
+    await tester.pumpAndSettle();
+    expect(layout(), closed);
+  });
+
   testWidgets('the edit screen with no item goes to Today', (tester) async {
     await _pumpApp(tester);
     await _tap(tester, _tab('Settings'));
