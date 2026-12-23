@@ -13,7 +13,9 @@
 
 ## Names
 
-- Application id, Android namespace and Kotlin package are all `com.harrsh.habit.tracker`. Dart package `habit_tracker`, as Dart allows no dots.
+- App name `Nudge - Habit Tracker` on Google Play and in document titles. Short name `Nudge` under the app icon, in the app and in running text.
+- Application id, Android namespace and Kotlin package are all `com.harrsh.nudge`.
+- The Firebase project is `harrsh-nudge`. The repository, the privacy policy address, the API package, its ESLint plugin and Docker use `nudge`. The Dart package (`habit_tracker`) and the database file on the phone keep the habit tracker name.
 - Docker, folders, packages and the ESLint plugin use lowercase words joined by hyphens. Docker volumes and networks get an explicit `name:`.
 - Ids are `actionId`, `entryId` and so on, never `id`.
 - The data class of the `actions` table is `ActionItem`, as Flutter has an `Action` class.

@@ -1,4 +1,4 @@
-# habit-tracker
+# Nudge
 
 Two folders: `api/` and `mobile/`. Each has its own tooling.
 

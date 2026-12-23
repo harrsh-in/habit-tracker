@@ -1,6 +1,6 @@
 # Product
 
-Habit Tracker: your daily routine planner. One app for habits, recurring tasks and single tasks. No paywall, no clutter. Everything here is decided by the user.
+Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring tasks and single tasks. No paywall, no clutter. Everything here is decided by the user.
 
 ## Items
 
