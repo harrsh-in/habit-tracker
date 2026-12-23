@@ -239,6 +239,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
 - PRIVACY: "Share usage & crash data" with a switch, and Privacy policy, which opens the browser.
+- ABOUT: Send feedback, which opens an email with the version in its subject, and the version.
 
 ### Question for usage data
 

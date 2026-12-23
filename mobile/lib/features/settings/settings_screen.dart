@@ -11,6 +11,7 @@ import 'package:nudge/core/theme_mode.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/section_header.dart';
 import 'package:nudge/core/widgets/segmented_bar.dart';
+import 'package:nudge/features/settings/about_settings.dart';
 import 'package:nudge/features/settings/notification_settings.dart';
 import 'package:nudge/features/settings/privacy_settings.dart';
 import 'package:nudge/features/settings/switch_row.dart';
@@ -90,6 +91,9 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: space24),
           const SectionHeader('PRIVACY'),
           const PrivacySettings(),
+          const SizedBox(height: space24),
+          const SectionHeader('ABOUT'),
+          const AboutSettings(),
         ],
       ),
     );
