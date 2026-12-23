@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 const saveFailedMessage = 'Could not save. Try again.';
@@ -10,7 +11,8 @@ Future<bool> saveOrTell(
   try {
     await save();
     return true;
-  } on Exception {
+  } on Exception catch (error, stack) {
+    reportError(error, stack);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(const SnackBar(content: Text(saveFailedMessage)));

@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/notifications/notification_access.dart';
 import 'package:habit_tracker/core/notifications/notification_channel.dart';
 import 'package:habit_tracker/core/notifications/phone.dart';
-import 'package:habit_tracker/core/widgets/field_row.dart';
+import 'package:habit_tracker/features/settings/switch_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A reminder type with a toggle that shows whether Android lets it through. Only Android can change that: a tap asks for the permission while it is missing, and else opens the Android page of [channel].
@@ -24,17 +24,10 @@ class ChannelRow extends ConsumerWidget {
       if (context.mounted) widgetRef.invalidate(notificationAccessProvider);
     }
 
-    return FieldRow(
+    return SwitchRow(
       label: channel.label,
       icon: icon,
-      inset: 0,
-      trailing: Switch(
-        value: isAllowed && !(access?.blockedIds.contains(channel.id) ?? false),
-        padding: EdgeInsets.zero,
-        // No tap highlight (user rule).
-        overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-        onChanged: (_) => change(),
-      ),
+      value: isAllowed && !(access?.blockedIds.contains(channel.id) ?? false),
       onTap: change,
     );
   }

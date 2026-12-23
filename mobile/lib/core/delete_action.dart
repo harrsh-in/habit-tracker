@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,10 +48,13 @@ Future<bool> confirmDeleteAction(
     ),
   );
   if (confirmed != true) return false;
-  Future<bool> setDeleted({required bool deleted}) => saveOrTell(
-    messenger,
-    () => _setDeleted(database, item.actionId, deleted: deleted),
-  );
+  Future<bool> setDeleted({required bool deleted}) =>
+      saveOrTell(messenger, () async {
+        await _setDeleted(database, item.actionId, deleted: deleted);
+        logEvent(deleted ? 'item_deleted' : 'item_restored', {
+          'kind': item.kind.name,
+        });
+      });
   if (!await setDeleted(deleted: true)) return false;
   messenger
     ..hideCurrentSnackBar()

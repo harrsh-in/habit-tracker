@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/notifications/overview_time.dart';
 import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
+import 'package:habit_tracker/features/settings/channel_row.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -25,6 +26,13 @@ base class _BrokenPreferences extends InMemorySharedPreferencesAsync {
   ) => throw PlatformException(code: 'refused');
 
   @override
+  Future<bool> setStringList(
+    String key,
+    List<String> value,
+    SharedPreferencesOptions options,
+  ) => throw PlatformException(code: 'refused');
+
+  @override
   Future<bool> setInt(
     String key,
     int value,
@@ -41,8 +49,13 @@ Future<void> _pumpSettings(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+final _channelSwitches = find.descendant(
+  of: find.byType(ChannelRow),
+  matching: find.byType(Switch),
+);
+
 List<bool> _toggles(WidgetTester tester) => [
-  for (final toggle in tester.widgetList<Switch>(find.byType(Switch)))
+  for (final toggle in tester.widgetList<Switch>(_channelSwitches))
     toggle.value,
 ];
 
@@ -56,7 +69,7 @@ void main() {
     await _pumpSettings(tester);
     expect(_toggles(tester), [false, false]);
 
-    await tapAndSettle(tester, find.byType(Switch).first);
+    await tapAndSettle(tester, _channelSwitches.first);
     expect(_toggles(tester), [true, true]);
     expect(fakePhone.argumentsOf('openChannelSettings'), isEmpty);
     expect(fakePhone.argumentsOf('openAppNotificationSettings'), isEmpty);
@@ -93,7 +106,7 @@ void main() {
     await _pumpSettings(tester);
     expect(_toggles(tester), [true, false]);
 
-    await tapAndSettle(tester, find.byType(Switch).last);
+    await tapAndSettle(tester, _channelSwitches.last);
     expect(fakePhone.argumentsOf('openChannelSettings'), ['alarm_reminders']);
   });
 
@@ -131,6 +144,7 @@ void main() {
         await tapAndSettle(tester, find.text('Snooze'));
         await tapAndSettle(tester, find.text('30 minutes'));
       },
+      () => tapAndSettle(tester, find.text('Share usage & crash data')),
     ]) {
       await choose();
       expect(find.text(saveFailedMessage), findsOneWidget);
@@ -140,6 +154,7 @@ void main() {
     }
     expect(find.text('9:00 AM'), findsOneWidget);
     expect(find.text('10 minutes'), findsOneWidget);
+    expect(tester.widget<Switch>(find.byType(Switch).last).value, isFalse);
   });
 
   testWidgets('the overview is at 9:00 until it is turned off', (tester) async {

@@ -14,6 +14,7 @@ import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:habit_tracker/core/widgets/delete_row.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
@@ -182,7 +183,8 @@ class _ActionFormState extends ConsumerState<ActionForm> {
         unit: _isNumeric ? _unit.text.trim() : null,
       );
       if (mounted) Navigator.pop(context);
-    } on Exception {
+    } on Exception catch (error, stack) {
+      reportError(error, stack);
       if (mounted) setState(() => _saveError = saveFailedMessage);
     } finally {
       _isSaving = false;

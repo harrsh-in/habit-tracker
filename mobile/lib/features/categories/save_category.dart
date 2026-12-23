@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/default_categories.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart' show Color;
 import 'package:uuid/uuid.dart';
 
@@ -11,7 +12,7 @@ Future<void> saveCategory(
   required String icon,
   required Color color,
   String? categoryId,
-}) {
+}) async {
   final now = DateTime.now().millisecondsSinceEpoch;
   final changes = CategoriesCompanion(
     name: Value(name),
@@ -19,7 +20,7 @@ Future<void> saveCategory(
     color: Value(color.toARGB32()),
     updatedAt: Value(now),
   );
-  return categoryId == null
+  await (categoryId == null
       ? database
             .into(database.categories)
             .insert(
@@ -28,13 +29,14 @@ Future<void> saveCategory(
                 createdAt: Value(now),
               ),
             )
-      : _update(database, categoryId, changes);
+      : _update(database, categoryId, changes));
+  logEvent(categoryId == null ? 'category_created' : 'category_edited');
 }
 
 // Moves every item of the category to "Other" (user choice), then deletes it. Deleted items move too, as an undo can bring them back.
-Future<void> deleteCategory(AppDatabase database, String categoryId) {
+Future<void> deleteCategory(AppDatabase database, String categoryId) async {
   final now = Value(DateTime.now().millisecondsSinceEpoch);
-  return database.transaction(() async {
+  await database.transaction(() async {
     await (database.update(
       database.actions,
     )..where((action) => action.categoryId.equals(categoryId))).write(
@@ -49,6 +51,7 @@ Future<void> deleteCategory(AppDatabase database, String categoryId) {
       CategoriesCompanion(updatedAt: now, deletedAt: now),
     );
   });
+  logEvent('category_deleted');
 }
 
 Future<void> _update(

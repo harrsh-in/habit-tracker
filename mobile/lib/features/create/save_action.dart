@@ -6,6 +6,7 @@ import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
 // Adds a new item, or updates the one with [actionId]. An update keeps the stored status.
@@ -42,13 +43,21 @@ Future<void> saveAction(
   );
   if (actionId == null) {
     await database.into(database.actions).insert(row);
-    return;
+  } else {
+    await database.transaction(() async {
+      await (database.update(database.actions)
+            ..where((action) => action.actionId.equals(actionId)))
+          .write(row.copyWith(status: const Value.absent()));
+      if (target != null) await _judgeToday(database, actionId, target);
+    });
   }
-  await database.transaction(() async {
-    await (database.update(database.actions)
-          ..where((action) => action.actionId.equals(actionId)))
-        .write(row.copyWith(status: const Value.absent()));
-    if (target != null) await _judgeToday(database, actionId, target);
+  logEvent(actionId == null ? 'item_created' : 'item_edited', {
+    'kind': kind.name,
+    'repeat': recurrence.type.name,
+    'reminder': row.reminder.value,
+    'value_type': row.valueType.value,
+    'priority': priority,
+    'has_end': '${end != null}',
   });
 }
 

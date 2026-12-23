@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/activities.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
 // Entries by item id, in one pass.
@@ -50,6 +51,7 @@ Future<void> saveEntry(
           ),
         );
     await logActivity(database, actionId, day);
+    if (note.present) logEvent('note_changed');
   });
 }
 

@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:habit_tracker/core/widgets/category_tile.dart';
 import 'package:habit_tracker/core/widgets/delete_row.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
@@ -91,7 +92,8 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
     try {
       await write();
       if (mounted) Navigator.pop(context);
-    } on Exception {
+    } on Exception catch (error, stack) {
+      reportError(error, stack);
       if (mounted) setState(() => _saveError = saveFailedMessage);
     } finally {
       _isSaving = false;

@@ -122,7 +122,7 @@ In `core/widgets/` unless a path is given.
 
 ### Dialogs and sheets
 
-- **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in the accent, split by a hairline. Delete and Discard are red.
+- **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in the accent, split by a hairline. Delete and Discard are red. In the question for usage data both answers have the accent, as neither may be pushed.
 - **Bottom sheet:** `surface`, drag handle, top corners 20.
 - **Sheet row** (`sheet_row.dart`): icon and label, with an optional small caption above.
 - **Sheet footer** (`sheet_footer.dart`): one or two full-width text buttons, such as CLOSE and TODAY.
@@ -222,6 +222,13 @@ In `core/widgets/` unless a path is given.
 - GENERAL: Categories.
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
+- PRIVACY: "Share usage & crash data" with a switch, and Privacy policy, which opens the browser.
+
+### Question for usage data
+
+- A dialog on the first open, after the one of Android for notifications: "Help improve Habit Tracker?".
+- What is sent as four rows with an icon, what is never sent, that Settings can change it, and a link to the policy.
+- "No thanks" and "Allow" have the same size and color. Back or a tap outside is a no.
 
 ### Categories
 

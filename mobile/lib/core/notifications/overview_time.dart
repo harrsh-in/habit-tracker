@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -21,11 +22,10 @@ class OverviewTimeNotifier extends AsyncNotifier<TimeOfDay?> {
   Future<TimeOfDay?> build() => readOverviewTime();
 
   Future<void> choose(TimeOfDay? time) async {
-    await SharedPreferencesAsync().setString(
-      _key,
-      time == null ? _off : timeToDb(time),
-    );
+    final saved = time == null ? _off : timeToDb(time);
+    await SharedPreferencesAsync().setString(_key, saved);
     state = AsyncData(time);
+    logEvent('overview_changed', {'time': saved});
   }
 }
 

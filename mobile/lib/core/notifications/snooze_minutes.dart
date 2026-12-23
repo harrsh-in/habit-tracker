@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const snoozeOptions = [5, 10, 15, 30];
@@ -17,6 +18,7 @@ class SnoozeMinutesNotifier extends AsyncNotifier<int> {
   Future<void> choose(int minutes) async {
     await SharedPreferencesAsync().setInt(_key, minutes);
     state = AsyncData(minutes);
+    logEvent('snooze_changed', {'minutes': minutes});
   }
 }
 

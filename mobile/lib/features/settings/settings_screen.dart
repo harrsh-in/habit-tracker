@@ -10,6 +10,7 @@ import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/section_header.dart';
 import 'package:habit_tracker/core/widgets/segmented_bar.dart';
 import 'package:habit_tracker/features/settings/notification_settings.dart';
+import 'package:habit_tracker/features/settings/privacy_settings.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _modes = [
@@ -71,6 +72,9 @@ class SettingsScreen extends ConsumerWidget {
             () => widgetRef.read(themeModeProvider.notifier).select(mode),
           ),
         ),
+        const SizedBox(height: space24),
+        const SectionHeader('PRIVACY'),
+        const PrivacySettings(),
       ],
     ),
   );

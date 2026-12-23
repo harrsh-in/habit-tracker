@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
 extension ActivityTime on Activity {
@@ -59,4 +60,9 @@ Future<void> logActivity(
           changedAt: clock.now().millisecondsSinceEpoch,
         ),
       );
+  logEvent('status_changed', {
+    'status': status.name,
+    'has_target': '${entry?.target != null}',
+    'is_late': '${day.isBefore(today())}',
+  });
 }

@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
+import 'package:habit_tracker/core/usage_data/consent.dart';
 import 'package:habit_tracker/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +23,10 @@ void main() {
   ) async {
     // The database stays on the device between runs, so each run adds its own habit.
     final title = 'Read ${DateTime.now().millisecondsSinceEpoch}';
+    // Answered before, so the question about usage data does not cover the app.
+    final settings = ProviderContainer();
+    await settings.read(consentProvider.notifier).setConsent(isGranted: false);
+    settings.dispose();
     await app.main();
     await tester.pumpAndSettle();
 

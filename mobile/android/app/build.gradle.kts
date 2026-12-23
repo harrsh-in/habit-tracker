@@ -4,6 +4,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The settings of the Firebase project. The file is not in git, so a computer without it builds an app without Firebase, which collects nothing.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
+}
+
 android {
     namespace = "com.harrsh.habit_tracker"
     // flutter_local_notifications needs 37, newer than Flutter's own default.
