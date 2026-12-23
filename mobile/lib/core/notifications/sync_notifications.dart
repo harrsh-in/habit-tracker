@@ -4,6 +4,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:habit_tracker/core/active_items.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/notifications/app_notification.dart';
 import 'package:habit_tracker/core/notifications/notification_channel.dart';
@@ -68,18 +69,16 @@ Future<void> syncNotifications(AppDatabase database) async {
 Future<List<HabitLog>> _readLogs(AppDatabase database, DateTime day) async {
   final items = await activeItems(database).get();
   // The longest period is a year, and the week that holds January 1 can start in December.
-  final entries =
-      await (database.select(database.entries)..where(
-            (entry) => entry.date.isBiggerOrEqualValue(
-              isoDate(DateTime(day.year - 1, 12)),
-            ),
-          ))
-          .get();
+  final entriesOf = entriesByItem(
+    await (database.select(database.entries)..where(
+          (entry) => entry.date.isBiggerOrEqualValue(
+            isoDate(DateTime(day.year - 1, 12)),
+          ),
+        ))
+        .get(),
+  );
   return [
     for (final item in items)
-      HabitLog(item, [
-        for (final entry in entries)
-          if (entry.actionId == item.actionId) entry,
-      ], day),
+      HabitLog(item, entriesOf[item.actionId] ?? const [], day),
   ];
 }

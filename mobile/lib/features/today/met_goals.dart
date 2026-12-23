@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/today_provider.dart';
@@ -23,12 +24,13 @@ final metGoalsProvider = StreamProvider<Set<String>>((providerRef) {
             entry.actionId.isIn([for (final item in items) item.actionId]),
       ))
       .watch()
+      .map(entriesByItem)
       .map(
-        (entries) => {
+        (entriesOf) => {
           for (final item in items)
             if (!HabitLog(
               item,
-              entries.where((entry) => entry.actionId == item.actionId),
+              entriesOf[item.actionId] ?? const [],
               now,
             ).isGoalOpen(date))
               item.actionId,

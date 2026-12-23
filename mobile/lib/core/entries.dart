@@ -4,6 +4,15 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:uuid/uuid.dart';
 
+// Entries by item id, in one pass.
+Map<String, List<Entry>> entriesByItem(List<Entry> entries) {
+  final byItem = <String, List<Entry>>{};
+  for (final entry in entries) {
+    byItem.putIfAbsent(entry.actionId, () => []).add(entry);
+  }
+  return byItem;
+}
+
 // Marks [day] of the item [actionId]. There is one entry per item and day, so this adds it or changes it, and brings it back after a reset. Only what you pass changes: a null [status] and absent values stay as they are. The number of a numeric item goes through [saveAmount], which works out the status.
 Future<void> saveEntry(
   AppDatabase database,

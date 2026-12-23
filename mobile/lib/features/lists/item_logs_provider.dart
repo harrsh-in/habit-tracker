@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/active_items.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 
@@ -16,13 +17,7 @@ final _entriesProvider = StreamProvider<Map<String, List<Entry>>>((
   providerRef,
 ) {
   final database = providerRef.watch(databaseProvider);
-  return database.select(database.entries).watch().map((entries) {
-    final entriesOf = <String, List<Entry>>{};
-    for (final entry in entries) {
-      entriesOf.putIfAbsent(entry.actionId, () => []).add(entry);
-    }
-    return entriesOf;
-  });
+  return database.select(database.entries).watch().map(entriesByItem);
 });
 
 // Every item of one kind, whatever its dates, in Home order, with all its entries. Read together: a card that loaded its own entries would be empty for a moment each time it scrolls back into view.
