@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/habit_score.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/streak.dart';
 
 import 'habit_fixtures.dart';
@@ -69,6 +71,22 @@ void main() {
       '2026-12-21': done,
     }, start: '2026-12-18');
     expect(habitScore(log.steps), (percent: 67, done: 2, total: 3));
+  });
+
+  test('the score goes from green to yellow, orange and red', () {
+    const colors = AppColors.light;
+    for (final (percent, color) in [
+      (100, colors.done),
+      (75, colors.done),
+      (74, colors.yellow),
+      (50, colors.yellow),
+      (49, colors.orange),
+      (25, colors.orange),
+      (24, colors.failed),
+      (0, colors.failed),
+    ]) {
+      expect(scoreColor(colors, percent), color, reason: '$percent%');
+    }
   });
 
   group('span', () {

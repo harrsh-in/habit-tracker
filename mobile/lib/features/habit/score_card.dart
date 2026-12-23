@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/habit_score.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/log_span.dart';
+import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/streak.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/section_panel.dart';
@@ -37,6 +38,9 @@ class ScoreCard extends StatelessWidget {
                 label: score == null
                     ? '${log.doneBetween(span.first, span.next)}'
                     : '${score.percent}%',
+                labelColor: score == null
+                    ? null
+                    : scoreColor(context.colors, score.percent),
               ),
               Expanded(child: StatusCounts(totals)),
             ],

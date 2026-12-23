@@ -10,9 +10,20 @@ const statusNames = {
   ItemStatus.skipped: 'Skipped',
 };
 
+// The names on the buttons that set a status: an action, so "Skip" and not "Skipped".
+final statusActions = {...statusNames, ItemStatus.skipped: 'Skip'};
+
 // A running streak is green. Null (the normal text color) when there is none.
 Color? streakColor(AppColors colors, int current) =>
     current > 0 ? colors.done : null;
+
+// The habit score, from green down to red (user choice).
+Color scoreColor(AppColors colors, int percent) => switch (percent) {
+  < 25 => colors.failed,
+  < 50 => colors.orange,
+  < 75 => colors.yellow,
+  _ => colors.done,
+};
 
 typedef StatusStyle = ({IconData icon, Color color, Color? fill});
 

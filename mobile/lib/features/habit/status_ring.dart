@@ -12,10 +12,16 @@ const _hole = _size - 2 * _thickness;
 
 // A thin ring split by status color, with [label] in the middle. A plain grey ring when there are no days.
 class StatusRing extends StatelessWidget {
-  const StatusRing(this.totals, {required this.label, super.key});
+  const StatusRing(
+    this.totals, {
+    required this.label,
+    this.labelColor,
+    super.key,
+  });
 
   final Map<ItemStatus, int> totals;
   final String label;
+  final Color? labelColor;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +58,10 @@ class StatusRing extends StatelessWidget {
             width: _hole - space24,
             child: FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(label, style: displayStyle),
+              child: Text(
+                label,
+                style: displayStyle.copyWith(color: labelColor),
+              ),
             ),
           ),
         ],
