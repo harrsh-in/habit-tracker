@@ -25,7 +25,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: actions/configure-pages@v6
-      - run: mkdir site && cp docs/privacy-policy.md site/
+      # The root opens the policy. GitHub Pages has no 301, and search engines read a redirect after 0 seconds as a permanent one.
+      - run: |
+          mkdir site && cp docs/privacy-policy.md site/
+          echo '<!doctype html><title>Privacy policy</title><link rel="canonical" href="https://harrsh-in.github.io/habit-tracker/privacy-policy.html"><meta http-equiv="refresh" content="0; url=privacy-policy.html"><a href="privacy-policy.html">Privacy policy</a>' > site/index.html
       - uses: actions/jekyll-build-pages@v1
         with:
           source: ./site
