@@ -18,6 +18,7 @@ import 'package:habit_tracker/core/notifications/notification_channel.dart';
 import 'package:habit_tracker/core/notifications/overview_time.dart';
 import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
 import 'package:habit_tracker/core/notifications/sync_notifications.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 
 import 'fake_phone.dart';
 import 'habit_fixtures.dart';
@@ -198,5 +199,38 @@ void main() {
 
     await port.first;
     expect(fakePhone.planned.first.day, DateTime(2099, 12, 23));
+    expect(fakePhone.argumentsOf('show'), isEmpty);
+  });
+
+  test('a button that cannot save shows a quiet notification', () async {
+    await sync();
+    final alarm = fakePhone.planned.first;
+    await database.customStatement(
+      "CREATE TRIGGER refuse BEFORE INSERT ON entries BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    );
+
+    await withClock(
+      Clock.fixed(_now),
+      () => answerResponse(
+        database,
+        NotificationResponse(
+          notificationResponseType:
+              NotificationResponseType.selectedNotificationAction,
+          actionId: markDoneAction,
+          payload: alarm.toPayload(),
+        ),
+      ),
+    );
+
+    final shown =
+        fakePhone.argumentsOf('show').single! as Map<Object?, Object?>;
+    expect(
+      (shown['id'], shown['title'], shown['body'], shown['payload']),
+      (alarm.id, saveFailedMessage, alarm.title, alarm.toPayload()),
+    );
+    expect(
+      (shown['platformSpecifics']! as Map<Object?, Object?>)['channelId'],
+      NotificationChannel.notification.id,
+    );
   });
 }

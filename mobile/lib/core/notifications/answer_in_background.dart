@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/notifications/answer_notification.dart';
 import 'package:habit_tracker/core/notifications/app_notification.dart';
+import 'package:habit_tracker/core/notifications/show_save_failed.dart';
 import 'package:habit_tracker/core/notifications/sync_notifications.dart';
 
 // Where the open app listens for a change made here.
@@ -26,11 +27,12 @@ Future<void> answerResponse(
   NotificationResponse response,
 ) async {
   try {
-    await answerNotification(
-      database,
-      AppNotification.fromPayload(response.payload ?? ''),
-      response.actionId,
-    );
+    final notification = AppNotification.fromPayload(response.payload ?? '');
+    try {
+      await answerNotification(database, notification, response.actionId);
+    } on Exception {
+      await showSaveFailed(notification);
+    }
     await syncNotifications(database);
   } finally {
     await database.close();
