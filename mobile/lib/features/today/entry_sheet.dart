@@ -45,23 +45,24 @@ class EntrySheet extends ConsumerWidget {
   final ActionItem item;
   final DateTime day;
 
+  // Closes the sheet before it saves, as a second tap during the save would close the screen below too.
   Future<void> _mark(
     BuildContext context,
     WidgetRef widgetRef,
     ItemStatus status,
-  ) async {
-    await saveEntry(
+  ) {
+    Navigator.pop(context);
+    return saveEntry(
       widgetRef.read(databaseProvider),
       item.actionId,
       day,
       status: status,
     );
-    if (context.mounted) Navigator.pop(context);
   }
 
-  Future<void> _reset(BuildContext context, WidgetRef widgetRef) async {
-    await resetEntry(widgetRef.read(databaseProvider), item.actionId, day);
-    if (context.mounted) Navigator.pop(context);
+  Future<void> _reset(BuildContext context, WidgetRef widgetRef) {
+    Navigator.pop(context);
+    return resetEntry(widgetRef.read(databaseProvider), item.actionId, day);
   }
 
   Future<void> _editNote(

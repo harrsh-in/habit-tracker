@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
@@ -47,6 +49,25 @@ void main() {
       tester.widget<Text>(find.text('Skip')).style!.color,
       AppColors.light.skipped,
     );
+  });
+
+  testWidgets('a second tap during a slow save closes only the sheet', (
+    tester,
+  ) async {
+    await pumpToday(tester, routed: true);
+    await addItem(tester);
+    for (final action in ['Done', 'Reset entry']) {
+      await _openSheet(tester);
+      // Other writes wait until this transaction ends.
+      final slowWrite = Completer<void>();
+      unawaited(testDatabase.transaction(() => slowWrite.future));
+      await tester.tap(find.text(action));
+      await tester.tap(find.text(action), warnIfMissed: false);
+      slowWrite.complete();
+      await loadDatabase(tester);
+      expect(find.text('Reminders'), findsNothing, reason: action);
+      expect(find.text('Test 1'), findsOneWidget, reason: action);
+    }
   });
 
   testWidgets('the sheet closes when the day moves on at midnight', (
