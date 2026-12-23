@@ -13,16 +13,22 @@ List<AppNotification> planNotifications(
   DateTime now, {
   TimeOfDay? overviewTime,
 }) {
-  final planned =
-      [
-          for (var offset = 0; offset < plannedDays; offset++)
-            ..._planDay(
-              logs,
-              DateUtils.addDaysToDate(DateUtils.dateOnly(now), offset),
-              overviewTime,
-            ),
-        ].where((notification) => notification.time.isAfter(now)).toList()
-        ..sort((first, second) => first.time.compareTo(second.time));
+  final planned = <AppNotification>[];
+  // Days come in order, so once the limit is reached a later day adds nothing.
+  for (
+    var offset = 0;
+    offset < plannedDays && planned.length < maxPlannedNotifications;
+    offset++
+  ) {
+    planned.addAll(
+      _planDay(
+        logs,
+        DateUtils.addDaysToDate(DateUtils.dateOnly(now), offset),
+        overviewTime,
+      ).where((notification) => notification.time.isAfter(now)),
+    );
+  }
+  planned.sort((first, second) => first.time.compareTo(second.time));
   return planned.take(maxPlannedNotifications).toList();
 }
 

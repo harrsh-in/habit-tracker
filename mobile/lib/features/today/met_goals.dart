@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/entries.dart';
@@ -21,7 +22,8 @@ final metGoalsProvider = StreamProvider<Set<String>>((providerRef) {
   if (items.isEmpty) return Stream.value(const {});
   return (database.select(database.entries)..where(
         (entry) =>
-            entry.actionId.isIn([for (final item in items) item.actionId]),
+            entry.actionId.isIn([for (final item in items) item.actionId]) &
+            entry.date.isBiggerOrEqualValue(oldestCountedDate(date)),
       ))
       .watch()
       .map(entriesByItem)

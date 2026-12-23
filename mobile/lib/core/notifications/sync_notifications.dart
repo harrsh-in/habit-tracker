@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/active_items.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -67,13 +68,20 @@ Future<void> syncNotifications(AppDatabase database) async {
 }
 
 Future<List<HabitLog>> _readLogs(AppDatabase database, DateTime day) async {
-  final items = await activeItems(database).get();
-  // The longest period is a year, and the week that holds January 1 can start in December.
+  // Yesterday counts too, as its reminder can still be on screen. An item that was over before it has nothing to remind of, so old tasks do not slow this down.
+  final yesterday = isoDate(DateUtils.addDaysToDate(day, -1));
+  final items =
+      await (activeItems(database)..where(
+            (action) =>
+                (action.endDate.isNull() |
+                    action.endDate.isBiggerOrEqualValue(yesterday)) &
+                (action.kind.equalsValue(ActionKind.oneOff).not() |
+                    action.startDate.isBiggerOrEqualValue(yesterday)),
+          ))
+          .get();
   final entriesOf = entriesByItem(
     await (database.select(database.entries)..where(
-          (entry) => entry.date.isBiggerOrEqualValue(
-            isoDate(DateTime(day.year - 1, 12)),
-          ),
+          (entry) => entry.date.isBiggerOrEqualValue(oldestCountedDate(day)),
         ))
         .get(),
   );

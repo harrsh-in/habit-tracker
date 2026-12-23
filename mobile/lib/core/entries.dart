@@ -14,6 +14,9 @@ Map<String, List<Entry>> entriesByItem(List<Entry> entries) {
   return byItem;
 }
 
+// The oldest date that can count towards a goal on [day]: the longest period is a year, and the week that holds January 1 can start in December.
+String oldestCountedDate(DateTime day) => isoDate(DateTime(day.year - 1, 12));
+
 // Marks [day] of the item [actionId]. There is one entry per item and day, so this adds it or changes it, and brings it back after a reset. Only what you pass changes: a null [status] and absent values stay as they are. The number of a numeric item goes through [saveAmount], which works out the status.
 Future<void> saveEntry(
   AppDatabase database,

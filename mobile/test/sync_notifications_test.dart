@@ -7,6 +7,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/item_status.dart';
@@ -86,6 +87,26 @@ void main() {
     await markDone();
     await sync();
     expect(fakePhone.shown.keys, [1]);
+  });
+
+  test('a task of yesterday stays on screen, an older one does not', () async {
+    for (final (start, shown) in [
+      ('2099-12-21', isNotEmpty),
+      ('2099-12-20', isEmpty),
+    ]) {
+      await database
+          .update(database.actions)
+          .write(
+            ActionsCompanion(
+              kind: const Value(ActionKind.oneOff),
+              startDate: Value(start),
+            ),
+          );
+      fakePhone.shown[AppNotification.idOf('h', DateTime.parse(start))] =
+          NotificationChannel.alarm.id;
+      await sync();
+      expect(fakePhone.shown, shown, reason: start);
+    }
   });
 
   test('one that is due at this moment is left alone', () async {
