@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
+import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/text_styles.dart';
@@ -13,10 +14,17 @@ import 'package:habit_tracker/features/today/time_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ItemRow extends StatelessWidget {
-  const ItemRow({super.key, required this.item, required this.status});
+  const ItemRow({
+    super.key,
+    required this.item,
+    required this.status,
+    this.amount,
+  });
 
   final ActionItem item;
   final ItemStatus status;
+  // The number entered on the day, for a numeric item.
+  final double? amount;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -35,7 +43,21 @@ class ItemRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: space6,
               children: [
-                Text(item.title, style: rowStyle),
+                Text.rich(
+                  TextSpan(
+                    text: item.title,
+                    children: [
+                      if (amount case final entered?)
+                        TextSpan(
+                          text: '  ${item.amountLabel(entered)}',
+                          style: hintStyle.copyWith(
+                            color: context.colors.muted,
+                          ),
+                        ),
+                    ],
+                  ),
+                  style: rowStyle,
+                ),
                 Wrap(
                   spacing: space6,
                   runSpacing: space4,

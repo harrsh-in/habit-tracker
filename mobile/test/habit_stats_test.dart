@@ -119,14 +119,14 @@ void main() {
 
     test('bars are the weeks of a month or the months of a year', () {
       expect(doneBars(december), [
-        (label: 'W1', count: 1),
-        (label: 'W2', count: 1),
-        (label: 'W3', count: 0),
-        (label: 'W4', count: 2),
-        (label: 'W5', count: 0),
+        (label: 'W1', value: 1),
+        (label: 'W2', value: 1),
+        (label: 'W3', value: 0),
+        (label: 'W4', value: 2),
+        (label: 'W5', value: 0),
       ]);
       expect(
-        [for (final bar in doneBars(year)) bar.count],
+        [for (final bar in doneBars(year)) bar.value],
         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2, 4],
       );
       expect(doneBars(year).last.label, 'Dec');

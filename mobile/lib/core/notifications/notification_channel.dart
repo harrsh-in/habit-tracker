@@ -27,47 +27,48 @@ enum NotificationChannel {
   final String id;
   final String label;
 
-  AndroidNotificationDetails get details => switch (this) {
-    notification => AndroidNotificationDetails(
-      id,
-      label,
-      importance: Importance.high,
-      priority: Priority.high,
-      category: AndroidNotificationCategory.reminder,
-      actions: const [_markDone],
-    ),
-    alarm => AndroidNotificationDetails(
-      id,
-      label,
-      importance: Importance.max,
-      priority: Priority.max,
-      category: AndroidNotificationCategory.alarm,
-      sound: const UriAndroidNotificationSound(
-        'content://settings/system/alarm_alert',
-      ),
-      audioAttributesUsage: AudioAttributesUsage.alarm,
-      additionalFlags: Int32List.fromList([_insistentFlag]),
-      timeoutAfter: alarmTimeout.inMilliseconds,
-      fullScreenIntent: true,
-      actions: const [
-        AndroidNotificationAction(snoozeAction, snoozeLabel),
-        _markDone,
-      ],
-    ),
-    overview => AndroidNotificationDetails(
-      id,
-      label,
-      // Empty, so the open notification shows every line of the body.
-      styleInformation: const BigTextStyleInformation(''),
-    ),
-  };
+  AndroidNotificationDetails details({bool canMarkDone = true}) =>
+      switch (this) {
+        notification => AndroidNotificationDetails(
+          id,
+          label,
+          importance: Importance.high,
+          priority: Priority.high,
+          category: AndroidNotificationCategory.reminder,
+          actions: [if (canMarkDone) _markDone],
+        ),
+        alarm => AndroidNotificationDetails(
+          id,
+          label,
+          importance: Importance.max,
+          priority: Priority.max,
+          category: AndroidNotificationCategory.alarm,
+          sound: const UriAndroidNotificationSound(
+            'content://settings/system/alarm_alert',
+          ),
+          audioAttributesUsage: AudioAttributesUsage.alarm,
+          additionalFlags: Int32List.fromList([_insistentFlag]),
+          timeoutAfter: alarmTimeout.inMilliseconds,
+          fullScreenIntent: true,
+          actions: [
+            const AndroidNotificationAction(snoozeAction, snoozeLabel),
+            if (canMarkDone) _markDone,
+          ],
+        ),
+        overview => AndroidNotificationDetails(
+          id,
+          label,
+          // Empty, so the open notification shows every line of the body.
+          styleInformation: const BigTextStyleInformation(''),
+        ),
+      };
 
   AndroidNotificationChannel get androidChannel {
     final AndroidNotificationDetails(
       :importance,
       :sound,
       :audioAttributesUsage,
-    ) = details;
+    ) = details();
     return AndroidNotificationChannel(
       id,
       label,

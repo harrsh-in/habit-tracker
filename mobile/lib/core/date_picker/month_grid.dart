@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:habit_tracker/core/widgets/day_number.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -87,11 +88,7 @@ class MonthGrid extends StatelessWidget {
                 outline: style?.color,
                 textColor: isInMonth && isEnabled ? null : colors.faint,
                 onTap: isEnabled && pick != null ? () => pick(date) : null,
-                child: Text(
-                  '${date.day}',
-                  style: rowStyle,
-                  semanticsLabel: dayLabel(date, status),
-                ),
+                child: DayNumber(date, status),
               );
             },
           ),

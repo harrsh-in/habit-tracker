@@ -6,7 +6,12 @@ extension OpenDays on HabitLog {
   // Whether the item is still to do on [day], so a reminder makes sense.
   bool isOpenOn(DateTime day) =>
       isPlannedOn(day) &&
-      const [ItemStatus.pending, ItemStatus.upcoming].contains(statusOn(day));
+      switch (statusOn(day)) {
+        ItemStatus.pending || ItemStatus.upcoming => true,
+        // A started day needs no reminder once its period has enough done days.
+        ItemStatus.inProgress => !isByPeriod || isGoalOpen(day),
+        _ => false,
+      };
 
   // Whether the item belongs to the plan of [day], done or not. A one-off task has only its start date. "Some days per period" is on every day until the period has enough done days (user choice).
   bool isPlannedOn(DateTime day) => switch (statusOn(day)) {

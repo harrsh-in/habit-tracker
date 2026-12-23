@@ -129,6 +129,36 @@ void main() {
     expect((entry.date, entry.status), ('2099-12-22', ItemStatus.done.name));
   });
 
+  test('a numeric item has no Mark done, and rings until its target', () async {
+    await database.delete(database.actions).go();
+    await database
+        .into(database.actions)
+        .insert(
+          habitItem(time: '09:00', target: 5).copyWith(reminder: 'alarm'),
+        );
+    await sync();
+    final [alarm, ...] = fakePhone.planned;
+    expect(alarm.canMarkDone, isFalse);
+    expect(alarm.snoozedTo(_now).canMarkDone, isFalse);
+    for (final channel in [
+      NotificationChannel.notification,
+      NotificationChannel.alarm,
+    ]) {
+      bool hasMarkDone({required bool canMarkDone}) =>
+          (channel.details(canMarkDone: canMarkDone).actions ?? []).any(
+            (action) => action.id == markDoneAction,
+          );
+      expect(hasMarkDone(canMarkDone: true), isTrue);
+      expect(hasMarkDone(canMarkDone: false), isFalse);
+    }
+
+    for (final (amount, nextDay) in [(3.0, 22), (5.0, 23)]) {
+      await saveAmount(database, 'h', _day, amount: amount, target: 5);
+      await sync();
+      expect(fakePhone.planned.first.day.day, nextDay);
+    }
+  });
+
   test('the overview has nothing to answer', () async {
     await answerNotification(
       database,

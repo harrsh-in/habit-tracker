@@ -51,6 +51,7 @@ class DayList extends ConsumerWidget {
                         status:
                             ItemStatus.resultOf(entries[item.actionId]) ??
                             ItemStatus.forDate(date, now),
+                        amount: entries[item.actionId]?.amount,
                       ),
                     ),
                   ),

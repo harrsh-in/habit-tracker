@@ -1,7 +1,8 @@
-import 'package:drift/drift.dart' show Value;
+import 'package:drift/drift.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:uuid/uuid.dart';
@@ -40,9 +41,36 @@ Future<void> saveAction(
   );
   if (actionId == null) {
     await database.into(database.actions).insert(row);
-  } else {
+    return;
+  }
+  await database.transaction(() async {
     await (database.update(database.actions)
           ..where((action) => action.actionId.equals(actionId)))
         .write(row.copyWith(status: const Value.absent()));
+    if (target != null) await _judgeToday(database, actionId, target);
+  });
+}
+
+// Checks the number of today against the new [target]. Older days keep their result (user choice).
+Future<void> _judgeToday(
+  AppDatabase database,
+  String actionId,
+  double target,
+) async {
+  final entry =
+      await (database.select(database.entries)..where(
+            (entry) =>
+                entry.actionId.equals(actionId) &
+                entry.date.equals(isoDate(today())),
+          ))
+          .getSingleOrNull();
+  if (entry?.amount case final amount?) {
+    await saveAmount(
+      database,
+      actionId,
+      today(),
+      amount: amount,
+      target: target,
+    );
   }
 }

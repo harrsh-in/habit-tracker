@@ -89,20 +89,34 @@ Future<int> _seed(AppDatabase database) async {
       for (var offset = start; offset < 0; offset++)
         if (recurrence.occursOn(_day(offset))) _day(offset),
     ];
+    // A numeric item gets a number in place of the mark: the target for done, half of it for failed and nothing for skipped.
+    Future<void> mark(DateTime day, ItemStatus status) => target == null
+        ? saveEntry(database, item.actionId, day, status: status)
+        : saveAmount(
+            database,
+            item.actionId,
+            day,
+            amount: switch (status) {
+              _done => target,
+              _failed => target / 2,
+              _ => null,
+            },
+            target: target,
+          );
     for (final (index, day) in pastDays.indexed) {
-      final status = marks[index % marks.length];
-      if (status == null) continue;
+      if (marks[index % marks.length] case final status?) {
+        await mark(day, status);
+      }
+    }
+    if (note != null) {
       await saveEntry(
         database,
         item.actionId,
-        day,
-        status: status,
-        note: day == pastDays.last ? Value(note) : const Value.absent(),
+        pastDays.last,
+        note: Value(note),
       );
     }
-    if (todayMark != null) {
-      await saveEntry(database, item.actionId, today(), status: todayMark);
-    }
+    if (todayMark != null) await mark(today(), todayMark);
   }
 
   // Habits: one per repeat type.

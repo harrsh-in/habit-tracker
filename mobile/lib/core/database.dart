@@ -33,7 +33,7 @@ class Actions extends Table {
   // coverage:ignore-end
 }
 
-// One row per habit per day. `status` is an `ItemStatus` name. A reset keeps the row as a tombstone (`deletedAt`) so sync can carry it.
+// One row per habit per day. `status` is an `ItemStatus` name. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`) so sync can carry it.
 @DataClassName('Entry')
 class Entries extends Table {
   // coverage:ignore-start
@@ -42,6 +42,8 @@ class Entries extends Table {
   TextColumn get date => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
   TextColumn get note => text().nullable()();
+  RealColumn get amount => real().nullable()();
+  RealColumn get target => real().nullable()();
   IntColumn get updatedAt => integer()();
   IntColumn get deletedAt => integer().nullable()();
 

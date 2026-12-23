@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart' show Curves;
+import 'package:material_ui/material_ui.dart' show BorderRadius, Curves, Radius;
 
 // Sizes and timings used in more than one place (docs/visual-design.md section 4). Change a value here, not at each use.
 const sidePadding = 16.0;
@@ -34,6 +34,10 @@ const tinyRadius = 4.0;
 const mediumRadius = 12.0;
 // Corner of large surfaces: bottom sheets, dialogs, the cards of the Lists screen.
 const largeRadius = 20.0;
+
+// The bars of the statistics charts.
+const barWidth = 14.0;
+const barRadius = BorderRadius.vertical(top: Radius.circular(tinyRadius));
 
 // Motion (docs/visual-design.md section 8): [fadeDuration] for a color or icon that changes in place, [slideDuration] for anything that moves, grows or is replaced.
 const fadeDuration = Duration(milliseconds: 150);

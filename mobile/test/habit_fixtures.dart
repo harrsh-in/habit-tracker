@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_log.dart';
@@ -14,6 +15,7 @@ ActionItem habitItem({
   String? rule,
   String? time,
   int priority = defaultPriority,
+  double? target,
 }) => ActionItem(
   actionId: 'h',
   title: 'Read',
@@ -24,9 +26,9 @@ ActionItem habitItem({
   reminder: 'none',
   priority: priority,
   category: 'Health',
-  valueType: yesNoValueType,
-  target: null,
-  unit: null,
+  valueType: target == null ? yesNoValueType : numericValueType,
+  target: target,
+  unit: target == null ? null : 'km',
   recurrenceRule: rule,
   status: activeStatus,
   updatedAt: 0,
@@ -54,6 +56,19 @@ HabitLog habitLog(
 }) => HabitLog(habitItem(start: start, end: end, rule: recurrence?.toRule()), [
   for (final mark in marks.entries) entry(mark.key, mark.value),
 ], today ?? testToday);
+
+// A log of a numeric habit with a target of 5 km and the given numbers.
+HabitLog numericLog(
+  Map<String, double> amounts, {
+  String start = '2026-12-19',
+  Recurrence? recurrence,
+}) => HabitLog(habitItem(start: start, rule: recurrence?.toRule(), target: 5), [
+  for (final MapEntry(key: date, value: amount) in amounts.entries)
+    entry(
+      date,
+      ItemStatus.forAmount(amount, 5),
+    ).copyWith(amount: Value(amount), target: const Value(5)),
+], testToday);
 
 // "Some days per period": [count] days per [period].
 Recurrence timesPer(int count, Period period) =>

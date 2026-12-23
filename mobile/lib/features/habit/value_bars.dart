@@ -4,26 +4,27 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/habit_counts.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One bar of done days for each of [bars], with its count above it (none for an empty bar) and its label under the axis.
-class DoneBars extends StatelessWidget {
-  const DoneBars(this.bars, {super.key});
+// One bar for each of [bars], with its value above it (none for an empty bar) and its label under the axis.
+class ValueBars extends StatelessWidget {
+  const ValueBars(this.bars, {super.key});
 
   final List<Bar> bars;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final top = bars.fold(1, (tallest, bar) => max(tallest, bar.count));
+    final top = bars.fold<num>(1, (tallest, bar) => max(tallest, bar.value));
     return SizedBox(
       height: 200,
       child: BarChart(
         duration: slideDuration,
         curve: motionCurve,
         BarChartData(
-          // Room above the tallest bar for its count.
+          // Room above the tallest bar for its value.
           maxY: top * 1.25,
           alignment: BarChartAlignment.spaceAround,
           gridData: const FlGridData(show: false),
@@ -37,7 +38,7 @@ class DoneBars extends StatelessWidget {
               tooltipPadding: EdgeInsets.zero,
               getTooltipItem: (group, groupIndex, rod, rodIndex) =>
                   BarTooltipItem(
-                    '${rod.toY.toInt()}',
+                    compactNumber(rod.toY),
                     captionStyle.copyWith(color: colors.text),
                   ),
             ),
@@ -64,15 +65,13 @@ class DoneBars extends StatelessWidget {
             for (final (index, bar) in bars.indexed)
               BarChartGroupData(
                 x: index,
-                showingTooltipIndicators: bar.count > 0 ? [0] : [],
+                showingTooltipIndicators: bar.value > 0 ? [0] : [],
                 barRods: [
                   BarChartRodData(
-                    toY: bar.count.toDouble(),
+                    toY: bar.value.toDouble(),
                     color: colors.done,
-                    width: 14,
-                    borderRadius: const BorderRadius.vertical(
-                      top: Radius.circular(tinyRadius),
-                    ),
+                    width: barWidth,
+                    borderRadius: barRadius,
                   ),
                 ],
               ),

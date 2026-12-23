@@ -24,10 +24,26 @@ class LogSpan {
       ? const []
       : log.steps.where((step) => _holds(step.day)).toList();
 
-  // True when a past day has no mark. It shows pending but counts as failed.
-  bool get hasMissedDay => days.any(
-    (day) => day != log.today && log.statusOn(day) == ItemStatus.pending,
-  );
+  // True when a past day has no mark or is in progress. It shows as open but counts as failed. "Some days per period" is judged per period, so a single day is never missed.
+  bool get hasMissedDay =>
+      !log.isByPeriod &&
+      days.any(
+        (day) =>
+            day != log.today &&
+            const {
+              ItemStatus.pending,
+              ItemStatus.inProgress,
+            }.contains(log.statusOn(day)),
+      );
+
+  // The sum of the numbers of a numeric item.
+  double get total => log.amountBetween(first, next);
+
+  // Over every scheduled day up to today, so an empty day pulls it down (user choice).
+  double get dailyAverage {
+    final scheduled = days.where(log.isOn).length;
+    return scheduled == 0 ? 0 : total / scheduled;
+  }
 
   String get title => period.titleOf(first);
 }

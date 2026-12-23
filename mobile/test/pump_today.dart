@@ -42,11 +42,12 @@ Future<ProviderContainer> pumpToday(
   return container;
 }
 
-// Adds a daily item called "Test 1" that starts today unless [start] is given: a habit unless [kind] says otherwise.
+// Adds a daily item called "Test 1" that starts today unless [start] is given: a habit unless [kind] says otherwise, in km when it has a [target].
 Future<void> addItem(
   WidgetTester tester, {
   ActionKind kind = ActionKind.habit,
   DateTime? start,
+  double? target,
 }) async {
   await tester.runAsync(
     () => saveAction(
@@ -57,6 +58,8 @@ Future<void> addItem(
       priority: defaultPriority,
       category: 'Learning',
       recurrence: const Recurrence(),
+      target: target,
+      unit: target == null ? null : 'km',
     ),
   );
   await loadDatabase(tester);

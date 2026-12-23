@@ -49,10 +49,11 @@ class AlarmScreen extends StatelessWidget {
                 ),
               ),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(context, markDoneAction),
-              child: const Text(markDoneLabel),
-            ),
+            if (notification.canMarkDone)
+              FilledButton(
+                onPressed: () => Navigator.pop(context, markDoneAction),
+                child: const Text(markDoneLabel),
+              ),
             TextButton(
               onPressed: () => Navigator.pop(context, snoozeAction),
               child: const Text(snoozeLabel),

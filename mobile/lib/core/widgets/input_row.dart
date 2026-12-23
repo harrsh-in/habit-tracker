@@ -10,6 +10,7 @@ class InputRow extends StatelessWidget {
     required this.hint,
     this.numeric = false,
     this.integer = false,
+    this.autofocus = false,
     this.onChanged,
     super.key,
   });
@@ -20,6 +21,7 @@ class InputRow extends StatelessWidget {
   final String hint;
   final bool numeric;
   final bool integer;
+  final bool autofocus;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -30,6 +32,7 @@ class InputRow extends StatelessWidget {
       width: 120,
       child: TextField(
         controller: controller,
+        autofocus: autofocus,
         textAlign: TextAlign.end,
         keyboardType: numeric
             ? TextInputType.numberWithOptions(decimal: !integer)
@@ -37,7 +40,8 @@ class InputRow extends StatelessWidget {
         inputFormatters: numeric
             ? [
                 FilteringTextInputFormatter.allow(
-                  RegExp(integer ? r'[0-9]' : r'[0-9.]'),
+                  // One point and 2 decimals, as numbers are shown with no more. 9 digits keep a total readable.
+                  RegExp(integer ? r'[0-9]' : r'^\d{0,9}\.?\d{0,2}'),
                 ),
               ]
             : null,

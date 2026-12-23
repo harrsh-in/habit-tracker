@@ -13,7 +13,9 @@ Future<void> scheduleNotification(AppNotification notification) =>
       // The exact moment is already worked out, so UTC is enough and no time zone data is needed.
       scheduledDate: TZDateTime.from(notification.time, UTC),
       notificationDetails: NotificationDetails(
-        android: notification.channel.details,
+        android: notification.channel.details(
+          canMarkDone: notification.canMarkDone,
+        ),
       ),
       // Android can hold other exact alarms back for some minutes while the phone sleeps, but never an alarm clock.
       androidScheduleMode: notification.channel == NotificationChannel.alarm

@@ -27,9 +27,14 @@ class TimeChip extends ConsumerWidget {
         alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
       ),
       icon: reminder == Reminder.none ? null : reminder.icon,
-      color: status == ItemStatus.pending
-          ? dueColor(context.colors, due, widgetRef.watch(nowProvider))
-          : null,
+      color: switch (status) {
+        ItemStatus.pending || ItemStatus.inProgress => dueColor(
+          context.colors,
+          due,
+          widgetRef.watch(nowProvider),
+        ),
+        _ => null,
+      },
     );
   }
 }

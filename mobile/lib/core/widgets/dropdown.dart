@@ -1,3 +1,4 @@
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
@@ -26,7 +27,8 @@ class Dropdown<T> extends StatelessWidget {
   // Shown at the end of each option in the dialog.
   final Widget Function(T)? trailing;
   final Color? valueColor;
-  final ValueChanged<T> onChanged;
+  // Null shows the value in grey and opens nothing (a choice that is fixed).
+  final ValueChanged<T>? onChanged;
   // See [FieldRow.inset].
   final double inset;
 
@@ -49,7 +51,7 @@ class Dropdown<T> extends StatelessWidget {
         ),
       ),
     );
-    if (picked != null) onChanged(picked);
+    if (picked != null) onChanged?.call(picked);
   }
 
   @override
@@ -57,8 +59,8 @@ class Dropdown<T> extends StatelessWidget {
     label: title,
     icon: icon,
     value: label(value),
-    valueColor: valueColor,
+    valueColor: onChanged == null ? context.colors.muted : valueColor,
     inset: inset,
-    onTap: () => _open(context),
+    onTap: onChanged == null ? null : () => _open(context),
   );
 }

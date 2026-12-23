@@ -6,7 +6,12 @@ import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/habit/status_shield.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _marked = {ItemStatus.done, ItemStatus.failed, ItemStatus.skipped};
+const _marked = {
+  ItemStatus.done,
+  ItemStatus.inProgress,
+  ItemStatus.failed,
+  ItemStatus.skipped,
+};
 
 // One day of the timeline: a shield when the day has a result, then a dot on the axis and the day number, outlined on today.
 class TimelineDay extends StatelessWidget {

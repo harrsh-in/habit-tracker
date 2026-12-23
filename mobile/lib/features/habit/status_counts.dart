@@ -15,7 +15,7 @@ class StatusCounts extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     spacing: space12,
     children: [
-      for (final MapEntry(key: status, value: name) in statusNames.entries)
+      for (final MapEntry(key: status, value: total) in totals.entries)
         Row(
           spacing: space8,
           children: [
@@ -26,8 +26,13 @@ class StatusCounts extends StatelessWidget {
               ),
               child: const SizedBox.square(dimension: dotSize),
             ),
-            Expanded(child: Text(name, style: labelStyle)),
-            Text('${totals[status]}', style: labelStyle),
+            Expanded(
+              child: Text(
+                statusNames[status] ?? status.label,
+                style: labelStyle,
+              ),
+            ),
+            Text('$total', style: labelStyle),
           ],
         ),
     ],

@@ -18,12 +18,21 @@ class HabitLog {
   final DateTime today;
   final Recurrence recurrence;
 
-  // Date (`isoDate`) to the result marked on it: done, failed or skipped. Only days the habit is on: a mark left off the schedule by an edit of the start, end or repeat does not count anywhere.
+  // Date (`isoDate`) to the result marked on it: done, in progress, failed or skipped. Only days the habit is on: a mark left off the schedule by an edit of the start, end or repeat does not count anywhere.
   late final results = {
     for (final entry in _entries)
       if (isOn(DateTime.parse(entry.date)))
         entry.date: ?ItemStatus.resultOf(entry),
   };
+
+  // Date (`isoDate`) to the number entered on it, for a numeric item. A number below the target counts too.
+  late final amounts = {
+    for (final entry in _entries)
+      if (isOn(DateTime.parse(entry.date))) entry.date: ?entry.amount,
+  };
+
+  Entry? entryOn(DateTime day) =>
+      _entries.where((entry) => entry.date == isoDate(day)).firstOrNull;
 
   // Date (`isoDate`) to the note written on it.
   late final notes = {
@@ -88,16 +97,29 @@ class HabitLog {
   }
 
   // Done days from [from] up to, not including, [before].
-  int doneBetween(DateTime from, DateTime before) {
+  int doneBetween(DateTime from, DateTime before) => _between(
+    results,
+    from,
+    before,
+  ).where((status) => status == ItemStatus.done).length;
+
+  // The sum of the numbers from [from] up to, not including, [before].
+  double amountBetween(DateTime from, DateTime before) =>
+      _between(amounts, from, before).fold(0, (sum, amount) => sum + amount);
+
+  Iterable<T> _between<T>(
+    Map<String, T> byDate,
+    DateTime from,
+    DateTime before,
+  ) {
     final (fromDate, beforeDate) = (isoDate(from), isoDate(before));
-    return results.entries
+    return byDate.entries
         .where(
-          (result) =>
-              result.value == ItemStatus.done &&
-              result.key.compareTo(fromDate) >= 0 &&
-              result.key.compareTo(beforeDate) < 0,
+          (dated) =>
+              dated.key.compareTo(fromDate) >= 0 &&
+              dated.key.compareTo(beforeDate) < 0,
         )
-        .length;
+        .map((dated) => dated.value);
   }
 
   // Done days in each period of the schedule, by the first day of the period. Counted in one pass, so [steps] does not scan every mark per period.
@@ -113,7 +135,7 @@ class HabitLog {
           ),
       );
 
-  // One step per scheduled day, or per period for "some days per period", in order. A step is done, failed, skipped or pending (still open: today, or the running period). A past day with no mark is failed (missed) for the streak and the score, even though [statusOn] shows it pending (user choice). Its day is the scheduled day, or the first day of the period (the start of the habit when that is later). Worked out once, as streak and score both read it.
+  // One step per scheduled day, or per period for "some days per period", in order. A step is done, failed, skipped or pending (still open: today, or the running period). A past day with no mark, or with a number below the target, is failed (missed) for the streak and the score, even though [statusOn] shows it pending or in progress (user choice). Its day is the scheduled day, or the first day of the period (the start of the habit when that is later). Worked out once, as streak and score both read it.
   late final List<HabitStep> steps = isByPeriod
       ? [
           for (
@@ -136,9 +158,11 @@ class HabitLog {
             if (recurrence.occursOn(day))
               (
                 day: day,
-                status:
-                    results[isoDate(day)] ??
-                    (day == today ? ItemStatus.pending : ItemStatus.failed),
+                status: switch (results[isoDate(day)]) {
+                  null || ItemStatus.inProgress =>
+                    day == today ? ItemStatus.pending : ItemStatus.failed,
+                  final result => result,
+                },
               ),
         ];
 

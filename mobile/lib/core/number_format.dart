@@ -1,0 +1,17 @@
+import 'package:habit_tracker/core/database.dart';
+
+// "5", "2.5", "1.25": at most [decimals] decimals and no zeros at the end.
+String formatNumber(num value, {int decimals = 2}) =>
+    value.toStringAsFixed(decimals).replaceFirst(RegExp(r'\.?0+$'), '');
+
+// "950", "10K", "1.2M": short enough to stand above a narrow bar.
+String compactNumber(num value) => switch (value) {
+  >= 1000000 => '${formatNumber(value / 1000000, decimals: 1)}M',
+  >= 1000 => '${formatNumber(value / 1000, decimals: 1)}K',
+  _ => formatNumber(value),
+};
+
+extension AmountLabel on ActionItem {
+  // "3 km".
+  String amountLabel(double amount) => [formatNumber(amount), ?unit].join(' ');
+}

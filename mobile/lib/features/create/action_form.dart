@@ -8,6 +8,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/delete_action.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
+import 'package:habit_tracker/core/number_format.dart';
 import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
@@ -99,8 +100,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     _category = item.category;
     if (target != null) {
       _isNumeric = true;
-      _target.text =
-          '${target == target.truncate() ? target.truncate() : target}';
+      _target.text = formatNumber(target);
       _unit.text = item.unit ?? '';
     }
   }
@@ -248,14 +248,17 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                     onClear: () => setState(() => _reminder = null),
                   ),
                   if (!isOneOff) ...[
+                    // Tracking and Type are fixed once the item is saved (user choice).
                     Dropdown<bool>(
                       title: 'Tracking',
                       icon: Icons.show_chart,
                       value: _isNumeric,
                       values: const [false, true],
                       label: (isNumeric) => isNumeric ? 'Numeric' : 'Yes / No',
-                      onChanged: (isNumeric) =>
-                          setState(() => _isNumeric = isNumeric),
+                      onChanged: item == null
+                          ? (isNumeric) =>
+                                setState(() => _isNumeric = isNumeric)
+                          : null,
                     ),
                     Reveal(
                       child: _isNumeric
@@ -300,10 +303,12 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                           value: _kind,
                           values: ActionKind.repeating,
                           label: (kind) => kind.label,
-                          onChanged: (kind) {
-                            setState(() => _kind = kind);
-                            widget.onKindChanged?.call(kind);
-                          },
+                          onChanged: item == null
+                              ? (kind) {
+                                  setState(() => _kind = kind);
+                                  widget.onKindChanged?.call(kind);
+                                }
+                              : null,
                         ),
                       ],
                       Dropdown<int>(

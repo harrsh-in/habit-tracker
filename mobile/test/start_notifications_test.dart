@@ -118,6 +118,25 @@ void main() {
     }
   });
 
+  testWidgets('the alarm of a numeric item has no Mark done', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: AlarmScreen(
+          notification: AppNotification(
+            channel: NotificationChannel.alarm,
+            day: testToday,
+            time: _alarm.time,
+            title: 'Run',
+            body: 'Fitness',
+            canMarkDone: false,
+          ),
+        ),
+      ),
+    );
+    expect(find.text('Snooze'), findsOneWidget);
+    expect(find.text('Mark done'), findsNothing);
+  });
+
   testWidgets('of two alarms, only the last answer leaves the lock screen', (
     tester,
   ) async {

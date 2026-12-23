@@ -12,6 +12,7 @@ class AppNotification {
     required this.title,
     required this.body,
     this.actionId,
+    this.canMarkDone = true,
     this.isSnoozed = false,
   });
 
@@ -24,6 +25,7 @@ class AppNotification {
       title: json['title'] as String,
       body: json['body'] as String,
       actionId: json['actionId'] as String?,
+      canMarkDone: json['canMarkDone'] as bool,
       isSnoozed: json['isSnoozed'] as bool,
     );
   }
@@ -36,6 +38,8 @@ class AppNotification {
   final String body;
   // The item to mark. Null for the daily overview.
   final String? actionId;
+  // False for a numeric item: only its number can make a day done (user choice).
+  final bool canMarkDone;
   final bool isSnoozed;
 
   int get id => idOf(actionId, day);
@@ -55,6 +59,7 @@ class AppNotification {
     title: title,
     body: body,
     actionId: actionId,
+    canMarkDone: canMarkDone,
     isSnoozed: true,
   );
 
@@ -66,6 +71,7 @@ class AppNotification {
     'title': title,
     'body': body,
     'actionId': actionId,
+    'canMarkDone': canMarkDone,
     'isSnoozed': isSnoozed,
   });
 }

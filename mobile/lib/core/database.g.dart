@@ -974,6 +974,24 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _amountMeta = const VerificationMeta('amount');
+  @override
+  late final GeneratedColumn<double> amount = GeneratedColumn<double>(
+    'amount',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _targetMeta = const VerificationMeta('target');
+  @override
+  late final GeneratedColumn<double> target = GeneratedColumn<double>(
+    'target',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',
   );
@@ -1003,6 +1021,8 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     date,
     status,
     note,
+    amount,
+    target,
     updatedAt,
     deletedAt,
   ];
@@ -1054,6 +1074,18 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('amount')) {
+      context.handle(
+        _amountMeta,
+        amount.isAcceptableOrUnknown(data['amount']!, _amountMeta),
+      );
+    }
+    if (data.containsKey('target')) {
+      context.handle(
+        _targetMeta,
+        target.isAcceptableOrUnknown(data['target']!, _targetMeta),
+      );
+    }
     if (data.containsKey('updated_at')) {
       context.handle(
         _updatedAtMeta,
@@ -1101,6 +1133,14 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      amount: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}amount'],
+      ),
+      target: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}target'],
+      ),
       updatedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}updated_at'],
@@ -1124,6 +1164,8 @@ class Entry extends DataClass implements Insertable<Entry> {
   final String date;
   final String status;
   final String? note;
+  final double? amount;
+  final double? target;
   final int updatedAt;
   final int? deletedAt;
   const Entry({
@@ -1132,6 +1174,8 @@ class Entry extends DataClass implements Insertable<Entry> {
     required this.date,
     required this.status,
     this.note,
+    this.amount,
+    this.target,
     required this.updatedAt,
     this.deletedAt,
   });
@@ -1144,6 +1188,12 @@ class Entry extends DataClass implements Insertable<Entry> {
     map['status'] = Variable<String>(status);
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
+    }
+    if (!nullToAbsent || amount != null) {
+      map['amount'] = Variable<double>(amount);
+    }
+    if (!nullToAbsent || target != null) {
+      map['target'] = Variable<double>(target);
     }
     map['updated_at'] = Variable<int>(updatedAt);
     if (!nullToAbsent || deletedAt != null) {
@@ -1159,6 +1209,12 @@ class Entry extends DataClass implements Insertable<Entry> {
       date: Value(date),
       status: Value(status),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      amount: amount == null && nullToAbsent
+          ? const Value.absent()
+          : Value(amount),
+      target: target == null && nullToAbsent
+          ? const Value.absent()
+          : Value(target),
       updatedAt: Value(updatedAt),
       deletedAt: deletedAt == null && nullToAbsent
           ? const Value.absent()
@@ -1177,6 +1233,8 @@ class Entry extends DataClass implements Insertable<Entry> {
       date: serializer.fromJson<String>(json['date']),
       status: serializer.fromJson<String>(json['status']),
       note: serializer.fromJson<String?>(json['note']),
+      amount: serializer.fromJson<double?>(json['amount']),
+      target: serializer.fromJson<double?>(json['target']),
       updatedAt: serializer.fromJson<int>(json['updatedAt']),
       deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
@@ -1190,6 +1248,8 @@ class Entry extends DataClass implements Insertable<Entry> {
       'date': serializer.toJson<String>(date),
       'status': serializer.toJson<String>(status),
       'note': serializer.toJson<String?>(note),
+      'amount': serializer.toJson<double?>(amount),
+      'target': serializer.toJson<double?>(target),
       'updatedAt': serializer.toJson<int>(updatedAt),
       'deletedAt': serializer.toJson<int?>(deletedAt),
     };
@@ -1201,6 +1261,8 @@ class Entry extends DataClass implements Insertable<Entry> {
     String? date,
     String? status,
     Value<String?> note = const Value.absent(),
+    Value<double?> amount = const Value.absent(),
+    Value<double?> target = const Value.absent(),
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
   }) => Entry(
@@ -1209,6 +1271,8 @@ class Entry extends DataClass implements Insertable<Entry> {
     date: date ?? this.date,
     status: status ?? this.status,
     note: note.present ? note.value : this.note,
+    amount: amount.present ? amount.value : this.amount,
+    target: target.present ? target.value : this.target,
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
@@ -1219,6 +1283,8 @@ class Entry extends DataClass implements Insertable<Entry> {
       date: data.date.present ? data.date.value : this.date,
       status: data.status.present ? data.status.value : this.status,
       note: data.note.present ? data.note.value : this.note,
+      amount: data.amount.present ? data.amount.value : this.amount,
+      target: data.target.present ? data.target.value : this.target,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
@@ -1232,6 +1298,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('note: $note, ')
+          ..write('amount: $amount, ')
+          ..write('target: $target, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt')
           ..write(')'))
@@ -1239,8 +1307,17 @@ class Entry extends DataClass implements Insertable<Entry> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(entryId, actionId, date, status, note, updatedAt, deletedAt);
+  int get hashCode => Object.hash(
+    entryId,
+    actionId,
+    date,
+    status,
+    note,
+    amount,
+    target,
+    updatedAt,
+    deletedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -1250,6 +1327,8 @@ class Entry extends DataClass implements Insertable<Entry> {
           other.date == this.date &&
           other.status == this.status &&
           other.note == this.note &&
+          other.amount == this.amount &&
+          other.target == this.target &&
           other.updatedAt == this.updatedAt &&
           other.deletedAt == this.deletedAt);
 }
@@ -1260,6 +1339,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<String> date;
   final Value<String> status;
   final Value<String?> note;
+  final Value<double?> amount;
+  final Value<double?> target;
   final Value<int> updatedAt;
   final Value<int?> deletedAt;
   final Value<int> rowid;
@@ -1269,6 +1350,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.date = const Value.absent(),
     this.status = const Value.absent(),
     this.note = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.target = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1279,6 +1362,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     required String date,
     this.status = const Value.absent(),
     this.note = const Value.absent(),
+    this.amount = const Value.absent(),
+    this.target = const Value.absent(),
     required int updatedAt,
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1292,6 +1377,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Expression<String>? date,
     Expression<String>? status,
     Expression<String>? note,
+    Expression<double>? amount,
+    Expression<double>? target,
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
     Expression<int>? rowid,
@@ -1302,6 +1389,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       if (date != null) 'date': date,
       if (status != null) 'status': status,
       if (note != null) 'note': note,
+      if (amount != null) 'amount': amount,
+      if (target != null) 'target': target,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
@@ -1314,6 +1403,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<String>? date,
     Value<String>? status,
     Value<String?>? note,
+    Value<double?>? amount,
+    Value<double?>? target,
     Value<int>? updatedAt,
     Value<int?>? deletedAt,
     Value<int>? rowid,
@@ -1324,6 +1415,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       date: date ?? this.date,
       status: status ?? this.status,
       note: note ?? this.note,
+      amount: amount ?? this.amount,
+      target: target ?? this.target,
       updatedAt: updatedAt ?? this.updatedAt,
       deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
@@ -1348,6 +1441,12 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (amount.present) {
+      map['amount'] = Variable<double>(amount.value);
+    }
+    if (target.present) {
+      map['target'] = Variable<double>(target.value);
+    }
     if (updatedAt.present) {
       map['updated_at'] = Variable<int>(updatedAt.value);
     }
@@ -1368,6 +1467,8 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('note: $note, ')
+          ..write('amount: $amount, ')
+          ..write('target: $target, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
@@ -1904,6 +2005,8 @@ typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   required String date,
   Value<String> status,
   Value<String?> note,
+  Value<double?> amount,
+  Value<double?> target,
   required int updatedAt,
   Value<int?> deletedAt,
   Value<int> rowid,
@@ -1914,6 +2017,8 @@ typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
   Value<String> date,
   Value<String> status,
   Value<String?> note,
+  Value<double?> amount,
+  Value<double?> target,
   Value<int> updatedAt,
   Value<int?> deletedAt,
   Value<int> rowid,
@@ -1967,6 +2072,16 @@ class $$EntriesTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get target => $composableBuilder(
+    column: $table.target,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2033,6 +2148,16 @@ class $$EntriesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<double> get amount => $composableBuilder(
+    column: $table.amount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get target => $composableBuilder(
+    column: $table.target,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get updatedAt => $composableBuilder(
     column: $table.updatedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2087,6 +2212,12 @@ class $$EntriesTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<double> get amount =>
+      $composableBuilder(column: $table.amount, builder: (column) => column);
+
+  GeneratedColumn<double> get target =>
+      $composableBuilder(column: $table.target, builder: (column) => column);
 
   GeneratedColumn<int> get updatedAt =>
       $composableBuilder(column: $table.updatedAt, builder: (column) => column);
@@ -2151,6 +2282,8 @@ class $$EntriesTableTableManager
                 Value<String> date = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<double?> target = const Value.absent(),
                 Value<int> updatedAt = const Value.absent(),
                 Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2160,6 +2293,8 @@ class $$EntriesTableTableManager
                 date: date,
                 status: status,
                 note: note,
+                amount: amount,
+                target: target,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 rowid: rowid,
@@ -2171,6 +2306,8 @@ class $$EntriesTableTableManager
                 required String date,
                 Value<String> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<double?> amount = const Value.absent(),
+                Value<double?> target = const Value.absent(),
                 required int updatedAt,
                 Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -2180,6 +2317,8 @@ class $$EntriesTableTableManager
                 date: date,
                 status: status,
                 note: note,
+                amount: amount,
+                target: target,
                 updatedAt: updatedAt,
                 deletedAt: deletedAt,
                 rowid: rowid,

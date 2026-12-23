@@ -58,6 +58,7 @@ Iterable<AppNotification> _planDay(
       title: log.item.title,
       body: log.item.category,
       actionId: log.item.actionId,
+      canMarkDone: log.item.target == null,
     );
   }
 }

@@ -1,0 +1,206 @@
+import 'package:fl_chart/fl_chart.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
+import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/widgets/amount_panel.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:habit_tracker/features/habit/amount_card.dart';
+import 'package:habit_tracker/features/habit/amount_day.dart';
+import 'package:habit_tracker/features/lists/habit_card.dart';
+import 'package:habit_tracker/features/today/item_row.dart';
+import 'package:habit_tracker/features/today/selected_date.dart';
+import 'package:habit_tracker/features/today/status_disc.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'pump_today.dart';
+
+final _panel = find.byType(AmountPanel);
+final _field = find.descendant(
+  of: find.byType(Dialog),
+  matching: find.byType(TextField),
+);
+
+Finder _in(Type parent, Finder finder) =>
+    find.descendant(of: find.byType(parent), matching: finder);
+
+Future<void> _enter(WidgetTester tester, String text) async {
+  await tapAndSettle(tester, _panel);
+  await tester.enterText(_field, text);
+  await tester.pumpAndSettle();
+  await tapAndLoad(tester, find.text('Save'));
+}
+
+Future<ActionItem> _theItem(WidgetTester tester) async => (await tester
+    .runAsync(testDatabase.select(testDatabase.actions).getSingle))!;
+
+void main() {
+  testWidgets('the sheet takes a number and stays open, the row follows', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addItem(tester, target: 5);
+    await tapAndSettle(tester, find.text('Test 1'));
+    expect(find.text('0 of 5 km'), findsOneWidget);
+    for (final label in ['Pending', 'Done', 'Fail', 'Skip']) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+
+    for (final (number, icon) in [
+      ('3', Icons.more_horiz),
+      ('5', Icons.check),
+      ('7.5', Icons.check),
+      ('2', Icons.more_horiz),
+    ]) {
+      await _enter(tester, number);
+      expect(find.text('$number of 5 km'), findsOneWidget);
+      expect(_in(StatusDisc, find.byIcon(icon)), findsOneWidget);
+      expect(_in(ItemRow, find.text('Test 1  $number km')), findsOneWidget);
+    }
+
+    await tapAndSettle(tester, _panel);
+    expect(tester.widget<TextField>(_field).controller?.text, '2');
+    expect(find.text('Target: 5 km'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Cancel'));
+    expect(find.text('2 of 5 km'), findsOneWidget);
+
+    await _enter(tester, '');
+    expect(find.text('0 of 5 km'), findsOneWidget);
+
+    await _enter(tester, '4');
+    await tapAndLoad(tester, find.text('Reset entry'));
+    expect(_panel, findsNothing);
+    expect(_in(StatusDisc, find.byIcon(Icons.schedule)), findsOneWidget);
+    expect(_in(ItemRow, find.text('Test 1')), findsOneWidget);
+  });
+
+  testWidgets('only a number can be saved, with 2 decimals', (tester) async {
+    await pumpToday(tester);
+    await addItem(tester, target: 5);
+    await tapAndSettle(tester, find.text('Test 1'));
+    await tapAndSettle(tester, _panel);
+
+    await tester.enterText(_field, '.');
+    await tester.pumpAndSettle();
+    expect(find.text('Enter a number, for example 2.5.'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Save'));
+    expect(find.byType(Dialog), findsOneWidget);
+
+    await tester.enterText(_field, '1.239');
+    expect(tester.widget<TextField>(_field).controller?.text, '1.23');
+  });
+
+  testWidgets('a day ahead takes no number', (tester) async {
+    final container = await pumpToday(tester);
+    await addItem(tester, target: 5);
+    container
+        .read(selectedDateProvider.notifier)
+        .select(DateUtils.addDaysToDate(today(), 1));
+    await loadDatabase(tester);
+    await tapAndSettle(tester, find.text('Test 1'));
+    expect(
+      find.text('A number cannot be entered for days ahead yet.'),
+      findsOneWidget,
+    );
+    await tapAndSettle(tester, _panel);
+    expect(find.byType(Dialog), findsNothing);
+  });
+
+  testWidgets('a day of the Lists card takes a number or a reset', (
+    tester,
+  ) async {
+    await pumpToday(tester, routed: true);
+    await addItem(tester, target: 5);
+    await tester.tap(find.text('Lists'));
+    await loadDatabase(tester);
+    final day = _in(HabitCard, find.byType(DateTile)).at(today().day - 1);
+    final dots = _in(HabitCard, find.byIcon(Icons.more_horiz));
+
+    await tapAndSettle(tester, day);
+    await _enter(tester, '3');
+    expect(_panel, findsNothing);
+    expect(dots, findsOneWidget);
+
+    await tapAndSettle(tester, day);
+    expect(find.text('3 of 5 km'), findsOneWidget);
+    await tapAndLoad(tester, find.text('Reset entry'));
+    expect(_panel, findsNothing);
+    expect(dots, findsNothing);
+  });
+
+  testWidgets('Statistics shows the total, the average and a bar per day', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    // Yesterday can be in the last month, so both numbers are only in All time.
+    final yesterday = DateUtils.addDaysToDate(today(), -1);
+    await addItem(tester, target: 5, start: yesterday);
+    final item = await _theItem(tester);
+    await openHabitFromSheet(tester, HabitTab.stats);
+    for (final (day, amount) in [(yesterday, 2.0), (today(), 2000.0)]) {
+      await tester.runAsync(
+        () => saveAmount(
+          testDatabase,
+          item.actionId,
+          day,
+          amount: amount,
+          target: 5,
+        ),
+      );
+      // The open list reads again after each save, and the next one waits for it.
+      await loadDatabase(tester);
+    }
+
+    expect(find.text('Total km'), findsOneWidget);
+    expect(find.text('2002 km'), findsWidgets);
+    expect(_in(AmountCard, find.text('Daily average')), findsOneWidget);
+    expect(_in(AmountDay, find.text('2K')), findsOneWidget);
+
+    await tapAndSettle(tester, find.text('Year'));
+    expect(find.byType(AmountDay), findsNothing);
+    expect(_in(AmountCard, find.byType(BarChart)), findsOneWidget);
+  });
+
+  testWidgets('tracking and type cannot change once the item is saved', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester, target: 5);
+    await openHabitFromSheet(tester, HabitTab.edit);
+    await tapAndSettle(tester, find.text('Advanced options'));
+    for (final row in ['Tracking', 'Type']) {
+      await tapAndSettle(tester, find.text(row));
+      expect(find.byType(Dialog), findsNothing, reason: row);
+    }
+    expect(find.text('Numeric'), findsOneWidget);
+  });
+
+  testWidgets('the sheet, the dialog and the bars fit large text', (
+    tester,
+  ) async {
+    useLargeText(tester);
+    await pumpToday(tester, routed: true);
+    await addItem(tester, target: 123456789);
+    await tapAndSettle(tester, find.text('Test 1'));
+    await _enter(tester, '98765432.25');
+    expect(tester.takeException(), isNull);
+
+    Navigator.of(tester.element(_panel)).pop();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Lists'));
+    await loadDatabase(tester);
+    expect(find.byIcon(Icons.more_horiz), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Statistics'));
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byTooltip('Statistics'));
+    // Tall, so every card is built.
+    tester.view.physicalSize = const Size(360, 4000);
+    await tester.pumpAndSettle();
+    expect(find.byType(AmountCard), findsOneWidget);
+    await tapAndSettle(tester, find.text('Year'));
+    expect(tester.takeException(), isNull);
+  });
+}

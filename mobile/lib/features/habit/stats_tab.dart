@@ -9,6 +9,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/all_time_card.dart';
+import 'package:habit_tracker/features/habit/amount_card.dart';
 import 'package:habit_tracker/features/habit/bar_chart_card.dart';
 import 'package:habit_tracker/features/habit/days_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
@@ -67,6 +68,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
               if (span.first.isBefore(start)) StartNote(log),
               ScoreCard(span),
               DaysCard(span),
+              if (widget.item.target != null) AmountCard(span),
               BarChartCard(span),
               if (widget.item.kind == ActionKind.habit && span.steps.isNotEmpty)
                 LongestStreakCard(span),
