@@ -40,7 +40,7 @@ Future<int> _seed(AppDatabase database) async {
   final titles = {for (final item in existing) item.title};
   var added = 0;
 
-  // [start] and [end] are days from today. [marks] repeats over the scheduled days before today (null leaves a day unmarked), [todayMark] is for today.
+  // [start] and [end] are days from today. [marks] repeats over the scheduled days before today (null leaves a day unmarked), [todayMark] is for today. A numeric item (with a [target]) has [amounts] and [todayAmount] in their place.
   Future<void> add(
     ActionKind kind,
     String title,
@@ -54,6 +54,8 @@ Future<int> _seed(AppDatabase database) async {
     String? unit,
     List<ItemStatus?> marks = const [],
     ItemStatus? todayMark,
+    List<double?> amounts = const [],
+    double? todayAmount,
     String? note,
   }) async {
     // A second run adds only what is missing, and puts the priority of the rest back to the one below.
@@ -78,7 +80,7 @@ Future<int> _seed(AppDatabase database) async {
       unit: unit,
     );
     added++;
-    if (marks.isEmpty) return;
+    if (marks.isEmpty && amounts.isEmpty) return;
     final item =
         await (database.select(database.actions)..where(
               (action) =>
@@ -89,24 +91,27 @@ Future<int> _seed(AppDatabase database) async {
       for (var offset = start; offset < 0; offset++)
         if (recurrence.occursOn(_day(offset))) _day(offset),
     ];
-    // A numeric item gets a number in place of the mark: the target for done, half of it for failed and nothing for skipped.
-    Future<void> mark(DateTime day, ItemStatus status) => target == null
-        ? saveEntry(database, item.actionId, day, status: status)
-        : saveAmount(
-            database,
-            item.actionId,
-            day,
-            amount: switch (status) {
-              _done => target,
-              _failed => target / 2,
-              _ => null,
-            },
-            target: target,
-          );
-    for (final (index, day) in pastDays.indexed) {
-      if (marks[index % marks.length] case final status?) {
-        await mark(day, status);
+    Future<void> log(DateTime day, {ItemStatus? status, double? amount}) async {
+      if (status != null) {
+        await saveEntry(database, item.actionId, day, status: status);
       }
+      if (amount != null && target != null) {
+        await saveAmount(
+          database,
+          item.actionId,
+          day,
+          amount: amount,
+          target: target,
+        );
+      }
+    }
+
+    for (final (index, day) in pastDays.indexed) {
+      await log(
+        day,
+        status: marks.isEmpty ? null : marks[index % marks.length],
+        amount: amounts.isEmpty ? null : amounts[index % amounts.length],
+      );
     }
     if (note != null) {
       await saveEntry(
@@ -116,7 +121,7 @@ Future<int> _seed(AppDatabase database) async {
         note: Value(note),
       );
     }
-    if (todayMark != null) await mark(today(), todayMark);
+    await log(today(), status: todayMark, amount: todayAmount);
   }
 
   // Habits: one per repeat type.
@@ -130,8 +135,8 @@ Future<int> _seed(AppDatabase database) async {
     reminder: _at(6, 0, Reminder.alarm),
     target: 5,
     unit: 'km',
-    marks: [_done, _done, _done, _failed, _done, _done, _skipped, _done],
-    todayMark: _done,
+    amounts: [5, 5.5, 6, 2.5, 5, 7.25, null, 5],
+    todayAmount: 5,
     note: 'Felt good, light rain',
   );
   await add(
@@ -176,6 +181,51 @@ Future<int> _seed(AppDatabase database) async {
     end: 20,
     marks: [_done],
     todayMark: _failed,
+  );
+
+  // Numeric habits: small, large and decimal numbers. Today is in progress, above the target or not started.
+  await add(
+    habit,
+    'Drink water',
+    'Health',
+    start: -40,
+    reminder: _at(8, 0, Reminder.notification),
+    target: 8,
+    unit: 'glasses',
+    amounts: [8, 6, 9, 8, 8, 3, 10],
+    todayAmount: 3,
+  );
+  await add(
+    habit,
+    'Walk',
+    'Fitness',
+    start: -120,
+    priority: 2,
+    target: 10000,
+    unit: 'steps',
+    amounts: [10250, 8400, 12030, null, 10000, 4310, 15600, 11200],
+    todayAmount: 12480,
+  );
+  await add(
+    habit,
+    'Practice guitar',
+    'Learning',
+    start: -60,
+    recurrence: const Recurrence(type: RepeatType.weekdays, days: {1, 3, 5, 6}),
+    target: 1.5,
+    unit: 'hours',
+    amounts: [1.5, 0.75, 2, 1.5, null],
+    note: 'New chords',
+  );
+  await add(
+    habit,
+    'Swim',
+    'Fitness',
+    start: -50,
+    recurrence: const Recurrence(type: RepeatType.times, count: 2),
+    target: 20,
+    unit: 'laps',
+    amounts: [20, null, null, 24, null, 12, null],
   );
 
   // Recurring tasks: every repeat type, one ending soon, one not started.
