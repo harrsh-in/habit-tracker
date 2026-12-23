@@ -7,10 +7,10 @@ import 'package:habit_tracker/core/log_span.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/month_row.dart';
 import 'package:habit_tracker/core/widgets/status_sheet.dart';
-import 'package:habit_tracker/features/lists/card_action.dart';
-import 'package:habit_tracker/features/lists/card_day.dart';
-import 'package:habit_tracker/features/lists/habit_figures.dart';
-import 'package:habit_tracker/features/lists/list_card.dart';
+import 'package:habit_tracker/features/plans/card_action.dart';
+import 'package:habit_tracker/features/plans/card_day.dart';
+import 'package:habit_tracker/features/plans/habit_figures.dart';
+import 'package:habit_tracker/features/plans/plan_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // One habit or recurring task: how often it repeats, the days of [month], its numbers, and the way to its other screens, which open on [month] too. A tap on a day changes the status of that day.
@@ -21,7 +21,7 @@ class HabitCard extends ConsumerWidget {
   final DateTime month;
 
   @override
-  Widget build(BuildContext context, WidgetRef widgetRef) => ListCard(
+  Widget build(BuildContext context, WidgetRef widgetRef) => PlanCard(
     item: log.item,
     chip: log.recurrence.summary,
     body: MonthRow(

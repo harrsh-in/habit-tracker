@@ -12,7 +12,7 @@ import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/habit/amount_card.dart';
 import 'package:habit_tracker/features/habit/amount_day.dart';
 import 'package:habit_tracker/features/habit/days_card.dart';
-import 'package:habit_tracker/features/lists/habit_card.dart';
+import 'package:habit_tracker/features/plans/habit_card.dart';
 import 'package:habit_tracker/features/today/item_row.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/status_disc.dart';
@@ -144,12 +144,12 @@ void main() {
     }
   });
 
-  testWidgets('a day of the Lists card takes a number, a skip or a reset', (
+  testWidgets('a day of the Plans card takes a number, a skip or a reset', (
     tester,
   ) async {
     await pumpToday(tester, routed: true);
     await addItem(tester, target: 5);
-    await tester.tap(find.text('Lists'));
+    await tester.tap(find.text('Plans'));
     await loadDatabase(tester);
     final day = _in(HabitCard, find.byType(DateTile)).at(today().day - 1);
     final skipped = find.bySemanticsLabel('${today().day}, Skipped');
@@ -259,7 +259,7 @@ void main() {
 
     Navigator.of(tester.element(_panel)).pop();
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Lists'));
+    await tester.tap(find.text('Plans'));
     await loadDatabase(tester);
     await tester.ensureVisible(find.byTooltip('Statistics'));
     await tester.pumpAndSettle();

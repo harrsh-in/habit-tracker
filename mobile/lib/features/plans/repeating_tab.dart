@@ -4,8 +4,8 @@ import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/period_header.dart';
-import 'package:habit_tracker/features/lists/habit_card.dart';
-import 'package:habit_tracker/features/lists/items_view.dart';
+import 'package:habit_tracker/features/plans/habit_card.dart';
+import 'package:habit_tracker/features/plans/items_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 // The habits or the recurring tasks, all on the month picked at the top.

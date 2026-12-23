@@ -7,9 +7,9 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/widgets/status_sheet.dart';
-import 'package:habit_tracker/features/lists/card_action.dart';
-import 'package:habit_tracker/features/lists/card_figure.dart';
-import 'package:habit_tracker/features/lists/list_card.dart';
+import 'package:habit_tracker/features/plans/card_action.dart';
+import 'package:habit_tracker/features/plans/card_figure.dart';
+import 'package:habit_tracker/features/plans/plan_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 // One single task: its date and time, and its status. A tap changes the status, but not before its day has come.
@@ -28,7 +28,7 @@ class TaskCard extends ConsumerWidget {
       onTap: start.isAfter(today)
           ? null
           : () => changeStatus(context, widgetRef, log, start),
-      child: ListCard(
+      child: PlanCard(
         item: item,
         chip: [
           dateTitle(start, today),

@@ -12,7 +12,7 @@ import 'package:habit_tracker/features/alarm/alarm_screen.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/habit/habit_screen.dart';
-import 'package:habit_tracker/features/lists/lists_screen.dart';
+import 'package:habit_tracker/features/plans/plans_screen.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,11 +26,11 @@ const _tabs = [
     page: TodayScreen(),
   ),
   (
-    route: AppRoute.lists,
-    label: 'Lists',
+    route: AppRoute.plans,
+    label: 'Plans',
     icon: Icons.view_agenda_outlined,
     selectedIcon: Icons.view_agenda,
-    page: ListsScreen(),
+    page: PlansScreen(),
   ),
   (
     route: AppRoute.settings,

@@ -49,8 +49,8 @@ void main() {
 
     // The second tap is on the tab that is already open.
     for (var taps = 0; taps < 2; taps++) {
-      await _tap(tester, _tab('Lists'));
-      expect(find.text('Lists'), findsNWidgets(2));
+      await _tap(tester, _tab('Plans'));
+      expect(find.text('Plans'), findsNWidgets(2));
     }
 
     await _tap(tester, _tab('Today'));

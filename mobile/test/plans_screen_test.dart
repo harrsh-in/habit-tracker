@@ -10,10 +10,10 @@ import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/core/widgets/month_row.dart';
 import 'package:habit_tracker/core/widgets/status_cell.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
-import 'package:habit_tracker/features/lists/habit_card.dart';
-import 'package:habit_tracker/features/lists/lists_screen.dart';
-import 'package:habit_tracker/features/lists/sort_tasks.dart';
-import 'package:habit_tracker/features/lists/task_card.dart';
+import 'package:habit_tracker/features/plans/habit_card.dart';
+import 'package:habit_tracker/features/plans/plans_screen.dart';
+import 'package:habit_tracker/features/plans/sort_tasks.dart';
+import 'package:habit_tracker/features/plans/task_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'habit_fixtures.dart';
@@ -22,19 +22,19 @@ import 'pump_today.dart';
 final _now = today();
 final _lastMonth = DateTime(_now.year, _now.month - 1);
 
-// The Lists tab with one daily item that starts today unless [start] is given.
-Future<void> _pumpLists(
+// The Plans tab with one daily item that starts today unless [start] is given.
+Future<void> _pumpPlans(
   WidgetTester tester, {
   ActionKind kind = ActionKind.habit,
   DateTime? start,
 }) async {
   await pumpToday(tester, routed: true);
   await addItem(tester, kind: kind, start: start);
-  await _openLists(tester);
+  await _openPlans(tester);
 }
 
-Future<void> _openLists(WidgetTester tester) async {
-  await tester.tap(find.text('Lists'));
+Future<void> _openPlans(WidgetTester tester) async {
+  await tester.tap(find.text('Plans'));
   await loadDatabase(tester);
 }
 
@@ -76,7 +76,7 @@ void main() {
   testWidgets(
     'a day opens the four statuses, and the choice shows on the card',
     (tester) async {
-      await _pumpLists(tester);
+      await _pumpPlans(tester);
       expect(find.text('Every day'), findsOneWidget);
 
       var current = 'Pending';
@@ -113,7 +113,7 @@ void main() {
   testWidgets('only days from the start to today can be tapped', (
     tester,
   ) async {
-    await _pumpLists(tester);
+    await _pumpPlans(tester);
     expect(find.textContaining('%'), findsNothing);
     final tiles = tester.widgetList<DateTile>(_tiles).toList();
     expect(tiles.length, DateUtils.getDaysInMonth(_now.year, _now.month));
@@ -129,7 +129,7 @@ void main() {
   testWidgets('the month drives the score, the days, Statistics and Calendar', (
     tester,
   ) async {
-    await _pumpLists(tester, start: _lastMonth);
+    await _pumpPlans(tester, start: _lastMonth);
     await tapAndSettle(tester, _day(_now.day));
     await tapAndLoad(tester, find.text('Done'));
     expect(find.bySemanticsLabel('Streak 1'), findsOneWidget);
@@ -152,7 +152,7 @@ void main() {
   });
 
   testWidgets('the title picks a month, never one ahead', (tester) async {
-    await _pumpLists(tester);
+    await _pumpPlans(tester);
     final title = Period.month.titleOf(_now);
     // The arrow is disabled on the current month, so nothing moves.
     await tapAndSettle(tester, find.byTooltip('Next month'));
@@ -171,7 +171,7 @@ void main() {
   });
 
   testWidgets('each icon of the card opens its tab', (tester) async {
-    await _pumpLists(tester);
+    await _pumpPlans(tester);
     for (final tab in HabitTab.values) {
       await tapAndSettle(tester, find.byTooltip(tab.label));
       expect(find.widgetWithText(AppBar, 'Test 1'), findsOneWidget);
@@ -187,7 +187,7 @@ void main() {
 
   testWidgets('each empty tab adds an item of its own kind', (tester) async {
     await pumpToday(tester, routed: true);
-    await _openLists(tester);
+    await _openPlans(tester);
     for (final (tab, name) in [
       ('Habits', 'habit'),
       ('Recurring tasks', 'recurring task'),
@@ -206,7 +206,7 @@ void main() {
   testWidgets(
     'a recurring task counts the times done, with no streak or score',
     (tester) async {
-      await _pumpLists(tester, kind: ActionKind.recurring);
+      await _pumpPlans(tester, kind: ActionKind.recurring);
       expect(find.text('No habits yet.'), findsOneWidget);
       await tapAndSettle(tester, find.text('Recurring tasks'));
       expect(find.bySemanticsLabel('Times completed 0'), findsOneWidget);
@@ -224,7 +224,7 @@ void main() {
   testWidgets('a single task is Pending or Done, and can be edited', (
     tester,
   ) async {
-    await _pumpLists(tester, kind: ActionKind.oneOff);
+    await _pumpPlans(tester, kind: ActionKind.oneOff);
     await tapAndSettle(tester, find.text('Single tasks'));
     expect(find.byType(MonthRow), findsNothing);
     expect(find.bySemanticsLabel('Status Pending'), findsOneWidget);
@@ -241,7 +241,7 @@ void main() {
   testWidgets('a single task of a day ahead cannot be marked yet', (
     tester,
   ) async {
-    await _pumpLists(
+    await _pumpPlans(
       tester,
       kind: ActionKind.oneOff,
       start: DateUtils.addDaysToDate(_now, 1),
@@ -269,14 +269,14 @@ void main() {
     await pumpToday(tester, routed: true);
     await addItem(tester);
     await breakRules(tester);
-    await _openLists(tester);
+    await _openPlans(tester);
     expect(find.byType(LoadError), findsOneWidget);
   });
 
   testWidgets(
     'a card that scrolls back into view is full at once, with its days where they were',
     (tester) async {
-      await pumpToday(tester, home: const Scaffold(body: ListsScreen()));
+      await pumpToday(tester, home: const Scaffold(body: PlansScreen()));
       for (var habit = 0; habit < 12; habit++) {
         await addItem(tester);
       }
@@ -305,7 +305,7 @@ void main() {
     tester,
   ) async {
     useLargeText(tester);
-    await pumpToday(tester, home: const Scaffold(body: ListsScreen()));
+    await pumpToday(tester, home: const Scaffold(body: PlansScreen()));
     for (final kind in ActionKind.values) {
       await addItem(tester, kind: kind);
     }

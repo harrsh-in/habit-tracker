@@ -7,9 +7,9 @@ import 'package:habit_tracker/core/widgets/item_header.dart';
 import 'package:habit_tracker/core/widgets/meta_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The card every tab of Lists uses: the title of [item] over [chip] and its category, an optional [body], then the [figures] and the [actions] under a hairline.
-class ListCard extends StatelessWidget {
-  const ListCard({
+// The card every tab of Plans uses: the title of [item] over [chip] and its category, an optional [body], then the [figures] and the [actions] under a hairline.
+class PlanCard extends StatelessWidget {
+  const PlanCard({
     required this.item,
     required this.chip,
     required this.figures,

@@ -2,10 +2,10 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/tab_pages.dart';
-import 'package:habit_tracker/features/lists/items_view.dart';
-import 'package:habit_tracker/features/lists/repeating_tab.dart';
-import 'package:habit_tracker/features/lists/sort_tasks.dart';
-import 'package:habit_tracker/features/lists/task_card.dart';
+import 'package:habit_tracker/features/plans/items_view.dart';
+import 'package:habit_tracker/features/plans/repeating_tab.dart';
+import 'package:habit_tracker/features/plans/sort_tasks.dart';
+import 'package:habit_tracker/features/plans/task_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 const _tabs = [
@@ -22,8 +22,8 @@ const _tabs = [
 ];
 
 // Every item of the app, one tab for each kind.
-class ListsScreen extends StatelessWidget {
-  const ListsScreen({super.key});
+class PlansScreen extends StatelessWidget {
+  const PlansScreen({super.key});
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -41,7 +41,7 @@ class ListsScreen extends StatelessWidget {
             ),
             child: Semantics(
               header: true,
-              child: const Text('Lists', style: titleStyle),
+              child: const Text('Plans', style: titleStyle),
             ),
           ),
           TabBar(

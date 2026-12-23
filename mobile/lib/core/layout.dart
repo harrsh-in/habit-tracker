@@ -32,7 +32,7 @@ const largeIconSize = 24.0;
 const smallRadius = 8.0;
 const tinyRadius = 4.0;
 const mediumRadius = 12.0;
-// Corner of large surfaces: bottom sheets, dialogs, the cards of the Lists screen.
+// Corner of large surfaces: bottom sheets, dialogs, the cards of the Plans screen.
 const largeRadius = 20.0;
 
 // The bars of the statistics charts.
