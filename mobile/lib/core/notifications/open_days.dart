@@ -12,8 +12,7 @@ extension OpenDays on HabitLog {
   bool isPlannedOn(DateTime day) => switch (statusOn(day)) {
     null => false,
     _ when item.kind == ActionKind.oneOff => day == start,
-    ItemStatus.upcoming when isByPeriod =>
-      doneIn(recurrence.period, day) < recurrence.count,
+    ItemStatus.upcoming when isByPeriod => isGoalOpen(day),
     _ => true,
   };
 }

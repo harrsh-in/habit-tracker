@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
@@ -104,6 +105,38 @@ void main() {
       ItemStatus.done,
       ItemStatus.pending,
     ]);
+  });
+
+  test('a period never needs more days than the habit is on in it', () {
+    ItemStatus firstStep(
+      List<int> doneDays,
+      Recurrence recurrence, {
+      required String start,
+      String? end,
+    }) => habitLog(
+      {for (final day in doneDays) isoDate(DateTime(2026, 11, day)): .done},
+      start: start,
+      end: end,
+      recurrence: recurrence,
+    ).steps.first.status;
+    final fivePerWeek = timesPer(5, Period.week);
+
+    // The 15th is a Sunday, the only day left in its week.
+    expect(firstStep([15], fivePerWeek, start: '2026-11-15'), ItemStatus.done);
+    expect(firstStep([], fivePerWeek, start: '2026-11-15'), ItemStatus.failed);
+    // Ends on a Tuesday.
+    expect(
+      firstStep([16, 17], fivePerWeek, start: '2026-11-16', end: '2026-11-17'),
+      ItemStatus.done,
+    );
+    expect(
+      firstStep(
+        [for (var day = 1; day <= 30; day++) day],
+        timesPer(31, Period.month),
+        start: '2026-11-01',
+      ),
+      ItemStatus.done,
+    );
   });
 
   test('a period step is done when the quota is met, then open or failed', () {

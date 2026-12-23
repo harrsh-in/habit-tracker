@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/item_status.dart';
@@ -79,8 +81,7 @@ class HabitLog {
     final result = results[isoDate(day)];
     if (result != null) return result;
     if (day.isAfter(today)) return ItemStatus.upcoming;
-    return !isByPeriod ||
-            (day == today && doneIn(recurrence.period, day) < recurrence.count)
+    return !isByPeriod || (day == today && isGoalOpen(day))
         ? ItemStatus.pending
         : null;
   }
@@ -121,7 +122,8 @@ class HabitLog {
           )
             (
               day: periodStart.isBefore(start) ? start : periodStart,
-              status: (_donePerPeriod[periodStart] ?? 0) >= recurrence.count
+              status:
+                  (_donePerPeriod[periodStart] ?? 0) >= _goalFrom(periodStart)
                   ? ItemStatus.done
                   : recurrence.period.after(periodStart).isAfter(today)
                   ? ItemStatus.pending
@@ -138,6 +140,22 @@ class HabitLog {
                     (day == today ? ItemStatus.pending : ItemStatus.failed),
               ),
         ];
+
+  // Done days the period that starts on [periodStart] needs. Never more than the days the habit is on in it: a first or last week can be cut short, and not every month has 31 days.
+  int _goalFrom(DateTime periodStart) {
+    final next = recurrence.period.after(periodStart);
+    final end = _end;
+    final first = periodStart.isBefore(start) ? start : periodStart;
+    final last = end != null && end.isBefore(next)
+        ? end
+        : DateUtils.addDaysToDate(next, -1);
+    return min(recurrence.count, dayIndex(last) - dayIndex(first) + 1);
+  }
+
+  // Whether the period that holds [day] still needs done days.
+  bool isGoalOpen(DateTime day) =>
+      doneIn(recurrence.period, day) <
+      _goalFrom(recurrence.period.startOf(day));
 
   // Done days in the [period] that holds [day].
   int doneIn(Period period, DateTime day) {
