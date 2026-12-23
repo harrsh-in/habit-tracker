@@ -7,8 +7,15 @@ import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  final container = ProviderContainer();
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Read before the first frame, so the app never flashes the wrong theme.
+  final savedMode = await readThemeMode();
+  final container = ProviderContainer(
+    overrides: [
+      themeModeProvider.overrideWith(() => ThemeModeNotifier(savedMode)),
+    ],
+  );
   runApp(
     UncontrolledProviderScope(
       container: container,

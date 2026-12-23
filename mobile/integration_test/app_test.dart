@@ -20,7 +20,7 @@ void main() {
   ) async {
     // The database stays on the device between runs, so each run adds its own habit.
     final title = 'Read ${DateTime.now().millisecondsSinceEpoch}';
-    app.main();
+    await app.main();
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(FloatingActionButton));
