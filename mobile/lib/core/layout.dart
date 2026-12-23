@@ -20,6 +20,7 @@ const space8 = 8.0;
 const space12 = 12.0;
 const space14 = 14.0;
 const space16 = 16.0;
+const space20 = 20.0;
 const space24 = 24.0;
 
 const tinyIconSize = 14.0;
@@ -31,6 +32,8 @@ const largeIconSize = 24.0;
 const smallRadius = 8.0;
 const tinyRadius = 4.0;
 const mediumRadius = 12.0;
+// Corner of large surfaces: bottom sheets, dialogs, the cards of the Lists screen.
+const largeRadius = 20.0;
 
 // Motion (docs/visual-design.md section 8): [fadeDuration] for a color or icon that changes in place, [slideDuration] for anything that moves, grows or is replaced.
 const fadeDuration = Duration(milliseconds: 150);

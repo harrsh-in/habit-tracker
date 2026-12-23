@@ -20,14 +20,14 @@ ThemeData appTheme(Brightness brightness) {
       showDragHandle: true,
       dragHandleColor: colors.border,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(largeRadius)),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: colors.elevated,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: dialogShape(colors, 20),
+      shape: dialogShape(colors, largeRadius),
     ),
     // Not fromSeed: it would add its own tints. Every accent role, including error, is the highlight; containers are neutral.
     colorScheme: ColorScheme(

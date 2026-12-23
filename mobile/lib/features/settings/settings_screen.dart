@@ -31,7 +31,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) => SafeArea(
     child: ListView(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(space20),
       children: [
         Semantics(
           header: true,
