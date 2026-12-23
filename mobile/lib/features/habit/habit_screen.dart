@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/category_icon.dart';
+import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/core/widgets/tab_pages.dart';
 import 'package:habit_tracker/features/habit/calendar_tab.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
@@ -30,8 +31,15 @@ class HabitScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final item = widgetRef.watch(habitProvider(actionId)).value;
-    if (item == null) return const Scaffold();
+    final itemAsync = widgetRef.watch(habitProvider(actionId));
+    final item = itemAsync.value;
+    if (item == null) {
+      // The bar has the back button, so the screen is never a dead end.
+      return Scaffold(
+        appBar: AppBar(),
+        body: itemAsync.hasError ? const LoadError() : null,
+      );
+    }
     return DefaultTabController(
       length: HabitTab.values.length,
       initialIndex: tab.index,

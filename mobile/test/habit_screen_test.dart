@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/all_time_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
+import 'package:habit_tracker/features/habit/habit_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'pump_today.dart';
@@ -65,6 +69,28 @@ void main() {
     expect(find.byType(LoadError), findsOneWidget);
     await tapAndSettle(tester, find.widgetWithText(Tab, 'Statistics'));
     expect(find.byType(LoadError), findsOneWidget);
+  });
+
+  testWidgets('a habit that never loads shows an error and a way back', (
+    tester,
+  ) async {
+    final container = await pumpToday(tester, routed: true);
+    await tester.runAsync(
+      () => testDatabase.customStatement('DROP TABLE actions'),
+    );
+    unawaited(container.read(routerProvider).push('/habit/unknown'));
+    // The screen under it lost its list too, so only the top one is checked.
+    await loadDatabase(tester);
+    expect(
+      find.descendant(
+        of: find.byType(HabitScreen),
+        matching: find.byType(LoadError),
+      ),
+      findsOneWidget,
+    );
+
+    await tapAndSettle(tester, find.byType(BackButton));
+    expect(find.byType(HabitScreen), findsNothing);
   });
 
   testWidgets('swiping a habit left opens its Edit tab, filled in', (
