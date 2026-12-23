@@ -1,4 +1,10 @@
+import 'package:flutter/services.dart';
 import 'package:habit_tracker/core/database.dart';
+
+// One point and 2 decimals, as numbers are shown with no more. 9 digits keep a total readable.
+final decimalInput = FilteringTextInputFormatter.allow(
+  RegExp(r'^\d{0,9}\.?\d{0,2}'),
+);
 
 // "5", "2.5", "1.25": at most [decimals] decimals and no zeros at the end.
 String formatNumber(num value, {int decimals = 2}) =>

@@ -88,26 +88,31 @@ void main() {
     expect(_in(StatusDisc, find.byIcon(Icons.remove)), findsOneWidget);
   });
 
-  testWidgets('the plus adds to the number of the day', (tester) async {
+  testWidgets('plus and minus change the typed number by 1, never below 0', (
+    tester,
+  ) async {
     await pumpToday(tester);
-    await addItem(tester, target: 0.8);
+    await addItem(tester, target: 5);
     await tapAndSettle(tester, find.text('Test 1'));
+    await tapAndSettle(tester, _panel);
 
-    Future<void> add(String text) async {
-      await tapAndSettle(tester, find.byTooltip('Add more'));
-      await tester.enterText(_field, text);
-      await tester.pumpAndSettle();
-      await tapAndLoad(tester, find.text('Add'));
+    for (final (button, number) in [
+      ('Subtract 1', ''),
+      ('Add 1', '1'),
+      ('Add 1', '2'),
+      ('Subtract 1', '1'),
+    ]) {
+      await tapAndSettle(tester, find.byTooltip(button));
+      expect(tester.widget<TextField>(_field).controller?.text, number);
     }
+    await tester.enterText(_field, '0.5');
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byTooltip('Subtract 1'));
+    expect(tester.widget<TextField>(_field).controller?.text, '0');
 
-    await add('0.7');
-    expect(find.text('0.7 of 0.8 km'), findsOneWidget);
-    await add('');
-    expect(find.text('0.7 of 0.8 km'), findsOneWidget);
-    // In plain doubles the sum is a little under the target.
-    await add('0.1');
-    expect(find.text('0.8 of 0.8 km'), findsOneWidget);
-    expect(_in(StatusDisc, find.byIcon(Icons.check)), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Add 1'));
+    await tapAndLoad(tester, find.text('Save'));
+    expect(find.text('1 of 5 km'), findsOneWidget);
   });
 
   testWidgets('only a number can be saved, with 2 decimals', (tester) async {
@@ -138,10 +143,8 @@ void main() {
       find.text('A number cannot be entered for days ahead yet.'),
       findsOneWidget,
     );
-    for (final target in [_panel, find.byTooltip('Add more')]) {
-      await tapAndSettle(tester, target);
-      expect(find.byType(Dialog), findsNothing);
-    }
+    await tapAndSettle(tester, _panel);
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('a day of the Plans card takes a number, a skip or a reset', (

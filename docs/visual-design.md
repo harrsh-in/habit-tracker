@@ -312,9 +312,9 @@ Planned:
 Sheet (Today and Plans)                  Dialog
 +--------------------------------------+ +---------------------------+
 | Drink water                   [tile] | |       Enter number        |
-| 12/21/2026                           | | [ruler] glasses         3 |
-|--------------------------------------| | Target: 8 glasses         |
-| [clk] 3 of 8 glasses             [+] | |   Cancel    |    Save     |
+| 12/21/2026                           | | [-]          3        [+] |
+|--------------------------------------| |     Target: 8 glasses     |
+| [clk] 3 of 8 glasses                 | |   Cancel    |    Save     |
 |       ======----------               | +---------------------------+
 |--------------------------------------|
 | Skip                                 |
@@ -322,7 +322,7 @@ Sheet (Today and Plans)                  Dialog
 +--------------------------------------+
 ```
 
-- `AmountPanel` (`core/widgets/amount_panel.dart`) takes the place of the status cells: status icon, number in 22sp, target in `muted`, a 6dp bar in the status color, plus in `highlight`. A tap on the number opens `showAmountDialog` to change it. The plus opens the same dialog as "Add more", and the typed number is added to the day. No Pending, Done or Fail. Skip (`SkipRow`) is a row above Reset entry.
+- `AmountPanel` (`core/widgets/amount_panel.dart`) takes the place of the status cells: status icon, number in 22sp, target in `muted`, a 6dp bar in the status color. A tap on it opens `showAmountDialog`, the only way to change the number: type it, or use the minus and plus in `highlight` beside it to change it by 1, never below 0. No Pending, Done or Fail. Skip (`SkipRow`) is a row above Reset entry.
 - The Today sheet stays open after Save, so the bar shows the change. The Plans sheet closes. On a day ahead the panel is disabled, with a hint.
 - A number below the target looks pending today and failed once the day is past.
 - Today row: the number, the target and the unit after the title ("3 of 8 glasses"), 13sp `muted`. Nothing before a number is entered.

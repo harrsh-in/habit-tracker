@@ -1,40 +1,26 @@
+import 'dart:math';
+
+import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/number_format.dart';
+import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
-import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 // Returns the typed number (a null amount for an empty field), or null when cancelled. [hint] is the line under the field.
 Future<({double? amount})?> showAmountDialog(
   BuildContext context, {
-  required String title,
-  required String confirmLabel,
-  required String unit,
   required String hint,
   double? initial,
 }) => showDialog<({double? amount})>(
   context: context,
-  builder: (_) => _AmountDialog(
-    title: title,
-    confirmLabel: confirmLabel,
-    unit: unit,
-    hint: hint,
-    initial: initial,
-  ),
+  builder: (_) => _AmountDialog(hint: hint, initial: initial),
 );
 
 class _AmountDialog extends StatefulWidget {
-  const _AmountDialog({
-    required this.title,
-    required this.confirmLabel,
-    required this.unit,
-    required this.hint,
-    required this.initial,
-  });
+  const _AmountDialog({required this.hint, required this.initial});
 
-  final String title;
-  final String confirmLabel;
-  final String unit;
   final String hint;
   final double? initial;
 
@@ -66,29 +52,70 @@ class _AmountDialogState extends State<_AmountDialog> {
     super.dispose();
   }
 
+  // Never below 0. The cursor goes to the end, as setting the text alone would lose it.
+  void _step(double amount) => setState(() {
+    final text = formatNumber(max(0, amount));
+    _controller.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+  });
+
   @override
   Widget build(BuildContext context) {
-    final amount = double.tryParse(_controller.text);
-    final isValid = amount != null || _controller.text.isEmpty;
+    final colors = context.colors;
+    final typed = double.tryParse(_controller.text);
+    final amount = typed ?? 0;
+    final isValid = typed != null || _controller.text.isEmpty;
     return DialogFrame(
-      title: widget.title,
-      confirmLabel: widget.confirmLabel,
-      onConfirm: isValid
-          ? () => Navigator.pop(context, (amount: amount))
-          : null,
+      title: 'Enter number',
+      confirmLabel: 'Save',
+      onConfirm: isValid ? () => Navigator.pop(context, (amount: typed)) : null,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          InputRow(
-            label: widget.unit,
-            icon: Icons.straighten,
-            controller: _controller,
-            hint: '0',
-            numeric: true,
-            autofocus: true,
-            onChanged: (_) => setState(() {}),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(space8, space12, space8, 0),
+            child: Row(
+              spacing: space8,
+              children: [
+                IconButton(
+                  tooltip: 'Subtract 1',
+                  color: colors.highlight,
+                  disabledColor: colors.faint,
+                  onPressed: amount > 0 ? () => _step(amount - 1) : null,
+                  icon: const Icon(Icons.remove),
+                ),
+                Expanded(
+                  child: TextField(
+                    controller: _controller,
+                    autofocus: true,
+                    textAlign: TextAlign.center,
+                    style: titleStyle,
+                    keyboardType: const TextInputType.numberWithOptions(
+                      decimal: true,
+                    ),
+                    inputFormatters: [decimalInput],
+                    decoration: const InputDecoration(hintText: '0'),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Add 1',
+                  color: colors.highlight,
+                  onPressed: () => _step(amount + 1),
+                  icon: const Icon(Icons.add),
+                ),
+              ],
+            ),
           ),
-          FieldHint(isValid ? widget.hint : 'Enter a number, for example 2.5.'),
+          // Centered, like the number above it.
+          DefaultTextStyle.merge(
+            textAlign: TextAlign.center,
+            child: FieldHint(
+              isValid ? widget.hint : 'Enter a number, for example 2.5.',
+              indent: sidePadding,
+            ),
+          ),
         ],
       ),
     );
