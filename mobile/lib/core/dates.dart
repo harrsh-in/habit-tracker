@@ -78,6 +78,10 @@ String monthDay(int month, int day) =>
 String dateTitle(DateTime date, DateTime now) =>
     date == now ? 'Today' : '${monthDay(date.month, date.day)}, ${date.year}';
 
+// "Due Dec 22", with the year only when it is not the year of [now].
+String dueOn(DateTime date, DateTime now) =>
+    'Due ${date.year == now.year ? monthDay(date.month, date.day) : dateTitle(date, now)}';
+
 // "Starts on Jan 5, 2027": an item that has not started by [now].
 String startsOn(DateTime start, DateTime now) =>
     'Starts on ${dateTitle(start, now)}';

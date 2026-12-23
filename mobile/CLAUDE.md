@@ -49,7 +49,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - A query for one screen or sheet is a `StreamProvider.autoDispose`, so it stops when the screen closes. Only data the bottom tabs always show stays alive.
 - Pages behind a `TabBar` go in `TabPages`. It mutes hidden pages with `TickerMode`, and Riverpod then pauses their listeners. The bottom tabs get the same from `StatefulShellRoute.indexedStack`.
 - A `redirect` only checks what the route was given. No database read in a redirect or a route builder.
-- Work that runs after every change of the data reads only the items and dates that can matter, such as `syncNotifications` and `metGoalsProvider` (`oldestCountedDate`).
+- Work that runs after every change of the data reads only the items and dates that can matter, such as `syncNotifications` and `periodGoalsProvider` (`oldestCountedDate`).
 
 ## Database (Drift)
 

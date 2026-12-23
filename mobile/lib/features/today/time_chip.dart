@@ -6,21 +6,23 @@ import 'package:nudge/core/now_provider.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/widgets/meta_chip.dart';
 import 'package:nudge/features/today/due_color.dart';
-import 'package:nudge/features/today/selected_date.dart';
 
-// The time of an item on the selected date, with its reminder icon. It takes the color of [dueColor] until the item has a result.
+// The time of an item on [day], with its reminder icon. It takes the color of [dueColor] until the item has a result.
 class TimeChip extends ConsumerWidget {
-  const TimeChip({required this.value, required this.status, super.key});
+  const TimeChip({
+    required this.value,
+    required this.day,
+    required this.status,
+    super.key,
+  });
 
   final ReminderValue value;
+  final DateTime day;
   final ItemStatus status;
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final (:time, :reminder) = value;
-    final due = widgetRef
-        .watch(selectedDateProvider)
-        .copyWith(hour: time.hour, minute: time.minute);
     return MetaChip(
       MaterialLocalizations.of(context).formatTimeOfDay(
         time,
@@ -30,7 +32,7 @@ class TimeChip extends ConsumerWidget {
       color: switch (status) {
         ItemStatus.pending => dueColor(
           context.colors,
-          due,
+          day.copyWith(hour: time.hour, minute: time.minute),
           widgetRef.watch(nowProvider),
         ),
         _ => null,

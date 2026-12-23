@@ -7,6 +7,7 @@ import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/recurrence.dart';
 
 typedef HabitStep = ({DateTime day, ItemStatus status});
+typedef PeriodGoal = ({int done, int target, Period period});
 
 // What the entries of one habit say, read through its schedule. Plain logic: no database and no widgets, so streak, score and counts all start here.
 class HabitLog {
@@ -178,10 +179,18 @@ class HabitLog {
     return min(recurrence.count, dayIndex(last) - dayIndex(first) + 1);
   }
 
+  // The done days of the period that holds [day], and how many it needs.
+  PeriodGoal goalOn(DateTime day) => (
+    done: doneIn(recurrence.period, day),
+    target: _goalFrom(recurrence.period.startOf(day)),
+    period: recurrence.period,
+  );
+
   // Whether the period that holds [day] still needs done days.
-  bool isGoalOpen(DateTime day) =>
-      doneIn(recurrence.period, day) <
-      _goalFrom(recurrence.period.startOf(day));
+  bool isGoalOpen(DateTime day) {
+    final (:done, :target, period: _) = goalOn(day);
+    return done < target;
+  }
 
   // Done days in the [period] that holds [day].
   int doneIn(Period period, DateTime day) {

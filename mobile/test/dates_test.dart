@@ -2,6 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nudge/core/dates.dart';
 
 void main() {
+  test('a due date has its year only when it is another one', () {
+    final now = DateTime(2026, 12, 22);
+    expect(dueOn(DateTime(2026, 12, 5), now), 'Due Dec 5');
+    expect(dueOn(DateTime(2025, 12, 5), now), 'Due Dec 5, 2025');
+  });
+
   test('range rolls with the year: 24 years back, 24 ahead', () {
     final year = today().year;
     expect(calendarStart, DateTime(year - 24));

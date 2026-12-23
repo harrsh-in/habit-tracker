@@ -6,7 +6,6 @@ import 'package:nudge/core/categories.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/now_provider.dart';
 import 'package:nudge/features/today/item_row.dart';
-import 'package:nudge/features/today/selected_date.dart';
 
 import 'habit_fixtures.dart';
 
@@ -55,6 +54,7 @@ void main() {
       String time,
       String label, {
       ItemStatus status = ItemStatus.pending,
+      DateTime? day,
     }) async {
       await tester.pumpWidget(
         UncontrolledProviderScope(
@@ -63,7 +63,7 @@ void main() {
             home: Scaffold(
               body: ItemRow(
                 item: habitItem(time: time),
-                day: testToday,
+                day: day ?? testToday,
                 status: status,
               ),
             ),
@@ -83,9 +83,9 @@ void main() {
     );
 
     // An unmarked item of an old day stays grey.
-    container
-        .read(selectedDateProvider.notifier)
-        .select(testToday.subtract(const Duration(days: 1)));
-    expect(await timeColor('12:44', '12:44 PM'), colors.muted);
+    expect(
+      await timeColor('12:44', '12:44 PM', day: DateTime(2026, 12, 21)),
+      colors.muted,
+    );
   });
 }

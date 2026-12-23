@@ -176,8 +176,9 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Date strip: the days of that month as pills with weekday and day. Opens with the selected day in the middle, or as near as the ends of the month allow.
 - The month selector, the dates and the items scroll as one page. The title stays.
 - Progress line: "3 of 6 done", and "All done for today" in green when nothing is left today. Skipped items and goals already met are left out. Hidden on an empty day and on days ahead.
-- Item row: category tile, title, chips for kind with priority and for time, status disc. A numeric item shows "3 of 8 glasses" after its title.
-- Order: by time, items without time last, then priority, then title.
+- Item row: category tile, title, chips for kind with priority and for time, status disc. A late task also has a chip "Due Dec 22", red until it is done. An item with some days per period has a chip "2 of 3 this week", green once the goal is met. A numeric item shows "3 of 8 glasses" after its title.
+- Order: late tasks (the oldest on top), then open items, then items with a result or with their goal met. Inside a group: by time, items without time last, then priority, then title.
+- A late task is an open single task of an earlier day. It shows only on today, and stays there until the end of the day it is done on.
 - A tap on the status disc marks the item done, and a done one pending again. For a numeric item it opens the number dialog. On a day ahead it opens the entry sheet.
 - A tap on the rest of the row opens the entry sheet. Swipe right deletes after a question, swipe left edits.
 - Add button opens the add sheet: Habit, Recurring task, Task.
@@ -284,7 +285,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - `motionCurve`: ease-out.
 - Motion only answers a tap or a change of data. Nothing plays on its own.
 - Replaced content fades in with `FadeOnChange`. Sections open and close with `Reveal`.
-- On Today, an added row grows in and a deleted row shrinks away (`DayRows`).
+- On Today, an added row grows in and a deleted row shrinks away (`DayRows`). A row that moves does both.
 - With reduced motion on the phone, the date strip jumps and the segmented bar switches at once.
 
 ## 9. Accessibility
