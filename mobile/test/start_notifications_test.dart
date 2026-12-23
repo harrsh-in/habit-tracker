@@ -118,6 +118,22 @@ void main() {
     }
   });
 
+  testWidgets('of two alarms, only the last answer leaves the lock screen', (
+    tester,
+  ) async {
+    await start(tester);
+    for (var alarms = 0; alarms < 2; alarms++) {
+      unawaited(fakePhone.tap(_alarm));
+      await loadDatabase(tester);
+    }
+
+    for (final closed in [0, 1]) {
+      await tapAndLoad(tester, find.text('Stop'));
+      expect(fakePhone.argumentsOf('closeAlarm'), hasLength(closed));
+    }
+    expect(find.byType(AlarmScreen), findsNothing);
+  });
+
   testWidgets('a tap on another notification only opens the app', (
     tester,
   ) async {
