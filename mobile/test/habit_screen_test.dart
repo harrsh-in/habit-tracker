@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/habit/all_time_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
@@ -120,10 +121,18 @@ void main() {
 
     await tester.ensureVisible(find.text('Delete habit'));
     await tapAndSettle(tester, find.text('Delete habit'));
-    await tapAndLoad(
-      tester,
+    await tester.tap(
       find.descendant(of: find.byType(Dialog), matching: find.text('Delete')),
     );
+    // The screen keeps its content while it slides away.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 50)),
+    );
+    await tester.pump();
+    await tester.pump(fadeDuration);
+    expect(find.byType(TabBar), findsOneWidget);
+
+    await loadDatabase(tester);
     expect(find.byType(TabBar), findsNothing);
     expect(find.text('Test 1'), findsNothing);
   });
