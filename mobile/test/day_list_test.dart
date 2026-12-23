@@ -39,7 +39,7 @@ Future<void> _add(
 
 List<String> _titles(WidgetTester tester) => [
   for (final row in tester.widgetList<ItemRow>(find.byType(ItemRow)))
-    row.item.title,
+    row.dayItem.item.title,
 ];
 
 Finder _disc(String title) => find.descendant(

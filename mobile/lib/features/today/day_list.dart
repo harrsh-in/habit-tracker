@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
-import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/day/day_item.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/core/widgets/empty_state.dart';
@@ -17,7 +17,6 @@ import 'package:nudge/features/today/entry_sheet.dart';
 import 'package:nudge/features/today/item_row.dart';
 import 'package:nudge/features/today/period_goals.dart';
 import 'package:nudge/features/today/selected_date.dart';
-import 'package:nudge/features/today/sort_day.dart';
 import 'package:nudge/features/today/swipeable_row.dart';
 
 // How many items of the selected date are done, then the items, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap. A sliver, as it scrolls together with the dates.
@@ -43,29 +42,18 @@ class DayList extends ConsumerWidget {
         itemsAsync.isLoading ||
         entriesAsync.isLoading ||
         goalsAsync.value?.date != date;
-    final entries = entriesAsync.value ?? const {};
-    final goals = goalsAsync.value?.goals ?? const {};
-    ItemStatus statusOf(ActionItem item) =>
-        ItemStatus.resultOf(entries[item.actionId], now) ??
-        ItemStatus.forDate(item.dayOn(date), now);
-    // With its goal met, an item not done on this day is not waiting for anything.
-    bool isGoalMet(ActionItem item) => switch (goals[item.actionId]) {
-      (:final done, :final target, period: _) => done >= target,
-      null => false,
-    };
-    bool isLate(ActionItem item) => item.dayOn(date) != date;
     final items = isLoading
         ? null
-        : sortDay(
-            itemsAsync.value ?? const [],
-            isLate: isLate,
-            isFinished: (item) =>
-                isGoalMet(item) ||
-                !const [
-                  ItemStatus.pending,
-                  ItemStatus.upcoming,
-                ].contains(statusOf(item)),
-          );
+        : sortDay([
+            for (final item in itemsAsync.value ?? const <ActionItem>[])
+              DayItem(
+                item,
+                date: date,
+                today: now,
+                entry: entriesAsync.value?[item.actionId],
+                goal: goalsAsync.value?.goals[item.actionId],
+              ),
+          ]);
     return FadeOnChange(
       isSliver: true,
       value: (date, items == null),
@@ -76,26 +64,18 @@ class DayList extends ConsumerWidget {
               slivers: [
                 SliverToBoxAdapter(
                   child: DayProgress([
-                    for (final item in items)
-                      if (statusOf(item) == ItemStatus.done || !isGoalMet(item))
-                        statusOf(item),
+                    for (final dayItem in items)
+                      if (dayItem.isCounted) dayItem.status,
                   ], isToday: date == now),
                 ),
                 DayRows(
                   items: items,
-                  rowBuilder: (item) => SwipeableRow(
-                    item: item,
+                  rowBuilder: (dayItem) => SwipeableRow(
+                    item: dayItem.item,
                     child: Tappable(
                       onTap: () =>
-                          showEntrySheet(context, item, item.dayOn(date)),
-                      child: ItemRow(
-                        item: item,
-                        day: item.dayOn(date),
-                        status: statusOf(item),
-                        entry: entries[item.actionId],
-                        goal: goals[item.actionId],
-                        late: isLate(item),
-                      ),
+                          showEntrySheet(context, dayItem.item, dayItem.day),
+                      child: ItemRow(dayItem),
                     ),
                   ),
                 ),

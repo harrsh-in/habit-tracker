@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/day/day_item.dart';
 import 'package:nudge/core/edit_amount.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
@@ -12,20 +13,12 @@ import 'package:nudge/features/today/status_disc.dart';
 
 // The status disc at the end of a row. A tap marks the item done, and a done one pending again; a numeric item asks for its number (user choice). A day ahead cannot be marked, so there the tap goes to the row.
 class MarkButton extends ConsumerWidget {
-  const MarkButton({
-    required this.item,
-    required this.day,
-    required this.status,
-    required this.entry,
-    super.key,
-  });
+  const MarkButton(this.dayItem, {super.key});
 
-  final ActionItem item;
-  final DateTime day;
-  final ItemStatus status;
-  final Entry? entry;
+  final DayItem dayItem;
 
   Future<void> _mark(BuildContext context, WidgetRef widgetRef) {
+    final DayItem(:item, :day, :status, :entry) = dayItem;
     if (entry?.target ?? item.target case final target?) {
       return editAmount(
         context,
@@ -52,7 +45,7 @@ class MarkButton extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final isFuture = day.isAfter(widgetRef.watch(todayProvider));
+    final isFuture = dayItem.day.isAfter(widgetRef.watch(todayProvider));
     return Semantics(
       button: true,
       enabled: !isFuture,
@@ -66,7 +59,7 @@ class MarkButton extends ConsumerWidget {
             sidePadding,
             space12,
           ),
-          child: StatusDisc(status),
+          child: StatusDisc(dayItem.status),
         ),
       ),
     );

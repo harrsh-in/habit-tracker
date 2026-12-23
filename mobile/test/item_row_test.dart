@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/categories.dart';
+import 'package:nudge/core/day/day_item.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/now_provider.dart';
 import 'package:nudge/features/today/item_row.dart';
@@ -28,9 +29,11 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ItemRow(
-                item: habitItem(priority: priority),
-                day: testToday,
-                status: ItemStatus.pending,
+                DayItem(
+                  habitItem(priority: priority),
+                  date: testToday,
+                  today: testToday,
+                ),
               ),
             ),
           ),
@@ -62,9 +65,12 @@ void main() {
           child: MaterialApp(
             home: Scaffold(
               body: ItemRow(
-                item: habitItem(time: time),
-                day: day ?? testToday,
-                status: status,
+                DayItem(
+                  habitItem(time: time),
+                  date: day ?? testToday,
+                  today: testToday,
+                  entry: entry('2026-12-22', status),
+                ),
               ),
             ),
           ),
