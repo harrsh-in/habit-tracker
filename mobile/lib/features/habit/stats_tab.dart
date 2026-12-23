@@ -1,38 +1,77 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/habit_log.dart';
+import 'package:habit_tracker/core/log_span.dart';
+import 'package:habit_tracker/core/recurrence.dart';
+import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
+import 'package:habit_tracker/features/habit/all_time_card.dart';
 import 'package:habit_tracker/features/habit/bar_chart_card.dart';
-import 'package:habit_tracker/features/habit/completed_card.dart';
+import 'package:habit_tracker/features/habit/days_card.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
+import 'package:habit_tracker/features/habit/longest_streak_card.dart';
+import 'package:habit_tracker/features/habit/period_bar.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
-import 'package:habit_tracker/features/habit/status_donut.dart';
-import 'package:habit_tracker/features/habit/streak_card.dart';
-import 'package:habit_tracker/features/habit/timeline_strip.dart';
+import 'package:habit_tracker/features/habit/start_note.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The counts, a month timeline and the charts of the item, with the score and streaks first for a habit only (user choice).
-class StatsTab extends ConsumerWidget {
+// One month or year of the item. The bar on top drives every card below it, except All time, and scrolls away with them to leave room on small screens (user choice).
+class StatsTab extends ConsumerStatefulWidget {
   const StatsTab(this.item, {super.key});
 
   final ActionItem item;
 
   @override
-  Widget build(BuildContext context, WidgetRef widgetRef) {
-    final logAsync = widgetRef.watch(habitLogProvider(item));
+  ConsumerState<StatsTab> createState() => _StatsTabState();
+}
+
+class _StatsTabState extends ConsumerState<StatsTab> {
+  var _period = Period.month;
+
+  // A day of the shown month or year. Null follows the last day that counts.
+  DateTime? _day;
+
+  @override
+  Widget build(BuildContext context) {
+    final logAsync = ref.watch(habitLogProvider(widget.item));
     if (logAsync.hasError) return const LoadError();
     final log = logAsync.value;
     if (log == null) return const SizedBox.shrink();
+    final HabitLog(:start, :last) = log;
+    if (start.isAfter(last)) {
+      return Center(
+        child: Text('Starts on ${dateTitle(start, last)}', style: rowStyle),
+      );
+    }
+    final span = LogSpan(
+      log,
+      _period,
+      clampDate(_day ?? last, calendarStart, last),
+    );
     return ListView(
       children: [
-        if (item.kind == ActionKind.habit) ...[
-          ScoreCard(log),
-          StreakCard(log, showBest: true),
-        ],
-        CompletedCard(log),
-        TimelineStrip(log),
-        BarChartCard(log),
-        StatusDonut(log),
+        PeriodBar(
+          span: span,
+          onPeriod: (period) => setState(() => _period = period),
+          onDay: (day) => setState(() => _day = day),
+        ),
+        FadeOnChange(
+          value: span.title,
+          child: Column(
+            children: [
+              if (span.first.isBefore(start)) StartNote(log),
+              ScoreCard(span),
+              DaysCard(span),
+              BarChartCard(span),
+              if (widget.item.kind == ActionKind.habit && span.steps.isNotEmpty)
+                LongestStreakCard(span),
+              AllTimeCard(log),
+            ],
+          ),
+        ),
       ],
     );
   }

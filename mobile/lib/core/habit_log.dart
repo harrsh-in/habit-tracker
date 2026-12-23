@@ -4,6 +4,8 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
+typedef HabitStep = ({DateTime day, ItemStatus status});
+
 // What the entries of one habit say, read through its schedule. Plain logic: no database and no widgets, so streak, score and counts all start here.
 class HabitLog {
   HabitLog(this.item, this._entries, this.today)
@@ -50,7 +52,7 @@ class HabitLog {
   }
 
   // "Some days per period" is judged per week, month or year, not per day.
-  bool get _isByPeriod => recurrence.type == RepeatType.times;
+  bool get isByPeriod => recurrence.type == RepeatType.times;
 
   // Every day from [start] to [last].
   Iterable<DateTime> get days sync* {
@@ -77,7 +79,7 @@ class HabitLog {
     final result = results[isoDate(day)];
     if (result != null) return result;
     if (day.isAfter(today)) return ItemStatus.upcoming;
-    return !_isByPeriod ||
+    return !isByPeriod ||
             (day == today && doneIn(recurrence.period, day) < recurrence.count)
         ? ItemStatus.pending
         : null;
@@ -109,26 +111,32 @@ class HabitLog {
           ),
       );
 
-  // One step per scheduled day, or per period for "some days per period", in order. A step is done, failed, skipped or pending (still open: today, or the running period). A past day with no mark is failed (missed) for the streak and the score, even though [statusOn] shows it pending (user choice). Worked out once, as streak and score both read it.
-  late final List<ItemStatus> steps = _isByPeriod
+  // One step per scheduled day, or per period for "some days per period", in order. A step is done, failed, skipped or pending (still open: today, or the running period). A past day with no mark is failed (missed) for the streak and the score, even though [statusOn] shows it pending (user choice). Its day is the scheduled day, or the first day of the period (the start of the habit when that is later). Worked out once, as streak and score both read it.
+  late final List<HabitStep> steps = isByPeriod
       ? [
           for (
             var periodStart = recurrence.period.startOf(start);
             !periodStart.isAfter(last);
             periodStart = recurrence.period.after(periodStart)
           )
-            if ((_donePerPeriod[periodStart] ?? 0) >= recurrence.count)
-              ItemStatus.done
-            else if (recurrence.period.after(periodStart).isAfter(today))
-              ItemStatus.pending
-            else
-              ItemStatus.failed,
+            (
+              day: periodStart.isBefore(start) ? start : periodStart,
+              status: (_donePerPeriod[periodStart] ?? 0) >= recurrence.count
+                  ? ItemStatus.done
+                  : recurrence.period.after(periodStart).isAfter(today)
+                  ? ItemStatus.pending
+                  : ItemStatus.failed,
+            ),
         ]
       : [
           for (final day in days)
             if (recurrence.occursOn(day))
-              results[isoDate(day)] ??
-                  (day == today ? ItemStatus.pending : ItemStatus.failed),
+              (
+                day: day,
+                status:
+                    results[isoDate(day)] ??
+                    (day == today ? ItemStatus.pending : ItemStatus.failed),
+              ),
         ];
 
   // Done days in the [period] that holds [day].

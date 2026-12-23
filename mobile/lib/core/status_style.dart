@@ -2,13 +2,17 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The short names shown next to a status color: the entry sheet and the legend of the statistics chart.
+// The short names shown next to a status color: the entry sheet and the counts of the statistics ring.
 const statusNames = {
   ItemStatus.pending: 'Pending',
   ItemStatus.done: 'Done',
   ItemStatus.failed: 'Fail',
   ItemStatus.skipped: 'Skipped',
 };
+
+// A running streak is green. Null (the normal text color) when there is none.
+Color? streakColor(AppColors colors, int current) =>
+    current > 0 ? colors.done : null;
 
 typedef StatusStyle = ({IconData icon, Color color, Color? fill});
 

@@ -54,6 +54,8 @@ class _TimelineMonthState extends State<TimelineMonth> {
           ),
         ),
         child: Row(
+          // The outline makes today taller. Lined up at the top, the axis stays one straight line.
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (var day = 1; day <= count; day++)
               cell(DateTime(year, month, day)),

@@ -98,7 +98,7 @@ void main() {
       '2026-12-20': ItemStatus.skipped,
       '2026-12-21': ItemStatus.done,
     }, start: '2026-12-19');
-    expect(log.steps, [
+    expect(log.steps.map((step) => step.status), [
       ItemStatus.failed,
       ItemStatus.skipped,
       ItemStatus.done,
@@ -113,11 +113,12 @@ void main() {
       '2026-12-15': ItemStatus.done,
       '2026-12-21': ItemStatus.done,
     }, recurrence: timesPer(2, Period.week));
+    // The first week starts before the habit, so its day is the start of the habit.
     expect(log.steps, [
-      ItemStatus.failed,
-      ItemStatus.failed,
-      ItemStatus.done,
-      ItemStatus.pending,
+      (day: DateTime(2026, 12), status: ItemStatus.failed),
+      (day: DateTime(2026, 12, 7), status: ItemStatus.failed),
+      (day: DateTime(2026, 12, 14), status: ItemStatus.done),
+      (day: DateTime(2026, 12, 21), status: ItemStatus.pending),
     ]);
   });
 }
