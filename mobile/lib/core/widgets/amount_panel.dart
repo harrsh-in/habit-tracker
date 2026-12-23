@@ -11,7 +11,7 @@ import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/amount_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The number of a numeric item on [day], in place of the Pending, Done and Fail cells: how far it is to the target, as text and as a bar in the color of the status. A tap edits the number. A day ahead cannot be edited.
+// The number of a numeric item on [day], in place of the Pending, Done and Fail cells: how far it is to the target, as text and as a bar in the color of the status. A tap edits the number, and the plus adds to it. A day ahead cannot be edited.
 class AmountPanel extends ConsumerWidget {
   const AmountPanel({
     required this.item,
@@ -29,21 +29,44 @@ class AmountPanel extends ConsumerWidget {
   // Called just before a new number is saved.
   final VoidCallback? onEdited;
 
+  // An empty field clears the number.
   Future<void> _edit(BuildContext context, WidgetRef widgetRef) async {
     final edited = await showAmountDialog(
       context,
+      title: 'Enter number',
+      confirmLabel: 'Save',
       unit: item.unit ?? '',
-      targetLabel: item.amountLabel(target),
+      hint: 'Target: ${item.amountLabel(target)}',
       initial: entry?.amount,
     );
     if (edited == null || !context.mounted) return;
+    await _save(widgetRef, edited.amount);
+  }
+
+  // An empty field changes nothing.
+  Future<void> _add(BuildContext context, WidgetRef widgetRef) async {
+    final amount = entry?.amount ?? 0;
+    final added = await showAmountDialog(
+      context,
+      title: 'Add more',
+      confirmLabel: 'Add',
+      unit: item.unit ?? '',
+      hint: 'Now: ${item.progressLabel(amount, target)}',
+    );
+    if (added?.amount case final more? when context.mounted) {
+      // Rounded as it is shown: 0.7 + 0.1 is a little under 0.8 and would miss a target of 0.8.
+      await _save(widgetRef, double.parse(formatNumber(amount + more)));
+    }
+  }
+
+  Future<void> _save(WidgetRef widgetRef, double? amount) {
     final database = widgetRef.read(databaseProvider);
     onEdited?.call();
-    await saveAmount(
+    return saveAmount(
       database,
       item.actionId,
       day,
-      amount: edited.amount,
+      amount: amount,
       target: target,
     );
   }
@@ -56,64 +79,79 @@ class AmountPanel extends ConsumerWidget {
     final status = ItemStatus.resultOf(entry) ?? ItemStatus.forDate(day, now);
     final (:icon, :color, fill: _) = statusStyle(colors, status);
     final amount = entry?.amount ?? 0;
-    return Semantics(
-      button: true,
-      enabled: !isFuture,
-      value: status.label,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: isFuture ? null : () => _edit(context, widgetRef),
-        child: Padding(
-          padding: const EdgeInsets.all(sidePadding),
-          child: Row(
-            spacing: rowGap,
-            children: [
-              Icon(icon, size: rowIconSize, color: color),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: space8,
+    return Row(
+      children: [
+        Expanded(
+          child: Semantics(
+            button: true,
+            enabled: !isFuture,
+            value: status.label,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: isFuture ? null : () => _edit(context, widgetRef),
+              child: Padding(
+                padding: const EdgeInsets.all(sidePadding),
+                child: Row(
+                  spacing: rowGap,
                   children: [
-                    Text.rich(
-                      TextSpan(
-                        text: formatNumber(amount),
-                        style: titleStyle,
+                    Icon(icon, size: rowIconSize, color: color),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: space8,
                         children: [
-                          TextSpan(
-                            text: ' of ${item.amountLabel(target)}',
-                            style: rowStyle.copyWith(color: colors.muted),
+                          Text.rich(
+                            TextSpan(
+                              text: formatNumber(amount),
+                              style: titleStyle,
+                              children: [
+                                TextSpan(
+                                  text: ' of ${item.amountLabel(target)}',
+                                  style: rowStyle.copyWith(color: colors.muted),
+                                ),
+                              ],
+                            ),
+                          ),
+                          ExcludeSemantics(
+                            child: TweenAnimationBuilder(
+                              tween: Tween<double>(
+                                end: (amount / target).clamp(0, 1),
+                              ),
+                              duration: slideDuration,
+                              curve: motionCurve,
+                              builder: (_, progress, _) =>
+                                  LinearProgressIndicator(
+                                    value: progress,
+                                    minHeight: space6,
+                                    color: color,
+                                    backgroundColor: colors.hairline,
+                                    borderRadius: BorderRadius.circular(
+                                      tinyRadius,
+                                    ),
+                                  ),
+                            ),
                           ),
                         ],
-                      ),
-                    ),
-                    ExcludeSemantics(
-                      child: TweenAnimationBuilder(
-                        tween: Tween<double>(
-                          end: (amount / target).clamp(0, 1),
-                        ),
-                        duration: slideDuration,
-                        curve: motionCurve,
-                        builder: (_, progress, _) => LinearProgressIndicator(
-                          value: progress,
-                          minHeight: space6,
-                          color: color,
-                          backgroundColor: colors.hairline,
-                          borderRadius: BorderRadius.circular(tinyRadius),
-                        ),
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(
-                Icons.edit_outlined,
-                size: rowIconSize,
-                color: isFuture ? colors.faint : colors.highlight,
-              ),
-            ],
+            ),
           ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.only(right: space4),
+          child: IconButton(
+            tooltip: 'Add more',
+            iconSize: largeIconSize,
+            color: colors.highlight,
+            disabledColor: colors.faint,
+            onPressed: isFuture ? null : () => _add(context, widgetRef),
+            icon: const Icon(Icons.add),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -14,4 +14,8 @@ String compactNumber(num value) => switch (value) {
 extension AmountLabel on ActionItem {
   // "3 km".
   String amountLabel(double amount) => [formatNumber(amount), ?unit].join(' ');
+
+  // "3 of 5 km".
+  String progressLabel(double amount, double target) =>
+      '${formatNumber(amount)} of ${amountLabel(target)}';
 }

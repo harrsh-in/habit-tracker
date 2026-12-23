@@ -4,22 +4,38 @@ import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Returns the new number of the day (a null amount clears it), or null when cancelled. [targetLabel] is the target with its unit.
+// Returns the typed number (a null amount for an empty field), or null when cancelled. [hint] is the line under the field.
 Future<({double? amount})?> showAmountDialog(
   BuildContext context, {
+  required String title,
+  required String confirmLabel,
   required String unit,
-  required String targetLabel,
+  required String hint,
   double? initial,
 }) => showDialog<({double? amount})>(
   context: context,
-  builder: (_) => _AmountDialog(unit, targetLabel, initial),
+  builder: (_) => _AmountDialog(
+    title: title,
+    confirmLabel: confirmLabel,
+    unit: unit,
+    hint: hint,
+    initial: initial,
+  ),
 );
 
 class _AmountDialog extends StatefulWidget {
-  const _AmountDialog(this.unit, this.targetLabel, this.initial);
+  const _AmountDialog({
+    required this.title,
+    required this.confirmLabel,
+    required this.unit,
+    required this.hint,
+    required this.initial,
+  });
 
+  final String title;
+  final String confirmLabel;
   final String unit;
-  final String targetLabel;
+  final String hint;
   final double? initial;
 
   @override
@@ -55,8 +71,8 @@ class _AmountDialogState extends State<_AmountDialog> {
     final amount = double.tryParse(_controller.text);
     final isValid = amount != null || _controller.text.isEmpty;
     return DialogFrame(
-      title: 'Enter number',
-      confirmLabel: 'Save',
+      title: widget.title,
+      confirmLabel: widget.confirmLabel,
       onConfirm: isValid
           ? () => Navigator.pop(context, (amount: amount))
           : null,
@@ -72,11 +88,7 @@ class _AmountDialogState extends State<_AmountDialog> {
             autofocus: true,
             onChanged: (_) => setState(() {}),
           ),
-          FieldHint(
-            isValid
-                ? 'Target: ${widget.targetLabel}'
-                : 'Enter a number, for example 2.5.',
-          ),
+          FieldHint(isValid ? widget.hint : 'Enter a number, for example 2.5.'),
         ],
       ),
     );
