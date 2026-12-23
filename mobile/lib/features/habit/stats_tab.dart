@@ -3,10 +3,12 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/log_span.dart';
+import 'package:habit_tracker/core/period_steps.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
+import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:habit_tracker/features/habit/all_time_card.dart';
 import 'package:habit_tracker/features/habit/amount_card.dart';
 import 'package:habit_tracker/features/habit/days_card.dart';
@@ -16,7 +18,7 @@ import 'package:habit_tracker/features/habit/score_card.dart';
 import 'package:habit_tracker/features/habit/start_note.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One month or year of the item. The bar on top drives every card below it, except All time, and scrolls away with them to leave room on small screens (user choice).
+// One month or year of the item. The bar on top drives every card below it, except All time, and scrolls away with them to leave room on small screens (user choice). A swipe over the cards does the same as its arrows.
 class StatsTab extends ConsumerStatefulWidget {
   const StatsTab(this.item, {this.month, super.key});
 
@@ -34,6 +36,8 @@ class _StatsTabState extends ConsumerState<StatsTab> {
   // A day of the shown month or year. Null follows the last day that counts.
   late DateTime? _day = widget.month;
 
+  void _showDay(DateTime day) => setState(() => _day = day);
+
   @override
   Widget build(BuildContext context) {
     final logAsync = ref.watch(habitLogProvider(widget.item));
@@ -49,25 +53,35 @@ class _StatsTabState extends ConsumerState<StatsTab> {
       _period,
       clampDate(_day ?? last, calendarStart, last),
     );
+    final (:onPrevious, :onNext) = periodSteps(
+      period: _period,
+      first: span.first,
+      last: last,
+      onDay: _showDay,
+    );
     final isNumeric = widget.item.target != null;
     return ListView(
       children: [
         PeriodBar(
           span: span,
           onPeriod: (period) => setState(() => _period = period),
-          onDay: (day) => setState(() => _day = day),
+          onDay: _showDay,
         ),
-        FadeOnChange(
-          value: span.title,
-          child: Column(
-            children: [
-              if (span.first.isBefore(start)) StartNote(log),
-              ScoreCard(span),
-              // The bars of a numeric month already show each day and its status.
-              if (!isNumeric || _period == Period.year) DaysCard(span),
-              if (isNumeric) AmountCard(span),
-              AllTimeCard(log),
-            ],
+        SwipeSteps(
+          onPrevious: onPrevious,
+          onNext: onNext,
+          child: FadeOnChange(
+            value: span.title,
+            child: Column(
+              children: [
+                if (span.first.isBefore(start)) StartNote(log),
+                ScoreCard(span),
+                // The bars of a numeric month already show each day and its status.
+                if (!isNumeric || _period == Period.year) DaysCard(span),
+                if (isNumeric) AmountCard(span),
+                AllTimeCard(log),
+              ],
+            ),
           ),
         ),
       ],

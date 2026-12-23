@@ -6,6 +6,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/sheet_footer.dart';
+import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:material_ui/material_ui.dart';
 
 // What the picker returns, and the grid that shows it.
@@ -71,7 +72,7 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
     DateTime(widget.lastDate.year, widget.lastDate.month),
   );
 
-  // An arrow, one back (-1) or forward (1): a month over the days, a year over the months. Null (disabled) at the end of the range, and over the years, which scroll.
+  // An arrow or a swipe, one back (-1) or forward (1): a month over the days, a year over the months. Null (disabled) at the end of the range, and over the years, which scroll.
   VoidCallback? _step(int by) {
     if (_view == DateUnit.year) return null;
     final isMonthView = _view == DateUnit.month;
@@ -134,30 +135,34 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
                   ),
                 SizedBox(
                   height: MonthGrid.height,
-                  child: FadeOnChange(
-                    value: _view,
-                    child: switch (_view) {
-                      DateUnit.day => MonthGrid(
-                        month: _month,
-                        selected: widget.initial,
-                        firstDate: widget.firstDate,
-                        lastDate: widget.lastDate,
-                        onPick: (date) => Navigator.pop(context, date),
-                      ),
-                      DateUnit.month => MonthOfYearGrid(
-                        year: _month.year,
-                        month: _month.month,
-                        firstDate: widget.firstDate,
-                        lastDate: widget.lastDate,
-                        onPick: _pickMonth,
-                      ),
-                      DateUnit.year => YearGrid(
-                        year: _month.year,
-                        firstYear: widget.firstDate.year,
-                        lastYear: widget.lastDate.year,
-                        onPick: _pickYear,
-                      ),
-                    },
+                  child: SwipeSteps(
+                    onPrevious: _step(-1),
+                    onNext: _step(1),
+                    child: FadeOnChange(
+                      value: _view,
+                      child: switch (_view) {
+                        DateUnit.day => MonthGrid(
+                          month: _month,
+                          selected: widget.initial,
+                          firstDate: widget.firstDate,
+                          lastDate: widget.lastDate,
+                          onPick: (date) => Navigator.pop(context, date),
+                        ),
+                        DateUnit.month => MonthOfYearGrid(
+                          year: _month.year,
+                          month: _month.month,
+                          firstDate: widget.firstDate,
+                          lastDate: widget.lastDate,
+                          onPick: _pickMonth,
+                        ),
+                        DateUnit.year => YearGrid(
+                          year: _month.year,
+                          firstYear: widget.firstDate.year,
+                          lastYear: widget.lastDate.year,
+                          onPick: _pickYear,
+                        ),
+                      },
+                    ),
                   ),
                 ),
               ],

@@ -1,25 +1,38 @@
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
+import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The page of the open tab of the [DefaultTabController] above. All pages stay built, so what the user typed or scrolled survives a visit to another tab. Riverpod pauses the listeners under a disabled [TickerMode], so a hidden page is not rebuilt for each change, only once when it is opened.
+// The page of the open tab of the [DefaultTabController] above. All pages stay built, so what the user typed or scrolled survives a visit to another tab. Riverpod pauses the listeners under a disabled [TickerMode], so a hidden page is not rebuilt for each change, only once when it is opened. With [canSwipe] a swipe opens the tab next to it, for pages where a swipe has no other meaning.
 class TabPages extends StatelessWidget {
-  const TabPages(this.pages, {super.key});
+  const TabPages(this.pages, {this.canSwipe = false, super.key});
 
   final List<Widget> pages;
+  final bool canSwipe;
 
   @override
   Widget build(BuildContext context) {
     final controller = DefaultTabController.of(context);
+    VoidCallback? step(int by) {
+      final index = controller.index + by;
+      return canSwipe && index >= 0 && index < pages.length
+          ? () => controller.animateTo(index)
+          : null;
+    }
+
     return ListenableBuilder(
       listenable: controller,
-      builder: (_, _) => FadeOnChange(
-        value: controller.index,
-        child: IndexedStack(
-          index: controller.index,
-          children: [
-            for (final (index, page) in pages.indexed)
-              TickerMode(enabled: index == controller.index, child: page),
-          ],
+      builder: (_, _) => SwipeSteps(
+        onPrevious: step(-1),
+        onNext: step(1),
+        child: FadeOnChange(
+          value: controller.index,
+          child: IndexedStack(
+            index: controller.index,
+            children: [
+              for (final (index, page) in pages.indexed)
+                TickerMode(enabled: index == controller.index, child: page),
+            ],
+          ),
         ),
       ),
     );

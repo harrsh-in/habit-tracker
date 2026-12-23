@@ -147,6 +147,19 @@ In `core/widgets/` unless a path is given.
 - **Arrow header** (`arrow_header.dart`): a title between two arrows. The title opens a picker.
 - **Period header** (`period_header.dart`): the arrow header for a month or a year. Used by Today, Plans and Statistics.
 
+### Swipes
+
+One widget for all: `swipe_steps.dart`. Left is next, right is previous. The content follows the finger a little, and hardly moves where there is no step.
+
+| Place | A swipe changes |
+|---|---|
+| Any month or year title between arrows | The month or year |
+| Date picker | The month over the days, the year over the months |
+| Yearly date | The month |
+| Calendar and Statistics tabs | The month or year |
+| Plans, below the title | The tab. The days of a card scroll instead |
+| Item row on Today | Right deletes, left edits |
+
 ### Pickers
 
 - **Date** (`core/date_picker/`): one sheet for every date. Order is year, month, day. Tap the month or the year in the header to change it. Arrows move a month over the days and a year over the months. Days outside the range are faint. A tap on a day closes the sheet.

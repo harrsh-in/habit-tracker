@@ -57,7 +57,11 @@ class PlansScreen extends StatelessWidget {
                 ),
             ],
           ),
-          Expanded(child: TabPages([for (final tab in _tabs) tab.page])),
+          Expanded(
+            child: TabPages([
+              for (final tab in _tabs) tab.page,
+            ], canSwipe: true),
+          ),
         ],
       ),
     ),

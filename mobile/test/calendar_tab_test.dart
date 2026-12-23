@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/app_colors.dart';
+import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
@@ -67,7 +68,9 @@ void main() {
     },
   );
 
-  testWidgets('the arrows change the month and its notes', (tester) async {
+  testWidgets('the arrows and a swipe change the month and its notes', (
+    tester,
+  ) async {
     useTallScreen(tester);
     await pumpToday(tester, routed: true);
     await addItem(tester);
@@ -87,8 +90,9 @@ void main() {
     expect(find.text('this month'), findsNothing);
     expect(find.text('No notes for this month'), findsOneWidget);
 
-    await tapAndSettle(tester, find.byTooltip('Previous month'));
-    await tapAndSettle(tester, find.byTooltip('Previous month'));
+    await swipeAndSettle(tester, find.byType(MonthGrid), toLeft: false);
+    expect(find.text('this month'), findsOneWidget);
+    await swipeAndSettle(tester, find.text('this month'), toLeft: false);
     expect(find.text('this month'), findsNothing);
   });
 

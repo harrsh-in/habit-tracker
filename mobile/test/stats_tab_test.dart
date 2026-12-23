@@ -102,8 +102,11 @@ void main() {
       findsOneWidget,
     );
     expect(find.byType(StatusShield), findsNothing);
-    await tapAndSettle(tester, find.byTooltip('Next month'));
-    expect(find.text(_thisMonth), findsOneWidget);
+    // A swipe over the cards does the same, and stops at the last month.
+    for (var swipes = 0; swipes < 2; swipes++) {
+      await swipeAndSettle(tester, find.byType(ScoreCard), toLeft: true);
+      expect(find.text(_thisMonth), findsOneWidget);
+    }
 
     await tapAndSettle(tester, find.text('Year'));
     expect(find.text('${today().year}'), findsOneWidget);

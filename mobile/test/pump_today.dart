@@ -125,6 +125,16 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+// Swipes over [finder]: to the left is the next month, year or tab, to the right the one before.
+Future<void> swipeAndSettle(
+  WidgetTester tester,
+  Finder finder, {
+  required bool toLeft,
+}) async {
+  await tester.fling(finder, Offset(toLeft ? -200 : 200, 0), 1000);
+  await tester.pumpAndSettle();
+}
+
 // Taps something that writes to the database, then waits for the write.
 Future<void> tapAndLoad(WidgetTester tester, Finder finder) async {
   await tester.tap(finder);

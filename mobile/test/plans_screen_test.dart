@@ -192,6 +192,30 @@ void main() {
     _expectNoneTappable(tester);
   });
 
+  testWidgets('a swipe over the title moves a month, below it a tab', (
+    tester,
+  ) async {
+    await _pumpPlans(tester);
+    final title = Period.month.titleOf(_now);
+    await swipeAndSettle(tester, find.text(title), toLeft: false);
+    expect(find.text(Period.month.titleOf(_lastMonth)), findsOneWidget);
+
+    // The days of a card scroll, and keep the tab.
+    await swipeAndSettle(tester, find.byType(MonthRow), toLeft: true);
+    expect(habitTabIndex(tester), 0);
+    await swipeAndSettle(tester, find.text('Test 1'), toLeft: true);
+    expect(habitTabIndex(tester), 1);
+    await swipeAndSettle(
+      tester,
+      find.text('No recurring tasks yet.'),
+      toLeft: false,
+    );
+    expect(find.text('Test 1'), findsOneWidget);
+    // There is no tab before the first.
+    await swipeAndSettle(tester, find.text('Test 1'), toLeft: false);
+    expect(habitTabIndex(tester), 0);
+  });
+
   testWidgets('each icon of the card opens its tab', (tester) async {
     await _pumpPlans(tester);
     for (final tab in HabitTab.values) {

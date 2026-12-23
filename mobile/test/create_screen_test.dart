@@ -13,12 +13,13 @@ import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
+import 'package:habit_tracker/features/create/month_days_grid.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'close_database.dart';
-import 'pump_today.dart' show loadDatabase;
+import 'pump_today.dart' show loadDatabase, swipeAndSettle;
 
 Future<AppDatabase> _pumpCreate(
   WidgetTester tester, {
@@ -221,7 +222,7 @@ void main() {
     expect(find.text('January'), findsOneWidget);
     await tap(find.byTooltip('Next month'));
     expect(find.text('February'), findsOneWidget);
-    await tap(find.byTooltip('Previous month'));
+    await swipeAndSettle(tester, find.byType(MonthDaysGrid), toLeft: false);
     await tap(find.text('January'));
     await tap(find.text('Dec'));
     await tap(find.byTooltip('Next month'));

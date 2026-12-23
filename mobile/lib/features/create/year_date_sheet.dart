@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/arrow_header.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/sheet_footer.dart';
+import 'package:habit_tracker/core/widgets/swipe_steps.dart';
 import 'package:habit_tracker/features/create/month_days_grid.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -39,6 +40,16 @@ class _YearDateSheetState extends State<_YearDateSheet> {
     _isPickingMonth = false;
   });
 
+  // An arrow or a swipe, one month back (-1) or forward (1). Null over the months and at the ends of the year.
+  VoidCallback? _step(int by) {
+    final month = _month;
+    if (month == null || _isPickingMonth) return null;
+    final target = month + by;
+    return target >= DateTime.january && target <= DateTime.december
+        ? () => _show(target)
+        : null;
+  }
+
   @override
   Widget build(BuildContext context) {
     final month = _month;
@@ -63,10 +74,8 @@ class _YearDateSheetState extends State<_YearDateSheet> {
               previousLabel: 'Previous month',
               nextLabel: 'Next month',
               onTitleTap: () => setState(() => _isPickingMonth = true),
-              onPrevious: month > DateTime.january
-                  ? () => _show(month - 1)
-                  : null,
-              onNext: month < DateTime.december ? () => _show(month + 1) : null,
+              onPrevious: _step(-1),
+              onNext: _step(1),
             ),
             MonthDaysGrid(
               count: DateUtils.getDaysInMonth(_year, month),
@@ -84,9 +93,13 @@ class _YearDateSheetState extends State<_YearDateSheet> {
                 header,
                 SizedBox(
                   height: MonthGrid.height,
-                  child: FadeOnChange(
-                    value: (month, _isPickingMonth),
-                    child: grid,
+                  child: SwipeSteps(
+                    onPrevious: _step(-1),
+                    onNext: _step(1),
+                    child: FadeOnChange(
+                      value: (month, _isPickingMonth),
+                      child: grid,
+                    ),
                   ),
                 ),
               ],

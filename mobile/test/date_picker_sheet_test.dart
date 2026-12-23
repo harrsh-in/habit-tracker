@@ -5,6 +5,8 @@ import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'pump_today.dart' show swipeAndSettle;
+
 // Years are relative to today, so the tests stay valid as the range rolls.
 final _year = today().year;
 
@@ -55,6 +57,24 @@ void main() {
     await _tap(tester, find.byTooltip('Previous month'));
     await _tap(tester, find.byTooltip('Previous month'));
     expect(find.text(monthNames[4]), findsOneWidget);
+  });
+
+  testWidgets('a swipe moves a month over the days, a year over the months', (
+    tester,
+  ) async {
+    await _open(tester, (_) {}, lastDate: DateTime(_year + 2, 7, 20));
+    await swipeAndSettle(tester, find.byType(MonthGrid), toLeft: true);
+    expect(find.text(monthNames[6]), findsOneWidget);
+    // The header takes the swipe too.
+    await swipeAndSettle(tester, find.text(monthNames[6]), toLeft: false);
+    expect(find.text(monthNames[5]), findsOneWidget);
+
+    await _tap(tester, find.text(monthNames[5]));
+    // There is no second year after this one, so the last swipe does nothing.
+    for (var swipes = 0; swipes < 2; swipes++) {
+      await swipeAndSettle(tester, find.byType(MonthOfYearGrid), toLeft: true);
+      expect(find.text('${_year + 2}'), findsOneWidget);
+    }
   });
 
   testWidgets('days before firstDate cannot be picked', (tester) async {
