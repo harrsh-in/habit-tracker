@@ -1,38 +1,54 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
+import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/widgets/entry_sheet_header.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/core/widgets/status_cells.dart';
 import 'package:material_ui/material_ui.dart';
 
-// Asks for the status of [item] on [day], today or earlier. Returns null when the sheet is closed with no choice.
-Future<ItemStatus?> showStatusSheet(
-  BuildContext context, {
-  required ActionItem item,
-  required DateTime day,
-  required ItemStatus selected,
-}) => showModalBottomSheet<ItemStatus>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  builder: (sheetContext) => SafeArea(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        EntrySheetHeader(item: item, day: day),
-        const Hairline(),
-        StatusCells(
-          statuses: const [
-            ItemStatus.pending,
-            ItemStatus.skipped,
-            ItemStatus.done,
-            ItemStatus.failed,
-          ],
-          selected: selected,
-          future: false,
-          onSelect: (status) => Navigator.pop(sheetContext, status),
-        ),
-      ],
+// Asks for the status of the item on [day], today or earlier, and saves it. Closing the sheet with no choice changes nothing. A single task is only Pending or Done (user choice).
+Future<void> changeStatus(
+  BuildContext context,
+  WidgetRef widgetRef,
+  HabitLog log,
+  DateTime day,
+) async {
+  final item = log.item;
+  final isOneOff = item.kind == ActionKind.oneOff;
+  final status = await showModalBottomSheet<ItemStatus>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (sheetContext) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          EntrySheetHeader(item: item, day: day),
+          const Hairline(),
+          StatusCells(
+            statuses: [
+              ItemStatus.pending,
+              if (!isOneOff) ItemStatus.skipped,
+              ItemStatus.done,
+              if (!isOneOff) ItemStatus.failed,
+            ],
+            selected: log.results[isoDate(day)] ?? ItemStatus.pending,
+            future: false,
+            onSelect: (status) => Navigator.pop(sheetContext, status),
+          ),
+        ],
+      ),
     ),
-  ),
-);
+  );
+  if (status == null || !context.mounted) return;
+  await saveEntry(
+    widgetRef.read(databaseProvider),
+    item.actionId,
+    day,
+    status: status,
+  );
+}

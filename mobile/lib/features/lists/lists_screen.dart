@@ -1,15 +1,24 @@
+import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/tab_pages.dart';
-import 'package:habit_tracker/features/lists/habits_tab.dart';
+import 'package:habit_tracker/features/lists/items_view.dart';
+import 'package:habit_tracker/features/lists/repeating_tab.dart';
+import 'package:habit_tracker/features/lists/sort_tasks.dart';
+import 'package:habit_tracker/features/lists/task_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-const _comingSoon = Center(child: Text('Coming soon', style: rowStyle));
-
 const _tabs = [
-  (label: 'Habits', page: HabitsTab()),
-  (label: 'Recurring tasks', page: _comingSoon),
-  (label: 'Single tasks', page: _comingSoon),
+  (label: 'Habits', page: RepeatingTab(ActionKind.habit)),
+  (label: 'Recurring tasks', page: RepeatingTab(ActionKind.recurring)),
+  (
+    label: 'Single tasks',
+    page: ItemsView(
+      kind: ActionKind.oneOff,
+      sort: sortTasks,
+      cardBuilder: TaskCard.new,
+    ),
+  ),
 ];
 
 // Every item of the app, one tab for each kind.

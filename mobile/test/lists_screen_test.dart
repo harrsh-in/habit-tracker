@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
@@ -11,8 +12,11 @@ import 'package:habit_tracker/core/widgets/status_cell.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
 import 'package:habit_tracker/features/lists/habit_card.dart';
 import 'package:habit_tracker/features/lists/lists_screen.dart';
+import 'package:habit_tracker/features/lists/sort_tasks.dart';
+import 'package:habit_tracker/features/lists/task_card.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'habit_fixtures.dart';
 import 'pump_today.dart';
 
 final _now = today();
@@ -181,22 +185,84 @@ void main() {
     }
   });
 
-  testWidgets('only habits show, and both add buttons open a new habit', (
+  testWidgets('each empty tab adds an item of its own kind', (tester) async {
+    await pumpToday(tester, routed: true);
+    await _openLists(tester);
+    for (final (tab, name) in [
+      ('Habits', 'habit'),
+      ('Recurring tasks', 'recurring task'),
+      ('Single tasks', 'task'),
+    ]) {
+      await tapAndSettle(tester, find.text(tab));
+      expect(find.text('No ${name}s yet.'), findsOneWidget);
+      for (final button in [find.text('Add'), find.byTooltip('New $name')]) {
+        await tapAndSettle(tester, button);
+        expect(find.text('New $name'), findsOneWidget);
+        await tapAndSettle(tester, find.byType(CloseButton));
+      }
+    }
+  });
+
+  testWidgets(
+    'a recurring task counts the times done, with no streak or score',
+    (tester) async {
+      await _pumpLists(tester, kind: ActionKind.recurring);
+      expect(find.text('No habits yet.'), findsOneWidget);
+      await tapAndSettle(tester, find.text('Recurring tasks'));
+      expect(find.bySemanticsLabel('Times completed 0'), findsOneWidget);
+
+      await tapAndSettle(tester, _day(_now.day));
+      await tapAndLoad(tester, find.text('Done'));
+      expect(find.bySemanticsLabel('Times completed 1'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Streak|score')), findsNothing);
+
+      await tapAndSettle(tester, find.byTooltip('Previous month'));
+      expect(find.bySemanticsLabel('Times completed 0'), findsOneWidget);
+    },
+  );
+
+  testWidgets('a single task is Pending or Done, and can be edited', (
     tester,
   ) async {
-    await _pumpLists(tester, kind: ActionKind.recurring);
-    expect(find.text('No habits yet.'), findsOneWidget);
+    await _pumpLists(tester, kind: ActionKind.oneOff);
+    await tapAndSettle(tester, find.text('Single tasks'));
+    expect(find.byType(MonthRow), findsNothing);
+    expect(find.bySemanticsLabel('Status Pending'), findsOneWidget);
 
-    for (final button in [find.text('Add'), find.byTooltip('New habit')]) {
-      await tapAndSettle(tester, button);
-      expect(find.text('New habit'), findsOneWidget);
-      await tapAndSettle(tester, find.byType(CloseButton));
-    }
+    await tapAndSettle(tester, find.byType(TaskCard));
+    expect(_cells(tester).map((cell) => cell.label), ['Pending', 'Done']);
+    await tapAndLoad(tester, find.text('Done'));
+    expect(find.bySemanticsLabel('Status Done'), findsOneWidget);
 
-    for (final label in ['Recurring tasks', 'Single tasks']) {
-      await tapAndSettle(tester, find.text(label));
-      expect(find.text('Coming soon'), findsOneWidget);
-    }
+    await tapAndSettle(tester, find.byTooltip('Edit'));
+    expect(find.text('Edit task'), findsOneWidget);
+  });
+
+  testWidgets('a single task of a day ahead cannot be marked yet', (
+    tester,
+  ) async {
+    await _pumpLists(
+      tester,
+      kind: ActionKind.oneOff,
+      start: DateUtils.addDaysToDate(_now, 1),
+    );
+    await tapAndSettle(tester, find.text('Single tasks'));
+    expect(find.bySemanticsLabel('Status Upcoming'), findsOneWidget);
+    await tapAndSettle(tester, find.byType(TaskCard));
+    expect(find.byType(StatusCell), findsNothing);
+  });
+
+  test('open tasks come first by date, then done ones from the latest', () {
+    final logs = [
+      habitLog({}, start: '2026-12-20'),
+      habitLog({'2026-12-10': ItemStatus.done}, start: '2026-12-10'),
+      habitLog({}, start: '2026-12-05'),
+      habitLog({'2026-12-15': ItemStatus.done}, start: '2026-12-15'),
+      habitLog({}, start: '2026-12-20'),
+    ];
+    expect(sortTasks(logs), [
+      for (final index in [2, 0, 4, 3, 1]) logs[index],
+    ]);
   });
 
   testWidgets('habits that cannot be read show an error', (tester) async {
@@ -235,13 +301,16 @@ void main() {
     },
   );
 
-  testWidgets('the tabs and a card fit a small phone with large text', (
+  testWidgets('the tabs and the cards fit a small phone with large text', (
     tester,
   ) async {
     useLargeText(tester);
     await pumpToday(tester, home: const Scaffold(body: ListsScreen()));
-    await addItem(tester);
-    expect(find.byType(HabitCard), findsOneWidget);
+    for (final kind in ActionKind.values) {
+      await addItem(tester, kind: kind);
+    }
+    expect(find.byType(HabitCard, skipOffstage: false), findsNWidgets(2));
+    expect(find.byType(TaskCard, skipOffstage: false), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
