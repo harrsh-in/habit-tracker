@@ -15,7 +15,7 @@ Use Serena for code symbols:
 - Check a file for type errors after an edit: `s.lsp.get_diagnostics_for_file`.
 - Memories: `s.mem.read_memory`, `s.mem.edit_memory`, `s.mem.write_memory`.
 
-Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`). For text search use `s.fs.search_for_pattern`. For file names use `s.fs.find_file`. To read a whole file use `s.fs.read_file`.
+Grep is disabled by a hook (`.claude/hooks/block-grep.sh`). It blocks the Grep tool and `grep`, `egrep`, `fgrep`, `rg`, `ag`, `ack`, `git grep`, `sed` in Bash. It also blocks `cat`, `bat`, `head`, `tail`, `less`, `more`, `nl` and `awk` on code files (`.dart`, `.ts`, `.js`, `.mjs`) and memories. For text search use `s.fs.search_for_pattern`. For file names use `s.fs.find_file`. To read a whole file use `s.fs.read_file`.
 
 Use the built-in tools (Read, Glob, Edit, Bash) for:
 
@@ -26,7 +26,7 @@ Use the built-in tools (Read, Glob, Edit, Bash) for:
 
 If Serena fails or returns nothing, fall back to the built-in tools and say so.
 
-Serena needs version 2 or newer. It has one tool, `serena_repl`, which runs Python code on the object `s`. It is deferred: load it and `initial_instructions` with ToolSearch before first use, and pass the session id from `initial_instructions`. Use only the facades of `s` in it. A hook (`.claude/hooks/guard-serena-repl.sh`) blocks shell commands, direct file access and secret files. Serena line numbers are 0-based.
+Serena needs version 2 or newer. It has one tool, `serena_repl`, which runs Python code on the object `s`. It is deferred: load it and `initial_instructions` with ToolSearch before first use, and pass the session id from `initial_instructions`. Use only the facades of `s` in it. A hook (`.claude/hooks/guard-serena-repl.sh`) blocks shell commands, direct file access, secret files and regex mode. Serena line numbers are 0-based.
 
 ## Layout
 

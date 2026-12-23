@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# PreToolUse hook: blocks the Grep tool, and in Bash the grep-family and sed commands and reading code files with cat and similar.
+# PreToolUse hook: blocks the Grep tool, and in Bash the grep-family and sed commands and reading code files and memories with cat and similar.
 # Exit 2 sends the message on stderr back to Claude.
 set -u
 
@@ -31,6 +31,13 @@ pattern="$position"'(cat|bat|head|tail|less|more|nl|awk)[[:space:]][^|;&'$'\n'']
 
 if [[ "$command" =~ $pattern ]]; then
   echo 'Reading code files with cat, head, tail or awk is disabled in this repo. Use serena_repl: s.lsp.get_symbols_overview first, then s.lsp.find_symbol with include_body. Use s.fs.read_file only when the full file is needed.' >&2
+  exit 2
+fi
+
+pattern="$position"'(cat|bat|head|tail|less|more|nl|awk)[[:space:]][^|;&'$'\n'']*\.serena/memories/'
+
+if [[ "$command" =~ $pattern ]]; then
+  echo 'Reading memories with cat and similar is disabled in this repo. Use serena_repl: s.mem.read_memory.' >&2
   exit 2
 fi
 

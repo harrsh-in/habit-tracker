@@ -18,4 +18,10 @@ if [[ "$code" =~ $secret ]]; then
   exit 2
 fi
 
+# The mode of s.edit.replace_content and s.edit.replace_in_files. The search of s.fs takes no mode, so it stays allowed.
+if [[ "$code" =~ [\"\']regex[\"\'] ]]; then
+  echo 'Regex mode is disabled in this repo. Use mode "literal" in s.edit.replace_content and s.edit.replace_in_files.' >&2
+  exit 2
+fi
+
 exit 0
