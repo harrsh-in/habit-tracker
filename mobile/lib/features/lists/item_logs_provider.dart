@@ -1,4 +1,3 @@
-import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/active_items.dart';
@@ -6,30 +5,43 @@ import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 
-// Every item of one kind, whatever its dates, in Home order, with all its entries. Read together: a card that loaded its own entries would be empty for a moment each time it scrolls back into view.
-final itemLogsProvider = StreamProvider.family<List<HabitLog>, ActionKind>((
+final _itemsProvider = StreamProvider.family<List<ActionItem>, ActionKind>(
+  (providerRef, kind) => (activeItems(
+    providerRef.watch(databaseProvider),
+  )..where((action) => action.kind.equalsValue(kind))).watch(),
+);
+
+// Every entry, by item id. One read for all the tabs: a join per tab would repeat the whole item on each of its entries.
+final _entriesProvider = StreamProvider<Map<String, List<Entry>>>((
   providerRef,
-  kind,
 ) {
   final database = providerRef.watch(databaseProvider);
-  final AppDatabase(:actions, :entries) = database;
-  final now = providerRef.watch(todayProvider);
-  return (activeItems(database)
-        ..where((action) => action.kind.equalsValue(kind)))
-      .join([
-        leftOuterJoin(entries, entries.actionId.equalsExp(actions.actionId)),
-      ])
-      .watch()
-      .map((rows) {
-        final entriesOf = <ActionItem, List<Entry>>{};
-        for (final row in rows) {
-          entriesOf.putIfAbsent(row.readTable(actions), () => []).addAll([
-            ?row.readTableOrNull(entries),
-          ]);
-        }
-        return [
-          for (final MapEntry(key: item, value: marks) in entriesOf.entries)
-            HabitLog(item, marks, now),
-        ];
-      });
+  return database.select(database.entries).watch().map((entries) {
+    final entriesOf = <String, List<Entry>>{};
+    for (final entry in entries) {
+      entriesOf.putIfAbsent(entry.actionId, () => []).add(entry);
+    }
+    return entriesOf;
+  });
 });
+
+// Every item of one kind, whatever its dates, in Home order, with all its entries. Read together: a card that loaded its own entries would be empty for a moment each time it scrolls back into view.
+final itemLogsProvider =
+    Provider.family<AsyncValue<List<HabitLog>>, ActionKind>((
+      providerRef,
+      kind,
+    ) {
+      final now = providerRef.watch(todayProvider);
+      final itemsAsync = providerRef.watch(_itemsProvider(kind));
+      final entriesAsync = providerRef.watch(_entriesProvider);
+      final entriesOf = entriesAsync.value;
+      if (entriesOf == null || entriesAsync.hasError) {
+        return entriesAsync.whenData((_) => const []);
+      }
+      return itemsAsync.whenData(
+        (items) => [
+          for (final item in items)
+            HabitLog(item, entriesOf[item.actionId] ?? const [], now),
+        ],
+      );
+    });
