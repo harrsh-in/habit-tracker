@@ -60,7 +60,7 @@ class DayList extends ConsumerWidget {
                       if (statusOf(item) == ItemStatus.done ||
                           !metGoals.contains(item.actionId))
                         statusOf(item),
-                  ]),
+                  ], isToday: date == now),
                 ),
                 DayRows(
                   items: items,
@@ -70,6 +70,7 @@ class DayList extends ConsumerWidget {
                       onTap: () => showEntrySheet(context, item, date),
                       child: ItemRow(
                         item: item,
+                        day: date,
                         status: statusOf(item),
                         entry: entries[item.actionId],
                       ),

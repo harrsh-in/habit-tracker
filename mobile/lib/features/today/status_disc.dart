@@ -5,7 +5,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/row_metrics.dart';
 import 'package:nudge/core/status_style.dart';
 
-// Grey clock while waiting (faint with no fill on a future date), green check when done, red cross when failed, grey minus when skipped. It does nothing on tap: the row opens the entry sheet.
+// Grey clock while waiting (faint with no fill on a future date), green check when done, red cross when failed, grey minus when skipped.
 class StatusDisc extends StatelessWidget {
   const StatusDisc(this.status, {super.key});
 

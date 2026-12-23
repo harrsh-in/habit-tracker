@@ -135,7 +135,7 @@ In `core/widgets/` unless a path is given.
 - **Category tile** (`category_tile.dart`): 40 in lists, 32 in app bars and rows.
 - **Meta chip** (`meta_chip.dart`): small tag, grey or in one color on its soft tint.
 - **Date tile** (`date_tile.dart`): used by the date strip and every date grid. Selected is a solid accent, today has a thin accent outline.
-- **Status disc** (`features/today/status_disc.dart`): the status of a Today row. Display only.
+- **Status disc** (`features/today/status_disc.dart`): the status of a Today row. There it is a button (`mark_button.dart`), in the activity list it is display only.
 - **Status cells** (`status_cells.dart`): the statuses to choose from, side by side. The chosen one takes its color.
 - **Amount panel** (`amount_panel.dart`): number, target and a bar in the status color. A tap opens the number dialog, with minus and plus in steps of 1.
 - **Month row** (`month_row.dart`): the days of a month in a row that scrolls sideways. Used by Today, Plans and Statistics.
@@ -175,10 +175,11 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Month selector, the same as on Plans. Another month opens on its first day, the current month on today.
 - Date strip: the days of that month as pills with weekday and day. Opens with the selected day in the middle, or as near as the ends of the month allow.
 - The month selector, the dates and the items scroll as one page. The title stays.
-- Progress line: "3 of 6 done". Skipped items and goals already met are left out. Hidden on an empty day and on days ahead.
+- Progress line: "3 of 6 done", and "All done for today" in green when nothing is left today. Skipped items and goals already met are left out. Hidden on an empty day and on days ahead.
 - Item row: category tile, title, chips for kind with priority and for time, status disc. A numeric item shows "3 of 8 glasses" after its title.
 - Order: by time, items without time last, then priority, then title.
-- Tap opens the entry sheet. Swipe right deletes after a question, swipe left edits.
+- A tap on the status disc marks the item done, and a done one pending again. For a numeric item it opens the number dialog. On a day ahead it opens the entry sheet.
+- A tap on the rest of the row opens the entry sheet. Swipe right deletes after a question, swipe left edits.
 - Add button opens the add sheet: Habit, Recurring task, Task.
 
 ### Entry sheet
@@ -290,7 +291,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 - Every icon button has a tooltip. Custom buttons have a `Semantics` label and role.
 - A day that shows its status as a color also says it: "22, Done".
-- An item row is read as one sentence. Screen titles and section headers are headings.
+- An item row is read as one sentence, then its status as a button. Screen titles and section headers are headings.
 - Hints are live regions, so a screen reader reads them when they appear.
 - Layouts work at 200% text size. Text wraps, scrolls or shrinks to fit.
 

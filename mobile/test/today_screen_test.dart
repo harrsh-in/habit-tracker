@@ -79,7 +79,7 @@ void main() {
     ))!;
     for (final (item, status, line) in [
       (items.first, ItemStatus.done, '1 of 2 done'),
-      (items.last, ItemStatus.skipped, '1 of 1 done'),
+      (items.last, ItemStatus.skipped, 'All done for today'),
     ]) {
       await tester.runAsync(
         () => saveEntry(testDatabase, item.actionId, now, status: status),

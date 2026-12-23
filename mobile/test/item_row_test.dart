@@ -30,6 +30,7 @@ void main() {
             home: Scaffold(
               body: ItemRow(
                 item: habitItem(priority: priority),
+                day: testToday,
                 status: ItemStatus.pending,
               ),
             ),
@@ -62,6 +63,7 @@ void main() {
             home: Scaffold(
               body: ItemRow(
                 item: habitItem(time: time),
+                day: testToday,
                 status: status,
               ),
             ),
