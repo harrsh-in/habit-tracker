@@ -28,7 +28,10 @@ Flutter Android app, offline-first. Dart package `habit_tracker`, application id
 - No `!` on a nullable value. Use a pattern (`if (value case final text?)`, `switch (value) { final time? => ..., null => ... }`) or a local copy.
 - After every `await` in a widget, check `mounted` (or `context.mounted`) before `setState`, `ref` or `context`.
 - Dispose every controller, focus node and subscription in `dispose`.
-- No secrets in code. Sensitive values go in `flutter_secure_storage` only, never plain storage.
+- No secrets in code. Sensitive values go in `flutter_secure_storage` only, never plain storage. Keep `resetOnError: false`: the plugin default erases the database key after a Keystore error.
+- Every write from a screen, settings included, goes through `saveOrTell` (`core/save_or_tell.dart`), so a failed save is never silent. The create form shows the same message above Save.
+- `MainActivity` is exported, so another app can send it anything. A route that needs `extra` has a `redirect` for when it is missing, and a notification payload that cannot be read is ignored. Deep links stay off in the manifest until the app has links.
+- A screen whose data cannot be read shows `LoadError` and keeps its back button.
 - Theme: light, dark and system (default), chosen in Settings. Never force one mode. Colors, text sizes and sizes come from `lib/core/` (see the root `CLAUDE.md`).
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
 - Screens only compose widgets. Prefer small widget classes over `_build*()` helper methods.
