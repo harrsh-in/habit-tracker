@@ -47,12 +47,11 @@ void main() {
     await _pumpApp(tester);
     expect(find.byType(FloatingActionButton), findsOneWidget);
 
-    for (final page in ['Tasks', 'Calendar']) {
-      await _tap(tester, _tab(page));
-      expect(find.text(page), findsNWidgets(2));
+    // The second tap is on the tab that is already open.
+    for (var taps = 0; taps < 2; taps++) {
+      await _tap(tester, _tab('Lists'));
+      expect(find.text('Lists'), findsNWidgets(2));
     }
-    await _tap(tester, _tab('Calendar'));
-    expect(find.text('Calendar'), findsNWidgets(2));
 
     await _tap(tester, _tab('Today'));
     expect(find.byType(FloatingActionButton), findsOneWidget);

@@ -11,6 +11,7 @@ import 'package:habit_tracker/features/alarm/alarm_screen.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/habit/habit_screen.dart';
+import 'package:habit_tracker/features/lists/lists_screen.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:habit_tracker/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,23 +20,16 @@ const _tabs = [
   (
     path: '/today',
     label: 'Today',
-    icon: Icons.today_outlined,
-    selectedIcon: Icons.today,
+    icon: Icons.fact_check_outlined,
+    selectedIcon: Icons.fact_check,
     page: TodayScreen(),
   ),
   (
-    path: '/tasks',
-    label: 'Tasks',
-    icon: Icons.fact_check_outlined,
-    selectedIcon: Icons.fact_check,
-    page: Center(child: Text('Tasks')),
-  ),
-  (
-    path: '/calendar',
-    label: 'Calendar',
-    icon: Icons.calendar_month_outlined,
-    selectedIcon: Icons.calendar_month,
-    page: Center(child: Text('Calendar')),
+    path: '/lists',
+    label: 'Lists',
+    icon: Icons.view_agenda_outlined,
+    selectedIcon: Icons.view_agenda,
+    page: ListsScreen(),
   ),
   (
     path: '/settings',
@@ -74,6 +68,7 @@ final routerProvider = Provider<GoRouter>(
             // An unknown id shows an empty screen, so a missing one can too.
             actionId: state.pathParameters['actionId'] ?? '',
             tab: HabitTab.parse(state.uri.queryParameters['tab']),
+            month: DateTime.tryParse(state.uri.queryParameters['month'] ?? ''),
             editor: (item) =>
                 ActionForm(kind: item.kind, item: item, autofocus: false),
           ),

@@ -16,9 +16,11 @@ import 'package:material_ui/material_ui.dart';
 
 // A month of the item with each day colored by its status, then the streak (habits only) and the notes of that month.
 class CalendarTab extends ConsumerStatefulWidget {
-  const CalendarTab(this.item, {super.key});
+  const CalendarTab(this.item, {this.month, super.key});
 
   final ActionItem item;
+  // The month to open on. Null is the current one.
+  final DateTime? month;
 
   @override
   ConsumerState<CalendarTab> createState() => _CalendarTabState();
@@ -26,6 +28,12 @@ class CalendarTab extends ConsumerStatefulWidget {
 
 class _CalendarTabState extends ConsumerState<CalendarTab>
     with MonthPaging<CalendarTab> {
+  @override
+  void initState() {
+    super.initState();
+    month = widget.month ?? month;
+  }
+
   // Picks a month, starting from the months or the years.
   Future<void> _pick(DateUnit view) async {
     final picked = await showDatePickerSheet(

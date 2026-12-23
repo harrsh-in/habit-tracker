@@ -19,7 +19,7 @@ class HabitLog {
   // Date (`isoDate`) to the result marked on it: done, failed or skipped. Only days the habit is on: a mark left off the schedule by an edit of the start, end or repeat does not count anywhere.
   late final results = {
     for (final entry in _entries)
-      if (_isOn(DateTime.parse(entry.date)))
+      if (isOn(DateTime.parse(entry.date)))
         entry.date: ?ItemStatus.resultOf(entry),
   };
 
@@ -66,7 +66,7 @@ class HabitLog {
   }
 
   // False before the start, after the end and on days off the schedule.
-  bool _isOn(DateTime day) {
+  bool isOn(DateTime day) {
     final end = _end;
     return !day.isBefore(start) &&
         (end == null || !day.isAfter(end)) &&
@@ -75,7 +75,7 @@ class HabitLog {
 
   // How [day] shows, or null when the habit is not on that day. A past day with no mark shows pending, as it can still be marked late. "Some days per period" has no fixed days, so only today can be pending, and only while the quota is not met; its past days with no mark show plain.
   ItemStatus? statusOn(DateTime day) {
-    if (!_isOn(day)) return null;
+    if (!isOn(day)) return null;
     final result = results[isoDate(day)];
     if (result != null) return result;
     if (day.isAfter(today)) return ItemStatus.upcoming;

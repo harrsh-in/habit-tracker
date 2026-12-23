@@ -20,9 +20,11 @@ import 'package:material_ui/material_ui.dart';
 
 // One month or year of the item. The bar on top drives every card below it, except All time, and scrolls away with them to leave room on small screens (user choice).
 class StatsTab extends ConsumerStatefulWidget {
-  const StatsTab(this.item, {super.key});
+  const StatsTab(this.item, {this.month, super.key});
 
   final ActionItem item;
+  // The month to open on. Null is the last one that counts.
+  final DateTime? month;
 
   @override
   ConsumerState<StatsTab> createState() => _StatsTabState();
@@ -32,7 +34,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
   var _period = Period.month;
 
   // A day of the shown month or year. Null follows the last day that counts.
-  DateTime? _day;
+  late DateTime? _day = widget.month;
 
   @override
   Widget build(BuildContext context) {
