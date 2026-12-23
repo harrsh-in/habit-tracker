@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
@@ -221,6 +222,30 @@ void main() {
     },
   );
 
+  testWidgets('a hidden tab is not rebuilt, and is up to date when opened', (
+    tester,
+  ) async {
+    await _pumpPlans(tester, kind: ActionKind.recurring);
+    final card = find.byType(HabitCard, skipOffstage: false);
+    await tapAndSettle(tester, find.text('Recurring tasks'));
+    await tapAndSettle(tester, find.text('Habits'));
+    final hidden = tester.widget(card);
+
+    final item = (await tester.runAsync(
+      testDatabase.select(testDatabase.actions).getSingle,
+    ))!;
+    await tester.runAsync(
+      () =>
+          saveEntry(testDatabase, item.actionId, _now, status: ItemStatus.done),
+    );
+    await loadDatabase(tester);
+    expect(tester.widget(card), same(hidden));
+
+    await tester.tap(find.text('Recurring tasks'));
+    await loadDatabase(tester);
+    expect(find.bySemanticsLabel('Times completed 1'), findsOneWidget);
+  });
+
   testWidgets('a single task is Pending or Done, and can be edited', (
     tester,
   ) async {
@@ -308,6 +333,11 @@ void main() {
     await pumpToday(tester, home: const Scaffold(body: PlansScreen()));
     for (final kind in ActionKind.values) {
       await addItem(tester, kind: kind);
+    }
+    // A tab loads its cards when it is first opened.
+    for (final tab in ['Recurring tasks', 'Single tasks']) {
+      await tester.tap(find.text(tab));
+      await loadDatabase(tester);
     }
     expect(find.byType(HabitCard, skipOffstage: false), findsNWidgets(2));
     expect(find.byType(TaskCard, skipOffstage: false), findsOneWidget);
