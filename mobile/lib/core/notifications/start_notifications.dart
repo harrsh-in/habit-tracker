@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/database.dart';
@@ -13,6 +12,8 @@ import 'package:habit_tracker/core/notifications/notification_channel.dart';
 import 'package:habit_tracker/core/notifications/notification_sync_provider.dart';
 import 'package:habit_tracker/core/notifications/phone.dart';
 import 'package:habit_tracker/core/router.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Called after `runApp`, so it does not slow the launch down.
 Future<void> startNotifications(ProviderContainer container) async {
@@ -53,17 +54,19 @@ Future<void> _open(
   final notification = AppNotification.fromPayload(response.payload ?? '');
   if (notification.channel != NotificationChannel.alarm) return;
   _openAlarms++;
-  final answer = await container
-      .read(routerProvider)
-      .push<String>('/alarm', extra: notification);
+  final router = container.read(routerProvider);
+  final answer = await router.push<String>('/alarm', extra: notification);
   _openAlarms--;
   // With another alarm below, the app stays over the lock screen for it.
   if (_openAlarms == 0) await closeAlarm();
   // It rings until it is removed. A snooze takes the same id, so this comes first.
   await FlutterLocalNotificationsPlugin().cancel(id: notification.id);
-  await answerNotification(
+  Future<void> save() => answerNotification(
     container.read(databaseProvider),
     notification,
     answer,
   );
+  final context = router.routerDelegate.navigatorKey.currentContext;
+  if (context == null || !context.mounted) return save();
+  await saveOrTell(ScaffoldMessenger.of(context), save);
 }

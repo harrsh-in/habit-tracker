@@ -1,12 +1,36 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/notifications/overview_time.dart';
 import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'fake_phone.dart';
 import 'pump_today.dart' show tapAndSettle;
+
+// Reads as empty, and refuses every write.
+base class _BrokenPreferences extends InMemorySharedPreferencesAsync {
+  _BrokenPreferences() : super.empty();
+
+  @override
+  Future<bool> setString(
+    String key,
+    String value,
+    SharedPreferencesOptions options,
+  ) => throw PlatformException(code: 'refused');
+
+  @override
+  Future<bool> setInt(
+    String key,
+    int value,
+    SharedPreferencesOptions options,
+  ) => throw PlatformException(code: 'refused');
+}
 
 Future<void> _pumpSettings(WidgetTester tester) async {
   await tester.pumpWidget(
@@ -92,6 +116,30 @@ void main() {
     await tapAndSettle(tester, find.text('30 minutes'));
     expect(find.text('30 minutes'), findsOneWidget);
     expect(await readSnoozeMinutes(), 30);
+  });
+
+  testWidgets('a setting that cannot be saved says so and stays as it was', (
+    tester,
+  ) async {
+    SharedPreferencesAsyncPlatform.instance = _BrokenPreferences();
+    await _pumpSettings(tester);
+
+    for (final choose in [
+      () => tapAndSettle(tester, find.text('Dark')),
+      () => tapAndSettle(tester, find.byIcon(Icons.close)),
+      () async {
+        await tapAndSettle(tester, find.text('Snooze'));
+        await tapAndSettle(tester, find.text('30 minutes'));
+      },
+    ]) {
+      await choose();
+      expect(find.text(saveFailedMessage), findsOneWidget);
+      ScaffoldMessenger.of(tester.element(find.byType(SettingsScreen)))
+          .removeCurrentSnackBar();
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('9:00 AM'), findsOneWidget);
+    expect(find.text('10 minutes'), findsOneWidget);
   });
 
   testWidgets('the overview is at 9:00 until it is turned off', (tester) async {

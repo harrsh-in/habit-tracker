@@ -75,6 +75,18 @@ Future<void> breakRules(WidgetTester tester) async {
   await loadDatabase(tester);
 }
 
+// Makes every [write] to [table] fail, as a full or locked disk would.
+Future<void> failWrites(
+  WidgetTester tester,
+  String write,
+  String table, {
+  AppDatabase? database,
+}) => tester.runAsync(
+  () => (database ?? testDatabase).customStatement(
+    "CREATE TRIGGER refuse BEFORE $write ON $table BEGIN SELECT RAISE(ABORT, 'refused'); END",
+  ),
+);
+
 // A tall screen, so a long list builds every row.
 void useTallScreen(WidgetTester tester) {
   tester.view

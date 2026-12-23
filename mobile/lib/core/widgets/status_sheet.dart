@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/widgets/amount_panel.dart';
 import 'package:habit_tracker/core/widgets/entry_sheet_header.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
@@ -25,6 +26,8 @@ Future<void> changeStatus(
   final isOneOff = item.kind == ActionKind.oneOff;
   final entry = log.entryOn(day);
   final target = entry?.target ?? item.target;
+  final database = widgetRef.read(databaseProvider);
+  final messenger = ScaffoldMessenger.of(context);
   final status = await showModalBottomSheet<ItemStatus>(
     context: context,
     useRootNavigator: true,
@@ -62,10 +65,9 @@ Future<void> changeStatus(
               onTap: () {
                 Navigator.pop(sheetContext);
                 unawaited(
-                  resetEntry(
-                    widgetRef.read(databaseProvider),
-                    item.actionId,
-                    day,
+                  saveOrTell(
+                    messenger,
+                    () => resetEntry(database, item.actionId, day),
                   ),
                 );
               },
@@ -75,11 +77,9 @@ Future<void> changeStatus(
       ),
     ),
   );
-  if (status == null || !context.mounted) return;
-  await saveEntry(
-    widgetRef.read(databaseProvider),
-    item.actionId,
-    day,
-    status: status,
+  if (status == null) return;
+  await saveOrTell(
+    messenger,
+    () => saveEntry(database, item.actionId, day, status: status),
   );
 }

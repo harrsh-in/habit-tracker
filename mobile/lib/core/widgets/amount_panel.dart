@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/number_format.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/today_provider.dart';
@@ -40,7 +41,7 @@ class AmountPanel extends ConsumerWidget {
       initial: entry?.amount,
     );
     if (edited == null || !context.mounted) return;
-    await _save(widgetRef, edited.amount);
+    await _save(context, widgetRef, edited.amount);
   }
 
   // An empty field changes nothing.
@@ -55,19 +56,31 @@ class AmountPanel extends ConsumerWidget {
     );
     if (added?.amount case final more? when context.mounted) {
       // Rounded as it is shown: 0.7 + 0.1 is a little under 0.8 and would miss a target of 0.8.
-      await _save(widgetRef, double.parse(formatNumber(amount + more)));
+      await _save(
+        context,
+        widgetRef,
+        double.parse(formatNumber(amount + more)),
+      );
     }
   }
 
-  Future<void> _save(WidgetRef widgetRef, double? amount) {
+  Future<void> _save(
+    BuildContext context,
+    WidgetRef widgetRef,
+    double? amount,
+  ) {
     final database = widgetRef.read(databaseProvider);
+    final messenger = ScaffoldMessenger.of(context);
     onEdited?.call();
-    return saveAmount(
-      database,
-      item.actionId,
-      day,
-      amount: amount,
-      target: target,
+    return saveOrTell(
+      messenger,
+      () => saveAmount(
+        database,
+        item.actionId,
+        day,
+        amount: amount,
+        target: target,
+      ),
     );
   }
 

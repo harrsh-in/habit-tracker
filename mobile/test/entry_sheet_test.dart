@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/features/today/entry_sheet.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/sheet_icon_bar.dart';
@@ -49,6 +50,17 @@ void main() {
       tester.widget<Text>(find.text('Skip')).style!.color,
       AppColors.light.skipped,
     );
+  });
+
+  testWidgets('a status that cannot be saved says so', (tester) async {
+    await pumpToday(tester);
+    await addItem(tester);
+    await failWrites(tester, 'INSERT', 'entries');
+    await _openSheet(tester);
+
+    await tapAndLoad(tester, find.text('Done'));
+    expect(find.text(saveFailedMessage), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsNothing);
   });
 
   testWidgets('a second tap during a slow save closes only the sheet', (

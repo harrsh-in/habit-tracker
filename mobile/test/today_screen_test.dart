@@ -7,6 +7,7 @@ import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
@@ -197,6 +198,22 @@ void main() {
 
     await tester.tap(find.text('Undo'));
     await loadDatabase(tester);
+    expect(find.text('Test 1'), findsOneWidget);
+  });
+
+  testWidgets('a delete that fails keeps the row and says so', (tester) async {
+    await pumpToday(tester);
+    await addItem(tester);
+    await failWrites(tester, 'UPDATE', 'actions');
+
+    await tester.drag(find.text('Test 1'), const Offset(500, 0));
+    await tester.pumpAndSettle();
+    await tapAndLoad(
+      tester,
+      find.descendant(of: find.byType(Dialog), matching: find.text('Delete')),
+    );
+    expect(find.text(saveFailedMessage), findsOneWidget);
+    expect(find.text('Habit deleted'), findsNothing);
     expect(find.text('Test 1'), findsOneWidget);
   });
 

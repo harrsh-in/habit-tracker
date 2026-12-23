@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/main.dart' as app;
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,7 +37,7 @@ void main() {
     );
     await tester.tap(find.text('Save'));
     await pumpUntil(tester, () => find.text('New habit').evaluate().isEmpty);
-    expect(find.text('Could not save. Try again.'), findsNothing);
+    expect(find.text(saveFailedMessage), findsNothing);
     expect(find.text('New habit'), findsNothing);
     expect(find.text(title), findsOneWidget);
 

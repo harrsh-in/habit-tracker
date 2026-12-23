@@ -12,6 +12,7 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/open_item.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/set_reminder.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/amount_panel.dart';
@@ -46,25 +47,42 @@ class EntrySheet extends ConsumerWidget {
   final ActionItem item;
   final DateTime day;
 
-  // Closes the sheet before it saves, as a second tap during the save would close the screen below too.
+  Future<void> _save(
+    BuildContext context,
+    WidgetRef widgetRef,
+    Future<void> Function(AppDatabase database) write,
+  ) {
+    final database = widgetRef.read(databaseProvider);
+    return saveOrTell(ScaffoldMessenger.of(context), () => write(database));
+  }
+
+  // Closes the sheet at once and does not wait for the save, as a second tap during it would close the screen below too.
+  Future<void> _saveAndClose(
+    BuildContext context,
+    WidgetRef widgetRef,
+    Future<void> Function(AppDatabase database) write,
+  ) {
+    final saved = _save(context, widgetRef, write);
+    Navigator.pop(context);
+    return saved;
+  }
+
   Future<void> _mark(
     BuildContext context,
     WidgetRef widgetRef,
     ItemStatus status,
-  ) {
-    Navigator.pop(context);
-    return saveEntry(
-      widgetRef.read(databaseProvider),
-      item.actionId,
-      day,
-      status: status,
-    );
-  }
+  ) => _saveAndClose(
+    context,
+    widgetRef,
+    (database) => saveEntry(database, item.actionId, day, status: status),
+  );
 
-  Future<void> _reset(BuildContext context, WidgetRef widgetRef) {
-    Navigator.pop(context);
-    return resetEntry(widgetRef.read(databaseProvider), item.actionId, day);
-  }
+  Future<void> _reset(BuildContext context, WidgetRef widgetRef) =>
+      _saveAndClose(
+        context,
+        widgetRef,
+        (database) => resetEntry(database, item.actionId, day),
+      );
 
   Future<void> _editNote(
     BuildContext context,
@@ -73,11 +91,15 @@ class EntrySheet extends ConsumerWidget {
   ) async {
     final text = await showNoteDialog(context, initial: note);
     if (text == null || !context.mounted) return;
-    await saveEntry(
-      widgetRef.read(databaseProvider),
-      item.actionId,
-      day,
-      note: Value(text.isEmpty ? null : text),
+    await _save(
+      context,
+      widgetRef,
+      (database) => saveEntry(
+        database,
+        item.actionId,
+        day,
+        note: Value(text.isEmpty ? null : text),
+      ),
     );
   }
 
@@ -88,7 +110,11 @@ class EntrySheet extends ConsumerWidget {
   ) async {
     final value = await showReminderDialog(context, initial: current);
     if (value == null || !context.mounted) return;
-    await setReminder(widgetRef.read(databaseProvider), item.actionId, value);
+    await _save(
+      context,
+      widgetRef,
+      (database) => setReminder(database, item.actionId, value),
+    );
   }
 
   // Closes the sheet, then opens [live] full screen on [tab].

@@ -12,6 +12,7 @@ import 'package:habit_tracker/core/notifications/app_notification.dart';
 import 'package:habit_tracker/core/notifications/notification_channel.dart';
 import 'package:habit_tracker/core/notifications/overview_time.dart';
 import 'package:habit_tracker/core/notifications/start_notifications.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/features/alarm/alarm_screen.dart';
 import 'package:habit_tracker/main.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'close_database.dart';
 import 'fake_phone.dart';
 import 'habit_fixtures.dart';
-import 'pump_today.dart' show loadDatabase, tapAndLoad;
+import 'pump_today.dart' show failWrites, loadDatabase, tapAndLoad;
 
 final _alarm = AppNotification(
   channel: NotificationChannel.alarm,
@@ -98,6 +99,16 @@ void main() {
       () => database.select(database.entries).getSingle(),
     );
     expect(entry?.status, ItemStatus.done.name);
+  });
+
+  testWidgets('an alarm that cannot be marked done says so', (tester) async {
+    await start(tester);
+    await failWrites(tester, 'INSERT', 'entries', database: database);
+    unawaited(fakePhone.tap(_alarm));
+    await loadDatabase(tester);
+
+    await tapAndLoad(tester, find.text('Mark done'));
+    expect(find.text(saveFailedMessage), findsOneWidget);
   });
 
   testWidgets('an alarm while the app is open can be snoozed or stopped', (

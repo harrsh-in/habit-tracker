@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/dialog_frame.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,7 +47,11 @@ Future<bool> confirmDeleteAction(
     ),
   );
   if (confirmed != true) return false;
-  await _setDeleted(database, item.actionId, deleted: true);
+  Future<bool> setDeleted({required bool deleted}) => saveOrTell(
+    messenger,
+    () => _setDeleted(database, item.actionId, deleted: deleted),
+  );
+  if (!await setDeleted(deleted: true)) return false;
   messenger
     ..hideCurrentSnackBar()
     ..showSnackBar(
@@ -65,7 +70,7 @@ Future<bool> confirmDeleteAction(
         ),
         action: SnackBarAction(
           label: 'Undo',
-          onPressed: () => _setDeleted(database, item.actionId, deleted: false),
+          onPressed: () => setDeleted(deleted: false),
         ),
       ),
     );

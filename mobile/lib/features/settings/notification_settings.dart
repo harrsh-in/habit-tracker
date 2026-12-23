@@ -3,6 +3,7 @@ import 'package:habit_tracker/core/notifications/android_notifications.dart';
 import 'package:habit_tracker/core/notifications/notification_channel.dart';
 import 'package:habit_tracker/core/notifications/overview_time.dart';
 import 'package:habit_tracker/core/notifications/snooze_minutes.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/features/settings/channel_row.dart';
@@ -22,9 +23,19 @@ class NotificationSettings extends ConsumerWidget {
       initialTime: current ?? defaultOverviewTime,
     );
     if (picked == null || !context.mounted) return;
-    await widgetRef.read(overviewTimeProvider.notifier).choose(picked);
-    await androidNotifications?.requestNotificationsPermission();
+    if (await _saveOverviewTime(context, widgetRef, picked)) {
+      await androidNotifications?.requestNotificationsPermission();
+    }
   }
+
+  Future<bool> _saveOverviewTime(
+    BuildContext context,
+    WidgetRef widgetRef,
+    TimeOfDay? time,
+  ) => saveOrTell(
+    ScaffoldMessenger.of(context),
+    () => widgetRef.read(overviewTimeProvider.notifier).choose(time),
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
@@ -45,7 +56,11 @@ class NotificationSettings extends ConsumerWidget {
               defaultSnoozeMinutes,
           values: snoozeOptions,
           label: (minutes) => '$minutes minutes',
-          onChanged: widgetRef.read(snoozeMinutesProvider.notifier).choose,
+          onChanged: (minutes) => saveOrTell(
+            ScaffoldMessenger.of(context),
+            () =>
+                widgetRef.read(snoozeMinutesProvider.notifier).choose(minutes),
+          ),
         ),
         FieldRow(
           label: NotificationChannel.overview.label,
@@ -53,8 +68,7 @@ class NotificationSettings extends ConsumerWidget {
           inset: 0,
           value: overviewTime?.format(context),
           onTap: () => _pickOverviewTime(context, widgetRef, overviewTime),
-          onClear: () =>
-              widgetRef.read(overviewTimeProvider.notifier).choose(null),
+          onClear: () => _saveOverviewTime(context, widgetRef, null),
         ),
       ],
     );

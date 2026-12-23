@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/save_or_tell.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/theme_mode.dart';
 import 'package:habit_tracker/core/widgets/section_header.dart';
@@ -48,7 +49,10 @@ class SettingsScreen extends ConsumerWidget {
         SegmentedBar(
           items: _modes,
           selected: widgetRef.watch(themeModeProvider),
-          onSelected: widgetRef.read(themeModeProvider.notifier).select,
+          onSelected: (mode) => saveOrTell(
+            ScaffoldMessenger.of(context),
+            () => widgetRef.read(themeModeProvider.notifier).select(mode),
+          ),
         ),
       ],
     ),
