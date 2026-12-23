@@ -1,6 +1,6 @@
 # Privacy policy of Nudge - Habit Tracker
 
-Version 1, 23 December 2026
+Version 1, 24 December 2026
 
 This policy is for the Android app Nudge - Habit Tracker (`com.harrsh.nudge`). The app is made by Harsh Patel, who is responsible for the data described here.
 
@@ -16,6 +16,8 @@ Contact: [dev@harrsh.com](mailto:dev@harrsh.com)
 ## What stays on your phone
 
 Everything you type, and every result you mark. The app has no copy of it anywhere else. Uninstalling the app deletes it.
+
+If you put the Nudge widget on your home screen, the app also keeps the list of today for it: titles, times and results, but no notes. This list is not encrypted. It stays on your phone, in the private storage of the app, which other apps cannot read. It is deleted the next time the app updates its data after you remove the widget.
 
 ## What is sent if you allow it
 
