@@ -55,7 +55,7 @@ class NotificationSettings extends ConsumerWidget {
               widgetRef.watch(snoozeMinutesProvider).value ??
               defaultSnoozeMinutes,
           values: snoozeOptions,
-          label: (minutes) => '$minutes minutes',
+          label: snoozeLength,
           onChanged: (minutes) => saveOrTell(
             ScaffoldMessenger.of(context),
             () =>

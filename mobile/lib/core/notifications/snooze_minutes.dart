@@ -5,6 +5,8 @@ const snoozeOptions = [5, 10, 15, 30];
 const defaultSnoozeMinutes = 10;
 const _key = 'snooze_minutes';
 
+String snoozeLength(int minutes) => '$minutes minutes';
+
 Future<int> readSnoozeMinutes() async =>
     await SharedPreferencesAsync().getInt(_key) ?? defaultSnoozeMinutes;
 

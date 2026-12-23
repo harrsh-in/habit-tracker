@@ -4,7 +4,8 @@ import 'package:habit_tracker/core/notifications/app_notification.dart';
 import 'package:habit_tracker/core/notifications/notification_channel.dart';
 import 'package:habit_tracker/core/notifications/open_days.dart';
 import 'package:habit_tracker/core/reminder.dart';
-import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
+import 'package:material_ui/material_ui.dart'
+    show DateUtils, DefaultMaterialLocalizations, TimeOfDay;
 
 // Every notification after [now], soonest first, up to the limits in `limits.dart`. [logs] come in Home order, which the overview keeps.
 List<AppNotification> planNotifications(
@@ -56,7 +57,8 @@ Iterable<AppNotification> _planDay(
       day: day,
       time: _at(day, value.time),
       title: log.item.title,
-      body: log.item.category,
+      // Always like "7:00 AM": a notification button plans outside the app, where the 24-hour setting of the phone is not known.
+      body: const DefaultMaterialLocalizations().formatTimeOfDay(value.time),
       actionId: log.item.actionId,
       canMarkDone: log.item.target == null,
     );

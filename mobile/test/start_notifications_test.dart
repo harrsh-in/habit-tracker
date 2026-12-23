@@ -5,7 +5,6 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database.dart';
-import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/notifications/answer_in_background.dart';
 import 'package:habit_tracker/core/notifications/app_notification.dart';
@@ -20,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 import 'close_database.dart';
 import 'fake_phone.dart';
 import 'habit_fixtures.dart';
-import 'pump_today.dart' show failWrites, loadDatabase, tapAndLoad;
+import 'pump_today.dart' show loadDatabase, tapAndLoad;
 
 final _alarm = AppNotification(
   channel: NotificationChannel.alarm,
@@ -84,30 +83,32 @@ void main() {
     expect(fakePhone.argumentsOf('requestNotificationsPermission'), [null]);
   });
 
-  testWidgets('an alarm that opens the app can be marked done', (tester) async {
+  testWidgets('an alarm that opens the app stops and stays pending', (
+    tester,
+  ) async {
     fakePhone
       ..launch = _alarm
       ..shown[_alarm.id] = NotificationChannel.alarm.id;
     await start(tester);
     expect(find.byType(AlarmScreen), findsOneWidget);
 
-    await tapAndLoad(tester, find.text('Mark done'));
+    await tapAndLoad(tester, find.text('Stop'));
     expect(find.byType(AlarmScreen), findsNothing);
     expect(fakePhone.argumentsOf('closeAlarm'), hasLength(1));
     expect(fakePhone.shown, isEmpty);
-    final entry = await tester.runAsync(
-      () => database.select(database.entries).getSingle(),
+    final entries = await tester.runAsync(
+      () => database.select(database.entries).get(),
     );
-    expect(entry?.status, ItemStatus.done.name);
+    expect(entries, isEmpty);
   });
 
-  testWidgets('an alarm that cannot be marked done says so', (tester) async {
+  testWidgets('an alarm that cannot be snoozed says so', (tester) async {
     await start(tester);
-    await failWrites(tester, 'INSERT', 'entries', database: database);
+    fakePhone.canPlan = false;
     unawaited(fakePhone.tap(_alarm));
     await loadDatabase(tester);
 
-    await tapAndLoad(tester, find.text('Mark done'));
+    await tapAndLoad(tester, find.text('Snooze'));
     expect(find.text(saveFailedMessage), findsOneWidget);
   });
 
@@ -129,23 +130,37 @@ void main() {
     }
   });
 
-  testWidgets('the alarm of a numeric item has no Mark done', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: AlarmScreen(
-          notification: AppNotification(
-            channel: NotificationChannel.alarm,
-            day: testToday,
-            time: _alarm.time,
-            title: 'Run',
-            body: 'Fitness',
-            canMarkDone: false,
-          ),
+  testWidgets('an alarm with a long name fits, and only its circle snoozes', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await start(tester);
+    unawaited(
+      fakePhone.tap(
+        AppNotification(
+          channel: NotificationChannel.alarm,
+          day: testToday,
+          time: _alarm.time,
+          title: 'Read ' * 10,
+          body: '',
+          actionId: 'h',
         ),
       ),
     );
-    expect(find.text('Snooze'), findsOneWidget);
-    expect(find.text('Mark done'), findsNothing);
+    await loadDatabase(tester);
+
+    await tester.tapAt(const Offset(5, 320));
+    await loadDatabase(tester);
+    expect(find.byType(AlarmScreen), findsOneWidget);
+
+    await tapAndLoad(tester, find.text('10 minutes'));
+    expect(find.byType(AlarmScreen), findsNothing);
+    expect(fakePhone.argumentsOf('zonedSchedule'), hasLength(1));
   });
 
   testWidgets('of two alarms, only the last answer leaves the lock screen', (

@@ -34,6 +34,8 @@ class FakePhone {
   // How often the user refused. Android shows its question at most twice.
   int refusals = 0;
   String? blockedChannel;
+  // False when Android refuses to plan one more.
+  bool canPlan = true;
 
   List<AppNotification> get planned => [
     for (final request in _planned.values)
@@ -72,6 +74,7 @@ class FakePhone {
     calls.add(call);
     switch (call.method) {
       case 'zonedSchedule':
+        if (!canPlan) throw PlatformException(code: 'refused');
         final request = call.arguments as Map<Object?, Object?>;
         _planned[request['id']! as int] = request;
       case 'cancel':

@@ -52,7 +52,7 @@ void main() {
     expect(planned, hasLength(plannedDays));
     expect(planned.first.time, DateTime(2026, 12, 22, 9));
     expect(planned.first.title, 'Read');
-    expect(planned.first.body, 'Health');
+    expect(planned.first.body, '9:00 AM');
     expect(planned.first.channel, NotificationChannel.notification);
     expect(
       _plan(_item(reminder: 'alarm')).first.channel,

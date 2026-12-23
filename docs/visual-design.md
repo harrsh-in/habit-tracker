@@ -109,7 +109,7 @@ From `priorityColor` (`core/priorities.dart`). Used for small text, so each is 4
 
 | Use | Size (sp) |
 |---|---|
-| Time in reminder dialog and time picker | 48 |
+| Time in reminder dialog, time picker and alarm screen | 48 |
 | Date picker headline | 28 |
 | Title field on the create form | 22 |
 | App bar title | 17 |
@@ -327,7 +327,7 @@ Sheet (Today and Plans)                  Dialog
 - A number below the target looks pending today and failed once the day is past.
 - Today row: the number, the target and the unit after the title ("3 of 8 glasses"), 13sp `muted`. Nothing before a number is entered.
 - Statistics: `AmountCard` has the total, the daily average next to the target, the average of the month or year before (only when it had scheduled days) and bars. "Some days per period" shows the average with no target. The Days card shows only in Year, as the bars of a month already show each day. A month has a bar per day in its status color, in a row that scrolls. A year has a bar per month. Large values above bars are short: 10K, 1.2M.
-- Reminders and alarms have no Mark done button.
+- Reminders have no Mark done button.
 
 ### Habit detail (planned)
 
@@ -386,16 +386,23 @@ Sheet (Today and Plans)                  Dialog
 ```
 Notification                         Alarm (full screen, lock screen)
 +------------------------------+   +------------------------------+
-| Habit Tracker          08:00 |   |            08:00             |
-| Drink water                  |   |         Drink water          |
-| [ Mark done ]                |   |       [heart] Health         |
-+------------------------------+   |   [       Mark done      ]   |
-                                   |   [        Snooze        ]   |
-                                   |   [         Stop         ]   |
+| Habit Tracker          08:00 |   |                              |
+| Drink water                  |   |           8:00 AM            |
+| 8:00 AM                      |   |         Drink water          |
+| Mark done   Snooze           |   |                              |
++------------------------------+   |                              |
+                                   |         (  Snooze  )         |
+                                   |         (10 minutes)         |
+                                   |                              |
+                                   | [           Stop           ] |
                                    +------------------------------+
 ```
 
-- Alarm: large time, title below. Rings until Snooze, Stop or Mark done, at most 10 minutes. The alarm notification has Snooze and Mark done too. Full screen only when the phone is locked; in use, Android shows a banner. The category is shown under the title of both.
+- Both show only the title and the time, no category (user choice). The app icon has the violet accent. The time in a notification is always 12-hour.
+- Notification: Mark done and Snooze. A numeric item has only Snooze.
+- Alarm (user choice, layout copied from a screenshot): the large time with the title in `muted` under it, a round Snooze in solid `highlight` with its length from Settings, and a wide Stop in solid `failed` with `largeRadius`. Only the two buttons have a fill. They use the light theme shades and `onHighlight` text in both themes, as the dark ones look pale on a large shape. Only the circle and Stop react to a tap; the rest stays empty. Red here means stop, not failed: the item stays pending. The screen never scrolls: text is always at 150%, whatever the text size of the phone, and the title is cut after 2 lines (user choice, an exception to the 200% rule in section 3).
+- No Mark done on an alarm, as the item is usually not done yet when it rings (user choice). The alarm notification has Snooze and Stop.
+- An alarm rings until Snooze or Stop, at most 10 minutes. Full screen only when the phone is locked; in use, Android shows a banner.
 
 ## 7. States
 

@@ -141,16 +141,13 @@ void main() {
     final [alarm, ...] = fakePhone.planned;
     expect(alarm.canMarkDone, isFalse);
     expect(alarm.snoozedTo(_now).canMarkDone, isFalse);
-    for (final channel in [
-      NotificationChannel.notification,
-      NotificationChannel.alarm,
+    for (final (channel, canMarkDone, buttons) in [
+      (NotificationChannel.notification, true, ['Mark done', 'Snooze']),
+      (NotificationChannel.notification, false, ['Snooze']),
+      (NotificationChannel.alarm, true, ['Snooze', 'Stop']),
     ]) {
-      bool hasMarkDone({required bool canMarkDone}) =>
-          (channel.details(canMarkDone: canMarkDone).actions ?? []).any(
-            (action) => action.id == markDoneAction,
-          );
-      expect(hasMarkDone(canMarkDone: true), isTrue);
-      expect(hasMarkDone(canMarkDone: false), isFalse);
+      final actions = channel.details(canMarkDone: canMarkDone).actions ?? [];
+      expect([for (final action in actions) action.title], buttons);
     }
 
     for (final (amount, nextDay) in [(3.0, 22), (5.0, 23)]) {

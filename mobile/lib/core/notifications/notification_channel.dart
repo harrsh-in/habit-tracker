@@ -1,17 +1,21 @@
 import 'dart:typed_data';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/limits.dart';
 
 // Names of the notification buttons, sent back when one is pressed.
 const markDoneAction = 'done';
 const snoozeAction = 'snooze';
 
-// Their texts, also used on the alarm screen.
-const markDoneLabel = 'Mark done';
+// Texts also used on the alarm screen.
 const snoozeLabel = 'Snooze';
+const stopLabel = 'Stop';
 
-const _markDone = AndroidNotificationAction(markDoneAction, markDoneLabel);
+const _snooze = AndroidNotificationAction(snoozeAction, snoozeLabel);
+
+// Behind the app icon. Android takes one color for light and dark.
+final _accent = AppColors.light.highlight;
 
 // Android's own flag to repeat the sound until the notification is answered.
 const _insistentFlag = 4;
@@ -32,14 +36,20 @@ enum NotificationChannel {
         notification => AndroidNotificationDetails(
           id,
           label,
+          color: _accent,
           importance: Importance.high,
           priority: Priority.high,
           category: AndroidNotificationCategory.reminder,
-          actions: [if (canMarkDone) _markDone],
+          actions: [
+            if (canMarkDone)
+              const AndroidNotificationAction(markDoneAction, 'Mark done'),
+            _snooze,
+          ],
         ),
         alarm => AndroidNotificationDetails(
           id,
           label,
+          color: _accent,
           importance: Importance.max,
           priority: Priority.max,
           category: AndroidNotificationCategory.alarm,
@@ -50,14 +60,16 @@ enum NotificationChannel {
           additionalFlags: Int32List.fromList([_insistentFlag]),
           timeoutAfter: alarmTimeout.inMilliseconds,
           fullScreenIntent: true,
-          actions: [
-            const AndroidNotificationAction(snoozeAction, snoozeLabel),
-            if (canMarkDone) _markDone,
+          // No Mark done: when it rings, the item is usually not done yet (user choice). Any button removes the notification, so Stop needs no code of its own.
+          actions: const [
+            _snooze,
+            AndroidNotificationAction('stop', stopLabel),
           ],
         ),
         overview => AndroidNotificationDetails(
           id,
           label,
+          color: _accent,
           // Empty, so the open notification shows every line of the body.
           styleInformation: const BigTextStyleInformation(''),
         ),
