@@ -32,6 +32,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.fuchsia,
     required this.tan,
     required this.olive,
+    required this.yellow,
   });
 
   static const light = AppColors._(
@@ -64,6 +65,7 @@ class AppColors extends ThemeExtension<AppColors> {
     fuchsia: Color(0xFFA21CAF),
     tan: Color(0xFF7C4A21),
     olive: Color(0xFF5F6B0E),
+    yellow: Color(0xFF7A5F00),
   );
 
   static const dark = AppColors._(
@@ -96,6 +98,7 @@ class AppColors extends ThemeExtension<AppColors> {
     fuchsia: Color(0xFFE879F9),
     tan: Color(0xFFD2A679),
     olive: Color(0xFFBEC95A),
+    yellow: Color(0xFFFDE047),
   );
 
   static AppColors of(Brightness brightness) =>
@@ -138,6 +141,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color fuchsia;
   final Color tan;
   final Color olive;
+
+  // Priority P3. P1 shares [failed] and P2 shares [orange] (`priorities.dart`). Dark mustard in light, as bright yellow text cannot be read on white.
+  final Color yellow;
 
   // The soft fill behind an icon or text in [color].
   Color soft(Color color) => color.withValues(alpha: 0.15);
@@ -184,6 +190,7 @@ class AppColors extends ThemeExtension<AppColors> {
       fuchsia: mix((colors) => colors.fuchsia),
       tan: mix((colors) => colors.tan),
       olive: mix((colors) => colors.olive),
+      yellow: mix((colors) => colors.yellow),
     );
   }
 }

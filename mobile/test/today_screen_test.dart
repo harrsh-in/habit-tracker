@@ -45,8 +45,7 @@ void main() {
     );
     await loadDatabase(tester);
     expect(find.text('Test 1'), findsOneWidget);
-    expect(find.text('Habit'), findsOneWidget);
-    expect(find.text('P2'), findsOneWidget);
+    expect(find.text('Habit | P2'), findsOneWidget);
     expect(find.text('12:00 PM'), findsOneWidget);
     expect(find.text('Nothing on this day.'), findsNothing);
 

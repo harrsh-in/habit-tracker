@@ -2,6 +2,7 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_log.dart';
 import 'package:habit_tracker/core/item_status.dart';
+import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 
 // Tuesday. Monday the 21st starts this week.
@@ -12,6 +13,7 @@ ActionItem habitItem({
   String? end,
   String? rule,
   String? time,
+  int priority = defaultPriority,
 }) => ActionItem(
   actionId: 'h',
   title: 'Read',
@@ -20,7 +22,7 @@ ActionItem habitItem({
   endDate: end,
   scheduledTime: time,
   reminder: 'none',
-  priority: 1,
+  priority: priority,
   category: 'Health',
   valueType: yesNoValueType,
   target: null,

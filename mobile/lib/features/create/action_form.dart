@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/date_picker_sheet.dart';
@@ -7,6 +8,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/delete_action.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
+import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/widgets/category_icon.dart';
@@ -298,8 +300,16 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                         title: 'Priority',
                         icon: Icons.flag_outlined,
                         value: _priority,
-                        values: const [1, 2, 3, 4],
-                        label: (priority) => 'P$priority',
+                        values: priorities,
+                        label: priorityLabel,
+                        valueColor: priorityColor(context.colors, _priority),
+                        trailing: (priority) => Icon(
+                          Icons.flag_outlined,
+                          size: rowIconSize,
+                          color:
+                              priorityColor(context.colors, priority) ??
+                              context.colors.muted,
+                        ),
                         onChanged: (priority) =>
                             setState(() => _priority = priority),
                       ),

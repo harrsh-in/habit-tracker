@@ -10,6 +10,7 @@ class FieldRow extends StatelessWidget {
     required this.label,
     this.icon,
     this.value,
+    this.valueColor,
     this.trailing,
     this.onTap,
     this.onClear,
@@ -19,6 +20,7 @@ class FieldRow extends StatelessWidget {
   final String label;
   final IconData? icon;
   final String? value;
+  final Color? valueColor;
   final Widget? trailing;
   final VoidCallback? onTap;
   final VoidCallback? onClear;
@@ -56,7 +58,9 @@ class FieldRow extends StatelessWidget {
                     textAlign: TextAlign.end,
                     overflow: TextOverflow.ellipsis,
                     style: rowStyle.copyWith(
-                      color: value == null ? colors.muted : colors.text,
+                      color: value == null
+                          ? colors.muted
+                          : valueColor ?? colors.text,
                     ),
                   ),
                 ),

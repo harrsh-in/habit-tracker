@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -497,6 +498,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('P2'));
     await tester.pumpAndSettle();
+    expect(
+      tester.widget<Text>(find.text('P2')).style?.color,
+      AppColors.light.orange,
+    );
     expect(isTitleFocused(), isFalse);
 
     await _tapSave(tester);

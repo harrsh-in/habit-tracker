@@ -6,6 +6,7 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/router.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
@@ -51,7 +52,7 @@ Future<void> addItem(
       title: 'Test 1',
       kind: kind,
       start: today(),
-      priority: 1,
+      priority: defaultPriority,
       category: 'Learning',
       recurrence: const Recurrence(),
     ),

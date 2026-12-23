@@ -1,9 +1,9 @@
 import 'package:habit_tracker/core/app_colors.dart';
-import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
+import 'package:habit_tracker/core/priorities.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/features/today/item_icon.dart';
@@ -41,11 +41,11 @@ class ItemRow extends StatelessWidget {
                   runSpacing: space4,
                   children: [
                     MetaChip(
-                      item.kind.label,
-                      color: categoryStyle(context.colors, item.category).color,
+                      item.priority == defaultPriority
+                          ? item.kind.label
+                          : '${item.kind.label} | ${priorityLabel(item.priority)}',
+                      color: priorityColor(context.colors, item.priority),
                     ),
-                    if (item.priority != defaultPriority)
-                      MetaChip('P${item.priority}'),
                     if (item.reminderValue case final value?)
                       TimeChip(value: value, status: status),
                   ],

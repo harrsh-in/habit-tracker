@@ -10,9 +10,31 @@ import 'package:material_ui/material_ui.dart';
 import 'habit_fixtures.dart';
 
 void main() {
-  testWidgets('kind takes the category color, time shows how near it is', (
+  testWidgets('kind takes the priority color, the default stays grey', (
     tester,
   ) async {
+    const colors = AppColors.light;
+    for (final (priority, label, color) in [
+      (1, 'Habit | P1', colors.failed),
+      (2, 'Habit | P2', colors.orange),
+      (3, 'Habit | P3', colors.yellow),
+      (4, 'Habit', colors.muted),
+    ]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ItemRow(
+              item: habitItem(priority: priority),
+              status: ItemStatus.pending,
+            ),
+          ),
+        ),
+      );
+      expect(tester.widget<Text>(find.text(label)).style?.color, color);
+    }
+  });
+
+  testWidgets('time shows how near it is', (tester) async {
     const colors = AppColors.light;
     final container = ProviderContainer(
       overrides: [
@@ -39,7 +61,6 @@ void main() {
           ),
         ),
       );
-      expect(tester.widget<Text>(find.text('Habit')).style?.color, colors.pink);
       return tester.widget<Text>(find.text(label)).style?.color;
     }
 
