@@ -13,7 +13,7 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
   - Time on the Today list: amber from 30 minutes before to 30 minutes after it (`dueWindow`), red after that. Only today, and only until the item has a result (`due_color.dart`).
   - Category: one soft color for each, on its icon. `Other` is the default and stays grey.
   - Priority: P1 red, P2 orange, P3 yellow, on the kind chip of the Today list and in the create form. P4 is the default and stays grey.
-  - Results: the ring is split by status color, and a running streak is `done` green. A streak of 0, the best streak and the longest streak stay neutral. The habit score is green from 75%, yellow from 50%, orange from 25% and red below (`scoreColor`).
+  - Results: the ring is split by status color, and a running streak is `done` green. A streak of 0 and the best streak stay neutral. The habit score is green from 75%, yellow from 50%, orange from 25% and red below (`scoreColor`).
   - Swipe: red for delete, blue for edit.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
 - **Neutral streaks.** Habits show a plain streak number. A skip neither adds to nor breaks the streak. No warning color, no guilt copy. (product.md)
@@ -178,7 +178,7 @@ Planned:
 - **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 16): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped), grey dots (in progress). Tapping a row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. For a one-off task: only Pending and Done, Reminders, note and an Edit icon that opens the edit form. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "In progress", "Failed" or "Skipped". Swipe: right deletes, left edits.
 - **Priority marker**: "P1", "P2" or "P3" after the kind in the same chip, which takes the priority color. P4 is the default and is not shown (user choice). Sort still uses it. In the create form the value on the Priority row and the flag of each option take the same color.
 - **Streak**: `streakIcon` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
-- **Daily progress**: one line under the date strip in `muted`: "3 of 7 done". No bar, no percent.
+- **Daily progress** (built, `features/today/day_progress.dart`): one line under the date strip in 13sp `muted`: "3 of 7 done". No bar, no percent. Skipped items are not counted. Hidden on an empty day and on a day ahead.
 - **Info banner** (future date): `surface` strip, `Icons.info_outline`, `muted` text. Not dismissible.
 - **Empty state**: one line of text plus one text button. No illustration.
 - **Snackbar**: `elevated`, floating, text in `text`, "Undo" in `highlight`. 4 s. One at a time.
@@ -314,18 +314,18 @@ Sheet (Today and Lists)                  Dialog
 | Drink water                   [tile] | |       Enter number        |
 | 12/21/2026                           | | [ruler] glasses         3 |
 |--------------------------------------| | Target: 8 glasses         |
-| [...] 3 of 8 glasses          [edit] | |   Cancel    |    Save     |
+| [...] 3 of 8 glasses             [+] | |   Cancel    |    Save     |
 |       ======----------               | +---------------------------+
 |--------------------------------------|
 | Reset entry                          |
 +--------------------------------------+
 ```
 
-- `AmountPanel` (`core/widgets/amount_panel.dart`) takes the place of the status cells: status icon, number in 22sp, target in `muted`, a 6dp bar in the status color, edit icon in `highlight`. A tap opens `showAmountDialog`. No Pending, Done, Fail or Skip.
+- `AmountPanel` (`core/widgets/amount_panel.dart`) takes the place of the status cells: status icon, number in 22sp, target in `muted`, a 6dp bar in the status color, plus in `highlight`. A tap on the number opens `showAmountDialog` to change it. The plus opens the same dialog as "Add more", and the typed number is added to the day. No Pending, Done, Fail or Skip.
 - The Today sheet stays open after Save, so the bar shows the change. The Lists sheet closes. On a day ahead the panel is disabled, with a hint.
 - In progress (a number below the target) is three dots, `Icons.more_horiz`: grey on the Today disc, amber on day tiles (`DayNumber`), the Days row and the sheet.
-- Today row: the number with its unit after the title, 13sp `muted`.
-- Statistics: `AmountCard` has the total, the daily average and bars. A month has a bar per day in its status color, in a row that scrolls. A year has a bar per month. Large values above bars are short: 10K, 1.2M.
+- Today row: the number, the target and the unit after the title ("3 of 8 glasses"), 13sp `muted`. Nothing before a number is entered.
+- Statistics: `AmountCard` has the total, the daily average next to the target, the average of the month or year before (only when it had scheduled days) and bars. "Some days per period" shows the average with no target. The Days card shows only in Year, as the bars of a month already show each day. A month has a bar per day in its status color, in a row that scrolls. A year has a bar per month. Large values above bars are short: 10K, 1.2M.
 - Reminders and alarms have no Mark done button.
 
 ### Habit detail (planned)
@@ -346,9 +346,9 @@ Sheet (Today and Lists)                  Dialog
 ```
 
 - Three tabs: Calendar, Statistics, Edit. Blocks are full-width bands on `surface` with an 8dp gap (`SectionBand`, `SectionPanel`), not rounded cards.
-- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the current streak and the notes of the month. A tap on the month or the year above the grid opens the date sheet on the months or the years, with the same steps as every other date picker.
+- Calendar: month grid, a day tile has its status color as soft fill and outline (done green, failed red, pending amber, skipped blue grey, future day faint outline, day off the schedule no tile). Then the notes of the month. A tap on the month or the year above the grid opens the date sheet on the months or the years, with the same steps as every other date picker.
 - Statistics: a bar at the top (`PeriodBar`) picks Month or Year and which one, and drives every card below. It scrolls with the page, to leave room on small screens. Arrows and picker go back as far as the Home calendar and end at the last day of the item. A month or year with days before the start shows a `muted` note: "Started on Nov 14, 2026. There is nothing to show before that."
-  - Cards: ring by status with the score in the middle and a count per status, days, bars (`fl_chart`; weeks of the month or months of the year), longest streak in the period, then All time (current streak, best streak, times completed), which does not change with the bar.
+  - Cards: ring by status with the score in the middle and a count per status, days, the numbers of a numeric item (bars with `fl_chart`), then All time (current streak, best streak, times completed), which does not change with the bar.
   - Days in Month: a row that scrolls and opens on today. Days in Year: a row per month with a small cell per day. Done is filled, the other results are outlined, so done and failed differ in shape too.
 - Edit: the same form as the create screen.
 - A recurring task has the same three tabs, without the streak and score. Its ring shows the times completed.
