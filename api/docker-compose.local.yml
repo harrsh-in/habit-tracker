@@ -2,14 +2,14 @@
 # Run through `bash scripts/manage.sh`, which loads the variables from Infisical.
 # Services extend docker-compose.yml, so images and settings stay in one place; only host access differs.
 # Names use lowercase words joined by hyphens, and every volume and network has an explicit name, so compose adds no underscores.
-name: habit-tracker-local
+name: nudge-local
 
 services:
   postgres:
     extends:
       file: docker-compose.yml
       service: postgres
-    container_name: habit-tracker-local-postgres
+    container_name: nudge-local-postgres
     ports:
       - '127.0.0.1:5432:5432'
     volumes:
@@ -18,8 +18,8 @@ services:
 # Replaces the internal server network, because an internal network cannot publish ports.
 networks:
   data:
-    name: habit-tracker-local-data
+    name: nudge-local-data
 
 volumes:
   postgres-data:
-    name: habit-tracker-local-postgres-data
+    name: nudge-local-postgres-data

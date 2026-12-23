@@ -9,7 +9,7 @@ import { noWeakNames } from './no-weak-names.js';
 export const namingConfiguration = [
   {
     plugins: {
-      'habit-tracker': {
+      nudge: {
         rules: {
           'boolean-names': booleanNames,
           'no-generic-keys': noGenericKeys,
@@ -18,9 +18,9 @@ export const namingConfiguration = [
       },
     },
     rules: {
-      'habit-tracker/boolean-names': 'error',
-      'habit-tracker/no-generic-keys': 'error',
-      'habit-tracker/no-weak-names': 'error',
+      'nudge/boolean-names': 'error',
+      'nudge/no-generic-keys': 'error',
+      'nudge/no-weak-names': 'error',
     },
   },
 ];
