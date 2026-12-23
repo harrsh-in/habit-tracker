@@ -81,13 +81,22 @@ In place of the whole `buildTypes` block:
 
 A build without `google-services.json` works, but collects nothing.
 
-- [ ] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.habit.tracker`.
-- [ ] Download `google-services.json` to `android/app/`. Git ignores it, as this repository is public.
-- [ ] Open Crashlytics and Performance in the console once, so they are on for the project.
-- [ ] Google Analytics > Admin: keep Google signals off, do not link Google Ads, and set the data retention to 14 months or less (the policy says "up to 14 months").
-- [ ] Accept the data processing terms of Firebase and Google Analytics.
+- [x] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.habit.tracker`.
+- [x] Download `google-services.json` to `android/app/`. Git ignores it, as this repository is public. Another computer needs its own copy.
+- [x] Open Crashlytics and Performance in the console once.
+- [ ] Performance shows data. "Add SDK" stays until the app has run with consent, normally up to 10 minutes. The SDK is already in the app, so do not follow that button.
+- [x] Google Analytics, in the Habit Tracker property:
+
+| What | Where | Setting |
+|---|---|---|
+| Google signals | [Admin > Data collection](https://analytics.google.com/analytics/web/#/?pagename=admin-data-collection) | Off |
+| Google Ads | [Admin > Product links > Google Ads links](https://analytics.google.com/analytics/web/#/?pagename=admin-integrations-google-ads) | No link |
+| Data retention | [Admin](https://analytics.google.com/analytics/web/#/?pagename=admin) > Data Settings > Data Retention | 14 months or less, as the policy says "up to 14 months" |
+| Data terms | [Admin](https://analytics.google.com/analytics/web/#/?pagename=admin) > Account details > Data Processing Amendment | Accepted. New accounts accept it automatically |
+
+- [ ] Firebase console > Settings: accept the data processing terms if it shows any.
 - [ ] Install the Firebase CLI and run `firebase login`. It sends the Dart symbols of each release.
-- [ ] Check that nothing is sent before consent. Install a build with `google-services.json` on a phone without the app, run the commands below, open the app and do not answer the question. The log must not show "Logging event". Then tap Allow and open a few screens: now it must show it.
+- [x] Check that nothing is sent before consent. Repeat it after an update of the Firebase packages. Install a build with `google-services.json` on a phone without the app, run the commands below, open the app and do not answer the question. The log must not show "Logging event". Then tap Allow and open a few screens: now it must show it.
 
 ```bash
 adb shell setprop log.tag.FA VERBOSE
@@ -95,18 +104,16 @@ adb shell setprop log.tag.FA-SVC VERBOSE
 adb logcat -s FA FA-SVC
 ```
 
-- [ ] After Allow, use the app for some minutes and look for the data in the Firebase console. It can take hours to show.
+- [ ] Look for the data in the Firebase console. It can take hours to show.
 
 ### Privacy policy
 
-GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `master` that changes it (`.github/workflows/privacy-policy.yml`). No other file is published. Do these in order:
+GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `master` that changes it (`.github/workflows/privacy-policy.yml`). No other file is published. The root <https://harrsh-in.github.io/habit-tracker/> opens the policy too. After a change of the workflow only, start it by hand: `gh workflow run privacy-policy.yml`, with an account that can write to the repository.
 
 - [ ] Send a test mail to the contact address in `docs/privacy-policy.md`. It must reach you.
 - [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
-- [ ] On GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions". Do it before the push, or the first run fails.
-- [ ] Commit and push to `master`.
-- [ ] On GitHub: Actions > Privacy policy. The run must be green. If it failed or did not start, press "Run workflow".
-- [ ] Open <https://harrsh-in.github.io/habit-tracker/privacy-policy.html>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
+- [x] On GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions".
+- [x] Open <https://harrsh-in.github.io/habit-tracker/privacy-policy.html>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
 
 ### Play Console
 
