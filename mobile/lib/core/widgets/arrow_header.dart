@@ -4,12 +4,12 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A title over a muted subtitle, with an arrow on each side. A null [onPrevious] or [onNext] disables that arrow. The title and the subtitle are separate buttons ([onTitleTap], [onSubtitleTap]), plain text when null.
+// A title over an optional muted subtitle, with an arrow on each side. A null [onPrevious] or [onNext] disables that arrow. The title and the subtitle are separate buttons ([onTitleTap], [onSubtitleTap]), plain text when null.
 class ArrowHeader extends StatelessWidget {
   const ArrowHeader({
     super.key,
     required this.title,
-    required this.subtitle,
+    this.subtitle,
     required this.previousLabel,
     required this.nextLabel,
     this.onTitleTap,
@@ -19,7 +19,7 @@ class ArrowHeader extends StatelessWidget {
   });
 
   final String title;
-  final String subtitle;
+  final String? subtitle;
   // Tooltip and screen reader name of each arrow.
   final String previousLabel;
   final String nextLabel;
@@ -33,9 +33,10 @@ class ArrowHeader extends StatelessWidget {
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: Padding(
-          padding: const EdgeInsets.symmetric(
+          // A title on its own gets a taller tap area.
+          padding: EdgeInsets.symmetric(
             horizontal: space16,
-            vertical: space4,
+            vertical: subtitle == null ? space14 : space4,
           ),
           child: FadeOnChange(
             value: text,
@@ -56,11 +57,12 @@ class ArrowHeader extends StatelessWidget {
         child: Column(
           children: [
             _text(title, headingStyle, onTitleTap),
-            _text(
-              subtitle,
-              labelStyle.copyWith(color: context.colors.muted),
-              onSubtitleTap,
-            ),
+            if (subtitle case final subtitleText?)
+              _text(
+                subtitleText,
+                labelStyle.copyWith(color: context.colors.muted),
+                onSubtitleTap,
+              ),
           ],
         ),
       ),

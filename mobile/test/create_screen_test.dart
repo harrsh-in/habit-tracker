@@ -190,20 +190,40 @@ void main() {
     }
   });
 
-  testWidgets('year wheel adds the chosen date', (tester) async {
+  testWidgets('a date of the year is a month, then a day', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RepeatScreen(initial: Recurrence(type: RepeatType.yearly)),
       ),
     );
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    await tester.drag(find.text('January'), const Offset(0, -40));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
+    Future<void> tap(Finder finder) async {
+      await tester.tap(finder);
+      await tester.pumpAndSettle();
+    }
 
-    expect(find.text('Feb 1'), findsOneWidget);
+    await tap(find.byIcon(Icons.add));
+    await tap(find.text('CLOSE'));
+    expect(find.text('Pick at least one date.'), findsOneWidget);
+
+    // The arrows change the month, and the title goes back to the months.
+    await tap(find.byIcon(Icons.add));
+    await tap(find.text('Jan'));
+    await tap(find.byTooltip('Previous month'));
+    expect(find.text('January'), findsOneWidget);
+    await tap(find.byTooltip('Next month'));
+    expect(find.text('February'), findsOneWidget);
+    await tap(find.byTooltip('Previous month'));
+    await tap(find.text('January'));
+    await tap(find.text('Dec'));
+    await tap(find.byTooltip('Next month'));
+    expect(find.text('December'), findsOneWidget);
+    await tap(find.text('December'));
+
+    // February always has 29 days.
+    await tap(find.text('Feb'));
+    expect(find.text('30'), findsNothing);
+    await tap(find.text('29'));
+    expect(find.text('Feb 29'), findsOneWidget);
     expect(find.text('Pick at least one date.'), findsNothing);
   });
 
@@ -310,26 +330,6 @@ void main() {
     await tester.tap(find.text('Month'));
     await tester.pumpAndSettle();
     expect(find.text('Days (1-31)'), findsOneWidget);
-  });
-
-  testWidgets('year wheel keeps the day inside a shorter month', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      const MaterialApp(
-        home: RepeatScreen(initial: Recurrence(type: RepeatType.yearly)),
-      ),
-    );
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    await tester.drag(find.text('1'), const Offset(0, -2000));
-    await tester.pumpAndSettle();
-    await tester.drag(find.text('January'), const Offset(0, -40));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Feb 29'), findsOneWidget);
   });
 
   testWidgets('time row shows the saved reminder, edits and clears it', (

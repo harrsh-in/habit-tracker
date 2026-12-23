@@ -5,7 +5,7 @@ import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The 12 months of [year] (3 columns, 4 rows, as tall as [MonthGrid]). [month] is the selected one. Months outside [firstDate] to [lastDate] have a faint name and cannot be tapped.
+// The 12 months of [year] (3 columns, 4 rows, as tall as [MonthGrid]). [month] is the selected one, null for none. Months outside [firstDate] to [lastDate] have a faint name and cannot be tapped.
 class MonthOfYearGrid extends StatelessWidget {
   const MonthOfYearGrid({
     super.key,
@@ -17,7 +17,7 @@ class MonthOfYearGrid extends StatelessWidget {
   });
 
   final int year;
-  final int month;
+  final int? month;
   final DateTime firstDate;
   final DateTime lastDate;
   final ValueChanged<int> onPick;

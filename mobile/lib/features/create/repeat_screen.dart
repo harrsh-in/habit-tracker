@@ -8,7 +8,7 @@ import 'package:habit_tracker/core/widgets/reveal.dart';
 import 'package:habit_tracker/features/create/day_chips.dart';
 import 'package:habit_tracker/features/create/month_dates_dialog.dart';
 import 'package:habit_tracker/features/create/weekday_dialog.dart';
-import 'package:habit_tracker/features/create/year_date_dialog.dart';
+import 'package:habit_tracker/features/create/year_date_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RepeatScreen extends StatefulWidget {
@@ -41,7 +41,7 @@ class _RepeatScreenState extends State<RepeatScreen> {
     return switch (_rule.type) {
       RepeatType.weekdays => showWeekdayDialog(context, days),
       RepeatType.monthDates => showMonthDatesDialog(context, days),
-      _ => showYearDateDialog(
+      _ => showYearDateSheet(
         context,
       ).then((date) => date == null ? null : {...days, date}),
     };
