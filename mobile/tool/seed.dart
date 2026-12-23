@@ -56,8 +56,14 @@ Future<int> _seed(AppDatabase database) async {
     ItemStatus? todayMark,
     String? note,
   }) async {
-    // A second run adds only what is missing.
-    if (!titles.add(title)) return;
+    // A second run adds only what is missing, and puts the priority of the rest back to the one below.
+    if (!titles.add(title)) {
+      await (database.update(database.actions)..where(
+            (action) => action.title.equals(title) & action.deletedAt.isNull(),
+          ))
+          .write(ActionsCompanion(priority: Value(priority)));
+      return;
+    }
     await saveAction(
       database,
       title: title,
@@ -106,6 +112,7 @@ Future<int> _seed(AppDatabase database) async {
     'Morning run',
     'Fitness',
     start: -90,
+    priority: 1,
     reminder: _at(6, 0, Reminder.alarm),
     target: 5,
     unit: 'km',
@@ -153,7 +160,6 @@ Future<int> _seed(AppDatabase database) async {
     'Personal',
     start: -10,
     end: 20,
-    priority: 4,
     marks: [_done],
     todayMark: _failed,
   );
@@ -181,6 +187,7 @@ Future<int> _seed(AppDatabase database) async {
     'Pay house rent',
     'Finance',
     start: -60,
+    priority: 1,
     recurrence: const Recurrence(type: RepeatType.monthDates, days: {1}),
   );
   await add(
@@ -208,7 +215,6 @@ Future<int> _seed(AppDatabase database) async {
     'Clean the kitchen',
     'Home',
     start: 1,
-    priority: 4,
     target: 20,
     unit: 'minutes',
   );
@@ -228,6 +234,7 @@ Future<int> _seed(AppDatabase database) async {
     task,
     'Pay electricity bill',
     'Finance',
+    priority: 1,
     reminder: _at(10, 0, Reminder.alarm),
   );
   await add(task, 'Buy groceries', 'Home', priority: 2);
@@ -243,7 +250,6 @@ Future<int> _seed(AppDatabase database) async {
     task,
     'Prepare slides for the quarterly planning meeting',
     'Work',
-    priority: 4,
     reminder: _at(9, 15),
   );
   await add(task, 'Fix bike', 'Other');
@@ -263,6 +269,6 @@ Future<int> _seed(AppDatabase database) async {
     start: 10,
     reminder: _at(14, 0, Reminder.alarm),
   );
-  await add(task, 'Renew passport', 'Personal', start: 35, priority: 4);
+  await add(task, 'Renew passport', 'Personal', start: 35);
   return added;
 }

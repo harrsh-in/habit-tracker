@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Adds test habits, tasks and recurring tasks to the app on the connected phone. Existing data stays, and items whose title is already there are skipped.
+# Adds test habits, tasks and recurring tasks to the app on the connected phone. Existing data stays. An item whose title is already there is not added again, only its priority is set back to the one in mobile/tool/seed.dart.
 # The database is encrypted with a key only the app can read, so a seed build of the app writes the data. The normal release build is then put back.
 # More than one phone connected: set ANDROID_SERIAL=<serial>.
 set -euo pipefail
