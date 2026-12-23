@@ -26,6 +26,7 @@
 - Riverpod for state, go_router for routing, Drift for the database, fl_chart for charts.
 - Rows are ready for sync: UUIDv4, `updated_at`, and `deleted_at` as a tombstone. A reset keeps the row as a tombstone.
 - The database file is encrypted (SQLite3MultipleCiphers). The random key is in the Android Keystore.
+- The home screen widget is made with the `home_widget` package and Jetpack Glance. It cannot open the encrypted database, so the list of today is copied, unencrypted, to the private storage of the app. There is no copy while no widget is on the home screen.
 - Android backup and transfer to a new phone are off, as the key never leaves the phone. History is lost on a new phone or after a reinstall until sync exists.
 - Schema version 1 is one fresh schema with its indexes and foreign keys. It is fixed once the app is released, and each later change is a new version with a migration. An older development build needs its app data cleared.
 - Logic for streak, score and counts starts from `HabitLog`, with no database or widgets in it.
