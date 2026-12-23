@@ -18,7 +18,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ### App icon
 
-- [ ] Replace the default Flutter icon: `ic_launcher.png` in each `android/app/src/main/res/mipmap-*` folder.
+- [x] Replace the default Flutter icon. The source is `docs/app-icon.svg`. Android 8 and newer use `drawable/ic_launcher_foreground.xml`, older ones use `ic_launcher.png` in each `mipmap-*` folder, all in `android/app/src/main/res/`.
 
 ### Upload key
 
@@ -145,7 +145,7 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 
 | Asset | Rule |
 |---|---|
-| App icon | PNG, 512 x 512, up to 1024 KB |
+| App icon | PNG, 512 x 512, up to 1024 KB. Ready in `docs/play-store/icon.png` |
 | Feature graphic | PNG with no transparency or JPEG, 1024 x 500 |
 | Phone screenshots | 2 to 8, each side 320 to 3840 px. Use 4 or more at 1080 x 1920 |
 | Short description | Up to 80 characters |
