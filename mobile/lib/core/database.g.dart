@@ -2376,6 +2376,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActionsTable actions = $ActionsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
   late final $ActivitiesTable activities = $ActivitiesTable(this);
+  late final Index entriesDate = Index(
+    'entries_date',
+    'CREATE INDEX entries_date ON entries (date)',
+  );
+  late final Index activitiesActionIdDate = Index(
+    'activities_action_id_date',
+    'CREATE INDEX activities_action_id_date ON activities (action_id, date)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2385,6 +2393,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     actions,
     entries,
     activities,
+    entriesDate,
+    activitiesActionIdDate,
   ];
 }
 

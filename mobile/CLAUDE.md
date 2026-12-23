@@ -50,6 +50,13 @@ Flutter Android app, offline-first. Dart package `habit_tracker`, application id
 - A `redirect` only checks what the route was given. No database read in a redirect or a route builder.
 - Work that runs after every change of the data reads only the items and dates that can matter, such as `syncNotifications` and `metGoalsProvider` (`oldestCountedDate`).
 
+## Database (Drift)
+
+- Tables, indexes and the migration are in `core/database.dart`. Name an index after its table and columns (`activities_action_id_date`).
+- `drift_schemas/` holds one snapshot for each schema version. Commit it. Never edit or replace the snapshot of a released version.
+- To change a table after release: raise `schemaVersion`, run `dart run build_runner build`, then `dart run drift_dev make-migrations`. It writes the migration steps and their tests. Use the steps in `onUpgrade`.
+- Foreign keys are on. Save an item before its entries, in tests too (`habitDatabase` in `test/habit_fixtures.dart`).
+
 ## Release (Google Play)
 
 - Raise `version` in `pubspec.yaml` first. Google Play refuses a build number it has seen.

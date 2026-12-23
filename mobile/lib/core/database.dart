@@ -36,7 +36,9 @@ class Actions extends Table {
 }
 
 // One row per habit per day. `status` is an `ItemStatus` name. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`) so sync can carry it.
+// The index is for the Today list, which reads one date of every item. The unique key covers the reads that start with an item.
 @DataClassName('Entry')
+@TableIndex(name: 'entries_date', columns: {#date})
 class Entries extends Table {
   // coverage:ignore-start
   TextColumn get entryId => text()();
@@ -61,6 +63,7 @@ class Entries extends Table {
 
 // One row each time the status or the number of a day changes, with what it changed to. The row before it, or pending and 0, is what it changed from. Rows are only added.
 @DataClassName('Activity')
+@TableIndex(name: 'activities_action_id_date', columns: {#actionId, #date})
 class Activities extends Table {
   // coverage:ignore-start
   TextColumn get activityId => text()();
@@ -118,6 +121,8 @@ class AppDatabase extends _$AppDatabase {
         ]),
       );
     },
+    // SQLite ignores the references between tables unless each connection turns them on.
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 }
 

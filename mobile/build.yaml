@@ -1,0 +1,8 @@
+# Lets `dart run drift_dev make-migrations` save each version of the schema in drift_schemas/ and write the migration steps and tests from it.
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            app_database: lib/core/database.dart

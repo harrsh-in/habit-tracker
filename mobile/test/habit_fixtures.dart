@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:drift/native.dart';
 import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_log.dart';
@@ -34,6 +35,13 @@ ActionItem habitItem({
   updatedAt: 0,
   deletedAt: null,
 );
+
+// A new database that holds [habitItem], as every entry must belong to an item.
+Future<AppDatabase> habitDatabase() async {
+  final database = AppDatabase(NativeDatabase.memory());
+  await database.into(database.actions).insert(habitItem());
+  return database;
+}
 
 Entry entry(String date, ItemStatus status, {String? note, int? deletedAt}) =>
     Entry(

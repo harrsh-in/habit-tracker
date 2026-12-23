@@ -1,13 +1,40 @@
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/activities.dart';
 import 'package:habit_tracker/core/database.dart';
+import 'package:habit_tracker/core/entries.dart';
+
+import 'habit_fixtures.dart';
 
 void main() {
-  test('creates the actions and entries tables', () async {
-    final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(database.close);
+  late AppDatabase database;
+  setUp(() async => database = await habitDatabase());
+  tearDown(() => database.close());
 
-    expect(await database.select(database.actions).get(), isEmpty);
+  test('the reads of one day use an index, not the whole table', () async {
+    for (final (query, index) in [
+      (
+        database.select(database.entries)
+          ..where((entry) => entry.date.equals('2026-12-22')),
+        'entries_date',
+      ),
+      (activitiesOf(database, 'h', testToday), 'activities_action_id_date'),
+    ]) {
+      final context = query.constructQuery();
+      final plan = await database
+          .customSelect(
+            'EXPLAIN QUERY PLAN ${context.sql}',
+            variables: context.introducedVariables,
+          )
+          .getSingle();
+      expect(plan.read<String>('detail'), contains('USING INDEX $index'));
+    }
+  });
+
+  test('an entry of an item that does not exist is refused', () async {
+    await expectLater(
+      saveEntry(database, 'unknown', testToday),
+      throwsException,
+    );
     expect(await database.select(database.entries).get(), isEmpty);
   });
 }

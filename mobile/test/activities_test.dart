@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/activities.dart';
 import 'package:habit_tracker/core/database.dart';
@@ -10,7 +9,7 @@ import 'habit_fixtures.dart';
 
 void main() {
   late AppDatabase database;
-  setUp(() => database = AppDatabase(NativeDatabase.memory()));
+  setUp(() async => database = await habitDatabase());
   tearDown(() => database.close());
 
   // The logged changes of the day, the first one on top.

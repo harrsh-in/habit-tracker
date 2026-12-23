@@ -1,5 +1,4 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/dates.dart';
@@ -40,7 +39,7 @@ void main() {
 
   group('entries', () {
     late AppDatabase database;
-    setUp(() => database = AppDatabase(NativeDatabase.memory()));
+    setUp(() async => database = await habitDatabase());
     tearDown(() => database.close());
 
     Future<Entry> entryOf(DateTime day) => (database.select(
@@ -83,7 +82,6 @@ void main() {
 
     test('a new target judges today again, but no older day', () async {
       final yesterday = today().subtract(const Duration(hours: 12));
-      await database.into(database.actions).insert(habitItem(target: 5));
       await save(4, day: yesterday);
 
       Future<void> setTarget(double target) => saveAction(
