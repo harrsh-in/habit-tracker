@@ -85,6 +85,9 @@ class HabitLog {
         recurrence.occursOn(day);
   }
 
+  // Whether a tap on [day] can change its status: a day the habit is on, up to today.
+  bool canMark(DateTime day) => isOn(day) && !day.isAfter(today);
+
   // How [day] shows, or null when the habit is not on that day. A past day with no mark shows pending, as it can still be marked late. "Some days per period" has no fixed days, so only today can be pending, and only while the quota is not met; its past days with no mark show plain.
   ItemStatus? statusOn(DateTime day) {
     if (!isOn(day)) return null;

@@ -8,11 +8,12 @@ import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/month_paging.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
+import 'package:habit_tracker/core/widgets/status_sheet.dart';
 import 'package:habit_tracker/features/habit/habit_log_provider.dart';
 import 'package:habit_tracker/features/habit/notes_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-// A month of the item with each day colored by its status, then the notes of that month.
+// A month of the item with each day colored by its status, then the notes of that month. A tap on a day changes its status.
 class CalendarTab extends ConsumerStatefulWidget {
   const CalendarTab(this.item, {this.month, super.key});
 
@@ -68,6 +69,10 @@ class _CalendarTabState extends ConsumerState<CalendarTab>
                 firstDate: calendarStart,
                 lastDate: calendarEnd,
                 statusOf: log.statusOn,
+                // The days around the month show no status, so they take no tap.
+                canPick: (day) =>
+                    DateUtils.isSameMonth(day, month) && log.canMark(day),
+                onPick: (day) => changeStatus(context, ref, log, day),
               ),
             ],
           ),

@@ -8,8 +8,7 @@ import 'package:habit_tracker/core/widgets/day_number.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped. A null [onPick] makes every day inert.
-///
+/// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped.///
 /// With [statusOf] the grid shows how a habit did: a day with a status gets that status's color as fill and outline, and a day with none (null) has no tile.
 class MonthGrid extends StatelessWidget {
   const MonthGrid({
@@ -19,6 +18,7 @@ class MonthGrid extends StatelessWidget {
     required this.lastDate,
     this.selected,
     this.onPick,
+    this.canPick,
     this.statusOf,
   });
 
@@ -30,6 +30,8 @@ class MonthGrid extends StatelessWidget {
   final DateTime lastDate;
   final DateTime? selected;
   final ValueChanged<DateTime>? onPick;
+  // Narrows the days that take a tap, with no change to their look. Null lets every day in the range take it.
+  final bool Function(DateTime day)? canPick;
   final ItemStatus? Function(DateTime day)? statusOf;
 
   @override
@@ -87,7 +89,10 @@ class MonthGrid extends StatelessWidget {
                 fill: style?.fill,
                 outline: style?.color,
                 textColor: isInMonth && isEnabled ? null : colors.faint,
-                onTap: isEnabled && pick != null ? () => pick(date) : null,
+                onTap:
+                    isEnabled && pick != null && (canPick?.call(date) ?? true)
+                    ? () => pick(date)
+                    : null,
                 child: DayNumber(date, status),
               );
             },

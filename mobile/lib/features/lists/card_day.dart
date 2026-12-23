@@ -23,7 +23,7 @@ class CardDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final canMark = log.isOn(day) && !day.isAfter(log.today);
+    final canMark = log.canMark(day);
     final isToday = day == log.today;
     final status = log.statusOn(day);
     final style = status == null ? null : statusStyle(colors, status);

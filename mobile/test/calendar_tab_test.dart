@@ -44,6 +44,29 @@ void main() {
     expect(find.text('felt good'), findsOneWidget);
   });
 
+  testWidgets(
+    'a tap on a day changes its status, off the schedule it does not',
+    (tester) async {
+      useTallScreen(tester);
+      await pumpToday(tester, routed: true);
+      await addItem(tester);
+      await openHabitFromSheet(tester, HabitTab.calendar);
+      const colors = AppColors.light;
+
+      await tapAndSettle(
+        tester,
+        find.bySemanticsLabel('${today().day}, Not done'),
+      );
+      await tapAndLoad(tester, find.text('Fail'));
+      expect(_outlined(tester, colors.failed), 1);
+
+      // The habit starts today, so the month before has no day to mark.
+      await tapAndSettle(tester, find.byTooltip('Previous month'));
+      await tapAndSettle(tester, find.text('15'));
+      expect(find.text('Fail'), findsNothing);
+    },
+  );
+
   testWidgets('the arrows change the month and its notes', (tester) async {
     useTallScreen(tester);
     await pumpToday(tester, routed: true);
