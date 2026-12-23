@@ -145,7 +145,7 @@ void main() {
       await tapAndSettle(tester, find.text('Privacy policy'));
       expect(browser.opened, [
         for (var taps = 0; taps < 2; taps++)
-          'https://harrsh-in.github.io/habit-tracker/privacy-policy.html',
+          'https://harrsh-in.github.io/nudge/privacy-policy.html',
       ]);
 
       for (final consent in [Consent.denied, Consent.granted]) {
