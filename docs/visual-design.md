@@ -356,7 +356,7 @@ Notification                         Alarm (full screen, lock screen)
 - Motion only answers a tap or a change of data. Nothing plays on its own.
 - Screens (New, Edit, Habit, Repeat): the standard Android page transition. Routes go through `_page` in `core/router.dart`.
 - Replaced content fades in with `FadeOnChange`: bottom tabs, habit tabs, day list, month grid, date strip on a far jump, headings, row values.
-- Sections that open and close use `Reveal`: `FieldHint`, advanced options, target and unit, repeat details.
+- Sections that open and close use `Reveal` (grows and fades in, shrinks and fades away with its content): `FieldHint`, advanced options, target and unit, repeat details.
 - Bottom bar: icon and label fade in the same 250 ms as the screen (`TabDestination`).
 - Today list: an added row grows in, a deleted row shrinks away, and the rows below glide (`DayRows`). The empty text fades in while the last row shrinks. A row that changes its place moves at once: it happens behind the edit screen or the sheet. Day chips on the repeat screen grow and shrink sideways (`GrowingChip`).
 - Selection colors fade: date tile, option row, status cell, status disc (250 ms, it changes while the sheet closes), month dates, reminder type, segmented bar.

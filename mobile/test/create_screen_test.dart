@@ -219,12 +219,12 @@ void main() {
     expect(find.text('Enter a target above 0.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(1), '5');
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Enter a target above 0.'), findsNothing);
     expect(find.text('Enter a unit, for example km.'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).at(2), 'km');
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Enter a unit, for example km.'), findsNothing);
 
     await tester.runAsync(() => database.customStatement('DROP TABLE actions'));

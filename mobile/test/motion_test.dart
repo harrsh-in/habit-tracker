@@ -12,6 +12,7 @@ import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
+import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/create/day_chips.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
@@ -118,6 +119,44 @@ void main() {
     await expectHalfway(1, () => delete('Test 2'));
     expect(rows, findsNothing);
     expect(find.text('Nothing on this day.'), findsOneWidget);
+  });
+
+  testWidgets('advanced options grow in and shrink away with their rows', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: appTheme(Brightness.light),
+        home: const Scaffold(
+          body: SingleChildScrollView(
+            child: AdvancedOptions(
+              children: [SizedBox(height: rowHeight, child: Text('Start'))],
+            ),
+          ),
+        ),
+      ),
+    );
+    final options = find.byType(AdvancedOptions);
+    final closed = tester.getSize(options).height;
+
+    // The row is on screen at part of its height, both ways.
+    Future<void> expectHalfway() async {
+      await tester.tap(find.text('Advanced options'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(find.text('Start'), findsOneWidget);
+      expect(
+        tester.getSize(options).height,
+        allOf(greaterThan(closed), lessThan(closed + rowHeight)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await expectHalfway();
+    expect(tester.getSize(options).height, closed + rowHeight);
+    await expectHalfway();
+    expect(find.text('Start'), findsNothing);
+    expect(tester.getSize(options).height, closed);
   });
 
   testWidgets('a picked day grows in, a removed one shrinks away', (
