@@ -7,7 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 ThemeData appTheme(Brightness brightness) {
   final colors = AppColors.of(brightness);
-  final navigationColor = selectedColor(colors.highlight, colors.muted);
   return ThemeData(
     extensions: [colors],
     // No tap ripple anywhere in the app (user rule).
@@ -112,13 +111,6 @@ ThemeData appTheme(Brightness brightness) {
       backgroundColor: colors.background,
       indicatorColor: Colors.transparent,
       overlayColor: const WidgetStatePropertyAll(Colors.transparent),
-      labelTextStyle: WidgetStateProperty.resolveWith(
-        (states) => tinyStyle.copyWith(color: navigationColor.resolve(states)),
-      ),
-      iconTheme: WidgetStateProperty.resolveWith(
-        (states) =>
-            IconThemeData(size: 22, color: navigationColor.resolve(states)),
-      ),
     ),
     // Selected tab is the text color with a highlight underline. No ripple.
     tabBarTheme: TabBarThemeData(

@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
+import 'package:habit_tracker/core/widgets/tab_destination.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/habit/habit_screen.dart';
@@ -106,11 +107,12 @@ final routerProvider = Provider<GoRouter>(
                     initialLocation: index == shell.currentIndex,
                   ),
                   destinations: [
-                    for (final tab in _tabs)
-                      NavigationDestination(
-                        icon: Icon(tab.icon),
-                        selectedIcon: Icon(tab.selectedIcon),
+                    for (final (index, tab) in _tabs.indexed)
+                      TabDestination(
+                        icon: tab.icon,
+                        selectedIcon: tab.selectedIcon,
                         label: tab.label,
+                        selected: index == shell.currentIndex,
                       ),
                   ],
                 ),

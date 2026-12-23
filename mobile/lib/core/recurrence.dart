@@ -91,7 +91,10 @@ class Recurrence {
     RepeatType.yearly => days.contains(date.month * 100 + date.day),
   };
 
-  List<int> get sortedDays => days.toList()
+  List<int> get sortedDays => sortDays(days);
+
+  // In calendar order, with [lastDay] at the end.
+  static List<int> sortDays(Set<int> days) => days.toList()
     ..sort(
       (first, second) => (first == lastDay ? 1 << 20 : first).compareTo(
         second == lastDay ? 1 << 20 : second,

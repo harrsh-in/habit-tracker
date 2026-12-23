@@ -1,9 +1,12 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/features/create/growing_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DayChips extends StatelessWidget {
+// The picked days as chips with a cross, then a "+" chip. A removed day stays in the row until its chip has shrunk away.
+class DayChips extends StatefulWidget {
   const DayChips({
     required this.days,
     required this.label,
@@ -18,6 +21,23 @@ class DayChips extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
+  State<DayChips> createState() => _DayChipsState();
+}
+
+class _DayChipsState extends State<DayChips> {
+  // The picked days, plus the removed ones that are still shrinking.
+  late var _shown = widget.days.toSet();
+  // Days picked before the row opened show at full size. Later ones grow in.
+  var _begin = 1.0;
+
+  @override
+  void didUpdateWidget(DayChips oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _shown = {..._shown, ...widget.days};
+    _begin = 0;
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     return Padding(
@@ -28,33 +48,42 @@ class DayChips extends StatelessWidget {
         space8,
       ),
       child: Wrap(
-        spacing: space8,
         runSpacing: space8,
         children: [
-          for (final day in days)
-            _Chip(
-              color: colors.highlightSoft,
-              onTap: () => onRemove(day),
-              semantics: 'Remove ${label(day)}',
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: space6,
-                children: [
-                  Text(
-                    label(day),
-                    style: rowStyle.copyWith(color: colors.text),
+          for (final day in Recurrence.sortDays(_shown))
+            GrowingChip(
+              key: ValueKey(day),
+              visible: widget.days.contains(day),
+              begin: _begin,
+              onHidden: () => setState(() => _shown.remove(day)),
+              // The gap is part of the chip, so it shrinks with it.
+              child: Padding(
+                padding: const EdgeInsets.only(right: space8),
+                child: _Chip(
+                  color: colors.highlightSoft,
+                  onTap: () => widget.onRemove(day),
+                  semantics: 'Remove ${widget.label(day)}',
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: space6,
+                    children: [
+                      Text(
+                        widget.label(day),
+                        style: rowStyle.copyWith(color: colors.text),
+                      ),
+                      Icon(
+                        Icons.close,
+                        size: tinyIconSize,
+                        color: colors.highlight,
+                      ),
+                    ],
                   ),
-                  Icon(
-                    Icons.close,
-                    size: tinyIconSize,
-                    color: colors.highlight,
-                  ),
-                ],
+                ),
               ),
             ),
           _Chip(
             color: colors.hairline,
-            onTap: onAdd,
+            onTap: widget.onAdd,
             semantics: 'Add',
             child: Icon(Icons.add, size: smallIconSize, color: colors.text),
           ),
