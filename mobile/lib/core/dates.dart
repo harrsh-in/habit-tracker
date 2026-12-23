@@ -38,11 +38,15 @@ final calendarEnd = DateTime(today().year + _yearsAhead, 12, 31);
 // Reads `clock`, not `DateTime.now()`, so tests can move time past midnight. Screens that stay open watch `todayProvider` instead.
 DateTime today() => DateUtils.dateOnly(clock.now());
 
-DateTime clampToCalendar(DateTime date) => date.isBefore(calendarStart)
-    ? calendarStart
-    : date.isAfter(calendarEnd)
-    ? calendarEnd
+DateTime clampDate(DateTime date, DateTime first, DateTime last) =>
+    date.isBefore(first)
+    ? first
+    : date.isAfter(last)
+    ? last
     : date;
+
+DateTime clampToCalendar(DateTime date) =>
+    clampDate(date, calendarStart, calendarEnd);
 
 bool inRange(DateTime date, DateTime first, DateTime last) =>
     !date.isBefore(first) && !date.isAfter(last);

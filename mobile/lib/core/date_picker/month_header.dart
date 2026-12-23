@@ -7,6 +7,7 @@ class MonthHeader extends StatelessWidget {
   const MonthHeader({
     super.key,
     required this.month,
+    this.arrowUnit = 'month',
     this.onMonthTap,
     this.onYearTap,
     this.onPrevious,
@@ -14,6 +15,8 @@ class MonthHeader extends StatelessWidget {
   });
 
   final DateTime month;
+  // What one arrow tap moves, for its tooltip: "Previous month".
+  final String arrowUnit;
   final VoidCallback? onMonthTap;
   final VoidCallback? onYearTap;
   final VoidCallback? onPrevious;
@@ -23,8 +26,8 @@ class MonthHeader extends StatelessWidget {
   Widget build(BuildContext context) => ArrowHeader(
     title: monthNames[month.month - 1],
     subtitle: '${month.year}',
-    previousLabel: 'Previous month',
-    nextLabel: 'Next month',
+    previousLabel: 'Previous $arrowUnit',
+    nextLabel: 'Next $arrowUnit',
     onTitleTap: onMonthTap,
     onSubtitleTap: onYearTap,
     onPrevious: onPrevious,

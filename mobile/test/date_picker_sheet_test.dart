@@ -121,6 +121,34 @@ void main() {
     expect(find.text('${_year + 1}'), findsOneWidget);
   });
 
+  testWidgets('over the months the arrows change the year, within the range', (
+    tester,
+  ) async {
+    await _open(
+      tester,
+      (_) {},
+      firstDate: DateTime(_year + 1, 6, 10),
+      lastDate: DateTime(_year + 2, 3, 20),
+    );
+    await _tap(tester, find.text('June'));
+    bool isEnabled(IconData arrow) =>
+        tester
+            .widget<IconButton>(find.widgetWithIcon(IconButton, arrow))
+            .onPressed !=
+        null;
+    expect(isEnabled(Icons.chevron_left), isFalse);
+
+    // June is after the last date, so the next year opens on March.
+    await _tap(tester, find.byTooltip('Next year'));
+    expect(find.byType(MonthOfYearGrid), findsOneWidget);
+    expect(find.text('March'), findsOneWidget);
+    expect(find.text('${_year + 2}'), findsOneWidget);
+    expect(isEnabled(Icons.chevron_right), isFalse);
+
+    await _tap(tester, find.text('${_year + 2}'));
+    expect(isEnabled(Icons.chevron_left), isFalse);
+  });
+
   testWidgets('months before firstDate cannot be picked', (tester) async {
     await _open(tester, (_) {}, firstDate: DateTime(_year + 1, 6, 10));
     await _tap(tester, find.text('June'));
