@@ -21,7 +21,7 @@ class ChannelRow extends ConsumerWidget {
     Future<void> change() async {
       if (isAllowed) return openChannelSettings(channel);
       await askAgain();
-      widgetRef.invalidate(notificationAccessProvider);
+      if (context.mounted) widgetRef.invalidate(notificationAccessProvider);
     }
 
     return FieldRow(
