@@ -31,8 +31,9 @@ const _folder = '../docs/play-store';
 const _font = 'Roboto';
 const _done = ItemStatus.done;
 const _failed = ItemStatus.failed;
+const _skipped = ItemStatus.skipped;
 
-final _now = DateTime(2026, 12, 22, 9, 10);
+final _now = DateTime(2026, 12, 22, 17, 45);
 final _pictureKey = GlobalKey();
 
 typedef _Shot = ({
@@ -52,7 +53,7 @@ final _shots = <_Shot>[
   (
     file: '2-mark',
     caption: 'Mark it in two taps',
-    brightness: Brightness.light,
+    brightness: Brightness.dark,
     open: (tester, _) => _tap(tester, 'Gym'),
   ),
   (
@@ -67,7 +68,7 @@ final _shots = <_Shot>[
   (
     file: '4-plans',
     caption: 'Every plan, month by month',
-    brightness: Brightness.light,
+    brightness: Brightness.dark,
     open: (tester, _) => _tap(tester, 'Plans'),
   ),
   (
@@ -139,8 +140,9 @@ void main() {
     testWidgets(
       shot.file,
       (tester) => withClock(Clock.fixed(_now), () async {
-        const screen = Size(360, 640);
-        _setScreen(tester, screen, pixelRatio: 3);
+        // Larger than the picture, so that six items fit on Today.
+        const screen = Size(405, 720);
+        _setScreen(tester, const Size(360, 640), pixelRatio: 3);
         final database = AppDatabase(NativeDatabase.memory());
         addTearDown(() => closeDatabase(tester, database));
         await tester.runAsync(() => _addSampleData(database));
@@ -190,7 +192,8 @@ void main() {
         await _load(tester);
         await shot.open(tester, container);
         await _load(tester);
-        await _save(tester, 'screenshots/${shot.file}', pixelRatio: 3);
+        // 2160 x 3840, as 3840 px is the longest side Google Play takes.
+        await _save(tester, 'screenshots/${shot.file}', pixelRatio: 6);
       }),
     );
   }
@@ -365,23 +368,31 @@ Future<void> _addSampleData(AppDatabase database) async {
   }
 
   await add(
-    'Morning run',
+    'Morning ride',
     'sports',
     start: DateTime(2026, 11, 2),
     time: (6, 30),
     reminder: Reminder.alarm,
-    target: 5,
+    target: 10,
     unit: 'km',
-    amounts: [5, 5.5, 6, 5, 2.5, 5, 7],
-    todayAmount: 5,
+    amounts: [12, 10, 14, 10.5, 4, 11, 15],
+    todayAmount: 12,
   );
   await add(
     'Meditate',
     'meditation',
     start: DateTime(2026, 11, 20),
     time: (7, 15),
-    marks: [_done, _done, _done, _failed, _done],
+    marks: [_failed, _done, _done, _skipped, _done, _done, _done, _done],
     todayMark: _done,
+  );
+  await add(
+    'No sugar',
+    'quit',
+    start: DateTime(2026, 12),
+    time: (13, 30),
+    marks: [_done, _done, _failed, _done, _done, _skipped],
+    todayMark: _failed,
   );
   await add(
     'Read 10 pages',
@@ -389,7 +400,10 @@ Future<void> _addSampleData(AppDatabase database) async {
     start: DateTime(2026, 10, 5),
     time: (21, 30),
     reminder: Reminder.notification,
-    marks: [_done, _done, _done, _done, _failed, _done, _done, _done],
+    marks: [
+      ...[_done, _done, _done, _failed, _done],
+      ...[_done, _skipped, _done, _done, _done],
+    ],
   );
   await add(
     'Gym',
@@ -406,16 +420,16 @@ Future<void> _addSampleData(AppDatabase database) async {
     target: 8,
     unit: 'glasses',
     amounts: [8, 6, 9, 8, 8],
-    todayAmount: 3,
+    todayAmount: 5,
   );
   await add(
     'Water the plants',
     'home',
     kind: ActionKind.recurring,
     start: DateTime(2026, 12),
-    time: (7, 30),
+    time: (8, 0),
     marks: [_done],
-    todayMark: _done,
+    todayMark: _skipped,
   );
   await add(
     'Pay electricity bill',
@@ -424,5 +438,6 @@ Future<void> _addSampleData(AppDatabase database) async {
     priority: 1,
     time: (11, 0),
     reminder: Reminder.notification,
+    todayMark: _done,
   );
 }

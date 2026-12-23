@@ -146,9 +146,9 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | Asset | Rule |
 |---|---|
 | App icon | PNG, 512 x 512, up to 1024 KB. Ready in `docs/play-store/icon.png` |
-| Feature graphic | PNG with no transparency or JPEG, 1024 x 500 |
-| Phone screenshots | 2 to 8, each side 320 to 3840 px. Use 4 or more at 1080 x 1920 |
-| Short description | Up to 80 characters |
+| Feature graphic | PNG with no transparency or JPEG, 1024 x 500. Ready in `docs/play-store/feature-graphic.jpg` |
+| Phone screenshots | 2 to 8, each side 320 to 3840 px. Use 4 or more at 1080 x 1920 or larger. Ready in `docs/play-store/screenshots/`, 6 at 2160 x 3840 |
+| Short description | Up to 80 characters. All texts are ready in `docs/play-store/listing.md` |
 
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
 
