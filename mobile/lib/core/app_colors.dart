@@ -34,20 +34,20 @@ class AppColors extends ThemeExtension<AppColors> {
     text: Color(0xFF18181B),
     surface: Color(0xFFF4F4F5),
     elevated: Color(0xFFFFFFFF),
-    hairline: Color(0xFFE4E4E7),
+    hairline: Color(0xFFD4D4D8),
     border: Color(0xFF85858E),
     muted: Color(0xFF52525B),
-    faint: Color(0xFFBCBCC4),
-    cell: Color(0xFFECECEF),
+    faint: Color(0xFF65656E),
+    cell: Color(0xFFE4E4E7),
     highlight: Color(0xFF6D28D9),
     onHighlight: Color(0xFFFAFAFA),
     highlightSoft: Color(0x146D28D9),
-    done: Color(0xFF15803D),
-    doneSoft: Color(0x1F15803D),
+    done: Color(0xFF137337),
+    doneSoft: Color(0x1F137337),
     failed: Color(0xFFB91C1C),
     failedSoft: Color(0x1FB91C1C),
-    pending: Color(0xFFA64B07),
-    pendingSoft: Color(0x1FA64B07),
+    pending: Color(0xFFA24907),
+    pendingSoft: Color(0x1FA24907),
     skipped: Color(0xFF475569),
     skippedSoft: Color(0x1F475569),
     edit: Color(0xFF1D4ED8),
@@ -61,11 +61,11 @@ class AppColors extends ThemeExtension<AppColors> {
     text: Color(0xFFFAFAFA),
     surface: Color(0xFF141417),
     elevated: Color(0xFF1E1E24),
-    hairline: Color(0xFF27272A),
+    hairline: Color(0xFF36363C),
     border: Color(0xFF6F6F78),
     muted: Color(0xFFA1A1AA),
-    faint: Color(0xFF4A4A52),
-    cell: Color(0xFF1E1E24),
+    faint: Color(0xFF8E8E97),
+    cell: Color(0xFF27272D),
     highlight: Color(0xFFA78BFA),
     onHighlight: Color(0xFF09090B),
     highlightSoft: Color(0x24A78BFA),
@@ -93,9 +93,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color hairline;
   final Color border;
   final Color muted;
-  // Fainter than [muted], for text that is only context (days of other months).
+  // Fainter than [muted], for what cannot be tapped (days out of range) or has not come yet. Still 4.5:1 or more on every surface and on [cell] (user choice).
   final Color faint;
-  // Soft fill for date cells: only a step away from the surface under it.
+  // Soft fill for date cells and chips: a small step away from the surface under it.
   final Color cell;
 
   // [highlight] is the accent, violet (user choice): what is selected and what to tap next. [onHighlight] goes on top of it and [highlightSoft] is its tint.

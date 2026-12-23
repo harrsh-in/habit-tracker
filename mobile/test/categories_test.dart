@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,13 +10,8 @@ import 'package:habit_tracker/core/default_categories.dart';
 import 'package:habit_tracker/features/categories/save_category.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'contrast.dart';
 import 'habit_fixtures.dart';
-
-// WCAG contrast ratio.
-double _contrast(Color first, Color second) {
-  final lights = [first.computeLuminance(), second.computeLuminance()];
-  return (lights.reduce(max) + 0.05) / (lights.reduce(min) + 0.05);
-}
 
 void main() {
   test('every icon has its own name, and each default category has one', () {
@@ -32,7 +25,7 @@ void main() {
   test('a category color can be read as a tile and as a chip', () {
     for (final color in [...categoryPalette, Colors.black, Colors.white]) {
       expect(
-        _contrast(onCategoryColor(color), color),
+        contrast(onCategoryColor(color), color),
         greaterThanOrEqualTo(3),
         reason: colorHex(color),
       );
@@ -42,7 +35,7 @@ void main() {
         final text = colors.readable(color);
         final fill = Color.alphaBlend(colors.soft(text), colors.surface);
         expect(
-          _contrast(text, fill),
+          contrast(text, fill),
           greaterThanOrEqualTo(4.5),
           reason: colorHex(color),
         );

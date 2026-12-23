@@ -81,7 +81,6 @@ class _AmountDialogState extends State<_AmountDialog> {
                 IconButton(
                   tooltip: 'Subtract 1',
                   color: colors.highlight,
-                  disabledColor: colors.faint,
                   onPressed: amount > 0 ? () => _step(amount - 1) : null,
                   icon: const Icon(Icons.remove),
                 ),

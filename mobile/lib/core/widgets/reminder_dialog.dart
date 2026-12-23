@@ -116,7 +116,7 @@ class _TypeCells extends StatelessWidget {
                     duration: fadeDuration,
                     color: reminder == value
                         ? colors.highlightSoft
-                        : colors.hairline,
+                        : colors.cell,
                     padding: const EdgeInsets.symmetric(vertical: space14),
                     child: TweenAnimationBuilder(
                       tween: ColorTween(

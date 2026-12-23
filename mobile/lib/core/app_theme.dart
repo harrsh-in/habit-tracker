@@ -87,8 +87,12 @@ ThemeData appTheme(Brightness brightness) {
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         foregroundColor: colors.highlight,
+        disabledForegroundColor: colors.faint,
         textStyle: labelStyle,
       ),
+    ),
+    iconButtonTheme: IconButtonThemeData(
+      style: IconButton.styleFrom(disabledForegroundColor: colors.faint),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: colors.highlight,

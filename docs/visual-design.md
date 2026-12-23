@@ -28,9 +28,9 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 - One accent: `highlight` is violet, light in dark (`#A78BFA`) and deep in light (`#6D28D9`). `onHighlight` is for text and icons on it. `highlightSoft` is the accent at 14% (dark) or 8% (light), for selected chip and cell fills.
 - The accent is for: selected bottom tab, habit tab underline, selected segment, selected radio and checkbox, Confirm and TODAY buttons, add button, filled buttons, selected date and time, today outline. Never for plain headings or values. Selection also has a fill, outline or shape, never hue alone.
 - Category colors are saved with each category. `CategoryTile` draws the tile, and `ItemIcon` draws it for a category id. The icon on it is a dark shade of the color, or white on a very dark color (`onCategoryColor`). Small text in a category color goes through `AppColors.readable`.
-- A past day with no mark is plain pending, with no red time. Disabled uses `muted`.
+- A past day with no mark is plain pending, with no red time. Disabled uses `muted` for row values and filled buttons, and `faint` for days, arrows, text buttons and status cells.
 - Needs-fixing messages (`FieldHint`) use normal `text` color. Skipped and disabled use `muted`.
-- Contrast uses the WCAG 2.x relative luminance formula (computed with a script, not from a tool). Text needs 4.5:1. Non-text UI parts need 3:1. Disabled controls are exempt.
+- Contrast uses the WCAG 2.x relative luminance formula (computed with a script, not from a tool). Text needs 4.5:1, disabled text too (user choice, stricter than WCAG). Non-text UI parts need 3:1.
 
 ### Dark
 
@@ -39,12 +39,12 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 | `background` | `#09090B` | Screen, bottom bar | - |
 | `surface` | `#141417` | Bottom sheet, segmented bar track | `text` 17.61 |
 | `elevated` | `#1E1E24` | Dialogs, pickers, selected segment | `text` 15.89, `muted` 6.47 |
-| `hairline` | `#27272A` | Dividers, disabled button fill, unselected cells | decorative, 1.34 on `background` |
+| `hairline` | `#36363C` | Dividers, disabled button fill | decorative, 1.66 on `background`; `muted` 4.68 on it |
 | `border` | `#6F6F78` | Unselected radio and checkbox, drag handle | 4.00 on `background`, 3.70 on `surface`, 3.33 on `elevated` |
 | `text` | `#FAFAFA` | Titles, row labels, hints | 19.06 on `background` |
 | `muted` | `#A1A1AA` | Values, hints in fields, unselected icons, reason text | 7.76 on `background`, 7.17 on `surface`, 6.47 on `elevated` |
-| `faint` | `#4A4A52` | Days of other months in the date sheet (context only, not meant to be read closely) | 2.09 on `surface` |
-| `cell` | `#1E1E24` | Soft fill for date cells (strip, month grid, year grid) | 1.11 on `surface`, 1.20 on `background`; `text` 15.89 on it |
+| `faint` | `#8E8E97` | What cannot be tapped or has not come yet: disabled days, arrows and text buttons, the clock of a day ahead | 6.13 on `background`, 5.66 on `surface`, 5.11 on `elevated`, 4.57 on `cell` |
+| `cell` | `#27272D` | Soft fill for date cells (strip, month grid, year grid), grey chips and unselected cells | 1.24 on `surface`, 1.34 on `background`; `text` 14.23, `muted` 5.79 on it |
 | `highlight` | `#A78BFA` | Accent | 7.31 on `background`, 6.76 on `surface`, 6.09 on `elevated` |
 | `onHighlight` | `#09090B` | Text and icon on `highlight` | 7.31 |
 | `highlightSoft` | `#A78BFA` at 14% | Selected chip and cell fill | `text` 16.08 on `background`, 12.70 on `elevated` |
@@ -56,12 +56,12 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 | `background` | `#FFFFFF` | Screen, bottom bar | - |
 | `surface` | `#F4F4F5` | Bottom sheet, segmented bar track | `text` 16.12 |
 | `elevated` | `#FFFFFF` | Dialogs, pickers, selected segment | `text` 17.72, `muted` 7.73 |
-| `hairline` | `#E4E4E7` | Dividers, disabled button fill, unselected cells | decorative, 1.27 on `background` |
+| `hairline` | `#D4D4D8` | Dividers, disabled button fill | decorative, 1.48 on `background`; `muted` 5.23 on it |
 | `border` | `#85858E` | Unselected radio and checkbox, drag handle | 3.66 on `background`, 3.33 on `surface` |
 | `text` | `#18181B` | Titles, row labels, hints | 17.72 on `background` |
 | `muted` | `#52525B` | Values, hints in fields, unselected icons, reason text | 7.73 on `background`, 7.03 on `surface` |
-| `faint` | `#BCBCC4` | Same | 1.72 on `surface` |
-| `cell` | `#ECECEF` | Same | 1.07 on `surface`, 1.18 on `background`; `text` 15.03 on it |
+| `faint` | `#65656E` | Same | 5.77 on `background`, 5.25 on `surface`, 4.55 on `cell` |
+| `cell` | `#E4E4E7` | Same | 1.15 on `surface`, 1.27 on `background`; `text` 13.96, `muted` 6.09 on it |
 | `highlight` | `#6D28D9` | Accent | 7.10 on `background`, 6.46 on `surface` |
 | `onHighlight` | `#FAFAFA` | Text and icon on `highlight` | 6.81 |
 | `highlightSoft` | `#6D28D9` at 8% | Selected chip and cell fill | `text` 15.56 on `background`, 14.22 on `surface` |
@@ -83,7 +83,10 @@ From `priorityColor` (`core/priorities.dart`). Used for small text, so each is 4
 
 ### Rules and known gaps
 
+- `test/app_colors_test.dart` checks these ratios in both themes. A new shade must pass it.
 - Use `muted` for all secondary text. It passes 4.5:1 on every surface in both themes.
+- A status color passes 4.5:1 on its own soft fill, on `background` and `surface`.
+- Days of other months that can be tapped are `muted`. `faint` is only for what cannot be tapped or has not come yet.
 - The accent passes 4.5:1 on every surface in both themes, so it can be used for text and icons.
 - Unselected radio and checkbox use `border`, which is 3:1 or more on every surface in both themes.
 - Dialogs: Cancel is `muted`, Confirm is `highlight`, so the main choice is the brighter one.
@@ -162,7 +165,7 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 
 Planned:
 
-- **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendarIcon`. Tapping a day closes the sheet and moves to it.
+- **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `muted` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendarIcon`. Tapping a day closes the sheet and moves to it.
 - **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 16): left a 40dp category tile (radius 12, `ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind with priority ("Habit", "Recurring task | P2", "Task | P1") in the priority color, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry, Activity and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. For a one-off task: only Pending and Done, Reminders, note, Activity and an Edit icon that opens the edit form. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Swipe: right deletes, left edits.
 - **Priority marker**: "P1", "P2" or "P3" after the kind in the same chip, which takes the priority color. P4 is the default and is not shown (user choice). Sort still uses it. In the create form the value on the Priority row and the flag of each option take the same color.
 - **Streak**: `streakIcon` 16dp plus number in `muted`. Semantics "Streak 12". No animation.

@@ -61,7 +61,11 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
                   child: Center(
                     child: Text(
                       date == lastDay ? 'Last' : '$date',
-                      style: hintStyle.copyWith(color: colors.text),
+                      style: hintStyle.copyWith(
+                        color: _picked.contains(date)
+                            ? colors.highlight
+                            : colors.text,
+                      ),
                     ),
                   ),
                 ),
