@@ -311,6 +311,13 @@ void main() {
     }
     expect(find.byType(HabitCard, skipOffstage: false), findsNWidgets(2));
     expect(find.byType(TaskCard, skipOffstage: false), findsOneWidget);
+    // Each tab is centred in its own third of the screen.
+    final third = tester.getSize(find.byType(TabBar)).width / 3;
+    for (var index = 0; index < 3; index++) {
+      final tab = tester.getRect(find.byType(Tab).at(index));
+      expect(tab.center.dx, moreOrLessEquals(third * (index + 0.5)));
+      expect(tab.width, lessThanOrEqualTo(third));
+    }
     expect(tester.takeException(), isNull);
   });
 }

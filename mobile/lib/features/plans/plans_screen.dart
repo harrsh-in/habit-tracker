@@ -45,12 +45,17 @@ class PlansScreen extends StatelessWidget {
             ),
           ),
           TabBar(
-            // Scrolls when large text makes the names too wide for the screen.
-            isScrollable: true,
-            tabAlignment: TabAlignment.start,
-            padding: const EdgeInsets.symmetric(horizontal: space4),
-            labelPadding: const EdgeInsets.symmetric(horizontal: space12),
-            tabs: [for (final tab in _tabs) Tab(text: tab.label)],
+            labelPadding: const EdgeInsets.symmetric(horizontal: space4),
+            tabs: [
+              for (final tab in _tabs)
+                // Shrinks a name that is too wide for its third of the screen, such as with large text.
+                Tab(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(tab.label),
+                  ),
+                ),
+            ],
           ),
           Expanded(child: TabPages([for (final tab in _tabs) tab.page])),
         ],
