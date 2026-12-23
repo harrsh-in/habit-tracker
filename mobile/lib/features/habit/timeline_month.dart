@@ -13,7 +13,7 @@ class TimelineMonth extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MonthRow(
     month: month,
-    today: log.today,
+    focusDay: log.today,
     extent: 36,
     anchor: 0.5,
     dayBuilder: (day) => TimelineDay(

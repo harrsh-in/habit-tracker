@@ -29,7 +29,7 @@ const monthNames = [
 // First three letters: "Mon", "Dec".
 String abbreviate(String name) => name.substring(0, 3);
 
-// The whole app works with days from [calendarStart] to [calendarEnd]: the Home strip and every date picker (user choice). The range rolls with the year: 24 years back and 24 ahead of the current year (2002 to 2050 in 2026). It is fixed when the app starts.
+// The whole app works with days from [calendarStart] to [calendarEnd]: the Home dates and every date picker (user choice). The range rolls with the year: 24 years back and 24 ahead of the current year (2002 to 2050 in 2026). It is fixed when the app starts.
 const _yearsBack = 24;
 const _yearsAhead = 24;
 final calendarStart = DateTime(today().year - _yearsBack);
@@ -58,11 +58,6 @@ int dayIndex(DateTime date) => DateTime.utc(
   date.day,
 ).difference(DateTime.utc(calendarStart.year)).inDays;
 
-final dayCount = dayIndex(calendarEnd) + 1;
-
-// UTC for the same reason: a plain date, no time zone lookup per cell.
-DateTime dayAt(int index) => DateTime.utc(calendarStart.year, 1, 1 + index);
-
 // "2026-12-22": how dates are stored in the database.
 String isoDate(DateTime date) => date.toIso8601String().substring(0, 10);
 
@@ -82,3 +77,7 @@ String monthDay(int month, int day) =>
 // "Today" when [date] is [now], else "Dec 24, 2026".
 String dateTitle(DateTime date, DateTime now) =>
     date == now ? 'Today' : '${monthDay(date.month, date.day)}, ${date.year}';
+
+// "Starts on Jan 5, 2027": an item that has not started by [now].
+String startsOn(DateTime start, DateTime now) =>
+    'Starts on ${dateTitle(start, now)}';

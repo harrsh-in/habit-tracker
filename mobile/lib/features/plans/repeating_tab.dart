@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:habit_tracker/core/action_values.dart';
+import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
@@ -31,7 +32,7 @@ class _RepeatingTabState extends ConsumerState<RepeatingTab> {
       header: PeriodHeader(
         period: Period.month,
         first: month,
-        last: now,
+        last: calendarEnd,
         onDay: (day) => setState(() => _day = day),
       ),
       cardBuilder: (log) => FadeOnChange(

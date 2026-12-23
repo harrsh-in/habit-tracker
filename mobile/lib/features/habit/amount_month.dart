@@ -22,7 +22,7 @@ class AmountMonth extends StatelessWidget {
     ].fold(0.0, max);
     return MonthRow(
       month: month,
-      today: log.today,
+      focusDay: log.today,
       extent: tapTargetSize,
       anchor: 0.5,
       dayBuilder: (day) => AmountDay(

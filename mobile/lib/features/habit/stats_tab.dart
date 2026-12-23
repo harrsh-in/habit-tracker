@@ -42,9 +42,7 @@ class _StatsTabState extends ConsumerState<StatsTab> {
     if (log == null) return const SizedBox.shrink();
     final HabitLog(:start, :last) = log;
     if (start.isAfter(last)) {
-      return Center(
-        child: Text('Starts on ${dateTitle(start, last)}', style: rowStyle),
-      );
+      return Center(child: Text(startsOn(start, last), style: rowStyle));
     }
     final span = LogSpan(
       log,

@@ -4,7 +4,7 @@ import 'package:habit_tracker/core/row_metrics.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The rows of one day with a hairline between them. A row that is added grows in and one that is deleted shrinks away, so the rows below it glide.
+// The rows of one day with a hairline between them. A row that is added grows in and one that is deleted shrinks away, so the rows below it glide. A sliver.
 class DayRows extends StatefulWidget {
   const DayRows({required this.items, required this.rowBuilder, super.key});
 
@@ -16,7 +16,7 @@ class DayRows extends StatefulWidget {
 }
 
 class _DayRowsState extends State<DayRows> {
-  final _listKey = GlobalKey<AnimatedListState>();
+  final _listKey = GlobalKey<SliverAnimatedListState>();
 
   @override
   void didUpdateWidget(DayRows oldWidget) {
@@ -63,11 +63,13 @@ class _DayRowsState extends State<DayRows> {
   }
 
   @override
-  Widget build(BuildContext context) => AnimatedList(
-    key: _listKey,
+  Widget build(BuildContext context) => SliverPadding(
     padding: const EdgeInsets.only(top: space8, bottom: 88),
-    initialItemCount: widget.items.length,
-    itemBuilder: (_, index, animation) =>
-        _row(index, widget.items[index], animation, motionCurve),
+    sliver: SliverAnimatedList(
+      key: _listKey,
+      initialItemCount: widget.items.length,
+      itemBuilder: (_, index, animation) =>
+          _row(index, widget.items[index], animation, motionCurve),
+    ),
   );
 }

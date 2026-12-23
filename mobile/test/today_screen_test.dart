@@ -8,6 +8,7 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
 import 'package:habit_tracker/core/save_or_tell.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/core/widgets/load_error.dart';
 import 'package:habit_tracker/features/create/save_action.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
@@ -24,6 +25,8 @@ double _middle(WidgetTester tester) =>
 void main() {
   final now = today();
   final tomorrow = now.add(const Duration(days: 1));
+  // Far from both ends of its month, so the strip can centre it.
+  final midMonth = DateTime(now.year + 10, 6, 15);
   final grid = find.byType(MonthGrid);
 
   testWidgets('list: empty day, then an item with its chips', (tester) async {
@@ -257,36 +260,84 @@ void main() {
     expect(find.text('Test 1'), findsOneWidget);
   });
 
-  testWidgets('strip opens centred on today, also after a far jump', (
+  testWidgets('strip shows only the month of the selected day, centred on it', (
     tester,
   ) async {
     final container = await pumpToday(tester);
     expect(find.text('Today'), findsOneWidget);
-    expect(
-      tester.getCenter(find.text('${now.day}')).dx,
-      closeTo(_middle(tester), 1),
-    );
+    expect(find.text(Period.month.titleOf(now)), findsOneWidget);
+    expect(find.text('${now.day}').hitTestable(), findsOneWidget);
 
-    container
-        .read(selectedDateProvider.notifier)
-        .select(DateTime(now.year + 10, 6, 15));
+    container.read(selectedDateProvider.notifier).select(midMonth);
     await tester.pumpAndSettle();
-    expect(find.text('Jun 15, ${now.year + 10}'), findsOneWidget);
+    expect(find.text(dateTitle(midMonth, now)), findsOneWidget);
+    expect(find.byType(DateTile), findsNWidgets(30));
     expect(tester.getCenter(find.text('15')).dx, closeTo(_middle(tester), 1));
   });
 
-  testWidgets('strip fits large text and still glides to the centre', (
+  testWidgets('arrows open a month on its first day, this month on today', (
     tester,
   ) async {
+    final container = await pumpToday(tester);
+    DateTime selected() => container.read(selectedDateProvider);
+
+    await tapAndSettle(tester, find.byTooltip('Next month'));
+    expect(selected(), DateTime(now.year, now.month + 1));
+    await tapAndSettle(tester, find.byTooltip('Previous month'));
+    expect(selected(), now);
+    await tapAndSettle(tester, find.byTooltip('Previous month'));
+    expect(selected(), DateTime(now.year, now.month - 1));
+
+    await tapAndSettle(tester, find.text(Period.month.titleOf(selected())));
+    await tapAndSettle(tester, find.text('THIS MONTH'));
+    expect(selected(), now);
+  });
+
+  testWidgets('the month selector and the dates scroll away with the items', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    for (var count = 0; count < 10; count++) {
+      await addItem(tester);
+    }
+    await tester.drag(find.text('Test 1').first, const Offset(0, -300));
+    await tester.pumpAndSettle();
+    expect(find.byType(DateTile).hitTestable(), findsNothing);
+    expect(find.byTooltip('Next month').hitTestable(), findsNothing);
+    expect(find.text('Today').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('strip fits large text and glides to the centre', (tester) async {
     useLargeText(tester);
     final container = await pumpToday(tester);
-    container.read(selectedDateProvider.notifier).select(tomorrow);
+    final notifier = container.read(selectedDateProvider.notifier)
+      ..select(midMonth);
     await tester.pumpAndSettle();
+
+    double distance() =>
+        (tester.getCenter(find.text('16')).dx - _middle(tester)).abs();
+    final start = distance();
+    notifier.select(DateTime(midMonth.year, midMonth.month, 16));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(distance(), allOf(greaterThan(1), lessThan(start)));
+    await tester.pumpAndSettle();
+    expect(distance(), lessThan(1));
     expect(tester.takeException(), isNull);
-    expect(
-      tester.getCenter(find.text('${tomorrow.day}')).dx,
-      closeTo(_middle(tester), 1),
-    );
+  });
+
+  testWidgets('strip jumps with reduced motion', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final container = await pumpToday(tester);
+    final notifier = container.read(selectedDateProvider.notifier)
+      ..select(midMonth);
+    await tester.pumpAndSettle();
+    notifier.select(DateTime(midMonth.year, midMonth.month, 16));
+    await tester.pump();
+    expect(tester.getCenter(find.text('16')).dx, closeTo(_middle(tester), 1));
+    await tester.pumpAndSettle();
   });
 
   test('selecting a date outside the range clamps it', () {
@@ -301,9 +352,11 @@ void main() {
 
   testWidgets('tapping a day in the strip selects it', (tester) async {
     await pumpToday(tester);
-    await tapAndSettle(tester, find.text('${tomorrow.day}'));
+    // Next to today, and in the same month.
+    final day = DateTime(now.year, now.month, now.day == 1 ? 2 : now.day - 1);
+    await tapAndSettle(tester, find.text('${day.day}'));
     expect(find.text('Today'), findsNothing);
-    expect(find.text(dateTitle(tomorrow, now)), findsOneWidget);
+    expect(find.text(dateTitle(day, now)), findsOneWidget);
   });
 
   testWidgets('sheet: CLOSE keeps the date, TODAY goes back to today', (

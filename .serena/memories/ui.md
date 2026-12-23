@@ -21,7 +21,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 ## Screens
 
 - Bottom bar: Today, Plans, Settings.
-- Today shows the days of one month, with the month selector of Plans above them. The selector, the dates and the items scroll as one page. Months ahead can be opened. The current month opens on today, every other month on its first day.
+- Today shows the days of one month, with the month selector of Plans above them. The selector, the dates and the items scroll as one page. The current month opens on today, every other month on its first day.
 - The status disc on Today is display only. Marking goes through the sheet, so Skip and Fail are as easy as Done.
 - Pending is a grey clock on Today and amber on every other screen.
 - The time of an item on Today turns amber within 30 minutes of it and red after that, only today and only while it is pending.
@@ -30,5 +30,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - Leaving a form with changes asks first.
 - A number changes in one place only: the dialog behind the number.
 - Statistics has one bar that drives all cards except "All time", and it scrolls with the page.
+- Months ahead can be opened on Today and Plans, as an item can start in a later month. A Plans card has only the Edit icon there, and no streak, score or count.
+- A Plans card of an item that has not started says when it starts, in place of its numbers.
 - Months and years before the start of an item can be opened, with a note that says when it started.
 - Settings order: General, Notifications, Appearance.

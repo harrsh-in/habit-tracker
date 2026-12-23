@@ -13,8 +13,14 @@ class TodayScreen extends StatelessWidget {
       child: Column(
         children: [
           DateHeader(),
-          DateStrip(),
-          Expanded(child: DayList()),
+          Expanded(
+            child: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(child: DateStrip()),
+                DayList(),
+              ],
+            ),
+          ),
         ],
       ),
     ),

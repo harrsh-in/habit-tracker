@@ -18,7 +18,7 @@ import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:habit_tracker/features/today/swipeable_row.dart';
 import 'package:material_ui/material_ui.dart';
 
-// How many items of the selected date are done, then the items, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap.
+// How many items of the selected date are done, then the items, one flat list with a hairline under each title (not under the tile). A row opens its entry sheet on tap. A sliver, as it scrolls together with the dates.
 class DayList extends ConsumerWidget {
   const DayList({super.key});
 
@@ -27,7 +27,12 @@ class DayList extends ConsumerWidget {
     final itemsAsync = widgetRef.watch(dayItemsProvider);
     final entriesAsync = widgetRef.watch(dayEntriesProvider);
     // Riverpod keeps the last list after an error, so check it first.
-    if (itemsAsync.hasError || entriesAsync.hasError) return const LoadError();
+    if (itemsAsync.hasError || entriesAsync.hasError) {
+      return const SliverFillRemaining(
+        hasScrollBody: false,
+        child: LoadError(),
+      );
+    }
     final date = widgetRef.watch(selectedDateProvider);
     final now = widgetRef.watch(todayProvider);
     // While a new date loads, Riverpod still gives the rows of the old one. They are not shown, or the change of date would look like rows being deleted and added.
@@ -40,47 +45,47 @@ class DayList extends ConsumerWidget {
         ItemStatus.resultOf(entries[item.actionId], now) ??
         ItemStatus.forDate(date, now);
     return FadeOnChange(
+      isSliver: true,
       value: (date, items == null),
       child: items == null
-          ? const SizedBox.shrink()
-          // The list stays under the empty text, so the last row can shrink away and the first one can grow in.
-          : Column(
-              children: [
-                DayProgress([
-                  for (final item in items)
-                    // With its goal met, an item not done today is not waiting for anything.
-                    if (statusOf(item) == ItemStatus.done ||
-                        !metGoals.contains(item.actionId))
-                      statusOf(item),
-                ]),
-                Expanded(
-                  child: Stack(
-                    children: [
-                      DayRows(
-                        items: items,
-                        rowBuilder: (item) => SwipeableRow(
-                          item: item,
-                          child: GestureDetector(
-                            behavior: HitTestBehavior.opaque,
-                            onTap: () => showEntrySheet(context, item, date),
-                            child: ItemRow(
-                              item: item,
-                              status: statusOf(item),
-                              entry: entries[item.actionId],
-                            ),
-                          ),
-                        ),
+          ? const SliverToBoxAdapter()
+          // The list stays above the empty text, so the last row can shrink away and the first one can grow in.
+          : SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: DayProgress([
+                    for (final item in items)
+                      // With its goal met, an item not done today is not waiting for anything.
+                      if (statusOf(item) == ItemStatus.done ||
+                          !metGoals.contains(item.actionId))
+                        statusOf(item),
+                  ]),
+                ),
+                DayRows(
+                  items: items,
+                  rowBuilder: (item) => SwipeableRow(
+                    item: item,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => showEntrySheet(context, item, date),
+                      child: ItemRow(
+                        item: item,
+                        status: statusOf(item),
+                        entry: entries[item.actionId],
                       ),
-                      AnimatedSwitcher(
-                        duration: slideDuration,
-                        child: items.isEmpty
-                            ? EmptyState(
-                                'Nothing on this day.',
-                                onAdd: () => showAddSheet(context),
-                              )
-                            : null,
-                      ),
-                    ],
+                    ),
+                  ),
+                ),
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: AnimatedSwitcher(
+                    duration: slideDuration,
+                    child: items.isEmpty
+                        ? EmptyState(
+                            'Nothing on this day.',
+                            onAdd: () => showAddSheet(context),
+                          )
+                        : null,
                   ),
                 ),
               ],

@@ -13,7 +13,7 @@ import 'package:habit_tracker/features/plans/habit_figures.dart';
 import 'package:habit_tracker/features/plans/plan_card.dart';
 import 'package:material_ui/material_ui.dart';
 
-// One habit or recurring task: how often it repeats, the days of [month], its numbers, and the way to its other screens, which open on [month] too. A tap on a day changes the status of that day.
+// One habit or recurring task: how often it repeats, the days of [month], its numbers, and the way to its other screens, which open on [month] too. A month ahead has no results yet, so only Edit is left there. A tap on a day changes the status of that day.
 class HabitCard extends ConsumerWidget {
   const HabitCard({required this.log, required this.month, super.key});
 
@@ -28,7 +28,7 @@ class HabitCard extends ConsumerWidget {
       // Keeps the place of the row when the card scrolls out of view and back.
       key: PageStorageKey((log.item.actionId, month)),
       month: month,
-      today: log.today,
+      focusDay: log.today,
       extent: tapTargetSize,
       // Today at the end, so the row opens on the days that can be marked.
       anchor: 1,
@@ -41,7 +41,8 @@ class HabitCard extends ConsumerWidget {
     figures: habitFigures(context.colors, LogSpan(log, Period.month, month)),
     actions: [
       for (final tab in HabitTab.values)
-        CardAction(item: log.item, tab: tab, month: month),
+        if (tab == HabitTab.edit || !month.isAfter(log.today))
+          CardAction(item: log.item, tab: tab, month: month),
     ],
   );
 }

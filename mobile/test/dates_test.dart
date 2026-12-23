@@ -7,7 +7,6 @@ void main() {
     expect(calendarStart, DateTime(year - 24));
     expect(calendarEnd, DateTime(year + 24, 12, 31));
     expect(dayIndex(calendarStart), 0);
-    expect(dayAt(dayCount - 1), DateTime.utc(year + 24, 12, 31));
     expect(inRange(today(), calendarStart, calendarEnd), isTrue);
   });
 

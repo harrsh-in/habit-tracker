@@ -137,7 +137,7 @@ In `core/widgets/` unless a path is given.
 - **Status disc** (`features/today/status_disc.dart`): the status of a Today row. Display only.
 - **Status cells** (`status_cells.dart`): the statuses to choose from, side by side. The chosen one takes its color.
 - **Amount panel** (`amount_panel.dart`): number, target and a bar in the status color. A tap opens the number dialog, with minus and plus in steps of 1.
-- **Month row** (`month_row.dart`): the days of a month in a row that scrolls sideways.
+- **Month row** (`month_row.dart`): the days of a month in a row that scrolls sideways. Used by Today, Plans and Statistics.
 
 ### Navigation
 
@@ -145,6 +145,7 @@ In `core/widgets/` unless a path is given.
 - **Tab bar:** text tabs with an accent underline. Pages keep their state (`tab_pages.dart`).
 - **Add button:** flat accent circle, 48.
 - **Arrow header** (`arrow_header.dart`): a title between two arrows. The title opens a picker.
+- **Period header** (`period_header.dart`): the arrow header for a month or a year. Used by Today, Plans and Statistics.
 
 ### Pickers
 
@@ -157,7 +158,9 @@ In `core/widgets/` unless a path is given.
 ### Today
 
 - Title: "Today" or the date, with a calendar button on the right.
-- Date strip: pills with weekday and day. Opens with the selected day in the middle.
+- Month selector, the same as on Plans. Another month opens on its first day, the current month on today.
+- Date strip: the days of that month as pills with weekday and day. Opens with the selected day in the middle, or as near as the ends of the month allow.
+- The month selector, the dates and the items scroll as one page. The title stays.
 - Progress line: "3 of 6 done". Skipped items and goals already met are left out. Hidden on an empty day and on days ahead.
 - Item row: category tile, title, chips for kind with priority and for time, status disc. A numeric item shows "3 of 8 glasses" after its title.
 - Order: by time, items without time last, then priority, then title.
@@ -197,8 +200,8 @@ In `core/widgets/` unless a path is given.
 
 - Tabs: Habits, Recurring tasks, Single tasks. The add button creates an item of the open tab.
 - Card: title, repeat rule in the category color, category tile, days of the month, figures and icons for Calendar, Statistics and Edit.
-- Figures: streak and score for a habit, times completed for a recurring task, status for a single task.
-- One month selector on top drives every card of the tab.
+- Figures: streak and score for a habit, times completed for a recurring task, status for a single task. An item that has not started shows "Starts on Jan 5, 2027" in their place.
+- One month selector on top drives every card of the tab. In a month ahead the days take no tap, and a card has only the Edit icon and no figures.
 - A tap on a day opens a sheet with Pending, Skip, Done and Fail.
 - Single tasks: open ones first, the oldest on top, then done ones from the latest.
 

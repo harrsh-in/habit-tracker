@@ -53,6 +53,11 @@ Color? _outline(WidgetTester tester, int date) =>
 Iterable<StatusCell> _cells(WidgetTester tester) =>
     tester.widgetList<StatusCell>(find.byType(StatusCell));
 
+void _expectNoneTappable(WidgetTester tester) => expect(
+  tester.widgetList<DateTile>(_tiles).every((tile) => tile.onTap == null),
+  isTrue,
+);
+
 ScrollPosition _scrollAround(WidgetTester tester, Finder finder) =>
     Scrollable.of(tester.element(finder)).position;
 
@@ -152,23 +157,39 @@ void main() {
     expect(find.text(monthNames[_lastMonth.month - 1]), findsOneWidget);
   });
 
-  testWidgets('the title picks a month, never one ahead', (tester) async {
-    await _pumpPlans(tester);
-    final title = Period.month.titleOf(_now);
-    // The arrow is disabled on the current month, so nothing moves.
+  testWidgets('a month ahead shows the days to come, with only Edit', (
+    tester,
+  ) async {
+    final next = DateTime(_now.year, _now.month + 1);
+    final start = DateTime(next.year, next.month, 2);
+    await _pumpPlans(tester, start: start);
+    final startNote = find.text('Starts on ${dateTitle(start, _now)}');
+    expect(startNote, findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Streak')), findsNothing);
     await tapAndSettle(tester, find.byTooltip('Next month'));
-    expect(find.text(title), findsOneWidget);
+    expect(find.text(Period.month.titleOf(next)), findsOneWidget);
+    expect(_day(1).hitTestable(), findsOneWidget);
+    expect(_outline(tester, 1), isNull);
+    expect(_outline(tester, 2), isNotNull);
+    _expectNoneTappable(tester);
+    expect(find.byTooltip('Calendar'), findsNothing);
+    expect(find.byTooltip('Statistics'), findsNothing);
+    expect(find.byTooltip('Edit'), findsOneWidget);
+    expect(startNote, findsOneWidget);
 
-    await tapAndSettle(tester, find.text(title));
+    await tapAndSettle(tester, find.byTooltip('Previous month'));
+    expect(find.byTooltip('Statistics'), findsOneWidget);
+  });
+
+  testWidgets('the title picks a month', (tester) async {
+    await _pumpPlans(tester);
+    await tapAndSettle(tester, find.text(Period.month.titleOf(_now)));
     await tapAndSettle(tester, find.byTooltip('Previous year'));
     await tapAndSettle(tester, find.text('Mar'));
     final picked = DateTime(_now.year - 1, 3);
     expect(find.text(Period.month.titleOf(picked)), findsOneWidget);
     // Before the start of the habit every day is faint and cannot be tapped.
-    expect(
-      tester.widgetList<DateTile>(_tiles).every((tile) => tile.onTap == null),
-      isTrue,
-    );
+    _expectNoneTappable(tester);
   });
 
   testWidgets('each icon of the card opens its tab', (tester) async {
@@ -219,6 +240,12 @@ void main() {
 
       await tapAndSettle(tester, find.byTooltip('Previous month'));
       expect(find.bySemanticsLabel('Times completed 0'), findsOneWidget);
+
+      // A month ahead has no numbers.
+      for (var taps = 0; taps < 2; taps++) {
+        await tapAndSettle(tester, find.byTooltip('Next month'));
+      }
+      expect(find.bySemanticsLabel(RegExp('Times completed')), findsNothing);
     },
   );
 
