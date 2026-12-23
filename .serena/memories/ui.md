@@ -31,6 +31,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - A tap on the status disc on Today marks the item done, and a done one pending again. A numeric item opens the number dialog. Skip and Fail stay in the sheet.
 - When nothing is left today, one quiet line says "All done for today". No badges or praise beyond that.
 - Pending is a grey clock on Today and amber on every other screen.
+- On Today, items with a result or a met goal go to the bottom, so what is left stays on top.
 - The time of an item on Today turns amber within 30 minutes of it and red after that, only today and only while it is pending.
 - A category is always a dark icon on a solid tile of its color.
 - The create form is a full screen. Rarely used fields are under "Advanced options".

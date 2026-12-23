@@ -7,6 +7,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - One `Action` entity with a kind: `habit`, `recurring` or `oneOff`.
 - A habit has a streak and a score. A recurring task and a single task are only a record of what happened.
 - A single task has one date. It has no repeat, tracking, end, Skip, Fail, Reset, Calendar or Statistics.
+- A single task that is not done stays on today, on top of the list, with its due date. It leaves on the day after it is done. Its result is always kept on its own date.
 - Kind and tracking are fixed once the item is saved.
 - Priority P1 (most urgent) to P4 (default) sets the order and a small color.
 - Title up to 50 characters, note up to 200, category name up to 30.
@@ -38,6 +39,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 
 - A step is one whole week, month or year, and the streak counts periods.
 - The goal is never more than the days the item is on in that period.
+- Today shows how far the goal is, such as "2 of 3 this week".
 - A step belongs to the month or year it starts in. There is no score when the period is longer than the shown one.
 
 ## Numeric items
