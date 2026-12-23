@@ -20,11 +20,20 @@ class StatusDisc extends StatelessWidget {
     return Semantics(
       label: status.label,
       child: ExcludeSemantics(
-        child: DecoratedBox(
+        // The slower time: the entry sheet still slides away over the row while the disc changes.
+        child: AnimatedContainer(
+          duration: slideDuration,
+          width: rowTileSize,
+          height: rowTileSize,
           decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
-          child: SizedBox.square(
-            dimension: rowTileSize,
-            child: Icon(icon, size: mediumIconSize, color: color),
+          child: AnimatedSwitcher(
+            duration: slideDuration,
+            child: Icon(
+              icon,
+              key: ValueKey(icon),
+              size: mediumIconSize,
+              color: color,
+            ),
           ),
         ),
       ),

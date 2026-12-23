@@ -46,7 +46,8 @@ class DateTile extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Padding(
           padding: margin,
-          child: Container(
+          child: AnimatedContainer(
+            duration: fadeDuration,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(radius),
@@ -61,8 +62,9 @@ class DateTile extends StatelessWidget {
                 _ => null,
               },
             ),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(
+            child: AnimatedDefaultTextStyle(
+              duration: fadeDuration,
+              style: DefaultTextStyle.of(context).style.copyWith(
                 color: selected ? colors.onHighlight : textColor ?? colors.text,
               ),
               child: child,

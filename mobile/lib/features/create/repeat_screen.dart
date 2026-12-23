@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:habit_tracker/core/widgets/option_row.dart';
+import 'package:habit_tracker/core/widgets/reveal.dart';
 import 'package:habit_tracker/features/create/day_chips.dart';
 import 'package:habit_tracker/features/create/month_dates_dialog.dart';
 import 'package:habit_tracker/features/create/weekday_dialog.dart';
@@ -102,7 +103,14 @@ class _RepeatScreenState extends State<RepeatScreen> {
               selected: type == _rule.type,
               onTap: () => _select(type),
             ),
-            if (type == _rule.type) ...[_details(), FieldHint(_rule.error)],
+            Reveal(
+              child: type == _rule.type
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [_details(), FieldHint(_rule.error)],
+                    )
+                  : null,
+            ),
           ],
         ],
       ),

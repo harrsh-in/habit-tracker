@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/action_values.dart';
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/features/create/action_form.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/habit/habit_screen.dart';
@@ -42,26 +43,36 @@ const _tabs = [
   ),
 ];
 
+// go_router only knows the MaterialApp of the Flutter SDK, not the one of material_ui, and shows its own pages with no transition. So each page is made here.
+Page<void> _page(GoRouterState state, Widget child) =>
+    MaterialPage(key: state.pageKey, child: child);
+
 final routerProvider = Provider<GoRouter>(
   (providerRef) => GoRouter(
     initialLocation: _tabs.first.path,
     routes: [
       GoRoute(
         path: '/new',
-        builder: (context, state) => CreateScreen(
-          kind: state.uri.queryParameters['kind'] == ActionKind.recurring.name
-              ? ActionKind.recurring
-              : ActionKind.habit,
+        pageBuilder: (context, state) => _page(
+          state,
+          CreateScreen(
+            kind: state.uri.queryParameters['kind'] == ActionKind.recurring.name
+                ? ActionKind.recurring
+                : ActionKind.habit,
+          ),
         ),
       ),
       GoRoute(
         path: '/habit/:actionId',
-        builder: (context, state) => HabitScreen(
-          // An unknown id shows an empty screen, so a missing one can too.
-          actionId: state.pathParameters['actionId'] ?? '',
-          tab: HabitTab.parse(state.uri.queryParameters['tab']),
-          editor: (item) =>
-              ActionForm(kind: item.kind, item: item, autofocus: false),
+        pageBuilder: (context, state) => _page(
+          state,
+          HabitScreen(
+            // An unknown id shows an empty screen, so a missing one can too.
+            actionId: state.pathParameters['actionId'] ?? '',
+            tab: HabitTab.parse(state.uri.queryParameters['tab']),
+            editor: (item) =>
+                ActionForm(kind: item.kind, item: item, autofocus: false),
+          ),
         ),
       ),
       GoRoute(
@@ -69,33 +80,41 @@ final routerProvider = Provider<GoRouter>(
         // The item comes only as `extra`, so a bare link has nothing to edit.
         redirect: (context, state) =>
             state.extra is ActionItem ? null : _tabs.first.path,
-        builder: (context, state) {
+        pageBuilder: (context, state) {
           final item = state.extra as ActionItem;
-          return CreateScreen(kind: item.kind, item: item);
+          return _page(state, CreateScreen(kind: item.kind, item: item));
         },
       ),
       StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => Scaffold(
-          body: shell,
-          bottomNavigationBar: DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: context.colors.hairline)),
-            ),
-            child: NavigationBar(
-              selectedIndex: shell.currentIndex,
-              animationDuration: Duration.zero,
-              onDestinationSelected: (index) => shell.goBranch(
-                index,
-                initialLocation: index == shell.currentIndex,
-              ),
-              destinations: [
-                for (final tab in _tabs)
-                  NavigationDestination(
-                    icon: Icon(tab.icon),
-                    selectedIcon: Icon(tab.selectedIcon),
-                    label: tab.label,
+        pageBuilder: (context, state, shell) => _page(
+          state,
+          // `pageBuilder` gets the context above the page, so the colors are read with one inside it.
+          Builder(
+            builder: (context) => Scaffold(
+              body: FadeOnChange(value: shell.currentIndex, child: shell),
+              bottomNavigationBar: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(
+                    top: BorderSide(color: context.colors.hairline),
                   ),
-              ],
+                ),
+                child: NavigationBar(
+                  selectedIndex: shell.currentIndex,
+                  animationDuration: Duration.zero,
+                  onDestinationSelected: (index) => shell.goBranch(
+                    index,
+                    initialLocation: index == shell.currentIndex,
+                  ),
+                  destinations: [
+                    for (final tab in _tabs)
+                      NavigationDestination(
+                        icon: Icon(tab.icon),
+                        selectedIcon: Icon(tab.selectedIcon),
+                        label: tab.label,
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),

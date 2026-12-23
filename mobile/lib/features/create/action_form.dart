@@ -14,6 +14,7 @@ import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/core/widgets/input_row.dart';
 import 'package:habit_tracker/core/widgets/reminder_dialog.dart';
+import 'package:habit_tracker/core/widgets/reveal.dart';
 import 'package:habit_tracker/features/create/advanced_options.dart';
 import 'package:habit_tracker/features/create/delete_row.dart';
 import 'package:habit_tracker/features/create/discard_dialog.dart';
@@ -241,25 +242,31 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                     onChanged: (isNumeric) =>
                         setState(() => _isNumeric = isNumeric),
                   ),
-                  if (_isNumeric) ...[
-                    InputRow(
-                      label: 'Target',
-                      icon: Icons.track_changes,
-                      controller: _target,
-                      hint: '0',
-                      numeric: true,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    FieldHint(_targetError),
-                    InputRow(
-                      label: 'Unit',
-                      icon: Icons.straighten,
-                      controller: _unit,
-                      hint: 'e.g. km',
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    FieldHint(_unitError),
-                  ],
+                  Reveal(
+                    child: _isNumeric
+                        ? Column(
+                            children: [
+                              InputRow(
+                                label: 'Target',
+                                icon: Icons.track_changes,
+                                controller: _target,
+                                hint: '0',
+                                numeric: true,
+                                onChanged: (_) => setState(() {}),
+                              ),
+                              FieldHint(_targetError),
+                              InputRow(
+                                label: 'Unit',
+                                icon: Icons.straighten,
+                                controller: _unit,
+                                hint: 'e.g. km',
+                                onChanged: (_) => setState(() {}),
+                              ),
+                              FieldHint(_unitError),
+                            ],
+                          )
+                        : null,
+                  ),
                   AdvancedOptions(
                     children: [
                       FieldRow(

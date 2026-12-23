@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/status_style.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Weekday names and 6 rows of days for [month]. Always the same [height], so the sheet does not jump between months. Days of the months next to it have no fill. Days outside [firstDate] to [lastDate] have a faint number and cannot be tapped. A null [onPick] makes every day inert.
@@ -57,36 +58,39 @@ class MonthGrid extends StatelessWidget {
             ],
           ),
         ),
-        GridView.builder(
-          shrinkWrap: true,
-          padding: EdgeInsets.zero,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 7,
-            mainAxisExtent: dateTileRow,
+        FadeOnChange(
+          value: month,
+          child: GridView.builder(
+            shrinkWrap: true,
+            padding: EdgeInsets.zero,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisExtent: dateTileRow,
+            ),
+            itemCount: 42,
+            itemBuilder: (context, cellIndex) {
+              final date = DateTime(
+                month.year,
+                month.month,
+                cellIndex - blanks + 1,
+              );
+              final isEnabled = inRange(date, firstDate, lastDate);
+              final isInMonth = date.month == month.month;
+              final status = isInMonth ? statusOf?.call(date) : null;
+              final style = status == null ? null : statusStyle(colors, status);
+              return DateTile(
+                selected: date == selected,
+                today: date == now,
+                filled: statusOf == null ? isInMonth : status != null,
+                fill: style?.fill,
+                outline: style?.color,
+                textColor: isInMonth && isEnabled ? null : colors.faint,
+                onTap: isEnabled && pick != null ? () => pick(date) : null,
+                child: Text('${date.day}', style: rowStyle),
+              );
+            },
           ),
-          itemCount: 42,
-          itemBuilder: (context, cellIndex) {
-            final date = DateTime(
-              month.year,
-              month.month,
-              cellIndex - blanks + 1,
-            );
-            final isEnabled = inRange(date, firstDate, lastDate);
-            final isInMonth = date.month == month.month;
-            final status = isInMonth ? statusOf?.call(date) : null;
-            final style = status == null ? null : statusStyle(colors, status);
-            return DateTile(
-              selected: date == selected,
-              today: date == now,
-              filled: statusOf == null ? isInMonth : status != null,
-              fill: style?.fill,
-              outline: style?.color,
-              textColor: isInMonth && isEnabled ? null : colors.faint,
-              onTap: isEnabled && pick != null ? () => pick(date) : null,
-              child: Text('${date.day}', style: rowStyle),
-            );
-          },
         ),
       ],
     );

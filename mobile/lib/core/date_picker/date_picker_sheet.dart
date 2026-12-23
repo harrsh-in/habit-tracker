@@ -4,6 +4,7 @@ import 'package:habit_tracker/core/date_picker/month_of_year_grid.dart';
 import 'package:habit_tracker/core/date_picker/year_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/sheet_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -95,28 +96,31 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
                 ),
                 SizedBox(
                   height: MonthGrid.height,
-                  child: switch (_view) {
-                    _View.days => MonthGrid(
-                      month: _month,
-                      selected: widget.initial,
-                      firstDate: widget.firstDate,
-                      lastDate: widget.lastDate,
-                      onPick: (date) => Navigator.pop(context, date),
-                    ),
-                    _View.months => MonthOfYearGrid(
-                      year: _month.year,
-                      month: _month.month,
-                      firstDate: widget.firstDate,
-                      lastDate: widget.lastDate,
-                      onPick: _pickMonth,
-                    ),
-                    _View.years => YearGrid(
-                      year: _month.year,
-                      firstYear: widget.firstDate.year,
-                      lastYear: widget.lastDate.year,
-                      onPick: _pickYear,
-                    ),
-                  },
+                  child: FadeOnChange(
+                    value: _view,
+                    child: switch (_view) {
+                      _View.days => MonthGrid(
+                        month: _month,
+                        selected: widget.initial,
+                        firstDate: widget.firstDate,
+                        lastDate: widget.lastDate,
+                        onPick: (date) => Navigator.pop(context, date),
+                      ),
+                      _View.months => MonthOfYearGrid(
+                        year: _month.year,
+                        month: _month.month,
+                        firstDate: widget.firstDate,
+                        lastDate: widget.lastDate,
+                        onPick: _pickMonth,
+                      ),
+                      _View.years => YearGrid(
+                        year: _month.year,
+                        firstYear: widget.firstDate.year,
+                        lastYear: widget.lastDate.year,
+                        onPick: _pickYear,
+                      ),
+                    },
+                  ),
                 ),
               ],
             ),

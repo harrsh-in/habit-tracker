@@ -1,3 +1,5 @@
+import 'package:material_ui/material_ui.dart' show Curves;
+
 // Sizes and timings used in more than one place (docs/visual-design.md section 4). Change a value here, not at each use.
 const sidePadding = 24.0;
 const rowHeight = 52.0;
@@ -29,5 +31,8 @@ const largeIconSize = 24.0;
 const smallRadius = 8.0;
 const tinyRadius = 4.0;
 const mediumRadius = 12.0;
+
+// Motion (docs/visual-design.md section 8): [fadeDuration] for a color or icon that changes in place, [slideDuration] for anything that moves, grows or is replaced.
 const fadeDuration = Duration(milliseconds: 150);
 const slideDuration = Duration(milliseconds: 250);
+const motionCurve = Curves.easeOutCubic;

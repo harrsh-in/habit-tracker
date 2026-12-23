@@ -352,10 +352,16 @@ Notification                         Alarm (full screen, lock screen)
 
 ## 8. Motion
 
-- Durations 150 to 300 ms. Standard easing.
-- Allowed: bottom sheet slide, segmented bar slide (250 ms), `FieldHint` grow (150 ms), check icon fill (150 ms), ring fill (200 ms), date strip scroll to selected, snackbar slide.
-- Not allowed: confetti, bounce, streak count-up, celebration, looping animation on idle screens, splash animation.
-- Reduce motion: when `MediaQuery.disableAnimationsOf(context)` is true, set durations to zero. Built for the segmented bar; add to the rest when built.
+- Two durations and one curve, in `core/layout.dart`: `fadeDuration` (150 ms) for a color or icon that changes in place, `slideDuration` (250 ms) for anything that moves, grows or is replaced, `motionCurve` (ease-out).
+- Motion only answers a tap or a change of data. Nothing plays on its own.
+- Screens (New, Edit, Habit, Repeat): the standard Android page transition. Routes go through `_page` in `core/router.dart`.
+- Replaced content fades in with `FadeOnChange`: bottom tabs, habit tabs, day list, month grid, date strip on a far jump, headings, row values.
+- Sections that open and close use `Reveal`: `FieldHint`, advanced options, target and unit, repeat details.
+- Selection colors fade: date tile, option row, status cell, status disc (250 ms, it changes while the sheet closes), month dates, reminder type, segmented bar.
+- Theme change: every color blends, `AppColors` is a `ThemeExtension`.
+- Also allowed: bottom sheet slide, segmented bar slide, ring fill (200 ms), chart bars, date strip scroll to selected, snackbar slide.
+- Not allowed: confetti, bounce, streak count-up, celebration, looping animation on idle screens, splash animation, staggered lists.
+- Reduce motion: Flutter shortens every `AnimationController` to 5% on its own when the phone asks for less motion. The segmented bar and the date strip also check `MediaQuery.disableAnimationsOf(context)`.
 - Haptics: light click on done. Nothing else.
 
 ## 9. Accessibility checklist
@@ -374,7 +380,7 @@ Notification                         Alarm (full screen, lock screen)
 
 ## 10. Flutter mapping
 
-- `core/app_colors.dart`: `AppColors` with `light` and `dark`, and `context.colors`.
+- `core/app_colors.dart`: `AppColors` (a `ThemeExtension`) with `light` and `dark`, and `context.colors`.
 - `core/app_theme.dart`: `appTheme(Brightness)` builds the `ThemeData`. Colors come from `AppColors`, not `fromSeed` output. It sets the color scheme, app bar, input, buttons, floating button, navigation bar, bottom sheet (`surface`, drag handle), dialog (`elevated`) and picker themes.
 - `core/picker_theme.dart`: time picker theme.
 - `core/date_picker/`: the shared date picker sheet, month header, month grid and year grid.

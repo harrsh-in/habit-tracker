@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,12 +49,15 @@ class FieldRow extends StatelessWidget {
               trailingWidget,
             ] else
               Expanded(
-                child: Text(
-                  value ?? 'Not set',
-                  textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
-                  style: rowStyle.copyWith(
-                    color: value == null ? colors.muted : colors.text,
+                child: FadeOnChange(
+                  value: value,
+                  child: Text(
+                    value ?? 'Not set',
+                    textAlign: TextAlign.end,
+                    overflow: TextOverflow.ellipsis,
+                    style: rowStyle.copyWith(
+                      color: value == null ? colors.muted : colors.text,
+                    ),
                   ),
                 ),
               ),

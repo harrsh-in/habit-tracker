@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:material_ui/material_ui.dart';
 
 // A title over a muted subtitle, with an arrow on each side. A null [onPrevious] or [onNext] disables that arrow. The title and the subtitle are separate buttons ([onTitleTap], [onSubtitleTap]), plain text when null.
@@ -36,7 +37,10 @@ class ArrowHeader extends StatelessWidget {
             horizontal: space16,
             vertical: space4,
           ),
-          child: Text(text, style: style),
+          child: FadeOnChange(
+            value: text,
+            child: Text(text, style: style),
+          ),
         ),
       );
 

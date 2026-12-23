@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 // Shades follow Focus Pomodoro: canvas, surface (bottom sheet), elevated (dialog), hairline (dividers), border (unselected outlines).
-class AppColors {
+class AppColors extends ThemeExtension<AppColors> {
   const AppColors._({
     required this.background,
     required this.text,
@@ -108,8 +108,49 @@ class AppColors {
   final Color skippedSoft;
   final Color edit;
   final Color editSoft;
+
+  // Flutter asks for it, but the app never changes a single color.
+  // coverage:ignore-start
+  @override
+  AppColors copyWith() => this;
+  // coverage:ignore-end
+
+  // Blends every color while the theme switches between light and dark.
+  @override
+  AppColors lerp(AppColors? other, double t) {
+    final end = other ?? this;
+    Color mix(Color Function(AppColors colors) pick) =>
+        Color.lerp(pick(this), pick(end), t) ?? pick(end);
+    return AppColors._(
+      background: mix((colors) => colors.background),
+      text: mix((colors) => colors.text),
+      surface: mix((colors) => colors.surface),
+      elevated: mix((colors) => colors.elevated),
+      hairline: mix((colors) => colors.hairline),
+      border: mix((colors) => colors.border),
+      muted: mix((colors) => colors.muted),
+      faint: mix((colors) => colors.faint),
+      cell: mix((colors) => colors.cell),
+      highlight: mix((colors) => colors.highlight),
+      onHighlight: mix((colors) => colors.onHighlight),
+      highlightSoft: mix((colors) => colors.highlightSoft),
+      done: mix((colors) => colors.done),
+      doneSoft: mix((colors) => colors.doneSoft),
+      failed: mix((colors) => colors.failed),
+      failedSoft: mix((colors) => colors.failedSoft),
+      pending: mix((colors) => colors.pending),
+      pendingSoft: mix((colors) => colors.pendingSoft),
+      skipped: mix((colors) => colors.skipped),
+      skippedSoft: mix((colors) => colors.skippedSoft),
+      edit: mix((colors) => colors.edit),
+      editSoft: mix((colors) => colors.editSoft),
+    );
+  }
 }
 
 extension AppColorsContext on BuildContext {
-  AppColors get colors => AppColors.of(Theme.of(this).brightness);
+  AppColors get colors {
+    final theme = Theme.of(this);
+    return theme.extension<AppColors>() ?? AppColors.of(theme.brightness);
+  }
 }

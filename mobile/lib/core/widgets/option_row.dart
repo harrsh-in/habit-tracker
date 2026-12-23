@@ -35,7 +35,8 @@ class OptionRow extends StatelessWidget {
           child: Row(
             spacing: rowGap,
             children: [
-              Container(
+              AnimatedContainer(
+                duration: fadeDuration,
                 width: 20,
                 height: 20,
                 alignment: Alignment.center,
@@ -46,17 +47,26 @@ class OptionRow extends StatelessWidget {
                       : null,
                   border: Border.all(color: color, width: 1.2),
                 ),
-                child: selected
-                    ? multi
-                          ? Icon(Icons.check, size: tinyIconSize, color: color)
-                          : DecoratedBox(
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                child: AnimatedSwitcher(
+                  duration: fadeDuration,
+                  child: selected
+                      ? multi
+                            ? Icon(
+                                Icons.check,
+                                size: tinyIconSize,
                                 color: color,
-                              ),
-                              child: const SizedBox.square(dimension: dotSize),
-                            )
-                    : null,
+                              )
+                            : DecoratedBox(
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: color,
+                                ),
+                                child: const SizedBox.square(
+                                  dimension: dotSize,
+                                ),
+                              )
+                      : null,
+                ),
               ),
               Expanded(child: Text(label, style: rowStyle)),
             ],

@@ -37,42 +37,36 @@ class StatusCell extends StatelessWidget {
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: space16),
-            child: Column(
-              spacing: space8,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: selected ? style.fill : colors.cell,
-                  ),
-                  child: SizedBox.square(
-                    dimension: rowTileSize,
-                    child: Icon(
-                      style.icon,
-                      size: mediumIconSize,
-                      color: selected ? style.color : quiet,
+            child: TweenAnimationBuilder(
+              tween: ColorTween(end: selected ? style.color : quiet),
+              duration: fadeDuration,
+              builder: (_, tint, _) => Column(
+                spacing: space8,
+                children: [
+                  AnimatedContainer(
+                    duration: fadeDuration,
+                    width: rowTileSize,
+                    height: rowTileSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: selected ? style.fill : colors.cell,
                     ),
+                    child: Icon(style.icon, size: mediumIconSize, color: tint),
                   ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(mediumRadius),
-                    color: selected ? style.fill : null,
-                  ),
-                  child: Padding(
+                  AnimatedContainer(
+                    duration: fadeDuration,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 3,
                     ),
-                    child: Text(
-                      label,
-                      style: labelStyle.copyWith(
-                        color: selected ? style.color : quiet,
-                      ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(mediumRadius),
+                      color: selected ? style.fill : null,
                     ),
+                    child: Text(label, style: labelStyle.copyWith(color: tint)),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

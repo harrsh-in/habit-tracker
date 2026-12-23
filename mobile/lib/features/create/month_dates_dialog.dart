@@ -50,7 +50,8 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () =>
                     setState(() => _picked.remove(date) || _picked.add(date)),
-                child: DecoratedBox(
+                child: AnimatedContainer(
+                  duration: fadeDuration,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: _picked.contains(date)

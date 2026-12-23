@@ -20,6 +20,8 @@ class DoneBars extends StatelessWidget {
     return SizedBox(
       height: 200,
       child: BarChart(
+        duration: slideDuration,
+        curve: motionCurve,
         BarChartData(
           // Room above the tallest bar for its count.
           maxY: top * 1.25,

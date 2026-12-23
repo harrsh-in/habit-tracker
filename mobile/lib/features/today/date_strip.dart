@@ -5,6 +5,7 @@ import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
 import 'package:habit_tracker/core/today_provider.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/features/today/selected_date.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,7 +27,7 @@ class _DateStripState extends ConsumerState<DateStrip> {
   final _centerKey = UniqueKey();
   late int _origin = dayIndex(ref.read(selectedDateProvider));
 
-  // Near dates glide. Far dates (from the date sheet) move the centre instead.
+  // Near dates glide. Far dates (from the date sheet) move the centre and fade in instead.
   void _show(DateTime date) {
     final index = dayIndex(date);
     if ((index - _origin).abs() <= _glide &&
@@ -34,7 +35,7 @@ class _DateStripState extends ConsumerState<DateStrip> {
       _controller.animateTo(
         (index - _origin) * _extent,
         duration: slideDuration,
-        curve: Curves.easeOut,
+        curve: motionCurve,
       );
     } else {
       setState(() => _origin = index);
@@ -84,28 +85,31 @@ class _DateStripState extends ConsumerState<DateStrip> {
 
     return SizedBox(
       height: 80,
-      child: LayoutBuilder(
-        builder: (context, constraints) => CustomScrollView(
-          controller: _controller,
-          scrollDirection: Axis.horizontal,
-          center: _centerKey,
-          // Puts the middle of the origin cell at the middle of the screen.
-          anchor: constraints.maxWidth == 0
-              ? 0
-              : 0.5 - _extent / 2 / constraints.maxWidth,
-          slivers: [
-            SliverFixedExtentList.builder(
-              itemExtent: _extent,
-              itemCount: _origin,
-              itemBuilder: (_, offset) => cell(_origin - 1 - offset),
-            ),
-            SliverFixedExtentList.builder(
-              key: _centerKey,
-              itemExtent: _extent,
-              itemCount: dayCount - _origin,
-              itemBuilder: (_, offset) => cell(_origin + offset),
-            ),
-          ],
+      child: FadeOnChange(
+        value: _origin,
+        child: LayoutBuilder(
+          builder: (context, constraints) => CustomScrollView(
+            controller: _controller,
+            scrollDirection: Axis.horizontal,
+            center: _centerKey,
+            // Puts the middle of the origin cell at the middle of the screen.
+            anchor: constraints.maxWidth == 0
+                ? 0
+                : 0.5 - _extent / 2 / constraints.maxWidth,
+            slivers: [
+              SliverFixedExtentList.builder(
+                itemExtent: _extent,
+                itemCount: _origin,
+                itemBuilder: (_, offset) => cell(_origin - 1 - offset),
+              ),
+              SliverFixedExtentList.builder(
+                key: _centerKey,
+                itemExtent: _extent,
+                itemCount: dayCount - _origin,
+                itemBuilder: (_, offset) => cell(_origin + offset),
+              ),
+            ],
+          ),
         ),
       ),
     );

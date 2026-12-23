@@ -96,31 +96,28 @@ class _TypeCells extends StatelessWidget {
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () => onChanged(reminder),
-                  child: ColoredBox(
+                  child: AnimatedContainer(
+                    duration: fadeDuration,
                     color: reminder == value
                         ? colors.highlightSoft
                         : colors.hairline,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: space14),
-                      child: DefaultTextStyle.merge(
-                        style: captionStyle.copyWith(
-                          color: reminder == value
-                              ? colors.highlight
-                              : colors.muted,
-                        ),
-                        child: Column(
-                          spacing: space6,
-                          children: [
-                            Icon(
-                              reminder.icon,
-                              size: rowIconSize,
-                              color: reminder == value
-                                  ? colors.highlight
-                                  : colors.muted,
-                            ),
-                            Text(reminder.label),
-                          ],
-                        ),
+                    padding: const EdgeInsets.symmetric(vertical: space14),
+                    child: TweenAnimationBuilder(
+                      tween: ColorTween(
+                        end: reminder == value
+                            ? colors.highlight
+                            : colors.muted,
+                      ),
+                      duration: fadeDuration,
+                      builder: (_, tint, _) => Column(
+                        spacing: space6,
+                        children: [
+                          Icon(reminder.icon, size: rowIconSize, color: tint),
+                          Text(
+                            reminder.label,
+                            style: captionStyle.copyWith(color: tint),
+                          ),
+                        ],
                       ),
                     ),
                   ),

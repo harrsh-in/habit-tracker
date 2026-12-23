@@ -25,9 +25,6 @@ class SegmentedBar<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onSelected;
 
-  Color _color(AppColors colors, SegmentedBarItem<T> item) =>
-      item.value == selected ? colors.text : colors.muted;
-
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -44,7 +41,7 @@ class SegmentedBar<T> extends StatelessWidget {
           AnimatedAlign(
             alignment: Alignment(-1 + 2 * index / (items.length - 1), 0),
             duration: duration,
-            curve: Curves.easeOutCubic,
+            curve: motionCurve,
             child: FractionallySizedBox(
               widthFactor: 1 / items.length,
               heightFactor: 1,
@@ -77,25 +74,34 @@ class SegmentedBar<T> extends StatelessWidget {
                           child: Center(
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: space6,
-                                children: [
-                                  if (item.icon != null)
-                                    Icon(
-                                      item.icon,
-                                      size: smallIconSize,
-                                      color: _color(colors, item),
+                              child: TweenAnimationBuilder(
+                                tween: ColorTween(
+                                  end: item.value == selected
+                                      ? colors.text
+                                      : colors.muted,
+                                ),
+                                duration: duration,
+                                curve: motionCurve,
+                                builder: (_, tint, _) => Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: space6,
+                                  children: [
+                                    if (item.icon != null)
+                                      Icon(
+                                        item.icon,
+                                        size: smallIconSize,
+                                        color: tint,
+                                      ),
+                                    Text(
+                                      item.label,
+                                      maxLines: 1,
+                                      style: hintStyle.copyWith(
+                                        letterSpacing: 0.2,
+                                        color: tint,
+                                      ),
                                     ),
-                                  Text(
-                                    item.label,
-                                    maxLines: 1,
-                                    style: hintStyle.copyWith(
-                                      letterSpacing: 0.2,
-                                      color: _color(colors, item),
-                                    ),
-                                  ),
-                                ],
+                                  ],
+                                ),
                               ),
                             ),
                           ),

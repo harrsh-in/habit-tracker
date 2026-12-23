@@ -1,6 +1,7 @@
 import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/text_styles.dart';
+import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -52,11 +53,14 @@ class SheetRow extends StatelessWidget {
                         captionText,
                         style: hintStyle.copyWith(color: colors.muted),
                       ),
-                    Text(
-                      label,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: rowStyle.copyWith(color: tint),
+                    FadeOnChange(
+                      value: label,
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: rowStyle.copyWith(color: tint),
+                      ),
                     ),
                   ],
                 ),

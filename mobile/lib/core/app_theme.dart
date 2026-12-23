@@ -9,6 +9,7 @@ ThemeData appTheme(Brightness brightness) {
   final colors = AppColors.of(brightness);
   final navigationColor = selectedColor(colors.highlight, colors.muted);
   return ThemeData(
+    extensions: [colors],
     // No tap ripple anywhere in the app (user rule).
     splashFactory: NoSplash.splashFactory,
     splashColor: Colors.transparent,
