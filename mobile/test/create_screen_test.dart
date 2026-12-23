@@ -10,6 +10,7 @@ import 'package:habit_tracker/core/date_picker/month_grid.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
 import 'package:habit_tracker/features/create/create_screen.dart';
 import 'package:habit_tracker/features/create/repeat_screen.dart';
@@ -125,11 +126,11 @@ void main() {
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Monday'));
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
+    // The second tap on Wednesday lets it go again.
+    for (final day in ['Wed', 'Mon', 'Wed']) {
+      await tester.tap(find.text(day));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
 
@@ -156,10 +157,15 @@ void main() {
         tester.widget<FilledButton>(find.byType(FilledButton)).onPressed !=
         null;
 
+    // A tap on the chosen option keeps its days.
     await tester.tap(find.text('Specific days of the week'));
     await tester.pumpAndSettle();
-    expect(find.text('Mon'), findsOneWidget);
-    expect(find.text('Wed'), findsOneWidget);
+    expect(
+      tester
+          .widgetList<DateTile>(find.byType(DateTile))
+          .map((tile) => tile.selected),
+      [true, false, true, false, false, false, false],
+    );
 
     await tester.tap(find.text('Specific dates of the month'));
     await tester.pumpAndSettle();
@@ -308,20 +314,20 @@ void main() {
     expect(rows!.single.deletedAt, isNotNull);
   });
 
-  testWidgets('repeat screen changes the period and removes a picked day', (
+  testWidgets('repeat screen changes the period and removes a picked date', (
     tester,
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
         home: RepeatScreen(
-          initial: Recurrence(type: RepeatType.weekdays, days: {1, 3}),
+          initial: Recurrence(type: RepeatType.monthDates, days: {1, 3}),
         ),
       ),
     );
-    await tester.tap(find.text('Wed'));
+    await tester.tap(find.text('3'));
     await tester.pumpAndSettle();
-    expect(find.text('Wed'), findsNothing);
-    expect(find.text('Mon'), findsOneWidget);
+    expect(find.text('3'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
 
     await tester.tap(find.text('Some days per period'));
     await tester.pumpAndSettle();
@@ -562,6 +568,8 @@ void main() {
     unawaited(navigatorKey.currentState!.push(formRoute));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Time'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     navigatorKey.currentState!.removeRoute(formRoute);
     await tester.pump();

@@ -8,7 +8,6 @@ class OptionRow extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
-    this.multi = false,
     this.trailing,
     super.key,
   });
@@ -16,7 +15,6 @@ class OptionRow extends StatelessWidget {
   final String label;
   final bool selected;
   final VoidCallback onTap;
-  final bool multi;
   final Widget? trailing;
 
   @override
@@ -43,30 +41,19 @@ class OptionRow extends StatelessWidget {
                 height: 20,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  shape: multi ? BoxShape.rectangle : BoxShape.circle,
-                  borderRadius: multi
-                      ? BorderRadius.circular(tinyRadius)
-                      : null,
+                  shape: BoxShape.circle,
                   border: Border.all(color: color, width: 1.2),
                 ),
                 child: AnimatedSwitcher(
                   duration: fadeDuration,
                   child: selected
-                      ? multi
-                            ? Icon(
-                                Icons.check,
-                                size: tinyIconSize,
-                                color: color,
-                              )
-                            : DecoratedBox(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: color,
-                                ),
-                                child: const SizedBox.square(
-                                  dimension: dotSize,
-                                ),
-                              )
+                      ? DecoratedBox(
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: color,
+                          ),
+                          child: const SizedBox.square(dimension: dotSize),
+                        )
                       : null,
                 ),
               ),

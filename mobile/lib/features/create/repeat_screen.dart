@@ -7,7 +7,7 @@ import 'package:habit_tracker/core/widgets/option_row.dart';
 import 'package:habit_tracker/core/widgets/reveal.dart';
 import 'package:habit_tracker/features/create/day_chips.dart';
 import 'package:habit_tracker/features/create/month_dates_dialog.dart';
-import 'package:habit_tracker/features/create/weekday_dialog.dart';
+import 'package:habit_tracker/features/create/weekday_row.dart';
 import 'package:habit_tracker/features/create/year_date_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,15 +36,18 @@ class _RepeatScreenState extends State<RepeatScreen> {
     setState(() => _rule = Recurrence(type: type));
   }
 
+  void _toggle(int day) {
+    final days = {..._rule.days};
+    if (!days.remove(day)) days.add(day);
+    setState(() => _rule = _rule.copyWith(days: days));
+  }
+
   Future<Set<int>?> _pick() {
     final days = _rule.days;
-    return switch (_rule.type) {
-      RepeatType.weekdays => showWeekdayDialog(context, days),
-      RepeatType.monthDates => showMonthDatesDialog(context, days),
-      _ => showYearDateSheet(
-        context,
-      ).then((date) => date == null ? null : {...days, date}),
-    };
+    return _rule.type == RepeatType.monthDates
+        ? showMonthDatesDialog(context, days)
+        : showYearDateSheet(context)
+              .then((date) => date == null ? null : {...days, date});
   }
 
   Future<void> _add() async {
@@ -80,12 +83,11 @@ class _RepeatScreenState extends State<RepeatScreen> {
         ),
       ],
     ),
+    RepeatType.weekdays => WeekdayRow(picked: _rule.days, onToggle: _toggle),
     _ => DayChips(
       days: _rule.sortedDays,
       label: _rule.label,
-      onRemove: (day) => setState(
-        () => _rule = _rule.copyWith(days: {..._rule.days}..remove(day)),
-      ),
+      onRemove: _toggle,
       onAdd: _add,
     ),
   };
