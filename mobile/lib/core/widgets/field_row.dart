@@ -31,6 +31,7 @@ class FieldRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final canClear = value != null && onClear != null;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: switch (onTap) {
@@ -42,47 +43,61 @@ class FieldRow extends StatelessWidget {
       },
       child: Container(
         height: rowHeight,
-        padding: EdgeInsets.symmetric(horizontal: inset),
+        padding: EdgeInsets.only(left: inset, right: canClear ? 0 : inset),
         decoration: BoxDecoration(border: Border(bottom: hairlineSide(colors))),
         child: Row(
-          spacing: rowGap,
           children: [
-            if (icon != null) Icon(icon, size: rowIconSize, color: colors.text),
-            if (trailing case final trailingWidget?) ...[
-              Expanded(
-                child: Text(
-                  label,
-                  overflow: TextOverflow.ellipsis,
-                  style: rowStyle,
-                ),
-              ),
-              trailingWidget,
-            ] else ...[
-              Text(label, style: rowStyle),
-              Expanded(
-                child: FadeOnChange(
-                  value: value,
-                  child: Text(
-                    value ?? 'Not set',
-                    textAlign: TextAlign.end,
-                    overflow: TextOverflow.ellipsis,
-                    style: rowStyle.copyWith(
-                      color: value == null
-                          ? colors.muted
-                          : valueColor ?? colors.text,
+            Expanded(
+              child: Row(
+                spacing: rowGap,
+                children: [
+                  if (icon != null)
+                    Icon(icon, size: rowIconSize, color: colors.text),
+                  if (trailing case final trailingWidget?) ...[
+                    Expanded(
+                      child: Text(
+                        label,
+                        overflow: TextOverflow.ellipsis,
+                        style: rowStyle,
+                      ),
                     ),
-                  ),
-                ),
+                    trailingWidget,
+                  ] else ...[
+                    Text(label, style: rowStyle),
+                    Expanded(
+                      child: FadeOnChange(
+                        value: value,
+                        child: Text(
+                          value ?? 'Not set',
+                          textAlign: TextAlign.end,
+                          overflow: TextOverflow.ellipsis,
+                          style: rowStyle.copyWith(
+                            color: value == null
+                                ? colors.muted
+                                : valueColor ?? colors.text,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
-            ],
-            if (value != null && onClear != null)
+            ),
+            if (canClear)
               Semantics(
                 button: true,
                 label: 'Clear',
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: onClear,
-                  child: Icon(Icons.close, size: 16, color: colors.text),
+                  // The gap before the cross and the side padding after it take taps too.
+                  child: Container(
+                    width: tapTargetSize,
+                    height: rowHeight,
+                    alignment: Alignment.centerRight,
+                    padding: EdgeInsets.only(right: inset),
+                    child: Icon(Icons.close, size: 16, color: colors.text),
+                  ),
                 ),
               ),
           ],
