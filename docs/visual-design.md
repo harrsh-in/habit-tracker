@@ -7,7 +7,13 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 ## 1. Principles
 
 - **Minimal.** One primary action per screen. One flat list per day. No cards, no shadows.
-- **Black and white only.** Stepped neutral shades for surfaces and text, like Focus Pomodoro. The accent is the text color inverted. One exception (user choice): status colors, green for done, red for failed, amber for pending and blue grey for skipped (`done`, `failed`, `pending`, `skipped` and their soft fills in `app_colors.dart`). They show on the status disc, in the entry sheet and on the habit screen. Pending is amber only there: the Today list keeps its grey clock. No other hue.
+- **Neutral base, color with a job.** Surfaces and text are stepped neutral shades, like Focus Pomodoro. Color is used only for these (user choice):
+  - Violet accent: what is selected and the main action.
+  - Status: green for done, red for failed, amber for pending, blue grey for skipped (`done`, `failed`, `pending`, `skipped` and their soft fills in `app_colors.dart`). They show on the status disc, in the entry sheet and on the habit screen. The status disc of the Today list keeps its grey clock for pending.
+  - Time on the Today list: amber from 30 minutes before to 30 minutes after it (`dueWindow`), red after that. Only today, and only until the item has a result (`due_color.dart`).
+  - Category: one soft color for each, on its icon and on the kind chip of the Today list. `Other` is the default and stays grey.
+  - Results: the score ring and a running streak are `done` green. A streak of 0 and the best streak stay neutral.
+  - Swipe: red for delete, blue for edit.
 - **Plain tracker.** Record what happened. No points, no badges, no coaching copy. (product.md)
 - **Neutral streaks.** Habits show a plain streak number. A skip neither adds to nor breaks the streak. No warning color, no guilt copy. (product.md)
 - **Offline feel.** Every action is instant and local. No spinners for local reads or writes. Offline is a quiet icon, not an error. (product.md)
@@ -18,9 +24,10 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 
 - All colors live in `mobile/lib/core/app_colors.dart` (`AppColors`). Widgets read `context.colors.<name>`. No hex and no alpha in widgets.
 - Shades match Focus Pomodoro: canvas, surface, elevated, hairline, border, three text steps.
-- One accent: `highlight` is white in dark (`#F4F4F5`) and black in light (`#18181B`). `onHighlight` is the opposite, for text and icons on it. `highlightSoft` is the accent at 14% (dark) or 8% (light), for selected chip and cell fills.
-- The accent is for: selected bottom tab, selected radio and checkbox, Confirm button, add button, filled buttons, selected date and time, done check, P1 marker. Selection is shown by fill and outline, not by hue.
-- Overdue is never alarming. A past day with no mark is plain pending. Disabled uses `muted`.
+- One accent: `highlight` is violet, light in dark (`#A78BFA`) and deep in light (`#6D28D9`). `onHighlight` is for text and icons on it. `highlightSoft` is the accent at 14% (dark) or 8% (light), for selected chip and cell fills.
+- The accent is for: selected bottom tab, habit tab underline, selected segment, selected radio and checkbox, Confirm and TODAY buttons, add button, filled buttons, selected date and time, today outline. Never for plain headings or values. Selection also has a fill, outline or shape, never hue alone.
+- Category colors come from `categoryStyle` (`core/categories.dart`). `CategoryIcon` draws the icon; `ItemIcon` adds a tile in the same color at 15% (`AppColors.soft`).
+- A past day with no mark is plain pending, with no red time. Disabled uses `muted`.
 - Needs-fixing messages (`FieldHint`) use normal `text` color. Skipped and disabled use `muted`.
 - Contrast uses the WCAG 2.x relative luminance formula (computed with a script, not from a tool). Text needs 4.5:1. Non-text UI parts need 3:1. Disabled controls are exempt.
 
@@ -32,14 +39,14 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 | `surface` | `#141417` | Bottom sheet, segmented bar track | `text` 17.61 |
 | `elevated` | `#1E1E24` | Dialogs, pickers, selected segment | `text` 15.89, `muted` 6.47 |
 | `hairline` | `#27272A` | Dividers, disabled button fill, unselected cells | decorative, 1.34 on `background` |
-| `border` | `#6F6F78` | Unselected radio and checkbox, drag handle, selected segment outline | 4.00 on `background`, 3.70 on `surface`, 3.33 on `elevated` |
+| `border` | `#6F6F78` | Unselected radio and checkbox, drag handle | 4.00 on `background`, 3.70 on `surface`, 3.33 on `elevated` |
 | `text` | `#FAFAFA` | Titles, row labels, hints | 19.06 on `background` |
 | `muted` | `#A1A1AA` | Values, hints in fields, unselected icons, reason text | 7.76 on `background`, 7.17 on `surface`, 6.47 on `elevated` |
 | `faint` | `#4A4A52` | Days of other months in the date sheet (context only, not meant to be read closely) | 2.09 on `surface` |
 | `cell` | `#1E1E24` | Soft fill for date cells (strip, month grid, year grid) | 1.11 on `surface`, 1.20 on `background`; `text` 15.89 on it |
-| `highlight` | `#F4F4F5` | Accent | 18.10 on `background`, 16.73 on `surface`, 15.09 on `elevated` |
-| `onHighlight` | `#09090B` | Text and icon on `highlight` | 18.10 |
-| `highlightSoft` | `#F4F4F5` at 14% | Selected chip and cell fill | `text` 13.69 on `background`, 10.47 on `elevated` |
+| `highlight` | `#A78BFA` | Accent | 7.31 on `background`, 6.76 on `surface`, 6.09 on `elevated` |
+| `onHighlight` | `#09090B` | Text and icon on `highlight` | 7.31 |
+| `highlightSoft` | `#A78BFA` at 14% | Selected chip and cell fill | `text` 16.08 on `background`, 12.70 on `elevated` |
 
 ### Light
 
@@ -49,14 +56,29 @@ Status: Today screen with its item list (display only, no mark done yet), Settin
 | `surface` | `#F4F4F5` | Bottom sheet, segmented bar track | `text` 16.12 |
 | `elevated` | `#FFFFFF` | Dialogs, pickers, selected segment | `text` 17.72, `muted` 7.73 |
 | `hairline` | `#E4E4E7` | Dividers, disabled button fill, unselected cells | decorative, 1.27 on `background` |
-| `border` | `#85858E` | Unselected radio and checkbox, drag handle, selected segment outline | 3.66 on `background`, 3.33 on `surface` |
+| `border` | `#85858E` | Unselected radio and checkbox, drag handle | 3.66 on `background`, 3.33 on `surface` |
 | `text` | `#18181B` | Titles, row labels, hints | 17.72 on `background` |
 | `muted` | `#52525B` | Values, hints in fields, unselected icons, reason text | 7.73 on `background`, 7.03 on `surface` |
 | `faint` | `#BCBCC4` | Same | 1.72 on `surface` |
 | `cell` | `#ECECEF` | Same | 1.07 on `surface`, 1.18 on `background`; `text` 15.03 on it |
-| `highlight` | `#18181B` | Accent | 17.72 on `background`, 16.12 on `surface` |
-| `onHighlight` | `#FAFAFA` | Text and icon on `highlight` | 16.97 |
-| `highlightSoft` | `#18181B` at 8% | Selected chip and cell fill | `text` 15.12 on `background`, 13.78 on `surface` |
+| `highlight` | `#6D28D9` | Accent | 7.10 on `background`, 6.46 on `surface` |
+| `onHighlight` | `#FAFAFA` | Text and icon on `highlight` | 6.81 |
+| `highlightSoft` | `#6D28D9` at 8% | Selected chip and cell fill | `text` 15.56 on `background`, 14.22 on `surface` |
+
+### Categories
+
+Used for small text too (kind chip), so each is 4.5:1 or more on its own 15% tint on `background`. The lowest is 4.68 (Health, light).
+
+| Category | Token | Light | Dark |
+|---|---|---|---|
+| Health | `pink` | `#BE185D` | `#F472B6` |
+| Fitness | `orange` | `#B23A0A` | `#FB923C` |
+| Finance | `teal` | `#0E6F67` | `#2DD4BF` |
+| Work | `sky` | `#0369A1` | `#38BDF8` |
+| Learning | `fuchsia` | `#A21CAF` | `#E879F9` |
+| Home | `tan` | `#7C4A21` | `#D2A679` |
+| Personal | `olive` | `#5F6B0E` | `#BEC95A` |
+| Other | `muted` | `#52525B` | `#A1A1AA` |
 
 ### Rules and known gaps
 
@@ -126,25 +148,25 @@ Built (files in `mobile/lib/core/widgets/` unless noted):
 - **Option row** (`option_row.dart`): radio (circle) or checkbox (square). Selected: `highlight`. Unselected: `border`.
 - **Dialog frame** (`dialog_frame.dart`): `elevated`, 20dp radius, `hairline` outline. Centered title in `text`. Optional Cancel (`muted`) and Confirm (`highlight`) split by a hairline.
 - **Field hint** (`field_hint.dart`): one line of 13sp `text`, grows in under a row or above a button. Live region for screen readers.
-- **Segmented bar** (`segmented_bar.dart`): 48dp, `surface` track, 12dp radius. One `elevated` indicator with a `border` outline slides between segments (250 ms, ease-out). Selected: `text` icon and label. Unselected: `muted`. Used for the theme choice.
+- **Segmented bar** (`segmented_bar.dart`): 48dp, `surface` track, 12dp radius. One `elevated` indicator with a `highlight` outline slides between segments (250 ms, ease-out). Selected: `highlight` icon and label. Unselected: `muted`. Used for the theme choice.
 - **Day chips** (`features/create/day_chips.dart`): `highlightSoft` fill, `text` label, `highlight` cross. A "+" chip in `hairline` adds more.
 - **Time picker** (`core/picker_theme.dart`): Material picker on `elevated`. Time hand and AM/PM in `highlight`.
 - **Date picker** (`core/date_picker/date_picker_sheet.dart`, `showDatePickerSheet`): the one date picker of the app, used on Home and in the create form (Start, End). Our own bottom sheet, not Material. Days outside the optional first and last date are faint and not tappable; TODAY is disabled when today is outside.
 - **Bottom bar**: Material `NavigationBar` on `background` with a 1dp `hairline` on top, no indicator, no ripple. Selected tab: filled icon in `highlight`. Others: outlined icon in `muted`.
 - **Filled button**: stadium shape, 44dp, `highlight` fill. One per screen.
 - **Date tile** (`date_tile.dart`): rounded tile on `cell`, selected `highlight` fill with `onHighlight` text, today thin `highlight` outline, optional no fill with `faint` text. Shared by the date strip, month grid and year grid. No ripple.
-- **Sheet footer** (`sheet_footer.dart`): two full-width 56dp actions under a `hairline`. Start is `muted`, end is `text`. Used by the date sheet (CLOSE, TODAY).
+- **Sheet footer** (`sheet_footer.dart`): two full-width 56dp actions under a `hairline`. Start is `muted`, end is `highlight`. Used by the date sheet (CLOSE, TODAY).
 
 Planned:
 
 - **Date strip** (top of Home, horizontal list, 24 years back to 24 ahead of this year, see `core/dates.dart`): rounded pill (16dp radius, 48dp wide) with weekday over date number on `cell`. Selected: `highlight` fill with `onHighlight` text. Today (not selected): `highlight` 1dp outline. No tap ripple. Opens with today in the middle. Title top left is "Today" or the date, and the calendar icon opens a date bottom sheet: month and year centred with arrows at the edges, weekday header, a soft `cell` square per day (neighbouring months have no square, just `faint` numbers), then a hairline and full-width CLOSE (`muted`) and TODAY. Month and year are two buttons: tap the month for the 12 months of that year, tap the year for a year grid. Picking a year opens the month grid; picking a month returns to the days. Months outside the range are faint and not tappable. Calendar icon: `calendar_month_outlined`. Tapping a day closes the sheet and moves to it.
-- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp `cell` tile (radius 12) with the outline category icon in `text` (`categoryIcons`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: `cell` fill, radius 6, 12sp `muted`): kind ("Habit", "Recurring task", "Task"), priority, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a habit row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
+- **Item row** (built, `features/today/item_row.dart`, no card, 0.5 `hairline` between rows starting under the title, side padding 24): left a 40dp tile (radius 12) with the outline category icon in its category color, on a soft tint of it (`ItemIcon`). Middle: title 15sp, then a wrap of small chips (`MetaChip`: radius 6, 12sp, `muted` on `cell`, or a color on its soft tint): kind ("Habit", "Recurring task", "Task"), priority, reminder (bell or alarm icon plus time in the device 12h or 24h format, time only when reminder is none). Right: 40dp status disc (`StatusDisc`, `ItemStatus`): grey clock (pending), faint clock with no fill (future date), green check (done), red cross (failed). Grey minus (skipped). Tapping a habit row opens the entry sheet (`features/today/entry_sheet.dart`): title, date chip and category tile, then Pending, Done and Fail cells (the chosen one takes its status color), Reminders, note, Skip, Reset entry and an icon bar to the Calendar, Statistics and Edit tabs of the habit screen. No "Not done" text. Row semantics are merged, the disc says "Not done", "Upcoming", "Done", "Failed" or "Skipped". Later: numeric progress ring. Swipe: right deletes, left edits.
 - **Priority marker**: chip text "P2", "P3", "P4". P1 is the default and is not shown (user choice). Sort still uses it.
 - **Streak**: `Icons.link` 16dp plus number in `muted`. Semantics "Streak 12". No animation.
 - **Daily progress**: one line under the date strip in `muted`: "3 of 7 done". No bar, no percent.
 - **Info banner** (future date): `surface` strip, `Icons.info_outline`, `muted` text. Not dismissible.
 - **Empty state**: one line of text plus one text button. No illustration.
-- **Snackbar**: `elevated`, floating, text in `text`, "Undo" in `text`. 4 s. One at a time.
+- **Snackbar**: `elevated`, floating, text in `text`, "Undo" in `highlight`. 4 s. One at a time.
 - **Offline marker**: `Icons.cloud_off_outlined` in the app bar, tooltip "Offline. Changes are saved on this phone."
 
 ## 6. Screens
@@ -152,7 +174,7 @@ Planned:
 ### Home (planned)
 
 - Order of rows: by time, early first. Items without time at the end. Same time, or both without time: P1 first, then title A to Z.
-- Done items stay in place (check filled in `highlight`, title in `muted`). The list does not jump on tap.
+- Done items stay in place (check in `done`, title in `muted`). The list does not jump on tap.
 
 ```
 +--------------------------------------+
@@ -343,7 +365,7 @@ Notification                         Alarm (full screen, lock screen)
 | Error (local write) | `FieldHint` line above Save | "Could not save. Try again." |
 | Error (form field) | `FieldHint` line under the row, Save disabled | Field specific, for example "Enter a target above 0." |
 | Offline | App bar icon only. Sync runs later | Tooltip: "Offline. Changes are saved on this phone." |
-| Done | `highlight` check, title `muted`, stays in place | Snackbar "Done." plus Undo |
+| Done | `done` check, title `muted`, stays in place | Snackbar "Done." plus Undo |
 | Done late (past date) | Same as done | Snackbar "Marked done for Mon, 14 Dec." plus Undo |
 | Skipped | `Icons.remove_circle_outline` in `muted`, "Skipped" in subtitle, no strike | Snackbar "Skipped." plus Undo |
 | Not done (past date) | Empty check, "Not done" in subtitle, still tappable | - |
@@ -398,7 +420,7 @@ Notification                         Alarm (full screen, lock screen)
 | Type | Size set per use. No `fontWeight` |
 | Radius | Component themes in `appTheme`, `dialogShape` for dialogs |
 | Icons | `Icons.*` from section 4 |
-| Categories | `categoryIcons` in `core/categories.dart`: name to outline icon, `categories` is its keys |
+| Categories | `categoryStyle` in `core/categories.dart`: name to outline icon and color, `categories` is the list of names |
 
 - Cold launch: read the saved theme before `runApp` together with the database open, so there is no flash of the wrong theme (when storage is added).
 
