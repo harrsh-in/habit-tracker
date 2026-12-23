@@ -9,6 +9,7 @@ import 'package:habit_tracker/core/layout.dart';
 import 'package:habit_tracker/core/limits.dart';
 import 'package:habit_tracker/core/recurrence.dart';
 import 'package:habit_tracker/core/reminder.dart';
+import 'package:habit_tracker/core/widgets/category_icon.dart';
 import 'package:habit_tracker/core/widgets/dropdown.dart';
 import 'package:habit_tracker/core/widgets/field_hint.dart';
 import 'package:habit_tracker/core/widgets/field_row.dart';
@@ -308,6 +309,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                         value: _category,
                         values: categories,
                         label: (category) => category,
+                        trailing: CategoryIcon.new,
                         onChanged: (category) =>
                             setState(() => _category = category),
                       ),

@@ -1,5 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:habit_tracker/core/app_colors.dart';
 import 'package:habit_tracker/core/dates.dart';
 import 'package:habit_tracker/core/entries.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
@@ -7,6 +8,7 @@ import 'package:habit_tracker/core/item_status.dart';
 import 'package:habit_tracker/core/widgets/date_tile.dart';
 import 'package:habit_tracker/features/habit/score_card.dart';
 import 'package:habit_tracker/features/habit/status_shield.dart';
+import 'package:material_ui/material_ui.dart' show Text;
 
 import 'pump_today.dart';
 
@@ -35,7 +37,13 @@ void main() {
       find.descendant(of: find.byType(ScoreCard), matching: find.text('5')),
       findsOneWidget,
     );
-    expect(find.text('1 DAY'), findsNWidgets(2));
+    // Only the running streak is green.
+    expect(
+      tester
+          .widgetList<Text>(find.text('1 DAY'))
+          .map((text) => text.style?.color),
+      [AppColors.light.done, null],
+    );
     for (final label in ['Current', 'Best', 'This week', 'This month', 'All']) {
       expect(find.text(label), findsOneWidget);
     }

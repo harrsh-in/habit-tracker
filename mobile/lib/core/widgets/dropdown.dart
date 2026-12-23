@@ -11,6 +11,7 @@ class Dropdown<T> extends StatelessWidget {
     required this.label,
     required this.onChanged,
     this.icon,
+    this.trailing,
     super.key,
   });
 
@@ -19,6 +20,8 @@ class Dropdown<T> extends StatelessWidget {
   final T value;
   final List<T> values;
   final String Function(T) label;
+  // Shown at the end of each option in the dialog.
+  final Widget Function(T)? trailing;
   final ValueChanged<T> onChanged;
 
   Future<void> _open(BuildContext context) async {
@@ -33,6 +36,7 @@ class Dropdown<T> extends StatelessWidget {
               OptionRow(
                 label: label(option),
                 selected: option == value,
+                trailing: trailing?.call(option),
                 onTap: () => Navigator.pop(dialog, option),
               ),
           ],

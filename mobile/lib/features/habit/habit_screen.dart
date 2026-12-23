@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:habit_tracker/core/categories.dart';
 import 'package:habit_tracker/core/database.dart';
 import 'package:habit_tracker/core/habit_tab.dart';
 import 'package:habit_tracker/core/layout.dart';
+import 'package:habit_tracker/core/widgets/category_icon.dart';
 import 'package:habit_tracker/core/widgets/fade_on_change.dart';
 import 'package:habit_tracker/features/habit/calendar_tab.dart';
 import 'package:habit_tracker/features/habit/habit_provider.dart';
@@ -40,7 +40,7 @@ class HabitScreen extends ConsumerWidget {
               actions: [
                 Padding(
                   padding: const EdgeInsets.only(right: sidePadding),
-                  child: Icon(categoryIcons[item.category], size: rowIconSize),
+                  child: CategoryIcon(item.category),
                 ),
               ],
               bottom: TabBar(

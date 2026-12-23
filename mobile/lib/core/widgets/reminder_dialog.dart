@@ -47,7 +47,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
             children: [
               Text(
                 'Reminder',
-                style: hintStyle.copyWith(color: context.colors.highlight),
+                style: hintStyle.copyWith(color: context.colors.muted),
               ),
               _TypeCells(
                 value: _reminder,

@@ -25,6 +25,13 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.skippedSoft,
     required this.edit,
     required this.editSoft,
+    required this.pink,
+    required this.orange,
+    required this.teal,
+    required this.sky,
+    required this.fuchsia,
+    required this.tan,
+    required this.olive,
   });
 
   static const light = AppColors._(
@@ -37,19 +44,26 @@ class AppColors extends ThemeExtension<AppColors> {
     muted: Color(0xFF52525B),
     faint: Color(0xFFBCBCC4),
     cell: Color(0xFFECECEF),
-    highlight: Color(0xFF18181B),
+    highlight: Color(0xFF6D28D9),
     onHighlight: Color(0xFFFAFAFA),
-    highlightSoft: Color(0x1418181B),
+    highlightSoft: Color(0x146D28D9),
     done: Color(0xFF15803D),
     doneSoft: Color(0x1F15803D),
     failed: Color(0xFFB91C1C),
     failedSoft: Color(0x1FB91C1C),
-    pending: Color(0xFFB45309),
-    pendingSoft: Color(0x1FB45309),
+    pending: Color(0xFFA64B07),
+    pendingSoft: Color(0x1FA64B07),
     skipped: Color(0xFF475569),
     skippedSoft: Color(0x1F475569),
     edit: Color(0xFF1D4ED8),
     editSoft: Color(0x1F1D4ED8),
+    pink: Color(0xFFBE185D),
+    orange: Color(0xFFB23A0A),
+    teal: Color(0xFF0E6F67),
+    sky: Color(0xFF0369A1),
+    fuchsia: Color(0xFFA21CAF),
+    tan: Color(0xFF7C4A21),
+    olive: Color(0xFF5F6B0E),
   );
 
   static const dark = AppColors._(
@@ -62,9 +76,9 @@ class AppColors extends ThemeExtension<AppColors> {
     muted: Color(0xFFA1A1AA),
     faint: Color(0xFF4A4A52),
     cell: Color(0xFF1E1E24),
-    highlight: Color(0xFFF4F4F5),
+    highlight: Color(0xFFA78BFA),
     onHighlight: Color(0xFF09090B),
-    highlightSoft: Color(0x24F4F4F5),
+    highlightSoft: Color(0x24A78BFA),
     done: Color(0xFF4ADE80),
     doneSoft: Color(0x2E4ADE80),
     failed: Color(0xFFF87171),
@@ -75,6 +89,13 @@ class AppColors extends ThemeExtension<AppColors> {
     skippedSoft: Color(0x2E94A3B8),
     edit: Color(0xFF60A5FA),
     editSoft: Color(0x2E60A5FA),
+    pink: Color(0xFFF472B6),
+    orange: Color(0xFFFB923C),
+    teal: Color(0xFF2DD4BF),
+    sky: Color(0xFF38BDF8),
+    fuchsia: Color(0xFFE879F9),
+    tan: Color(0xFFD2A679),
+    olive: Color(0xFFBEC95A),
   );
 
   static AppColors of(Brightness brightness) =>
@@ -92,12 +113,12 @@ class AppColors extends ThemeExtension<AppColors> {
   // Soft fill for date cells: only a step away from the surface under it.
   final Color cell;
 
-  // Black and white only. [highlight] is the accent: white in dark, black in light, with [onHighlight] on top of it and [highlightSoft] as a tint.
+  // [highlight] is the accent, violet (user choice): what is selected and what to tap next. [onHighlight] goes on top of it and [highlightSoft] is its tint.
   final Color highlight;
   final Color onHighlight;
   final Color highlightSoft;
 
-  // The only hues in the app (user choice): the status colors (done green, failed red, pending amber, skipped blue grey) and the swipe actions of a list row (delete is red like [failed], edit is blue), each with a soft fill behind it. [pending] shows only on the habit detail screens and the entry sheet: the Today list keeps its grey clock for a day with no result.
+  // Colors with a fixed meaning (user choice): the status colors (done green, failed red, pending amber, skipped blue grey) and the swipe actions of a list row (delete is red like [failed], edit is blue), each with a soft fill behind it. [pending] shows on the habit detail screens, the entry sheet and the time chip of an item that is due now: the status disc of the Today list keeps its grey clock for a day with no result.
   final Color done;
   final Color doneSoft;
   final Color failed;
@@ -108,6 +129,18 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color skippedSoft;
   final Color edit;
   final Color editSoft;
+
+  // One for each category (`categories.dart`). None is a status color or the accent.
+  final Color pink;
+  final Color orange;
+  final Color teal;
+  final Color sky;
+  final Color fuchsia;
+  final Color tan;
+  final Color olive;
+
+  // The soft fill behind an icon or text in [color].
+  Color soft(Color color) => color.withValues(alpha: 0.15);
 
   // Flutter asks for it, but the app never changes a single color.
   // coverage:ignore-start
@@ -144,6 +177,13 @@ class AppColors extends ThemeExtension<AppColors> {
       skippedSoft: mix((colors) => colors.skippedSoft),
       edit: mix((colors) => colors.edit),
       editSoft: mix((colors) => colors.editSoft),
+      pink: mix((colors) => colors.pink),
+      orange: mix((colors) => colors.orange),
+      teal: mix((colors) => colors.teal),
+      sky: mix((colors) => colors.sky),
+      fuchsia: mix((colors) => colors.fuchsia),
+      tan: mix((colors) => colors.tan),
+      olive: mix((colors) => colors.olive),
     );
   }
 }

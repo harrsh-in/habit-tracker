@@ -115,7 +115,7 @@ class _Wheel extends StatelessWidget {
             child: Text(
               label,
               style: rowStyle.copyWith(
-                color: index == selected ? colors.text : colors.muted,
+                color: index == selected ? colors.highlight : colors.muted,
               ),
             ),
           ),

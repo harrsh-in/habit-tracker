@@ -27,7 +27,7 @@ class ScoreCard extends StatelessWidget {
               value: score / 100,
               strokeWidth: 12,
               strokeCap: StrokeCap.round,
-              color: colors.highlight,
+              color: colors.done,
               backgroundColor: colors.hairline,
             ),
             Center(child: Text('$score', style: displayStyle)),

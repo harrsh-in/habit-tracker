@@ -29,7 +29,7 @@ ThemeData appTheme(Brightness brightness) {
       elevation: 0,
       shape: dialogShape(colors, 20),
     ),
-    // Not fromSeed: it would add its own tints. Every accent role, including error, is the black and white highlight; containers are neutral.
+    // Not fromSeed: it would add its own tints. Every accent role, including error, is the highlight; containers are neutral.
     colorScheme: ColorScheme(
       brightness: brightness,
       primary: colors.highlight,

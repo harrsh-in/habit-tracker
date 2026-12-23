@@ -49,7 +49,7 @@ class SegmentedBar<T> extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: colors.elevated,
                   borderRadius: radius,
-                  border: Border.all(color: colors.border),
+                  border: Border.all(color: colors.highlight),
                 ),
               ),
             ),
@@ -77,7 +77,7 @@ class SegmentedBar<T> extends StatelessWidget {
                               child: TweenAnimationBuilder(
                                 tween: ColorTween(
                                   end: item.value == selected
-                                      ? colors.text
+                                      ? colors.highlight
                                       : colors.muted,
                                 ),
                                 duration: duration,

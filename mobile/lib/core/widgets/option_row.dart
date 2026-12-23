@@ -9,6 +9,7 @@ class OptionRow extends StatelessWidget {
     required this.selected,
     required this.onTap,
     this.multi = false,
+    this.trailing,
     super.key,
   });
 
@@ -16,6 +17,7 @@ class OptionRow extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
   final bool multi;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,7 @@ class OptionRow extends StatelessWidget {
                 ),
               ),
               Expanded(child: Text(label, style: rowStyle)),
+              ?trailing,
             ],
           ),
         ),

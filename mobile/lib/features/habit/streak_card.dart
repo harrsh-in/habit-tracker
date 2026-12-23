@@ -7,7 +7,7 @@ import 'package:habit_tracker/core/widgets/hairline.dart';
 import 'package:habit_tracker/core/widgets/section_panel.dart';
 import 'package:material_ui/material_ui.dart';
 
-// The current streak, and with [showBest] the best one next to it.
+// The current streak, green while it runs, and with [showBest] the best one next to it.
 class StreakCard extends StatelessWidget {
   const StreakCard(this.log, {this.showBest = false, super.key});
 
@@ -17,6 +17,8 @@ class StreakCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (:current, :best) = streak(log);
+    final currentText = streakLabel(log, current);
+    final currentColor = current > 0 ? context.colors.done : null;
     return SectionPanel(
       icon: Icons.link,
       title: 'Streak',
@@ -24,33 +26,43 @@ class StreakCard extends StatelessWidget {
           ? IntrinsicHeight(
               child: Row(
                 children: [
-                  Expanded(child: _Value('Current', streakLabel(log, current))),
+                  Expanded(
+                    child: _Value(
+                      currentText,
+                      label: 'Current',
+                      color: currentColor,
+                    ),
+                  ),
                   const Hairline(vertical: true),
-                  Expanded(child: _Value('Best', streakLabel(log, best))),
+                  Expanded(
+                    child: _Value(streakLabel(log, best), label: 'Best'),
+                  ),
                 ],
               ),
             )
-          : _Value(null, streakLabel(log, current)),
+          : _Value(currentText, color: currentColor),
     );
   }
 }
 
 class _Value extends StatelessWidget {
-  const _Value(this.label, this.text);
+  const _Value(this.text, {this.label, this.color});
 
-  final String? label;
   final String text;
+  final String? label;
+  // Null is the normal text color.
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Column(
-      spacing: space4,
-      children: [
-        if (label case final labelText?)
-          Text(labelText, style: labelStyle.copyWith(color: colors.muted)),
-        Text(text, style: titleStyle.copyWith(color: colors.highlight)),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    spacing: space4,
+    children: [
+      if (label case final labelText?)
+        Text(
+          labelText,
+          style: labelStyle.copyWith(color: context.colors.muted),
+        ),
+      Text(text, style: titleStyle.copyWith(color: color)),
+    ],
+  );
 }

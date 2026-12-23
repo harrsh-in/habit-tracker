@@ -43,7 +43,7 @@ class SheetFooter extends StatelessWidget {
         Row(
           children: [
             _button(startLabel, colors.muted, onStart),
-            _button(endLabel, colors.text, onEnd),
+            _button(endLabel, colors.highlight, onEnd),
           ],
         ),
       ],
