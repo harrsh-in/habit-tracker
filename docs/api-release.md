@@ -108,7 +108,7 @@ Already in place: Turnstile, rate limits per address, 3 tries per code, codes th
 
 ## 3. Before the app offers sign-in
 
-- [x] Turnstile in the app. It does not run in a native app, so the app opens `GET /turnstile` in a WebView. The page sends `{"token"}` or `{"error"}` as JSON to a JavaScript channel named `TurnstileChannel`.
+- [x] Turnstile in the app. It does not run in a native app, so the app opens `GET /turnstile` in a WebView. The page sends `{"isReady"}`, then `{"token"}` or `{"error"}` as JSON to a JavaScript channel named `TurnstileChannel`.
 - [ ] Try the check on a phone with the real server and the real widget, in light and dark. Local work uses the test keys, which always pass.
 - [x] `docs/privacy-policy.md` names what the server keeps, Resend and Cloudflare, and the hard delete of an account.
 - [ ] Add to the policy, once they are decided: the host of the server and its country, and how long logs and backups are kept.
