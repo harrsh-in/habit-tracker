@@ -71,4 +71,8 @@
 - TypeScript stays below 6.1 while typescript-eslint does not support newer, and ioredis on 5 while the Better Auth Redis package asks for it.
 - Migrations are in `api/drizzle/`, found from the working directory, so run API commands inside `api/`.
 - Secrets come from Infisical, path `/`. The only environment is `prod`, with the host names of the server. `api/scripts/run-local.sh` points local commands to the Docker services on this computer.
-- Sync, when it is built: `POST /sync/push` with changes in batches, `GET /sync/pull?since=<timestamp>`. The last write wins by `updated_at`.
+- Sync, when it is built: `POST /sync/push` with changes in batches, `GET /sync/pull?since=<timestamp>`. The last write wins by `updated_at`, the time of the phone. `since` is compared with `synced_at`, the time of the server, as a phone that was offline sends old times.
+- A push must lock the row of the user first. Two pushes at the same time could otherwise let a pull miss rows.
+- The tables of the app have a copy on the server (`api/src/db/schemas/sync.ts`) with the same column names. Every key starts with `user_id`, as the app makes the ids and the default categories have the same ids for all users.
+- `entries` is `action_entries` on the server. Its key is the item and the date in both, with no id, as two phones can mark the same day offline.
+- The server has no length limits in the database. The app counts what the user sees as one character, Postgres does not. The sync endpoint must limit the texts.
