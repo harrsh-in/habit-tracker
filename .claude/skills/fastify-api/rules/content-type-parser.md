@@ -24,7 +24,7 @@ fastify.addContentTypeParser(
 
 - Always set `bodyLimit` on custom parsers. Keep it small.
 - Parse errors must carry `statusCode: 400`. Otherwise the client sees 500.
-- Parsers are scoped. Add inside the plugin that needs it (see `src/routes/auth.ts`). Do not make it global.
+- Parsers are scoped. Add inside the plugin that needs it (see `src/modules/auth/auth.routes.ts`). Do not make it global.
 - To replace the JSON parser, use `removeContentTypeParser` first, in that scope only.
 - Per-route limit: `{ bodyLimit: 10_000 }` in route options.
-- Never `eval` or trust the parsed value. Validate with `parseBody` after.
+- Never `eval` or trust the parsed value. Validate it with a zod schema after.

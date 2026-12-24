@@ -31,7 +31,7 @@ Serena needs version 2 or newer. It has one tool, `serena_repl`, which runs Pyth
 ## Layout
 
 - Two folders only. Not a monorepo.
-- `api/`: Fastify API (TypeScript), one pnpm package. Docker, ESLint, Prettier, TypeScript and Drizzle config live here. Skill: `fastify-api`.
+- `api/`: Fastify API (TypeScript), one pnpm package. Docker, ESLint, Prettier, TypeScript and Drizzle config live here. Skill: `fastify-api`. Before work here, open `api/CLAUDE.md` with the built-in Read tool. The skill is unknown until then, and a read with Serena does not count.
 - `mobile/`: Flutter Android app. Own lints in `mobile/analysis_options.yaml`.
 - Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`. It does not start the API.
 - Full gate: `bash scripts/check.sh`. It covers the API and Flutter.

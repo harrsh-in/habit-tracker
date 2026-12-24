@@ -4,7 +4,7 @@ title: Error Handling
 
 # Error handling
 
-Project uses `AppError` (`src/lib/errors.ts`) with `code`, message and status. The central `setErrorHandler` and `setNotFoundHandler` live in `src/plugins/response-interceptor.ts`.
+Not built yet: `AppError` (`src/lib/errors.ts`) with `code`, message and status, `parseBody`, and one plugin with the central `setErrorHandler` and `setNotFoundHandler`. Add them with the first route that needs them.
 
 ## Rules
 
