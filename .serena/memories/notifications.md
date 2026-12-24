@@ -24,4 +24,4 @@ Decided by the user, or forced by Android. Code: `mobile/lib/core/notifications/
 - A notification button runs in another Flutter engine. It opens the database a second time (hence `busy_timeout`) and tells the open app to read again.
 - Times in a notification are always 12-hour, as that engine does not know the setting of the phone.
 - Only an alarm that is not answered may show over the lock screen (`MainActivity.kt`).
-- The plugin keeps planned titles unencrypted in the private storage of the app.
+- The plugin keeps the titles and times of planned items unencrypted in the private storage of the app. So the store texts and the README never say that the data is encrypted, and the privacy policy explains it (user decision).
