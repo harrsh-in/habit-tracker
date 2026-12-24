@@ -9,6 +9,13 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { bearer, captcha, emailOTP } from 'better-auth/plugins';
 import { z } from 'zod';
 
+import { passwordKeys, passwordPattern } from './password';
+
+const weakPasswordError = {
+  code: 'WEAK_PASSWORD',
+  message: 'Password does not meet the rules',
+};
+
 // The auth route writes the address Fastify saw into this header, so a client cannot fake its own.
 export const clientIpHeader = 'x-client-ip';
 
@@ -32,10 +39,19 @@ const secondsPerDay = 86_400;
 const codeSubjects: Partial<Record<string, string>> = {
   'email-verification': 'Verify your email for Nudge',
   'forget-password': 'Reset your Nudge password',
+  'change-email': 'Confirm your new email for Nudge',
 };
 
-// Better Auth reports any other problem with the body itself.
-const signUpSchema = z.object({ email: z.email().toLowerCase() });
+// The paths that take an email nobody may have yet. Better Auth reports any other problem with the body itself.
+const emailSchema = z.email().toLowerCase();
+const newEmailSchemas: Partial<Record<string, z.ZodType<string>>> = {
+  '/sign-up/email': z
+    .object({ email: emailSchema })
+    .transform(({ email }) => email),
+  '/email-otp/request-email-change': z
+    .object({ newEmail: emailSchema })
+    .transform(({ newEmail }) => newEmail),
+};
 
 interface AuthDependencies {
   database: ReturnType<typeof drizzleAdapter>;
@@ -75,18 +91,28 @@ export function createAuth({
       autoSignInAfterVerification: true,
       sendOnSignIn: true,
     },
-    // Google Play requires a way to delete the account.
+    // Google Play and the GDPR require a way to delete the account. The rows are erased, never only marked as deleted (user choice).
     user: { deleteUser: { enabled: true } },
     rateLimit: { enabled: true, storage: 'secondary-storage' },
     disabledPaths: unusedPaths,
     hooks: {
-      // With required verification Better Auth hides that an email is taken, and the user would wait for a code that never comes.
+      // Better Auth hides that an email is taken, and the user would wait for a code that never comes.
       before: createAuthMiddleware(async ({ path, body, context }) => {
-        const signUp = signUpSchema.safeParse(body);
-        if (path !== '/sign-up/email' || !signUp.success) return;
+        const passwordKey = passwordKeys[path];
+        if (
+          passwordKey !== undefined &&
+          !z
+            .object({ [passwordKey]: z.string().regex(passwordPattern) })
+            .safeParse(body).success
+        ) {
+          throw APIError.from('BAD_REQUEST', weakPasswordError);
+        }
 
-        const { email } = signUp.data;
-        if (await context.internalAdapter.findUserByEmail(email)) {
+        const email = newEmailSchemas[path]?.safeParse(body).data;
+        if (
+          email !== undefined &&
+          (await context.internalAdapter.findUserByEmail(email))
+        ) {
           throw APIError.from(
             'UNPROCESSABLE_ENTITY',
             BASE_ERROR_CODES.USER_ALREADY_EXISTS,
@@ -103,6 +129,7 @@ export function createAuth({
       }),
       emailOTP({
         disableSignUp: true,
+        changeEmail: { enabled: true },
         expiresIn: codeMinutes * 60,
         overrideDefaultEmailVerification: true,
         storeOTP: 'hashed',

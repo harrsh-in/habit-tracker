@@ -6,8 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app';
 
 const email = 'asha@example.com';
-const password = 'first-password';
-const newPassword = 'second-password';
+const password = 'First-password-1';
+const newPassword = 'Second-password-2';
 const newUser = { name: 'Asha', email, password };
 const passedCheck = { 'x-captcha-response': 'passed' };
 
@@ -24,9 +24,10 @@ vi.stubGlobal('fetch', async (_url: string, { body }: { body: string }) => {
 describe('auth routes', () => {
   let app: FastifyInstance;
   let emails: Email[];
+  let authTables: Record<string, unknown[]>;
 
   beforeEach(() => {
-    ({ app, emails } = buildTestApp());
+    ({ app, emails, authTables } = buildTestApp());
   });
   afterEach(async () => app.close());
 
@@ -138,11 +139,65 @@ describe('auth routes', () => {
     expect((await signIn(newPassword)).statusCode).toBe(200);
   });
 
-  it('deletes the account', async () => {
+  it.each([
+    ['/sign-up/email', { ...newUser, password: 'weak-password' }],
+    ['/sign-in/email', { email, password: 'weak-password' }],
+    [
+      '/email-otp/reset-password',
+      { email, otp: '123456', password: 'weak-password' },
+    ],
+    [
+      '/change-password',
+      { currentPassword: password, newPassword: 'weak-password' },
+    ],
+  ])('refuses a weak password on %s', async (path, payload) => {
+    const response = await post(path, payload);
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'WEAK_PASSWORD' });
+  });
+
+  it('changes the name of a signed-in user', async () => {
     const token = await signUp();
+    await post('/update-user', { name: 'Asha P' }, token);
+    expect(await getSession(token)).toMatchObject({ user: { name: 'Asha P' } });
+  });
+
+  describe('email change', () => {
+    const newEmail = 'new@example.com';
+    const requestChange = async (payload: object, token?: string) =>
+      post('/email-otp/request-email-change', payload, token);
+
+    it('needs a session and an email nobody has', async () => {
+      const token = await signUp();
+      const taken = await requestChange({ newEmail: email }, token);
+
+      expect((await requestChange({ newEmail })).statusCode).toBe(401);
+      expect(taken.json()).toMatchObject({ code: 'USER_ALREADY_EXISTS' });
+    });
+
+    it('needs a code sent to the new email', async () => {
+      const token = await signUp();
+      await requestChange({ newEmail }, token);
+      expect(emails.at(-1)?.to).toBe(newEmail);
+      expect(await getSession(token)).toMatchObject({ user: { email } });
+
+      const change = { newEmail, otp: readCode() };
+      await post('/email-otp/change-email', change, token);
+      expect(await getSession(token)).toMatchObject({
+        user: { email: newEmail },
+      });
+    });
+  });
+
+  it('deletes the account and leaves no row of it', async () => {
+    const token = await signUp();
+    expect(Object.values(authTables).map((table) => table.length)).toEqual([
+      1, 1, 1,
+    ]);
     expect((await post('/delete-user', { password }, token)).statusCode).toBe(
       200,
     );
+    expect(authTables).toEqual({ user: [], session: [], account: [] });
     expect(await getSession(token)).toBeNull();
     expect((await signIn(password)).statusCode).toBe(401);
   });
@@ -171,6 +226,8 @@ describe('auth routes', () => {
     '/email-otp/verify-email',
     '/email-otp/request-password-reset',
     '/email-otp/reset-password',
+    '/email-otp/request-email-change',
+    '/email-otp/change-email',
   ])('does not serve %s without the Turnstile check', async (path) => {
     const send = async (headers: Record<string, string>) =>
       app.inject({

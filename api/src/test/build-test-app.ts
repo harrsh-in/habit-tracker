@@ -28,16 +28,24 @@ function createMemoryStorage() {
   };
 }
 
-export function buildTestApp(): { app: FastifyInstance; emails: Email[] } {
+interface TestApp {
+  app: FastifyInstance;
+  emails: Email[];
+  // Every row that Better Auth keeps in Postgres, by table.
+  authTables: Record<string, unknown[]>;
+}
+
+export function buildTestApp(): TestApp {
   const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
   const emails: Email[] = [];
+  const authTables = { user: [], session: [], account: [] };
   const auth = createAuth({
     env: {
       BETTER_AUTH_SECRET: 'a-secret-that-is-only-used-in-tests',
       BETTER_AUTH_URL: 'http://localhost:8000',
       TURNSTILE_SECRET_KEY: 'turnstile-secret',
     },
-    database: memoryAdapter({ user: [], session: [], account: [] }),
+    database: memoryAdapter(authTables),
     secondaryStorage: createMemoryStorage(),
     sendEmail: async (email) => {
       emails.push(email);
@@ -49,5 +57,6 @@ export function buildTestApp(): { app: FastifyInstance; emails: Email[] } {
   return {
     app: buildApp({ auth, turnstileSiteKey: 'turnstile-site-key', logger }),
     emails,
+    authTables,
   };
 }
