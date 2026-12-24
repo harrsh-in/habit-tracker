@@ -152,6 +152,20 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
 
+### Texts for the permission forms
+
+The exact alarm form can also ask for a video, as Google's general permission form does. A YouTube link is preferred.
+
+- **Exact alarm:**
+
+> Nudge is a habit and task planner with a built-in alarm. The user picks a time for each habit or task and chooses a notification or an alarm. The alarm must ring at the minute the user picked, also when the phone is asleep. It has Snooze and Stop buttons. A late alarm would miss its purpose, such as taking medicine at 8:00. Exact alarms are used only for times the user sets and for the daily overview, which the user can turn off.
+
+- **Full-screen intent:**
+
+> When the user chooses "Alarm" for a habit or task, it rings and opens a full screen over the lock screen with Snooze and Stop, like an alarm clock. Normal reminders and the daily overview never use it. There are no ads or promotions on this screen.
+
+- [ ] Record the video, about 30 seconds: add a habit, set an alarm 2 minutes ahead, lock the phone, let it ring, press Snooze, then Stop on the next ring.
+
 ### If Google refuses a permission
 
 - **Exact alarm** (`USE_EXACT_ALARM`): change to `SCHEDULE_EXACT_ALARM` for all Android versions and add a step that asks the user for it.
@@ -249,6 +263,7 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Obfuscate, Flutter](https://docs.flutter.dev/deployment/obfuscate)
 - [Full-screen intent, Google](https://support.google.com/googleplay/android-developer/answer/13392821)
 - [Exact alarm, Google](https://support.google.com/googleplay/android-developer/answer/16558241)
+- [Permission forms, Google](https://support.google.com/googleplay/android-developer/answer/9214102)
 - [Target API level, Google](https://support.google.com/googleplay/android-developer/answer/11926878)
 - [Closed test for new accounts, Google](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [Store listing assets, Google](https://support.google.com/googleplay/android-developer/answer/9866151)
