@@ -232,7 +232,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - **Calendar:** month grid with each day in its status color, then the notes of the month. A tap on a day changes its status.
 - **Statistics:** a Month or Year bar and a period selector drive all cards but the last one.
   - Score: a ring by status with the score in the middle, and a count for each status.
-  - Days: a sideways timeline for a month, a small cell per day for a year.
+  - Days: a sideways timeline for a month, a small cell per day for a year. There a done day is solid, failed and skipped are solid with their icon, and pending is an outline.
   - Amount, for numeric items: total, daily average, average of the period before, bars.
   - All time: current streak, best streak, times completed, and the total of a numeric item.
 - **Edit:** the same form as create, with a delete row.
