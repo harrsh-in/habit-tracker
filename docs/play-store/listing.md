@@ -13,7 +13,7 @@ Nudge - Habit Tracker
 Google advises against offers ("free", "no ads"), calls to action and emojis here.
 
 ```text
-Track habits, recurring tasks and to-dos in one daily list, with reminders
+Daily planner for habits, recurring tasks and to-dos, with alarms and streaks
 ```
 
 ## Full description (up to 4000 characters)
@@ -23,7 +23,9 @@ Nudge is a simple habit tracker and planner for your daily routine. Open it and 
 
 YOUR DAY AT A GLANCE
 • Everything planned for today, in order of time and priority
-• Mark a habit as done, failed or skipped in two taps
+• Mark a habit as done with one tap, or as failed or skipped with two
+• What is left stays on top, and what is finished moves down
+• A task you did not finish stays on the list until it is done
 • Open any other day to look back or plan ahead
 
 REPEAT IT YOUR WAY
@@ -37,22 +39,24 @@ TRACK NUMBERS TOO
 
 REMINDERS AND ALARMS
 • Choose a notification, or an alarm that opens over the lock screen
-• Mark a habit as done from its notification, or snooze it
+• Mark a habit as done from its notification, or snooze it for 5 to 30 minutes
 • Get an overview of the day at the time you choose
+• Reminders follow the clock of your phone when you travel
 
 SEE HOW YOU ARE DOING
 • Current streak, best streak and score for every habit
 • Calendar with the result of each day
 • Statistics for a month or a year
-• Notes for any day
+• Totals for the numbers you track
+• Notes for any day, and a log of each time you marked it
 
 MAKE IT YOURS
-• Light and dark theme
+• Light and dark theme, or the same as your phone
 • Your own categories, with colors and icons
 • Priorities from P1 to P4
 
 PRIVATE AND OFFLINE
-• Your habits, tasks and notes stay on your phone, in an encrypted file
+• Your habits, tasks and notes stay on your phone
 • No account needed, and it works without internet
 • No ads and no ad tracking
 • Usage and crash data is sent only if you allow it, and you can turn it off at any time
