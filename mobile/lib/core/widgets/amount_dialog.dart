@@ -9,15 +9,24 @@ import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 
-// Returns the typed number (a null amount for an empty field), or null when cancelled. [hint] is the line under the field.
+const _routeName = 'amount';
+
+// Returns the typed number (a null amount for an empty field), or null when cancelled. [hint] is the line under the field. A tap on the home screen widget can come while one is open: the new one takes its place.
 Future<({double? amount})?> showAmountDialog(
   BuildContext context, {
   required String hint,
   double? initial,
-}) => showDialog<({double? amount})>(
-  context: context,
-  builder: (_) => _AmountDialog(hint: hint, initial: initial),
-);
+}) {
+  Navigator.of(
+    context,
+    rootNavigator: true,
+  ).popUntil((route) => route.settings.name != _routeName);
+  return showDialog<({double? amount})>(
+    context: context,
+    routeSettings: const RouteSettings(name: _routeName),
+    builder: (_) => _AmountDialog(hint: hint, initial: initial),
+  );
+}
 
 class _AmountDialog extends StatefulWidget {
   const _AmountDialog({required this.hint, required this.initial});

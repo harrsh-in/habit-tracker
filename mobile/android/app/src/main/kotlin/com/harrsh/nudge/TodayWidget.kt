@@ -42,6 +42,7 @@ import es.antonborri.home_widget.HomeWidgetBackgroundIntent
 import es.antonborri.home_widget.HomeWidgetGlanceState
 import es.antonborri.home_widget.HomeWidgetGlanceStateDefinition
 import es.antonborri.home_widget.HomeWidgetPlugin
+import es.antonborri.home_widget.actionStartActivity
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -78,7 +79,7 @@ fun todayList(context: Context): JSONObject? =
         ?.let(::JSONObject)
         ?.takeIf { it.getString("date") == LocalDate.now().toString() }
 
-// The list of Today on the home screen. A tap on a disc marks the item, a tap anywhere else opens the app.
+// The list of Today on the home screen. A tap on a disc marks the item, a tap on a numeric item asks for its number in the app, a tap anywhere else opens the app.
 class TodayWidget : GlanceAppWidget() {
     override val stateDefinition = HomeWidgetGlanceStateDefinition()
 
@@ -126,26 +127,28 @@ private fun ItemRow(item: JSONObject) {
     val status = item.getString("status")
     val look = looks.getValue(status)
     val details = listOfNotNull(timeLabel(item), item.getString("detail").ifEmpty { null })
-    val openApp = actionStartActivity<MainActivity>()
+    // Only the app can ask for a number (open_from_home_widget.dart).
+    val askAmount =
+        if (item.getBoolean("isNumeric")) {
+            actionStartActivity<MainActivity>(LocalContext.current, Uri.parse("nudge://log?id=${item.getString("id")}"))
+        } else {
+            null
+        }
     Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(GlanceModifier.defaultWeight().padding(start = 16.dp, top = 8.dp, bottom = 8.dp).clickable(openApp)) {
+        Column(GlanceModifier.defaultWeight().padding(start = 16.dp, top = 8.dp, bottom = 8.dp).clickable(askAmount ?: actionStartActivity<MainActivity>())) {
             Text(item.getString("title"), maxLines = 1, style = style(15, text))
             if (details.isNotEmpty()) Text(details.joinToString(" | "), maxLines = 1, style = style(12, muted))
         }
         Box(
             GlanceModifier.size(56.dp, 48.dp)
                 .clickable(
-                    // Only the app can ask for a number.
-                    if (item.getBoolean("isNumeric")) {
-                        openApp
-                    } else {
-                        actionRunCallback<MarkAction>(
+                    askAmount
+                        ?: actionRunCallback<MarkAction>(
                             actionParametersOf(
                                 MarkAction.item to item.getString("id"),
                                 MarkAction.status to if (status == "done") "pending" else "done",
                             ),
-                        )
-                    },
+                        ),
                 ),
             Alignment.Center,
         ) {

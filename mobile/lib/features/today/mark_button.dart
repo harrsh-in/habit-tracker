@@ -19,17 +19,17 @@ class MarkButton extends ConsumerWidget {
 
   Future<void> _mark(BuildContext context, WidgetRef widgetRef) {
     final DayItem(:item, :day, :status, :entry) = dayItem;
+    final database = widgetRef.read(databaseProvider);
     if (entry?.target ?? item.target case final target?) {
       return editAmount(
         context,
-        widgetRef,
+        database,
         item: item,
         day: day,
         entry: entry,
         target: target,
       );
     }
-    final database = widgetRef.read(databaseProvider);
     return saveOrTell(
       ScaffoldMessenger.of(context),
       () => saveEntry(

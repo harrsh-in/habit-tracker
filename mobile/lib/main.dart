@@ -7,6 +7,7 @@ import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/app_theme.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/home_widget/answer_home_widget.dart';
+import 'package:nudge/core/home_widget/open_from_home_widget.dart';
 import 'package:nudge/core/notifications/start_notifications.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/theme_mode.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
 
 // The question about usage data comes after the one about notifications, never together with it (user choice).
 Future<void> _start(ProviderContainer container, Consent consent) async {
+  openFromHomeWidget(container);
   await (
     startUsageData(consent),
     startNotifications(container),

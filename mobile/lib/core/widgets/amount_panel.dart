@@ -47,7 +47,7 @@ class AmountPanel extends ConsumerWidget {
             ? null
             : () => editAmount(
                 context,
-                widgetRef,
+                widgetRef.read(databaseProvider),
                 item: item,
                 day: day,
                 entry: entry,
