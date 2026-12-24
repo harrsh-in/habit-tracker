@@ -16,4 +16,9 @@ class TodayWidgetReceiver : HomeWidgetGlanceWidgetReceiver<TodayWidget>() {
             HomeWidgetBackgroundIntent.getBroadcast(context, Uri.parse("nudge://refresh")).send()
         }
     }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        super.onDeleted(context, appWidgetIds)
+        WidgetTheme.forget(context, appWidgetIds)
+    }
 }

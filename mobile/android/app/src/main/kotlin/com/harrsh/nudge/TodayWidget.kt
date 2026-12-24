@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import android.text.format.DateFormat
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -19,6 +21,7 @@ import androidx.glance.action.actionParametersOf
 import androidx.glance.action.actionStartActivity
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.action.ActionCallback
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.components.Scaffold
@@ -52,15 +55,27 @@ import org.json.JSONObject
 // The list of lib/core/home_widget/home_widget_data.dart, saved under this key.
 private const val KEY = "today"
 
-// The shades of lib/core/app_colors.dart. The widget follows the theme of the phone.
-private val background = ColorProvider(Color(0xFFFFFFFF), Color(0xFF141417))
-private val cell = ColorProvider(Color(0xFFE4E4E7), Color(0xFF27272D))
-private val text = ColorProvider(Color(0xFF18181B), Color(0xFFFAFAFA))
-private val muted = ColorProvider(Color(0xFF52525B), Color(0xFFA1A1AA))
+private val LocalTheme = staticCompositionLocalOf { WidgetTheme.SYSTEM }
+
+private class Shade(private val day: Color, private val night: Color) {
+    @Composable
+    fun color(): ColorProvider =
+        when (LocalTheme.current) {
+            WidgetTheme.SYSTEM -> ColorProvider(day, night)
+            WidgetTheme.LIGHT -> ColorProvider(day)
+            WidgetTheme.DARK -> ColorProvider(night)
+        }
+}
+
+// The shades of lib/core/app_colors.dart.
+private val background = Shade(Color(0xFFFFFFFF), Color(0xFF141417))
+private val cell = Shade(Color(0xFFE4E4E7), Color(0xFF27272D))
+private val text = Shade(Color(0xFF18181B), Color(0xFFFAFAFA))
+private val muted = Shade(Color(0xFF52525B), Color(0xFFA1A1AA))
 
 private class StatusLook(val icon: Int, val label: String, day: Color, night: Color, isSoft: Boolean = true) {
-    val color = ColorProvider(day, night)
-    val fill = if (isSoft) ColorProvider(day.copy(alpha = 0.12f), night.copy(alpha = 0.18f)) else cell
+    val shade = Shade(day, night)
+    val fill = if (isSoft) Shade(day.copy(alpha = 0.12f), night.copy(alpha = 0.18f)) else cell
 }
 
 private val looks =
@@ -83,10 +98,15 @@ fun todayList(context: Context): JSONObject? =
 class TodayWidget : GlanceAppWidget() {
     override val stateDefinition = HomeWidgetGlanceStateDefinition()
 
-    override suspend fun provideGlance(context: Context, id: GlanceId) = provideContent {
-        // Read here, so a change of the saved list draws the widget again.
-        currentState<HomeWidgetGlanceState>()
-        TodayContent(todayList(LocalContext.current))
+    override suspend fun provideGlance(context: Context, id: GlanceId) {
+        val widgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
+        provideContent {
+            // Read here, so a change of the saved list or theme draws the widget again.
+            currentState<HomeWidgetGlanceState>()
+            CompositionLocalProvider(LocalTheme provides WidgetTheme.of(context, widgetId)) {
+                TodayContent(todayList(LocalContext.current))
+            }
+        }
     }
 }
 
@@ -94,7 +114,7 @@ class TodayWidget : GlanceAppWidget() {
 private fun TodayContent(list: JSONObject?) {
     val items = list?.getJSONArray("items") ?: JSONArray()
     Scaffold(
-        backgroundColor = background,
+        backgroundColor = background.color(),
         horizontalPadding = 0.dp,
         modifier = GlanceModifier.clickable(actionStartActivity<MainActivity>()),
         titleBar = {
@@ -152,13 +172,14 @@ private fun ItemRow(item: JSONObject) {
                 ),
             Alignment.Center,
         ) {
-            Image(ImageProvider(R.drawable.widget_disc), null, GlanceModifier.size(32.dp), colorFilter = ColorFilter.tint(look.fill))
-            Image(ImageProvider(look.icon), look.label, GlanceModifier.size(18.dp), colorFilter = ColorFilter.tint(look.color))
+            Image(ImageProvider(R.drawable.widget_disc), null, GlanceModifier.size(32.dp), colorFilter = ColorFilter.tint(look.fill.color()))
+            Image(ImageProvider(look.icon), look.label, GlanceModifier.size(18.dp), colorFilter = ColorFilter.tint(look.shade.color()))
         }
     }
 }
 
-private fun style(size: Int, color: ColorProvider) = TextStyle(color, size.sp)
+@Composable
+private fun style(size: Int, shade: Shade) = TextStyle(shade.color(), size.sp)
 
 @Composable
 private fun timeLabel(item: JSONObject): String? {

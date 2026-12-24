@@ -81,6 +81,16 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/today_widget_info" />
         </receiver>
+        <!-- The theme of one widget. Some launchers start it themselves, not through Android, so it is exported. -->
+        <activity
+            android:name=".NudgeWidgetConfigActivity"
+            android:exported="true"
+            android:label="@string/widget_theme"
+            android:theme="@style/WidgetConfigTheme">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
+            </intent-filter>
+        </activity>
         <!-- home_widget: runs Dart for a tap on the widget, and draws the widget again at midnight. A new time zone runs it too, as planned reminders are exact moments: a reminder at 10:00 must ring at 10:00 there. -->
         <receiver
             android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
