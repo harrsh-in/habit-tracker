@@ -21,31 +21,31 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#FFFFFF` | `#09090B` | Screens, bottom bar |
-| `surface` | `#F4F4F5` | `#141417` | Bottom sheets, cards, bands of the habit screen, track of the segmented bar |
-| `elevated` | `#FFFFFF` | `#1E1E24` | Dialogs, time picker, snackbar, selected segment |
-| `cell` | `#E4E4E7` | `#27272D` | Soft fill of day tiles, grey chips and choices not selected |
-| `hairline` | `#D4D4D8` | `#36363C` | Dividers, dialog outline, fill of a disabled button |
-| `border` | `#85858E` | `#6F6F78` | Empty radio circle, drag handle, timeline |
-| `text` | `#18181B` | `#FAFAFA` | Titles, labels, values, row icons |
-| `muted` | `#52525B` | `#A1A1AA` | "Not set", placeholders, Cancel, icons not selected, secondary text |
-| `faint` | `#65656E` | `#8E8E97` | What cannot be tapped or has not come yet |
-| `highlight` | `#6D28D9` | `#A78BFA` | Accent: what is selected and the main action |
-| `onHighlight` | `#FAFAFA` | `#09090B` | Text and icons on the accent |
-| `highlightSoft` | accent at 8% | accent at 14% | Fill of picked chips and cells |
+| `background` | `#F5F6F8` | `#1B202E` | Screens, bottom bar |
+| `surface` | `#FFFFFF` | `#262D40` | Bottom sheets, cards, bands of the habit screen |
+| `elevated` | `#FFFFFF` | `#262D40` | Dialogs, time picker, snackbar |
+| `cell` | `#E4E7EE` | `#38415A` | Soft fill of day tiles, grey chips and choices not selected |
+| `hairline` | `#DFE3EC` | `#39425A` | Dividers, dialog outline, fill of a disabled button |
+| `border` | `#858DA0` | `#7A86A4` | Empty radio circle, drag handle, timeline |
+| `text` | `#1E222B` | `#F2F4FA` | Titles, labels, values, row icons |
+| `muted` | `#555E6E` | `#C6CEE1` | "Not set", placeholders, Cancel, icons not selected, secondary text |
+| `faint` | `#5F6878` | `#A9B3CA` | What cannot be tapped or has not come yet |
+| `highlight` | `#34487F` | `#93ABFA` | Accent: what is selected, progress bars and the main action |
+| `onHighlight` | `#FFFFFF` | `#14161C` | Text and icons on the accent |
+| `highlightSoft` | `#E6EBF3` | `#303A56` | Fill of picked-day chips, track of the segmented bar, the progress bar and the empty score ring |
 
 ### Status and actions
 
-Each has a soft fill (`doneSoft` and so on): 12% in light, 18% in dark.
+Each has a soft fill (`doneSoft` and so on): 12% in light, 18% in dark. The red one in dark is the solid `#4A1F2E`.
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `done` | `#137337` | `#4ADE80` | Done, running streak |
-| `failed` | `#B91C1C` | `#F87171` | Failed, delete, Discard, priority P1, time that is past |
-| `pending` | `#A24907` | `#FBBF24` | Pending, time that is near |
-| `skipped` | `#475569` | `#94A3B8` | Skipped |
-| `edit` | `#1D4ED8` | `#60A5FA` | Swipe to edit |
-| `orange` | `#B23A0A` | `#FB923C` | Priority P2 |
+| `done` | `#116F35` | `#4ADE80` | Done, running streak |
+| `failed` | `#B91C1C` | `#FF6270` | Failed, delete, Discard, priority P1, time that is past |
+| `pending` | `#A04806` | `#FBBF24` | Pending, time that is near |
+| `skipped` | `#0F6A73` | `#5CD0DC` | Skipped |
+| `edit` | `#1D4ED8` | `#7DB7FF` | Swipe to edit |
+| `orange` | `#AD380A` | `#FFA25C` | Priority P2 |
 | `yellow` | `#7A5F00` | `#FDE047` | Priority P3 |
 
 - **Status look:** icon, color and fill come from `statusStyle` (`core/status_style.dart`). On the Today list, pending is a grey clock.
@@ -56,8 +56,8 @@ Each has a soft fill (`doneSoft` and so on): 12% in light, 18% in dark.
 ### Categories
 
 - 20 fixed shades (`core/category_colors.dart`), or any custom color. The same in both themes.
-- A category is always a tile: a dark icon on a solid rounded square. The icon is white on a very dark color.
-- Small text in a category color goes through `AppColors.readable`.
+- A category is always a tile: an icon on a solid rounded square. `onCategoryColor` makes the icon white on a dark or medium color, and a dark shade on a light one such as orange or lime.
+- Small text in a category color goes through `AppColors.readable`, and the fill of its chip through `readableSoft`.
 
 ## 3. Typography
 
@@ -73,8 +73,8 @@ Each has a soft fill (`doneSoft` and so on): 12% in light, 18% in dark.
 | `rowStyle` | 15 | Rows, values, buttons, tabs |
 | `labelStyle` | 14 | Text buttons, small labels |
 | `spacedLabelStyle` | 14, spaced | Section headers, sheet footer buttons |
-| `hintStyle` | 13 | Hints, descriptions, segmented bar |
-| `captionStyle` | 12 | Chips, weekday names, chart labels |
+| `hintStyle` | 13 | Hints, descriptions, chips, segmented bar |
+| `captionStyle` | 12 | Weekday names, chart labels |
 | `tinyStyle` | 11 | Bottom bar labels, text counter |
 
 - App bar title is 17, the time in the reminder dialog is 36.
@@ -119,7 +119,7 @@ In `core/widgets/` unless a path is given.
 - **Field hint** (`field_hint.dart`): one line that says why something is disabled or wrong. Grows in under the row or above the button.
 - **Save bar** (`save_bar.dart`): filled Save button at the foot, with the reason of a failed save above it.
 - **Delete row** (`delete_row.dart`): red icon and label, last in an edit form.
-- **Segmented bar** (`segmented_bar.dart`): equal segments, one sliding indicator with an accent outline.
+- **Segmented bar** (`segmented_bar.dart`): equal segments, one sliding indicator in solid accent.
 
 ### Dialogs and sheets
 
@@ -137,7 +137,7 @@ In `core/widgets/` unless a path is given.
 - **Date tile** (`date_tile.dart`): used by the date strip and every date grid. Selected is a solid accent, today has a thin accent outline.
 - **Status disc** (`features/today/status_disc.dart`): the status of a Today row. There it is a button (`mark_button.dart`), in the activity list it is display only.
 - **Status cells** (`status_cells.dart`): the statuses to choose from, side by side. The chosen one takes its color.
-- **Amount panel** (`amount_panel.dart`): number, target and a bar in the status color. A tap opens the number dialog, with minus and plus in steps of 1.
+- **Amount panel** (`amount_panel.dart`): status icon, number, target and a bar in the accent. A tap opens the number dialog, with minus and plus in steps of 1.
 - **Month row** (`month_row.dart`): the days of a month in a row that scrolls sideways. Used by Today, Plans and Statistics.
 
 ### Navigation
@@ -265,7 +265,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Reminder: title and time, with Mark done and Snooze. A numeric item has only Snooze.
 - Alarm: title and time, with Snooze and Stop.
 - Daily overview: "Today: 6 items" with a line for each item, or "Nothing planned today."
-- The app icon has the violet accent. Times are in the 12-hour format.
+- The app icon is violet. Times are in the 12-hour format.
 
 ### Home screen widget
 
