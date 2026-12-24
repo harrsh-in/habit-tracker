@@ -2,7 +2,7 @@
 
 ## Project
 
-- Phase 1 is offline only: `mobile/` alone, with no login and no sync. `api/` is built further when a feature needs it.
+- The released app is offline only, with no login and no sync. The API now gets accounts first, then sync, and the app is connected after that.
 - The app will be published on Google Play. Android only.
 - Release notes have one file per version, `docs/play-store/release-notes/<version>.md`, with the commit it was published from. The next notes are written from the changes since that commit. Old files stay.
 - The store descriptions in `docs/play-store/listing.md` are checked against the app at every release.
@@ -49,7 +49,20 @@
 
 ## API
 
-- better-auth with email and password.
+- The public address of the API is `https://api-nudge.harrsh.com` (user choice).
+- better-auth with email and password. The email must be verified before the first sign-in (user choice).
+- Verification and password reset use a 6-digit code typed in the app, not a link, because there is no website (user choice).
+- Emails go out through Resend (user choice).
+- Every public page with a form and every API path that works without a session is behind Cloudflare Turnstile (user choice). `/live` is the exception, as an uptime service calls it. The Android app gets its token from the page `GET /turnstile` in a WebView.
+- Better Auth paths that the app does not use are closed.
+- Postgres and Redis never get a port on the server. They are reached from inside it only (user choice).
+- Sign-up says when an email is already registered (user choice), so the user goes to login instead of waiting for a code. Password reset does not say whether an email is known.
+- No CORS plugin is used: the app is not a browser, and CORS does not keep attackers out.
+- The app sends the signed token from the `set-auth-token` header as a bearer token, and must not send cookies: a cookie without an `Origin` is refused.
+- Sessions are in Postgres and Redis, so losing Redis signs nobody out. Codes and rate limits are only in Redis.
+- A user can delete the account, as Google Play requires it.
+- Docker images are the latest version of Postgres and Redis, pinned by digest.
+- TypeScript stays below 6.1 while typescript-eslint does not support newer, and ioredis on 5 while the Better Auth Redis package asks for it.
 - Migrations are in `api/drizzle/`, found from the working directory, so run API commands inside `api/`.
-- Secrets come from Infisical, path `/`. The only environment is `prod`.
+- Secrets come from Infisical, path `/`. The only environment is `prod`, with the host names of the server. `api/scripts/run-local.sh` points local commands to the Docker services on this computer.
 - Sync, when it is built: `POST /sync/push` with changes in batches, `GET /sync/pull?since=<timestamp>`. The last write wins by `updated_at`.

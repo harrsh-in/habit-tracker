@@ -7,12 +7,12 @@ Two folders: `api/` and `mobile/`. Each has its own tooling.
 - Reminders, alarms and overview: `mem:notifications`
 - Technical and project decisions: `mem:decisions`
 - Current screens and components: `docs/visual-design.md`
-- Release steps: `docs/release.md`
+- Release steps: `docs/release.md` for the app, `docs/api-release.md` for the server
 
 ## Folders
 
-- `mobile/`: Flutter Android app, offline first. The only part in use in phase 1.
-- `api/`: Fastify, PostgreSQL, Drizzle, better-auth. For sync and accounts later.
+- `mobile/`: Flutter Android app, offline first. The only part users have so far.
+- `api/`: Fastify, PostgreSQL, Redis, Drizzle, better-auth. Has accounts. Sync comes later. The app does not call it yet.
 
 ## Scripts
 
