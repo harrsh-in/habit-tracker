@@ -24,7 +24,7 @@ It is kept in an encrypted database. To show reminders and the daily overview on
 The app uses three services of Google Firebase. They are off until you allow them.
 
 | Service | What it gets | Why |
-|---|---|---|
+| --- | --- | --- |
 | Google Analytics for Firebase | Screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the tab or month you moved to, changes of the theme, snooze length and overview time, and that you opened this policy | To see which parts of the app are used |
 | Firebase Crashlytics | Where in the code the app failed, the type of the error, and the state of the phone at that time | To find and fix problems |
 | Firebase Performance Monitoring | Start time of the app, use of memory and processor | To keep the app fast |

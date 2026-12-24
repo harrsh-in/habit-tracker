@@ -20,7 +20,7 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 ### Surfaces, text and accent
 
 | Token | Light | Dark | Use |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `background` | `#F6F7FC` | `#1B202E` | Screens, bottom bar |
 | `surface` | `#FFFFFF` | `#262D40` | Bottom sheets, cards, bands of the habit screen |
 | `elevated` | `#FFFFFF` | `#262D40` | Dialogs, time picker, snackbar |
@@ -39,7 +39,7 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 Each color is for text and icons (4.5:1). Its soft fill (`doneSoft` and so on) goes behind them, and is opaque, except for `edit`. A status also has a solid shade (`doneSolid` and so on) for shapes with no text: the ring, dots, bars and day outlines (3:1).
 
 | Token | Light: text, solid, soft | Dark: text, solid, soft | Use |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `done` | `#00752F`, `#16A249`, `#C6F3CE` | `#4ADE80`, `#2FC868`, `#1B4A35` | Done, running streak |
 | `failed` | `#C5111D`, `#D71A21`, `#FFDBD8` | `#FF6E64`, `#F4443E`, `#521D22` | Failed, delete, Discard, priority P1, time that is past |
 | `pending` | `#8A5A00`, `#C87D00`, `#FFE59B` | `#FBBF24`, `#FBBF24`, `#4D3E17` | Pending, time that is near |
@@ -65,7 +65,7 @@ Each color is for text and icons (4.5:1). Its soft fill (`doneSoft` and so on) g
 - Sizes are in `core/text_styles.dart`.
 
 | Style | Size (sp) | Use |
-|---|---|---|
+| --- | --- | --- |
 | `displayStyle` | 48 | Alarm time, time picker, middle of the score ring |
 | `titleStyle` | 22 | Screen titles, title field, numbers in a sheet |
 | `headingStyle` | 18 | Item title in a sheet or card, month titles, day in the date strip |
@@ -94,7 +94,7 @@ Each color is for text and icons (4.5:1). Its soft fill (`doneSoft` and so on) g
 - **Icons:** Material, outlined. No drawn icons, no emoji.
 
 | Meaning | Icon |
-|---|---|
+| --- | --- |
 | Add | `add` |
 | Pending / upcoming | `schedule` |
 | Done / failed / skipped on a disc | `check` / `close` / `remove` |
@@ -153,7 +153,7 @@ In `core/widgets/` unless a path is given.
 One widget for all: `swipe_steps.dart`. Left is next, right is previous. The content follows the finger a little, and hardly moves where there is no step.
 
 | Place | A swipe changes |
-|---|---|
+| --- | --- |
 | Any month or year title between arrows | The month or year |
 | Date picker | The month over the days, the year over the months |
 | Yearly date | The month |
@@ -270,7 +270,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 ## 7. States
 
 | State | Look | Text |
-|---|---|---|
+| --- | --- | --- |
 | Loading | Empty space, then the content fades in | - |
 | Empty list | Centered text with an Add button | "Nothing on this day.", "No habits yet." |
 | Read failed | Centered text, the back button stays | "Could not load your data." |
@@ -301,7 +301,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 ## 10. Where things are
 
 | Thing | File |
-|---|---|
+| --- | --- |
 | Colors | `core/app_colors.dart` |
 | App theme, time picker theme | `core/app_theme.dart`, `core/picker_theme.dart` |
 | Text sizes | `core/text_styles.dart` |

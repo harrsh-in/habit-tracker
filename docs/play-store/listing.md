@@ -66,11 +66,11 @@ Good to know: uninstalling the app deletes its data, as there is no copy anywher
 
 ## Other fields
 
-| Field | Value |
-|---|---|
-| App category | Productivity |
-| Contact email | `dev@harrsh.com`, the same as in the privacy policy |
-| Privacy policy | <https://harrsh-in.github.io/nudge/privacy-policy.html> |
-| App icon | `icon.png` |
-| Feature graphic | `feature-graphic.jpg` |
-| Phone screenshots | `screenshots/`, in the order of their numbers |
+| Field             | Value                                                   |
+| ----------------- | ------------------------------------------------------- |
+| App category      | Productivity                                            |
+| Contact email     | `dev@harrsh.com`, the same as in the privacy policy     |
+| Privacy policy    | <https://harrsh-in.github.io/nudge/privacy-policy.html> |
+| App icon          | `icon.png`                                              |
+| Feature graphic   | `feature-graphic.jpg`                                   |
+| Phone screenshots | `screenshots/`, in the order of their numbers           |

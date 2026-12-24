@@ -5,7 +5,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 ## Facts
 
 | Thing | Value |
-|---|---|
+| --- | --- |
 | Application id | `com.harrsh.nudge` (can never change after the first upload) |
 | Version | `version` in `mobile/pubspec.yaml`, as `name+number` (`1.0.0+1`) |
 | Android versions | 7.0 (API 24) and newer, target API 36 |
@@ -88,7 +88,7 @@ A build without `google-services.json` works, but collects nothing.
 - [ ] Google Analytics, in the property of the project:
 
 | What | Where | Setting |
-|---|---|---|
+| --- | --- | --- |
 | Google signals | [Admin > Data collection](https://analytics.google.com/analytics/web/#/?pagename=admin-data-collection) | Off |
 | Google Ads | [Admin > Product links > Google Ads links](https://analytics.google.com/analytics/web/#/?pagename=admin-integrations-google-ads) | No link |
 | Data retention | [Admin](https://analytics.google.com/analytics/web/#/?pagename=admin) > Data Settings > Data Retention | 14 months or less, as the policy says "up to 14 months" |
@@ -122,7 +122,7 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 - [ ] Fill every form on the App content page (Monitor and improve > App content):
 
 | Form | Answer |
-|---|---|
+| --- | --- |
 | Data safety | See the table below |
 | Advertising ID | Not used |
 | Full-screen intent | Alarm app: alarm reminders open over the lock screen |
@@ -133,18 +133,18 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 
 - [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google works on it as a service provider. Every type is optional, with the purpose Analytics:
 
-| Data type | Why |
-|---|---|
-| App interactions | Google Analytics: screens and features |
-| Crash logs | Crashlytics |
-| Diagnostics | Crashlytics and Performance Monitoring |
-| Device or other IDs | Random IDs of the install, made by Firebase |
+| Data type            | Why                                               |
+| -------------------- | ------------------------------------------------- |
+| App interactions     | Google Analytics: screens and features            |
+| Crash logs           | Crashlytics                                       |
+| Diagnostics          | Crashlytics and Performance Monitoring            |
+| Device or other IDs  | Random IDs of the install, made by Firebase       |
 | Approximate location | Country or region, worked out from the IP address |
 
 - [ ] Store listing:
 
 | Asset | Rule |
-|---|---|
+| --- | --- |
 | App icon | PNG, 512 x 512, up to 1024 KB. Ready in `docs/play-store/icon.png` |
 | Feature graphic | PNG with no transparency or JPEG, 1024 x 500. Ready in `docs/play-store/feature-graphic.jpg` |
 | Phone screenshots | 2 to 8, each side 320 to 3840 px. Use 4 or more at 1080 x 1920 or larger. Ready in `docs/play-store/screenshots/`, 6 at 2160 x 3840 |
@@ -231,7 +231,7 @@ An app installed from this computer has another signature than the one from Goog
 ### Phone test
 
 | Step | Expected |
-|---|---|
+| --- | --- |
 | Open the app for the first time | It asks for notifications, then for usage data, then shows Today |
 | Press back on the question for usage data, close and open the app | It does not ask again, and the switch in Settings > Privacy is off |
 | Turn the switch on, close and open the app | The switch is still on |
