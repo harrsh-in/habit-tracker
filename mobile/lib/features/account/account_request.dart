@@ -8,6 +8,7 @@ import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/is_on_top.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/tell.dart';
@@ -59,8 +60,7 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
     waiting?.call();
   }
 
-  // False when an alarm opened over the page: a pop would close the alarm.
-  bool get _isOnTop => mounted && (ModalRoute.of(context)?.isCurrent ?? false);
+  bool get _isOnTop => mounted && isOnTop(context);
 
   // Lets a password manager offer to save what was typed.
   void savePassword() => TextInput.finishAutofillContext();

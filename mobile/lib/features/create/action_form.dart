@@ -6,6 +6,7 @@ import 'package:nudge/core/date_picker/date_picker_sheet.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/delete_action.dart';
+import 'package:nudge/core/is_on_top.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/recurrence.dart';
@@ -194,7 +195,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
       ref.read(databaseProvider),
       item,
     );
-    if (isDeleted && mounted) Navigator.pop(context);
+    if (isDeleted && mounted && isOnTop(context)) Navigator.pop(context);
   }
 
   @override

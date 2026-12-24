@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/is_on_top.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/delete_row.dart';
 import 'package:nudge/core/widgets/field_row.dart';
@@ -19,11 +20,9 @@ class AccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    // Nothing is left to show after a deletion or an ended login. Not when an alarm is on top, as the pop would close the alarm.
+    // Nothing is left to show after a deletion or an ended login.
     widgetRef.listen(accountProvider, (_, saved) {
-      if (saved.value == null && (ModalRoute.of(context)?.isCurrent ?? false)) {
-        Navigator.pop(context);
-      }
+      if (saved.value == null && isOnTop(context)) Navigator.pop(context);
     });
     final account = widgetRef.watch(accountProvider).value;
     if (account == null) return const SizedBox.shrink();

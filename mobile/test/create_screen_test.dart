@@ -45,30 +45,61 @@ Future<AppDatabase> _pumpCreate(
   return database;
 }
 
+// A button "Open" that opens the form over it: for a new habit, or for the item [readItem] gives.
+Future<AppDatabase> _pumpOpener(
+  WidgetTester tester, {
+  Future<ActionItem> Function(AppDatabase database)? readItem,
+}) async {
+  final database = AppDatabase(NativeDatabase.memory());
+  addTearDown(() => closeDatabase(tester, database));
+  final item = await tester.runAsync(() async => readItem?.call(database));
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [databaseProvider.overrideWithValue(database)],
+      child: MaterialApp(
+        home: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.push<void>(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    CreateScreen(kind: ActionKind.habit, item: item),
+              ),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    ),
+  );
+  return database;
+}
+
+// Saves a numeric habit.
+Future<ActionItem> _saveRun(AppDatabase database) async {
+  await saveAction(
+    database,
+    title: 'Run',
+    kind: ActionKind.habit,
+    start: today(),
+    priority: 3,
+    categoryId: 'sports',
+    recurrence: const Recurrence(),
+    target: 5,
+    unit: 'km',
+    reminder: (
+      time: const TimeOfDay(hour: 12, minute: 0),
+      reminder: Reminder.notification,
+    ),
+  );
+  return database.select(database.actions).getSingle();
+}
+
 // A saved numeric habit, opened on the edit screen.
 Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
   final database = AppDatabase(NativeDatabase.memory());
   addTearDown(() => closeDatabase(tester, database));
-  await tester.runAsync(
-    () => saveAction(
-      database,
-      title: 'Run',
-      kind: ActionKind.habit,
-      start: today(),
-      priority: 3,
-      categoryId: 'sports',
-      recurrence: const Recurrence(),
-      target: 5,
-      unit: 'km',
-      reminder: (
-        time: const TimeOfDay(hour: 12, minute: 0),
-        reminder: Reminder.notification,
-      ),
-    ),
-  );
-  final item = (await tester.runAsync(
-    database.select(database.actions).getSingle,
-  ))!;
+  final item = (await tester.runAsync(() => _saveRun(database)))!;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(database)],
@@ -481,26 +512,7 @@ void main() {
   testWidgets('closing asks first only when the form was changed', (
     tester,
   ) async {
-    final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(() => closeDatabase(tester, database));
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const CreateScreen(kind: ActionKind.habit),
-                ),
-              ),
-              child: const Text('Open'),
-            ),
-          ),
-        ),
-      ),
-    );
+    await _pumpOpener(tester);
     Future<void> open() async {
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
@@ -535,26 +547,7 @@ void main() {
   testWidgets('back during a slow save neither asks nor closes more', (
     tester,
   ) async {
-    final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(() => closeDatabase(tester, database));
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [databaseProvider.overrideWithValue(database)],
-        child: MaterialApp(
-          home: Builder(
-            builder: (context) => TextButton(
-              onPressed: () => Navigator.push<void>(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const CreateScreen(kind: ActionKind.habit),
-                ),
-              ),
-              child: const Text('Open'),
-            ),
-          ),
-        ),
-      ),
-    );
+    final database = await _pumpOpener(tester);
     await tapAndSettle(tester, find.text('Open'));
     await tester.enterText(find.byType(TextField).first, 'Read');
     await tester.pump();
@@ -570,6 +563,23 @@ void main() {
     slowWrite.complete();
     await loadDatabase(tester);
     expect(find.text('New habit'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('back during a slow delete closes only the form', (tester) async {
+    final database = await _pumpOpener(tester, readItem: _saveRun);
+    await tapAndSettle(tester, find.text('Open'));
+    await tester.ensureVisible(find.text('Delete habit'));
+    await tapAndSettle(tester, find.text('Delete habit'));
+
+    final slowWrite = Completer<void>();
+    unawaited(database.transaction(() => slowWrite.future));
+    await tapAndSettle(tester, find.text('Delete'));
+    // One frame, so the form is still on its way out when the delete is done.
+    await tester.tap(find.byType(CloseButton));
+    await tester.pump();
+    slowWrite.complete();
+    await loadDatabase(tester);
     expect(find.text('Open'), findsOneWidget);
   });
 

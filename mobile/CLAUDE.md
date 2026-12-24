@@ -27,7 +27,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 
 - No `!` on a nullable value. Use a pattern (`if (value case final text?)`, `switch (value) { final time? => ..., null => ... }`) or a local copy.
 - After every `await` in a widget, check `mounted` (or `context.mounted`) before `setState`, `ref` or `context`.
-- A save that closes its own screen or sheet: the screen can already be closing by then, and a pop would close the one below. Block back while saving, or check `ModalRoute.of(context)?.isCurrent` first.
+- A save that closes its own screen or sheet: the screen can already be closing by then, and a pop would close the one below. Block back while saving, or check `isOnTop` (`core/is_on_top.dart`) first. A delete does the same.
 - A bottom sheet scrolls when it does not fit: `isScrollControlled: true` and a `SingleChildScrollView`, with a `SheetFooter` outside it. Test it with `useLargeText`, upright and with `sidewaysPhone`.
 - The time of a change comes from `timestamp()` (`core/dates.dart`), never `DateTime.now()`, so tests can move time.
 - Never count down to a `DateTime` built from local parts. When summer time ends, it can be an hour off. Subtract what has passed instead (`core/now_provider.dart`).

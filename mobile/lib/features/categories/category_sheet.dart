@@ -4,6 +4,7 @@ import 'package:nudge/core/categories.dart';
 import 'package:nudge/core/category_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/default_categories.dart';
+import 'package:nudge/core/is_on_top.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/save_or_tell.dart';
@@ -91,10 +92,7 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
     setState(() => _saveError = null);
     try {
       await write();
-      // A sheet closed during the save is already on its way out, so a pop would close the screen below.
-      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
-        Navigator.pop(context);
-      }
+      if (mounted && isOnTop(context)) Navigator.pop(context);
     } on Exception catch (error, stack) {
       reportError(error, stack);
       if (mounted) setState(() => _saveError = saveFailedMessage);
