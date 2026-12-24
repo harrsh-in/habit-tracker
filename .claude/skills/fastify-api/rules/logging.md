@@ -4,7 +4,7 @@ title: Logging
 
 # Logging
 
-Logger is the Fastify built-in pino logger, set in `buildApp`.
+Logger is one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
 
 ## Rules
 

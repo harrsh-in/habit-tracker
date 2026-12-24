@@ -19,11 +19,14 @@ Scope: `api/` only. Never apply to `mobile/`.
 - One package. No monorepo. Docker, ESLint, Prettier and Drizzle config are in `api/`.
 - Validation: zod schemas in `src/contracts/`. No Fastify route `schema:` and no type provider.
 - Database: drizzle (`src/db/`), PostgreSQL. Migrations by drizzle-kit into `api/drizzle/`.
-- Auth: better-auth, email and password.
+- Auth: better-auth in `src/modules/auth/`, email and password, 6-digit codes by email, bearer token. Served under `/api/auth/*`.
+- Turnstile: every path without a session needs a token (`publicPaths` in `src/modules/auth/auth.ts`). `GET /turnstile` serves the page the app opens to get it. Tests replace Cloudflare with a fake `fetch`.
+- Redis: codes, rate limits and a copy of the sessions.
+- Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
 - Sync endpoints (from the PRD): `POST /sync/push`, `GET /sync/pull?since=<timestamp>`. Last write wins by `updated_at`.
 - Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`.
 - Tests: vitest, files next to the code (`*.test.ts`).
-- Not built yet: error helper, response envelope, logger module, database plugin, auth wiring. Add them when a task needs them.
+- Not built yet: error helper, response envelope, database plugin, guard for signed-in routes. Add them when a task needs them.
 
 ## Rules
 
