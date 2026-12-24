@@ -145,6 +145,7 @@ In `core/widgets/` unless a path is given.
 ### Navigation
 
 - **Bottom bar:** Today, Plans, Settings. Selected is a filled icon in the accent.
+- **Offline line** (`offline_footer.dart`): "No internet. Some features may not work." with a cloud icon, in `muted` under a hairline. Under the bottom bar and at the foot of every account page. Stays until the internet is back.
 - **Tab bar:** text tabs with an accent underline. Pages keep their state (`tab_pages.dart`).
 - **Add button:** flat accent circle, 48.
 - **Arrow header** (`arrow_header.dart`): a title between two arrows. The title opens a picker.

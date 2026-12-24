@@ -10,11 +10,13 @@ import android.os.PowerManager
 import android.provider.Settings
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
     // True while the app shows an alarm that is not answered yet.
     private var isAlarmOpen = false
+    private val internetStatus by lazy { InternetStatus(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         readIntent(intent)
@@ -43,6 +45,7 @@ class MainActivity : FlutterActivity() {
     // The other side is lib/core/notifications/phone.dart.
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        EventChannel(flutterEngine.dartExecutor.binaryMessenger, "nudge/internet").setStreamHandler(internetStatus)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "nudge/phone")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -63,6 +66,12 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+    }
+
+    // Flutter does not cancel the stream when the app closes.
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        internetStatus.onCancel(null)
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     // Android has a page per channel since version 8. Before that there is one page for the whole app.

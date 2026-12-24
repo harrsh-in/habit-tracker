@@ -231,6 +231,27 @@ void main() {
     ]);
   });
 
+  testWidgets('the tabs and the account pages say when there is no internet', (
+    tester,
+  ) async {
+    await pumpAccount(tester);
+    final line = find.textContaining('No internet.');
+    expect(line, findsNothing);
+
+    await fakePhone.setOnline(isOnline: false);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getTopLeft(line).dy,
+      greaterThanOrEqualTo(tester.getBottomLeft(find.byType(NavigationBar)).dy),
+    );
+    await tapSetting(tester, 'Log in');
+    expect(line, findsOneWidget);
+
+    await fakePhone.setOnline(isOnline: true);
+    await tester.pumpAndSettle();
+    expect(line, findsNothing);
+  });
+
   testWidgets('back and the button wait for the answer', (tester) async {
     await pumpAccount(tester);
     await openLogIn(tester);
@@ -323,6 +344,7 @@ void main() {
   for (final size in [const Size(360, 640), sidewaysPhone]) {
     testWidgets('every page fits large text on $size', (tester) async {
       final router = (await pumpAccount(tester)).read(routerProvider);
+      await fakePhone.setOnline(isOnline: false);
       router.goNamed(AppRoute.logIn.name);
       await tester.pumpAndSettle();
       useLargeText(tester, size: size);

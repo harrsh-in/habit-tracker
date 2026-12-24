@@ -11,6 +11,7 @@ import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/offline_footer.dart';
 import 'package:nudge/core/widgets/tab_destination.dart';
 import 'package:nudge/features/account/account_screen.dart';
 import 'package:nudge/features/account/change_email_screen.dart';
@@ -134,25 +135,27 @@ final routerProvider = Provider<GoRouter>((providerRef) {
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: context.colors.hairline)),
               ),
-              child: NavigationBar(
-                selectedIndex: shell.currentIndex,
-                animationDuration: Duration.zero,
-                onDestinationSelected: (index) {
-                  haptic();
-                  shell.goBranch(
-                    index,
-                    initialLocation: index == shell.currentIndex,
-                  );
-                },
-                destinations: [
-                  for (final (index, tab) in _tabs.indexed)
-                    TabDestination(
-                      icon: tab.icon,
-                      selectedIcon: tab.selectedIcon,
-                      label: tab.label,
-                      selected: index == shell.currentIndex,
-                    ),
-                ],
+              child: OfflineFooter(
+                child: NavigationBar(
+                  selectedIndex: shell.currentIndex,
+                  animationDuration: Duration.zero,
+                  onDestinationSelected: (index) {
+                    haptic();
+                    shell.goBranch(
+                      index,
+                      initialLocation: index == shell.currentIndex,
+                    );
+                  },
+                  destinations: [
+                    for (final (index, tab) in _tabs.indexed)
+                      TabDestination(
+                        icon: tab.icon,
+                        selectedIcon: tab.selectedIcon,
+                        label: tab.label,
+                        selected: index == shell.currentIndex,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

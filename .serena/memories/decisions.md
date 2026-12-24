@@ -24,6 +24,7 @@
 ## Mobile
 
 - Riverpod for state, go_router for routing, Drift for the database, fl_chart for charts.
+- Internet is known by Android's own check in our Kotlin code, not by `connectivity_plus`, which misses a Wi-Fi with no internet behind it (user choice).
 - Moments (`created_at`, `updated_at`, `deleted_at`, `changed_at`) are stored as UTC, in milliseconds since 1970, so they stay the same after sync. Dates and times of day (`date`, `start_date`, `scheduled_time`) are stored as plain local values with no time zone, never as UTC.
 - Rows are ready for sync: UUIDv4, `updated_at`, and `deleted_at` as a tombstone. A reset keeps the row as a tombstone.
 - The database file is encrypted (SQLite3MultipleCiphers). The random key is in the Android Keystore.

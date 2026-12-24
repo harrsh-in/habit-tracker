@@ -3,6 +3,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/leave_button.dart';
+import 'package:nudge/core/widgets/offline_footer.dart';
 
 // The frame of every account page: a big heading, one line on what to do, then the form with its button right under it.
 class AccountPage extends StatelessWidget {
@@ -28,6 +29,7 @@ class AccountPage extends StatelessWidget {
     canPop: !isSending,
     child: Scaffold(
       appBar: AppBar(leading: const LeaveButton()),
+      bottomNavigationBar: const OfflineFooter(),
       body: AbsorbPointer(
         absorbing: isSending,
         child: CustomScrollView(

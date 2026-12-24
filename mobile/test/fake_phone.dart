@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nudge/core/internet.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/phone.dart';
@@ -23,7 +24,11 @@ class FakePhone {
       ..setMockMethodCallHandler(_storage, _answerStorage)
       ..setMockMethodCallHandler(phoneChannel, _answer)
       ..setMockMethodCallHandler(SystemChannels.platform, _answer)
-      ..setMockMethodCallHandler(const MethodChannel('home_widget'), _answer);
+      ..setMockMethodCallHandler(const MethodChannel('home_widget'), _answer)
+      ..setMockMethodCallHandler(
+        MethodChannel(internetChannel.name),
+        (_) async => null,
+      );
   }
 
   final calls = <MethodCall>[];
@@ -55,6 +60,15 @@ class FakePhone {
     for (final call in calls)
       if (call.method == method) call.arguments,
   ];
+
+  // Android tells the open app that the internet came or went.
+  Future<void> setOnline({required bool isOnline}) =>
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .handlePlatformMessage(
+            internetChannel.name,
+            internetChannel.codec.encodeSuccessEnvelope(isOnline),
+            null,
+          );
 
   // Android tells the open app that [notification] was tapped.
   Future<void> tap(AppNotification notification) =>
