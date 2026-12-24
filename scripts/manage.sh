@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interactive menu for project tasks: Docker (local Postgres), migrations, studio, reset.
+# Interactive menu for project tasks: Docker (local Postgres and Redis), migrations, studio, reset.
 # Runs one task, then exits. All Docker commands live here. Destructive steps ask first.
 # Secrets come from the Infisical environment "prod", the only one for now. Override with INFISICAL_ENV.
 set -u
@@ -15,7 +15,7 @@ confirm() {
   [[ "$answer" == [yY] ]]
 }
 
-# Runs docker compose on docker-compose.local.yml with the Postgres variables from Infisical.
+# Runs docker compose on docker-compose.local.yml with the Postgres and Redis variables from Infisical.
 compose() {
   infisical run --env="$INFISICAL_ENV" --silent --log-level=warn -- \
     docker compose -f docker-compose.local.yml "$@"
@@ -50,7 +50,7 @@ reset_database() {
 }
 
 options=(
-  "Start Docker services (Postgres)"
+  "Start Docker services (Postgres, Redis)"
   "Stop Docker services"
   "Docker status"
   "Docker logs"
@@ -65,7 +65,7 @@ options=(
 PS3=$'\nChoose a task: '
 select option in "${options[@]}"; do
   case "$option" in
-    "Start Docker services (Postgres)") compose up -d --wait ;;
+    "Start Docker services (Postgres, Redis)") compose up -d --wait ;;
     "Stop Docker services") compose down ;;
     "Docker status") compose ps ;;
     "Docker logs") compose logs --tail=100 ;;

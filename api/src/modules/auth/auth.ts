@@ -1,0 +1,139 @@
+import type { ApiEnv } from '../../config';
+import type { SendEmail } from '../../lib/email';
+import type { BetterAuthOptions, SecondaryStorage } from 'better-auth';
+import type { drizzleAdapter } from 'better-auth/adapters/drizzle';
+import type { FastifyBaseLogger } from 'fastify';
+
+import { BASE_ERROR_CODES, betterAuth } from 'better-auth';
+import { APIError, createAuthMiddleware } from 'better-auth/api';
+import { bearer, captcha, emailOTP } from 'better-auth/plugins';
+import { z } from 'zod';
+
+// The auth route writes the address Fastify saw into this header, so a client cannot fake its own.
+export const clientIpHeader = 'x-client-ip';
+
+// Every path that works without a session. The rest needs a token.
+const publicPaths = ['/sign-up/*', '/sign-in/*', '/email-otp/*'];
+
+// Sign-in by code, and the link versions of what the app does with codes.
+const unusedPaths = [
+  '/sign-in/email-otp',
+  '/forget-password/email-otp',
+  '/request-password-reset',
+  '/reset-password',
+  '/send-verification-email',
+  '/verify-email',
+];
+
+const codeMinutes = 5;
+const secondsPerDay = 86_400;
+
+// Codes for any other purpose are not in use, so no email goes out for them.
+const codeSubjects: Partial<Record<string, string>> = {
+  'email-verification': 'Verify your email for Nudge',
+  'forget-password': 'Reset your Nudge password',
+};
+
+// Better Auth reports any other problem with the body itself.
+const signUpSchema = z.object({ email: z.email().toLowerCase() });
+
+interface AuthDependencies {
+  database: ReturnType<typeof drizzleAdapter>;
+  secondaryStorage: SecondaryStorage;
+  env: Pick<
+    ApiEnv,
+    'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL' | 'TURNSTILE_SECRET_KEY'
+  >;
+  sendEmail: SendEmail;
+  logger: FastifyBaseLogger;
+}
+
+export type Auth = ReturnType<typeof createAuth>;
+
+// The return type is inferred, because Better Auth builds it from the options.
+export function createAuth({
+  env,
+  database,
+  secondaryStorage,
+  sendEmail,
+  logger,
+}: AuthDependencies) {
+  const options = {
+    appName: 'Nudge',
+    baseURL: env.BETTER_AUTH_URL,
+    secret: env.BETTER_AUTH_SECRET,
+    database,
+    secondaryStorage,
+    // Postgres keeps the sessions, so a Redis restart signs nobody out.
+    session: { storeSessionInDatabase: true, expiresIn: 30 * secondsPerDay },
+    emailAndPassword: {
+      enabled: true,
+      requireEmailVerification: true,
+      revokeSessionsOnPasswordReset: true,
+    },
+    emailVerification: {
+      autoSignInAfterVerification: true,
+      sendOnSignIn: true,
+    },
+    // Google Play requires a way to delete the account.
+    user: { deleteUser: { enabled: true } },
+    rateLimit: { enabled: true, storage: 'secondary-storage' },
+    disabledPaths: unusedPaths,
+    hooks: {
+      // With required verification Better Auth hides that an email is taken, and the user would wait for a code that never comes.
+      before: createAuthMiddleware(async ({ path, body, context }) => {
+        const signUp = signUpSchema.safeParse(body);
+        if (path !== '/sign-up/email' || !signUp.success) return;
+
+        const { email } = signUp.data;
+        if (await context.internalAdapter.findUserByEmail(email)) {
+          throw APIError.from(
+            'UNPROCESSABLE_ENTITY',
+            BASE_ERROR_CODES.USER_ALREADY_EXISTS,
+          );
+        }
+      }),
+    },
+    plugins: [
+      bearer({ requireSignature: true }),
+      captcha({
+        provider: 'cloudflare-turnstile',
+        secretKey: env.TURNSTILE_SECRET_KEY,
+        endpoints: publicPaths,
+      }),
+      emailOTP({
+        disableSignUp: true,
+        expiresIn: codeMinutes * 60,
+        overrideDefaultEmailVerification: true,
+        storeOTP: 'hashed',
+        sendVerificationOTP: async ({ email, otp, type }) => {
+          const subject = codeSubjects[type];
+          if (subject !== undefined) {
+            // Not awaited, so the response time does not show whether the email is registered.
+            sendEmail({
+              to: email,
+              subject,
+              text: `Your code is ${otp}. It works for ${codeMinutes} minutes.\n\nIf you did not ask for it, ignore this email.`,
+            }).catch((error: unknown) => {
+              logger.error({ error, type }, 'Code email was not sent');
+            });
+          }
+          return Promise.resolve();
+        },
+      }),
+    ],
+    advanced: {
+      database: { generateId: 'uuid', joins: true },
+      ipAddress: { ipAddressHeaders: [clientIpHeader] },
+    },
+    logger: {
+      // The level stays unset, which means warn: "info" logs email addresses, and any set level also prints to the console.
+      log: (level, message, ...details: unknown[]) => {
+        const error = details.find((detail) => detail instanceof Error);
+        logger[level](error ? { error } : { details }, message);
+      },
+    },
+  } satisfies BetterAuthOptions;
+
+  return betterAuth(options);
+}

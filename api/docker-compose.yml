@@ -11,7 +11,7 @@ x-hardening: &hardening
     - ALL
 
 services:
-  # Reads only its own variables from the temporary Infisical env file via compose interpolation.
+  # Each service reads only its own variables from the temporary Infisical env file via compose interpolation.
   postgres:
     <<: *hardening
     image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
@@ -38,6 +38,34 @@ services:
       - postgres-data:/var/lib/postgresql
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Holds codes, rate limits and a copy of the sessions. All of it can be lost, so nothing is written to disk.
+  redis:
+    <<: *hardening
+    image: redis:8-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
+    container_name: nudge-redis
+    restart: unless-stopped
+    user: redis
+    environment:
+      # Read by redis-cli in the health check.
+      - REDISCLI_AUTH=${REDIS_PASSWORD:?}
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDISCLI_AUTH" --save "" --maxmemory ${REDIS_MAXMEMORY:-192mb} --maxmemory-policy volatile-lru
+    networks:
+      - data
+    logging: *default-logging
+    mem_limit: 256m
+    memswap_limit: 256m
+    cpus: 0.5
+    tmpfs:
+      - /data
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep -q PONG']
       interval: 5s
       timeout: 5s
       retries: 10

@@ -1,0 +1,41 @@
+import type { Auth } from './auth';
+import type { FastifyPluginCallback } from 'fastify';
+
+import { fromNodeHeaders } from 'better-auth/node';
+
+import { clientIpHeader } from './auth';
+
+export const authRoutes: FastifyPluginCallback<{ auth: Auth }> = (
+  fastify,
+  { auth },
+  done,
+) => {
+  // Better Auth parses the body itself, so it gets the text as it came.
+  fastify.removeContentTypeParser('application/json');
+  fastify.addContentTypeParser(
+    'application/json',
+    { parseAs: 'string' },
+    (_request, body, parsed) => {
+      parsed(null, body);
+    },
+  );
+
+  fastify.route<{ Body: string | undefined }>({
+    method: ['GET', 'POST'],
+    url: '/api/auth/*',
+    handler: async (request, reply) => {
+      const headers = fromNodeHeaders(request.headers);
+      headers.set(clientIpHeader, request.ip);
+      reply.header('cache-control', 'no-store');
+
+      return auth.handler(
+        new Request(new URL(request.url, auth.options.baseURL), {
+          method: request.method,
+          headers,
+          body: request.body ?? null,
+        }),
+      );
+    },
+  });
+  done();
+};
