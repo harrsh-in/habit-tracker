@@ -5,8 +5,8 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 ## Style
 
 - Minimal and delicate: neutral surfaces, thin hairlines, outlined Material icons, system font at default weight, no shadows, no ripple.
-- Dusk indigo palette: neutral surfaces and text for about 90% of the screen. The indigo accent is only for what is selected, progress bars and the main action. Text on the accent is white in light and dark in dark, never white in dark. The dark theme is a lifted dusk blue with bright accents, never near black: the user found darker shades dull. The accent must stay clearly bluer than the muted text, or a selected tab looks like the others.
-- Every color has a meaning. Skipped is muted teal, as a blue grey looks like the accent. Selection also has a fill, an outline or a shape.
+- Dusk indigo palette: neutral surfaces and text for about 90% of the screen. The accent is one indigo violet hue in both themes, deep in light and pale in dark, as no single shade passes 4.5:1 on both. The user allows any accent from violet to blue. It is only for what is selected, progress bars and the main action. Text on the accent is white in light and dark in dark, never white in dark. The dark theme is a lifted dusk blue with bright accents, never near black: the user found darker shades dull. The accent must stay clearly bluer than the muted text, or a selected tab looks like the others.
+- Every color has a meaning. The colors are lively but not too much. The four statuses must be easy to tell apart in both themes: Done is a proper green and Failed a proper red (user rule), Pending is amber, Skipped is sky blue. Shapes with no text use a brighter shade than text, as they need only 3:1. Selection also has a fill, an outline or a shape.
 - Contrast comes before an exact shade: text 4.5:1, disabled text included, outlines 3:1, in both themes.
 - Forms use our own rows, dropdowns and chips. The time picker is the only Material one.
 - One date picker for the whole app, always in the order year, month, day.
