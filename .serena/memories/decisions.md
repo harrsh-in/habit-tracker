@@ -13,7 +13,7 @@
 
 ## Names
 
-- App name `Nudge - Habit Tracker` on Google Play and in document titles. Short name `Nudge` under the app icon, in the app and in running text.
+- App name `Nudge - Habit Tracker` everywhere: Google Play, under the app icon, in the app and in document titles (user choice, although a launcher can cut it). Only sentences in the store texts, the privacy policy and the docs may say `Nudge`.
 - Application id, Android namespace and Kotlin package are all `com.harrsh.nudge`.
 - The Firebase project is `harrsh-nudge`. Every other technical name is `nudge`: repository, privacy policy address, Dart package, database file, API package, ESLint plugin, Docker and Serena project.
 - Docker, folders, packages and the ESLint plugin use lowercase words joined by hyphens. Docker volumes and networks get an explicit `name:`.
@@ -24,6 +24,7 @@
 ## Mobile
 
 - Riverpod for state, go_router for routing, Drift for the database, fl_chart for charts.
+- Moments (`created_at`, `updated_at`, `deleted_at`, `changed_at`) are stored as UTC, in milliseconds since 1970, so they stay the same after sync. Dates and times of day (`date`, `start_date`, `scheduled_time`) are stored as plain local values with no time zone, never as UTC.
 - Rows are ready for sync: UUIDv4, `updated_at`, and `deleted_at` as a tombstone. A reset keeps the row as a tombstone.
 - The database file is encrypted (SQLite3MultipleCiphers). The random key is in the Android Keystore.
 - The home screen widget is made with the `home_widget` package and Jetpack Glance. It cannot open the encrypted database, so the list of today is copied, unencrypted, to the private storage of the app. There is no copy while no widget is on the home screen.

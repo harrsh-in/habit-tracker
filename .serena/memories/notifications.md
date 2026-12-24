@@ -11,6 +11,7 @@ Decided by the user, or forced by Android. Code: `mobile/lib/core/notifications/
 - Alarm: title and time, with Snooze and Stop. Stop ends the sound and the item stays pending. It stops on its own after 10 minutes.
 - The alarm screen never scrolls. Text is always at 150%, and a long title is cut after 2 lines.
 - Snooze is 5, 10 (default), 15 or 30 minutes.
+- A reminder follows the clock of the phone: one for 10:00 made in India rings at 10:00 in the USA. A change of the time zone plans everything again, also with the app closed.
 - Daily overview at 9:00 by default. It lists every item of the day, done ones too. The user can change the time or turn it off.
 - Some days per period: a reminder every day until the goal of the period is met.
 - A button that cannot save shows a quiet "Could not save. Try again." in its place.
