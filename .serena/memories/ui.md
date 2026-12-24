@@ -37,7 +37,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - The create form is a full screen. Rarely used fields are under "Advanced options".
 - Leaving a form with changes asks first.
 - A number changes in one place only: the dialog behind the number.
-- The home screen widget shows the list of Today and marks items done. A tap on a numeric item opens the app with its number dialog. It follows the theme of the phone.
+- The home screen widget shows the list of Today and marks items done. A tap on a numeric item opens the app with its number dialog. Each widget has its own theme, System (default), Light or Dark, changed with a long press on the widget and not in Settings.
 - Statistics has one bar that drives all cards except "All time", and it scrolls with the page.
 - Months ahead can be opened on Today and Plans, as an item can start in a later month. A Plans card has only the Edit icon there, and no streak, score or count.
 - A Plans card of an item that has not started says when it starts, in place of its numbers.
