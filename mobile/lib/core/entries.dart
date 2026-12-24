@@ -4,7 +4,6 @@ import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/usage_data/collection.dart';
-import 'package:uuid/uuid.dart';
 
 // Entries by item id, in one pass.
 Map<String, List<Entry>> entriesByItem(List<Entry> entries) {
@@ -41,14 +40,10 @@ Future<void> saveEntry(
         .into(database.entries)
         .insert(
           changes.copyWith(
-            entryId: Value(const Uuid().v4()),
             actionId: Value(actionId),
             date: Value(isoDate(day)),
           ),
-          onConflict: DoUpdate(
-            (_) => changes,
-            target: [database.entries.actionId, database.entries.date],
-          ),
+          onConflict: DoUpdate((_) => changes),
         );
     await logActivity(database, actionId, day);
     if (note.present) logEvent('note_changed');

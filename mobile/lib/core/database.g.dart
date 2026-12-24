@@ -1392,17 +1392,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $EntriesTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _entryIdMeta = const VerificationMeta(
-    'entryId',
-  );
-  @override
-  late final GeneratedColumn<String> entryId = GeneratedColumn<String>(
-    'entry_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   static const VerificationMeta _actionIdMeta = const VerificationMeta(
     'actionId',
   );
@@ -1487,7 +1476,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   );
   @override
   List<GeneratedColumn> get $columns => [
-    entryId,
     actionId,
     date,
     status,
@@ -1509,14 +1497,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
-    if (data.containsKey('entry_id')) {
-      context.handle(
-        _entryIdMeta,
-        entryId.isAcceptableOrUnknown(data['entry_id']!, _entryIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_entryIdMeta);
-    }
     if (data.containsKey('action_id')) {
       context.handle(
         _actionIdMeta,
@@ -1575,19 +1555,11 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   }
 
   @override
-  Set<GeneratedColumn> get $primaryKey => {entryId};
-  @override
-  List<Set<GeneratedColumn>> get uniqueKeys => [
-    {actionId, date},
-  ];
+  Set<GeneratedColumn> get $primaryKey => {actionId, date};
   @override
   Entry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Entry(
-      entryId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}entry_id'],
-      )!,
       actionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}action_id'],
@@ -1630,7 +1602,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
 }
 
 class Entry extends DataClass implements Insertable<Entry> {
-  final String entryId;
   final String actionId;
   final String date;
   final String status;
@@ -1640,7 +1611,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   final int updatedAt;
   final int? deletedAt;
   const Entry({
-    required this.entryId,
     required this.actionId,
     required this.date,
     required this.status,
@@ -1653,7 +1623,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    map['entry_id'] = Variable<String>(entryId);
     map['action_id'] = Variable<String>(actionId);
     map['date'] = Variable<String>(date);
     map['status'] = Variable<String>(status);
@@ -1675,7 +1644,6 @@ class Entry extends DataClass implements Insertable<Entry> {
 
   EntriesCompanion toCompanion(bool nullToAbsent) {
     return EntriesCompanion(
-      entryId: Value(entryId),
       actionId: Value(actionId),
       date: Value(date),
       status: Value(status),
@@ -1699,7 +1667,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Entry(
-      entryId: serializer.fromJson<String>(json['entryId']),
       actionId: serializer.fromJson<String>(json['actionId']),
       date: serializer.fromJson<String>(json['date']),
       status: serializer.fromJson<String>(json['status']),
@@ -1714,7 +1681,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
-      'entryId': serializer.toJson<String>(entryId),
       'actionId': serializer.toJson<String>(actionId),
       'date': serializer.toJson<String>(date),
       'status': serializer.toJson<String>(status),
@@ -1727,7 +1693,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   }
 
   Entry copyWith({
-    String? entryId,
     String? actionId,
     String? date,
     String? status,
@@ -1737,7 +1702,6 @@ class Entry extends DataClass implements Insertable<Entry> {
     int? updatedAt,
     Value<int?> deletedAt = const Value.absent(),
   }) => Entry(
-    entryId: entryId ?? this.entryId,
     actionId: actionId ?? this.actionId,
     date: date ?? this.date,
     status: status ?? this.status,
@@ -1749,7 +1713,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   );
   Entry copyWithCompanion(EntriesCompanion data) {
     return Entry(
-      entryId: data.entryId.present ? data.entryId.value : this.entryId,
       actionId: data.actionId.present ? data.actionId.value : this.actionId,
       date: data.date.present ? data.date.value : this.date,
       status: data.status.present ? data.status.value : this.status,
@@ -1764,7 +1727,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   @override
   String toString() {
     return (StringBuffer('Entry(')
-          ..write('entryId: $entryId, ')
           ..write('actionId: $actionId, ')
           ..write('date: $date, ')
           ..write('status: $status, ')
@@ -1779,7 +1741,6 @@ class Entry extends DataClass implements Insertable<Entry> {
 
   @override
   int get hashCode => Object.hash(
-    entryId,
     actionId,
     date,
     status,
@@ -1793,7 +1754,6 @@ class Entry extends DataClass implements Insertable<Entry> {
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Entry &&
-          other.entryId == this.entryId &&
           other.actionId == this.actionId &&
           other.date == this.date &&
           other.status == this.status &&
@@ -1805,7 +1765,6 @@ class Entry extends DataClass implements Insertable<Entry> {
 }
 
 class EntriesCompanion extends UpdateCompanion<Entry> {
-  final Value<String> entryId;
   final Value<String> actionId;
   final Value<String> date;
   final Value<String> status;
@@ -1816,7 +1775,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<int?> deletedAt;
   final Value<int> rowid;
   const EntriesCompanion({
-    this.entryId = const Value.absent(),
     this.actionId = const Value.absent(),
     this.date = const Value.absent(),
     this.status = const Value.absent(),
@@ -1828,7 +1786,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     this.rowid = const Value.absent(),
   });
   EntriesCompanion.insert({
-    required String entryId,
     required String actionId,
     required String date,
     this.status = const Value.absent(),
@@ -1838,12 +1795,10 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     required int updatedAt,
     this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : entryId = Value(entryId),
-       actionId = Value(actionId),
+  }) : actionId = Value(actionId),
        date = Value(date),
        updatedAt = Value(updatedAt);
   static Insertable<Entry> custom({
-    Expression<String>? entryId,
     Expression<String>? actionId,
     Expression<String>? date,
     Expression<String>? status,
@@ -1855,7 +1810,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
-      if (entryId != null) 'entry_id': entryId,
       if (actionId != null) 'action_id': actionId,
       if (date != null) 'date': date,
       if (status != null) 'status': status,
@@ -1869,7 +1823,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   }
 
   EntriesCompanion copyWith({
-    Value<String>? entryId,
     Value<String>? actionId,
     Value<String>? date,
     Value<String>? status,
@@ -1881,7 +1834,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<int>? rowid,
   }) {
     return EntriesCompanion(
-      entryId: entryId ?? this.entryId,
       actionId: actionId ?? this.actionId,
       date: date ?? this.date,
       status: status ?? this.status,
@@ -1897,9 +1849,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
-    if (entryId.present) {
-      map['entry_id'] = Variable<String>(entryId.value);
-    }
     if (actionId.present) {
       map['action_id'] = Variable<String>(actionId.value);
     }
@@ -1933,7 +1882,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   @override
   String toString() {
     return (StringBuffer('EntriesCompanion(')
-          ..write('entryId: $entryId, ')
           ..write('actionId: $actionId, ')
           ..write('date: $date, ')
           ..write('status: $status, ')
@@ -3460,7 +3408,6 @@ typedef $$ActionsTableProcessedTableManager =
       })
     >;
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
-  required String entryId,
   required String actionId,
   required String date,
   Value<String> status,
@@ -3472,7 +3419,6 @@ typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   Value<int> rowid,
 });
 typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
-  Value<String> entryId,
   Value<String> actionId,
   Value<String> date,
   Value<String> status,
@@ -3515,11 +3461,6 @@ class $$EntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get entryId => $composableBuilder(
-    column: $table.entryId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<String> get date => $composableBuilder(
     column: $table.date,
     builder: (column) => ColumnFilters(column),
@@ -3588,11 +3529,6 @@ class $$EntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get entryId => $composableBuilder(
-    column: $table.entryId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<String> get date => $composableBuilder(
     column: $table.date,
     builder: (column) => ColumnOrderings(column),
@@ -3661,9 +3597,6 @@ class $$EntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get entryId =>
-      $composableBuilder(column: $table.entryId, builder: (column) => column);
-
   GeneratedColumn<String> get date =>
       $composableBuilder(column: $table.date, builder: (column) => column);
 
@@ -3737,7 +3670,6 @@ class $$EntriesTableTableManager
               $$EntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
-                Value<String> entryId = const Value.absent(),
                 Value<String> actionId = const Value.absent(),
                 Value<String> date = const Value.absent(),
                 Value<String> status = const Value.absent(),
@@ -3748,7 +3680,6 @@ class $$EntriesTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion(
-                entryId: entryId,
                 actionId: actionId,
                 date: date,
                 status: status,
@@ -3761,7 +3692,6 @@ class $$EntriesTableTableManager
               ),
           createCompanionCallback:
               ({
-                required String entryId,
                 required String actionId,
                 required String date,
                 Value<String> status = const Value.absent(),
@@ -3772,7 +3702,6 @@ class $$EntriesTableTableManager
                 Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion.insert(
-                entryId: entryId,
                 actionId: actionId,
                 date: date,
                 status: status,

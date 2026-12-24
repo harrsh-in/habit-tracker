@@ -17,7 +17,7 @@
 - Application id, Android namespace and Kotlin package are all `com.harrsh.nudge`.
 - The Firebase project is `harrsh-nudge`. Every other technical name is `nudge`: repository, privacy policy address, Dart package, database file, API package, ESLint plugin, Docker and Serena project.
 - Docker, folders, packages and the ESLint plugin use lowercase words joined by hyphens. Docker volumes and networks get an explicit `name:`.
-- Ids are `actionId`, `entryId` and so on, never `id`.
+- Ids are `actionId`, `categoryId` and so on, never `id`. An entry has no id: its key is the item and the date.
 - The data class of the `actions` table is `ActionItem`, as Flutter has an `Action` class.
 - `ActionKind` is stored by name. `api/src/contracts/action.ts` uses the same names.
 

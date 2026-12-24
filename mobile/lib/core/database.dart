@@ -36,12 +36,11 @@ class Actions extends Table {
 }
 
 // One row per habit per day. `status` is an `ItemStatus` name. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`) so sync can carry it.
-// The index is for the Today list, which reads one date of every item. The unique key covers the reads that start with an item.
+// The index is for the Today list, which reads one date of every item. The primary key covers the reads that start with an item. It is the same key as on the server, so two phones that mark the same day change one entry.
 @DataClassName('Entry')
 @TableIndex(name: 'entries_date', columns: {#date})
 class Entries extends Table {
   // coverage:ignore-start
-  TextColumn get entryId => text()();
   TextColumn get actionId => text().references(Actions, #actionId)();
   TextColumn get date => text()();
   TextColumn get status => text().withDefault(const Constant('pending'))();
@@ -52,12 +51,7 @@ class Entries extends Table {
   IntColumn get deletedAt => integer().nullable()();
 
   @override
-  Set<Column<Object>> get primaryKey => {entryId};
-
-  @override
-  List<Set<Column<Object>>> get uniqueKeys => [
-    {actionId, date},
-  ];
+  Set<Column<Object>> get primaryKey => {actionId, date};
   // coverage:ignore-end
 }
 

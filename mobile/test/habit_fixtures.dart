@@ -45,7 +45,6 @@ Future<AppDatabase> habitDatabase() async {
 
 Entry entry(String date, ItemStatus status, {String? note, int? deletedAt}) =>
     Entry(
-      entryId: date,
       actionId: 'h',
       date: date,
       status: status.name,
