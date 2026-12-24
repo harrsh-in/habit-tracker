@@ -124,9 +124,9 @@ In `core/widgets/` unless a path is given.
 ### Dialogs and sheets
 
 - **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in the accent, split by a hairline. Delete and Discard are red. The question for usage data has its own buttons in their place.
-- **Bottom sheet:** `surface`, drag handle, top corners 20.
+- **Bottom sheet:** `surface`, drag handle, top corners 20. Scrolls when it does not fit, such as on a phone held sideways. A footer stays in view.
 - **Sheet row** (`sheet_row.dart`): icon and label, with an optional small caption above.
-- **Sheet footer** (`sheet_footer.dart`): one or two full-width text buttons, such as CLOSE and TODAY.
+- **Sheet footer** (`sheet_footer.dart`): CLOSE, and an optional second full-width text button such as TODAY.
 - **Sheet header** (`entry_sheet_header.dart`): item title, date chip and category tile.
 - **Snackbar:** floating, `elevated`, one at a time. Closes on its own after 4 seconds, also with Undo. The one after a no to usage data stays for 8.
 

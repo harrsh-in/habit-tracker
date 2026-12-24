@@ -27,12 +27,17 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 
 - No `!` on a nullable value. Use a pattern (`if (value case final text?)`, `switch (value) { final time? => ..., null => ... }`) or a local copy.
 - After every `await` in a widget, check `mounted` (or `context.mounted`) before `setState`, `ref` or `context`.
+- A save that closes its own screen or sheet: the screen can already be closing by then, and a pop would close the one below. Block back while saving, or check `ModalRoute.of(context)?.isCurrent` first.
+- A bottom sheet scrolls when it does not fit: `isScrollControlled: true` and a `SingleChildScrollView`, with a `SheetFooter` outside it. Test it with `useLargeText`, upright and with `sidewaysPhone`.
+- The time of a change comes from `timestamp()` (`core/dates.dart`), never `DateTime.now()`, so tests can move time.
+- Ask before a loss with `showConfirmDialog` (`core/widgets/confirm_dialog.dart`). Open another app with `openLink` (`core/open_link.dart`), which says so when no app takes the link.
+- Plan a notification only with `scheduleNotification`. It falls back to inexact times when Android 12 refuses exact ones.
 - Dispose every controller, focus node and subscription in `dispose`.
 - No secrets in code. Sensitive values go in `flutter_secure_storage` only, never plain storage. Keep `resetOnError: false`: the plugin default erases the database key after a Keystore error.
 - Every write from a screen, settings included, goes through `saveOrTell` (`core/save_or_tell.dart`), so a failed save is never silent. The create form shows the same message above Save.
 - `MainActivity` is exported, so another app can send it anything. A route that needs `extra` has the `_needsExtra` redirect, an unknown address goes to Today, and a notification payload that cannot be read is ignored. Deep links stay off in the manifest until the app has links.
 - Addresses live only in `AppRoute` (`core/app_route.dart`). Open a screen by name (`pushNamed`), or with `openItem` and `openCreate`. Never write an address by hand in `lib/`.
-- Only `core/usage_data/collection.dart` sends to Firebase, and only after consent. Log a new feature with `logEvent`, but never pass a text the user typed, a category or an id. A new kind of data also goes in the consent dialog and `../docs/privacy-policy.md`, and raises `policyVersion` (`core/usage_data/consent.dart`), so everyone is asked again.
+- Only `core/usage_data/collection.dart` sends to Firebase, and only after consent. A call to Firebase ends with `.ignore()`, or a failed one counts as a crash. Log a new feature with `logEvent`, but never pass a text the user typed, a category or an id. A new kind of data also goes in the consent dialog and `../docs/privacy-policy.md`, and raises `policyVersion` (`core/usage_data/consent.dart`), so everyone is asked again.
 - A screen whose data cannot be read shows `LoadError` and keeps its back button.
 - Theme: light, dark and system (default), chosen in Settings. Never force one mode. Colors, text sizes and sizes come from `lib/core/` (see the root `CLAUDE.md`).
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
