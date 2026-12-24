@@ -23,17 +23,35 @@ void main() {
   });
 
   test('a category color can be read as a tile and as a chip', () {
-    for (final color in [...categoryPalette, Colors.black, Colors.white]) {
+    // A custom color can be anything, so steps over the whole range are checked too.
+    const steps = [0, 51, 102, 153, 204, 255];
+    for (final color in [
+      ...categoryPalette,
+      for (final red in steps)
+        for (final green in steps)
+          for (final blue in steps) Color.fromARGB(255, red, green, blue),
+    ]) {
       expect(
         contrast(onCategoryColor(color), color),
         greaterThanOrEqualTo(3),
         reason: colorHex(color),
       );
     }
+    expect(onCategoryColor(Colors.black), Colors.white);
+    expect(onCategoryColor(Colors.white), isNot(Colors.white));
     for (final colors in [AppColors.light, AppColors.dark]) {
       for (final color in categoryPalette) {
         final text = colors.readable(color);
-        final fill = Color.alphaBlend(colors.soft(text), colors.surface);
+        // The icons to choose from.
+        expect(
+          contrast(text, colors.cell),
+          greaterThanOrEqualTo(3),
+          reason: colorHex(color),
+        );
+        final fill = Color.alphaBlend(
+          colors.readableSoft(color),
+          colors.surface,
+        );
         expect(
           contrast(text, fill),
           greaterThanOrEqualTo(4.5),

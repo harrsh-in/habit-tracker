@@ -24,8 +24,8 @@ const categoryPalette = [
   Color(0xFFCC4D33),
 ];
 
-// What is drawn on top of [color]: a dark shade of it, or white when [color] is too dark for that to show.
-Color onCategoryColor(Color color) => color.computeLuminance() > 0.13
+// What is drawn on top of [color]: white on a dark or medium color, a dark shade of it on a light one. White has a contrast of 3:1, the least for an icon, up to a luminance of 0.3.
+Color onCategoryColor(Color color) => color.computeLuminance() > 0.3
     ? Color.alphaBlend(Colors.black.withValues(alpha: 0.8), color)
     : Colors.white;
 

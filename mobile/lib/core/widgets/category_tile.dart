@@ -3,7 +3,7 @@ import 'package:nudge/core/category_colors.dart';
 import 'package:nudge/core/category_icons.dart';
 import 'package:nudge/core/row_metrics.dart';
 
-// How a category looks wherever it is drawn: a dark icon on a solid square of its color (user choice, from the user's screenshot).
+// How a category looks wherever it is drawn: an icon on a solid square of its color, white on a dark color and dark on a light one (user choice).
 class CategoryTile extends StatelessWidget {
   const CategoryTile({
     required this.icon,
