@@ -1,3 +1,4 @@
+import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/features/account/password_rules.dart';
 
@@ -13,7 +14,7 @@ String? emailProblem(String email) => _email.hasMatch(email)
     ? null
     : email.isEmpty
     ? 'Enter your email.'
-    : 'Check your email address.';
+    : AuthFailure.emailInvalid.message;
 
 String? codeProblem(String code) =>
     code.length == codeLength ? null : 'Enter the $codeLength digits.';

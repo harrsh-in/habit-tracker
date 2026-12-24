@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/tell.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // Opens [address] in another app, or shows [failedMessage] when no app takes it.
@@ -13,7 +14,5 @@ Future<void> openLink(
   } on PlatformException {
     // Android throws when no app takes the address.
   }
-  messenger
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(failedMessage)));
+  tell(messenger, failedMessage);
 }

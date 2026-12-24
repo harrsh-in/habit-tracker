@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 
 const saveFailedMessage = 'Could not save. Try again.';
@@ -13,9 +14,7 @@ Future<bool> saveOrTell(
     return true;
   } on Exception catch (error, stack) {
     reportError(error, stack);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text(saveFailedMessage)));
+    tell(messenger, saveFailedMessage);
     return false;
   }
 }
