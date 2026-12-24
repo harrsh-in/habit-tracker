@@ -85,7 +85,15 @@ Future<void> submit(WidgetTester tester) async {
   await tapAndSettle(tester, submitButton);
 }
 
-// The same while the server does not answer yet. The button turns until then, so the page never settles.
+// Sends a leaked password, reads the warning, and keeps the password.
+Future<void> submitLeaked(WidgetTester tester) async {
+  fakeServer.refusesLeaked = true;
+  await submit(tester);
+  await tapAndSettle(tester, find.text('Use it anyway'));
+  fakeServer.refusesLeaked = false;
+}
+
+// The same as [submit] while the server does not answer yet. The button turns until then, so the page never settles.
 Future<void> submitAndWait(WidgetTester tester) async {
   await tester.ensureVisible(submitButton);
   await tester.pumpAndSettle();

@@ -252,9 +252,10 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Sign up leads to the page for the code, and back from it leads to Log in. The right code logs in and closes everything up to Settings.
 - Reset password asks for the email, then for the code and the new password, and ends on Log in.
 - A field shows its problem only after a tap on the button. Under a new password: a strength bar of five parts with its level, and a list of what it must contain, with a cross that turns into a green check. All rules met is "Strong", and 15 or more characters is "Very strong".
+- A new password from a data leak is only a warning: a dialog with the filled button "Choose another", and "Use it anyway" as quiet text under it.
 - A refusal of the server is a red box above the button. While the server answers, the button shows a turning circle, and back waits.
 - The code from the email is six tiles (`code_field.dart`). The last digit sends it, except when a new password is still to be typed.
-- "Security check": a bottom sheet with the Turnstile page before each request that needs it. It closes on its own. Closing it sends nothing.
+- Security check: the widget of Turnstile is in the place of the button, as wide and as high as it. Once it is passed, the button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with "Try again".
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
 - Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.
 

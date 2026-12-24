@@ -152,6 +152,22 @@ void main() {
     );
   });
 
+  testWidgets('a leaked password is only a warning on a change', (
+    tester,
+  ) async {
+    final container = await openDetails(tester);
+    await type(tester, field('Current password'), testPassword);
+    await type(tester, field('New password'), _newPassword);
+    await type(tester, field('Confirm new password'), _newPassword);
+    fakeServer.answers[_passwordPath] = Response(
+      '{}',
+      200,
+      headers: {'set-auth-token': 'new.token'},
+    );
+    await submitLeaked(tester);
+    expect(accountOf(container)?.token, 'new.token');
+  });
+
   testWidgets('a new password is kept also when the page is left', (
     tester,
   ) async {

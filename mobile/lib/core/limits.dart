@@ -7,8 +7,11 @@ const nameMaxLength = 50;
 // Digits of the code in an email.
 const codeLength = 6;
 
-// The server has this long to answer.
+// The server has this long to answer. It can take 10 seconds to check a new password for leaks.
 const requestTimeout = Duration(seconds: 20);
+
+// A passed security check counts for 5 minutes on the server. A new one is made shortly before that.
+const checkLifetime = Duration(minutes: 4, seconds: 30);
 
 // Priority of a new item. It is not shown on the Today list.
 const defaultPriority = 4;

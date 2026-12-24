@@ -8,6 +8,10 @@ enum AuthFailure implements Exception {
   wrongLogin('Wrong email or password.', code: 'INVALID_EMAIL_OR_PASSWORD'),
   wrongPassword('Wrong password.', code: 'INVALID_PASSWORD'),
   weakPassword('Use a stronger password.', code: 'WEAK_PASSWORD'),
+  leakedPassword(
+    'This password was found in a data leak. Choose another one.',
+    code: 'PASSWORD_COMPROMISED',
+  ),
   wrongCode(
     'This code is wrong or too old. Check it, or send a new one.',
     code: 'INVALID_OTP',

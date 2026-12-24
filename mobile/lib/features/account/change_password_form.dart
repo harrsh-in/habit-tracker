@@ -35,7 +35,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
     super.dispose();
   }
 
-  Future<void> _change() {
+  Future<void> _change({bool acceptsLeak = false}) {
     final notifier = ref.read(accountProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     return send((api) async {
@@ -44,6 +44,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
           widget.account,
           current: _current.text,
           password: _password.text,
+          acceptsLeak: acceptsLeak,
         ),
       );
       savePassword();
@@ -53,7 +54,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
       for (final field in _fields) {
         field.clear();
       }
-    });
+    }, onLeakAccepted: () => _change(acceptsLeak: true));
   }
 
   List<String?> get _problems => [
@@ -81,13 +82,13 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
           const SizedBox(height: space16),
           PasswordField(
             controller: _current,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => edited(),
             problem: currentIssue,
             label: 'Current password',
           ),
           PasswordField(
             controller: _password,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => edited(),
             problem: passwordIssue,
             label: 'New password',
             isNew: true,
@@ -95,7 +96,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
           ),
           PasswordField(
             controller: _confirmed,
-            onChanged: (_) => setState(() {}),
+            onChanged: (_) => edited(),
             problem: confirmedIssue,
             label: 'Confirm new password',
             isNew: true,

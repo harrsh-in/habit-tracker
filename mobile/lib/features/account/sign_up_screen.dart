@@ -38,16 +38,18 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
   String get _typedName => _name.text.trim();
   String get _typedEmail => _email.text.trim();
 
-  Future<void> _signUp() => sendChecked((api, check) async {
-    await api.signUp(
-      name: _typedName,
-      email: _typedEmail,
-      password: _password.text,
-      check: check,
-    );
-    logEvent('signed_up');
-    openVerifyEmail(_typedEmail, replacesPage: true);
-  });
+  Future<void> _signUp({bool acceptsLeak = false}) =>
+      sendChecked((api, check) async {
+        await api.signUp(
+          name: _typedName,
+          email: _typedEmail,
+          password: _password.text,
+          check: check,
+          acceptsLeak: acceptsLeak,
+        );
+        logEvent('signed_up');
+        openVerifyEmail(_typedEmail, replacesPage: true);
+      }, onLeakAccepted: () => _signUp(acceptsLeak: true));
 
   List<String?> get _problems => [
     nameProblem(_typedName),
@@ -72,17 +74,17 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
       children: [
         NameField(
           controller: _name,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => edited(),
           problem: nameIssue,
         ),
         EmailField(
           controller: _email,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => edited(),
           problem: emailIssue,
         ),
         PasswordField(
           controller: _password,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => edited(),
           problem: passwordIssue,
           isNew: true,
           showsRules: true,
@@ -93,6 +95,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           onTap: _submit,
           isSending: isSending,
           error: error,
+          onToken: onToken,
         ),
         Text(
           'The app works without an account too, and your habits and tasks stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',

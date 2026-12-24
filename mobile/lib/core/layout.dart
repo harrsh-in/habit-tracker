@@ -10,8 +10,10 @@ const rowTextInset = 52.0;
 const hairlineWidth = 0.5;
 // Touch targets are at least this big (docs/visual-design.md section 4).
 const tapTargetSize = 48.0;
-// The fields, the code tiles and the button of the account pages.
+// The fields and the code tiles of the account pages.
 const accountFieldHeight = 60.0;
+// The button of the account pages. As high as the widget of Turnstile, which it takes the place of.
+const submitHeight = 65.0;
 const dotSize = 10.0;
 // A category tile in a list or an app bar.
 const smallTileSize = 32.0;

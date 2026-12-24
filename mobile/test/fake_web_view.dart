@@ -32,20 +32,21 @@ class _Controller extends PlatformWebViewController {
   _Controller(super.params, this._view) : super.implementation();
 
   final FakeWebView _view;
+  late void Function(String message) _send;
 
   @override
   Future<void> loadRequest(LoadRequestParams params) async {
     _view.opened.add(params.uri);
-    // After the frame that opens the sheet, as a real page answers later too.
+    // After the frame that shows it, as a real page answers later too.
     await Future<void>.delayed(Duration.zero);
-    if (_view.answer case final answer?) _view.send(answer);
+    if (_view.answer case final answer?) _send(answer);
   }
 
   @override
   Future<void> addJavaScriptChannel(JavaScriptChannelParams params) async {
     // The name the page of the API uses.
     expect(params.name, 'TurnstileChannel');
-    _view.send = (message) =>
+    _view.send = _send = (message) =>
         params.onMessageReceived(JavaScriptMessage(message: message));
   }
 

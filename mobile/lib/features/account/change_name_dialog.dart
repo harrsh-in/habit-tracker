@@ -64,7 +64,7 @@ class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog>
           children: [
             NameField(
               controller: _name,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => edited(),
               problem: shown([problem]).single,
               onSubmitted: submitName,
             ),

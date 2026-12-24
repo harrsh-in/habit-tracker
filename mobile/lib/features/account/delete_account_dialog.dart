@@ -84,7 +84,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
             ),
             PasswordField(
               controller: _password,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => edited(),
               problem: shown([problem]).single,
               onSubmitted: submitPassword,
             ),

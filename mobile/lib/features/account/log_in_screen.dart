@@ -76,12 +76,12 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
       children: [
         EmailField(
           controller: _email,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => edited(),
           problem: emailIssue,
         ),
         PasswordField(
           controller: _password,
-          onChanged: (_) => setState(() {}),
+          onChanged: (_) => edited(),
           problem: passwordIssue,
           onSubmitted: _submit,
         ),
@@ -90,6 +90,7 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
           onTap: _submit,
           isSending: isSending,
           error: error,
+          onToken: onToken,
         ),
         AccountLink(
           'Forgot your password?',

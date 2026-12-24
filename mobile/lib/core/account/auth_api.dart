@@ -15,7 +15,7 @@ final authApiProvider = Provider((providerRef) {
   return AuthApi(client);
 });
 
-// The account paths of the API. Each call throws an [AuthFailure] when it does not work. A `check` is the token of the security check, which every path without a login needs and which works once.
+// The account paths of the API. Each call throws an [AuthFailure] when it does not work. A `check` is the token of the security check, which every path without a login needs and which works once. With `acceptsLeak` the server takes a password that is known from a data leak.
 class AuthApi {
   const AuthApi(this._client);
 
@@ -27,11 +27,13 @@ class AuthApi {
     required String email,
     required String password,
     required String check,
-  }) => _post('/sign-up/email', {
-    'name': name,
-    'email': email,
-    'password': password,
-  }, check: check);
+    bool acceptsLeak = false,
+  }) => _post(
+    '/sign-up/email',
+    {'name': name, 'email': email, 'password': password},
+    check: check,
+    acceptsLeak: acceptsLeak,
+  );
 
   Future<Account> logIn({
     required String email,
@@ -73,11 +75,13 @@ class AuthApi {
     required String code,
     required String password,
     required String check,
-  }) => _post('/email-otp/reset-password', {
-    'email': email,
-    'otp': code,
-    'password': password,
-  }, check: check);
+    bool acceptsLeak = false,
+  }) => _post(
+    '/email-otp/reset-password',
+    {'email': email, 'otp': code, 'password': password},
+    check: check,
+    acceptsLeak: acceptsLeak,
+  );
 
   Future<void> logOut(Account account) =>
       _post('/sign-out', const {}, account: account);
@@ -114,12 +118,18 @@ class AuthApi {
     Account account, {
     required String current,
     required String password,
+    bool acceptsLeak = false,
   }) async {
-    final response = await _post('/change-password', {
-      'currentPassword': current,
-      'newPassword': password,
-      'revokeOtherSessions': true,
-    }, account: account);
+    final response = await _post(
+      '/change-password',
+      {
+        'currentPassword': current,
+        'newPassword': password,
+        'revokeOtherSessions': true,
+      },
+      account: account,
+      acceptsLeak: acceptsLeak,
+    );
     return account.copyWith(token: response.headers[_tokenHeader]);
   }
 
@@ -132,6 +142,7 @@ class AuthApi {
     Map<String, Object> body, {
     String? check,
     Account? account,
+    bool acceptsLeak = false,
   }) async {
     final Response response;
     try {
@@ -141,6 +152,7 @@ class AuthApi {
             headers: {
               'content-type': 'application/json',
               'x-captcha-response': ?check,
+              if (acceptsLeak) 'x-accept-leaked-password': 'true',
               if (account != null) 'authorization': 'Bearer ${account.token}',
             },
             body: jsonEncode(body),

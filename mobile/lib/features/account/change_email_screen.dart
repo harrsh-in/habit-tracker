@@ -83,7 +83,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
               CodeField(
                 controller: _code,
                 onChanged: (code) {
-                  setState(() {});
+                  edited();
                   // Nothing is left to do after the last digit.
                   if (code.length == codeLength) _submit();
                 },
@@ -95,6 +95,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
                 onTap: _submit,
                 isSending: isSending,
                 error: error,
+                onToken: onToken,
               ),
             ],
           )
@@ -106,7 +107,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
             children: [
               EmailField(
                 controller: _email,
-                onChanged: (_) => setState(() {}),
+                onChanged: (_) => edited(),
                 problem: issue,
                 label: 'New email',
                 onSubmitted: _submit,
@@ -116,6 +117,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
                 onTap: _submit,
                 isSending: isSending,
                 error: error,
+                onToken: onToken,
               ),
             ],
           );

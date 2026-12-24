@@ -72,14 +72,11 @@ void main() {
     expect(find.byIcon(Icons.check), findsNWidgets(3));
     await type(tester, field('Password'), testPassword);
     expect(find.byIcon(Icons.check), findsNWidgets(5));
-    expect(fakeWebView.opened, isEmpty);
+    expect(fakeServer.requests, isEmpty);
     await tester.ensureVisible(find.text('Privacy policy'));
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.text('Privacy policy'));
     await submit(tester);
-    expect(fakeWebView.opened, [
-      Uri.parse('https://api-nudge.harrsh.com/turnstile'),
-    ]);
     expect(find.byType(VerifyEmailScreen), findsOneWidget);
     expect(find.textContaining(testEmail), findsOneWidget);
 
@@ -123,7 +120,7 @@ void main() {
     await type(tester, field('Password'), 'weak-password');
     await submit(tester);
     expect(find.textContaining('Check your password.'), findsOneWidget);
-    expect(fakeWebView.opened, isEmpty);
+    expect(fakeServer.requests, isEmpty);
     await type(tester, field('Password'), testPassword);
     fakeServer.answers[_logInPath] = refusal('INVALID_EMAIL_OR_PASSWORD', 401);
     await submit(tester);
@@ -158,6 +155,37 @@ void main() {
     expect(find.byType(LogInScreen), findsOneWidget);
   });
 
+  testWidgets('a leaked password is only a warning on a sign-up', (
+    tester,
+  ) async {
+    await pumpAccount(tester);
+    await tapSetting(tester, 'Log in');
+    await tapAndSettle(tester, find.textContaining('Sign up'));
+    await type(tester, field('Name'), testName);
+    await type(tester, field('Email'), testEmail);
+    await type(tester, field('Password'), testPassword);
+    fakeServer.refusesLeaked = true;
+    await submit(tester);
+    await tapAndSettle(tester, find.text('Choose another'));
+    expect(find.byType(SignUpScreen), findsOneWidget);
+    expect(find.text(AuthFailure.leakedPassword.message), findsOneWidget);
+    expect(fakeServer.requests, hasLength(1));
+
+    await submitLeaked(tester);
+    expect(find.byType(VerifyEmailScreen), findsOneWidget);
+  });
+
+  testWidgets('a leaked password is only a warning on a reset', (tester) async {
+    await pumpAccount(tester);
+    await openLogIn(tester);
+    await tapAndSettle(tester, find.text('Forgot your password?'));
+    await submit(tester);
+    await type(tester, _code, '123456');
+    await type(tester, field('New password'), testPassword);
+    await submitLeaked(tester);
+    expect(find.textContaining('Password changed.'), findsOneWidget);
+  });
+
   testWidgets('sign-up opens from the login page and leads back to it', (
     tester,
   ) async {
@@ -178,7 +206,11 @@ void main() {
     await pumpAccount(tester);
     await openLogIn(tester);
     await tapAndSettle(tester, find.text('Forgot your password?'));
-    // The email comes along from the login page.
+    // The email comes along from the login page, and can be changed.
+    await type(tester, field('Email'), 'asha');
+    await submit(tester);
+    expect(find.text('Check your email address.'), findsOneWidget);
+    await type(tester, field('Email'), testEmail);
     await submit(tester);
     expect(find.textContaining('If $testEmail has an account'), findsOneWidget);
     await tapAndSettle(tester, find.text('Send a new code'));
@@ -291,7 +323,6 @@ void main() {
   for (final size in [const Size(360, 640), sidewaysPhone]) {
     testWidgets('every page fits large text on $size', (tester) async {
       final router = (await pumpAccount(tester)).read(routerProvider);
-      fakeWebView.answer = null;
       router.goNamed(AppRoute.logIn.name);
       await tester.pumpAndSettle();
       useLargeText(tester, size: size);
@@ -302,9 +333,10 @@ void main() {
       ]) {
         router.goNamed(route.name, extra: testEmail);
         await tester.pumpAndSettle();
+        await tester.ensureVisible(submitButton);
+        await tester.pumpAndSettle();
       }
-      await submit(tester);
-      expect(find.text('Security check'), findsOneWidget);
+      expect(find.text('Send code'), findsOneWidget);
     });
   }
 }

@@ -29,11 +29,16 @@ class FakeServer {
   // Holds every answer back until it is done.
   Future<void> delay = Future.value();
   bool isReachable = true;
+  // Whether the new password is a leaked one, which the user has to accept.
+  bool refusesLeaked = false;
 
   late final client = MockClient((request) async {
     requests.add(request);
     await delay;
     if (!isReachable) throw ClientException('No route to host');
+    if (refusesLeaked && !_acceptsLeak(request)) {
+      return refusal('PASSWORD_COMPROMISED');
+    }
     return answers[_pathOf(request)] ?? Response('{}', 200);
   });
 
@@ -41,6 +46,9 @@ class FakeServer {
   List<String> get log => [
     for (final request in requests) '${_pathOf(request)} ${request.body}',
   ];
+
+  bool _acceptsLeak(Request request) =>
+      request.headers['x-accept-leaked-password'] == 'true';
 
   String _pathOf(Request request) =>
       request.url.path.replaceFirst('/api/auth', '');

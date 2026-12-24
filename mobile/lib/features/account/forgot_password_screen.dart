@@ -48,21 +48,23 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     _isCodeSent = true;
   });
 
-  Future<void> _change() => sendChecked((api, check) async {
-    await api.resetPassword(
-      email: _typedEmail,
-      code: _code.text,
-      password: _password.text,
-      check: check,
-    );
-    logEvent('password_reset');
-    if (!mounted) return;
-    tell(
-      ScaffoldMessenger.of(context),
-      'Password changed. Log in with the new one.',
-    );
-    close();
-  });
+  Future<void> _change({bool acceptsLeak = false}) =>
+      sendChecked((api, check) async {
+        await api.resetPassword(
+          email: _typedEmail,
+          code: _code.text,
+          password: _password.text,
+          check: check,
+          acceptsLeak: acceptsLeak,
+        );
+        logEvent('password_reset');
+        if (!mounted) return;
+        tell(
+          ScaffoldMessenger.of(context),
+          'Password changed. Log in with the new one.',
+        );
+        close();
+      }, onLeakAccepted: () => _change(acceptsLeak: true));
 
   List<String?> get _problems => _isCodeSent
       ? [codeProblem(_code.text), passwordProblem(_password.text)]
@@ -80,13 +82,13 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           children: [
             CodeField(
               controller: _code,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => edited(),
               problem: shown(_problems).first,
             ),
             CodeNote(isNewSent: _isNewCodeSent, onNew: _sendCode),
             PasswordField(
               controller: _password,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => edited(),
               problem: shown(_problems).last,
               label: 'New password',
               isNew: true,
@@ -98,6 +100,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
               onTap: _submit,
               isSending: isSending,
               error: error,
+              onToken: onToken,
             ),
           ],
         )
@@ -108,7 +111,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           children: [
             EmailField(
               controller: _email,
-              onChanged: (_) => setState(() {}),
+              onChanged: (_) => edited(),
               problem: shown(_problems).single,
               onSubmitted: _submit,
             ),
@@ -117,6 +120,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
               onTap: _submit,
               isSending: isSending,
               error: error,
+              onToken: onToken,
             ),
           ],
         );

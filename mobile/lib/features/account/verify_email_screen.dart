@@ -61,7 +61,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
       CodeField(
         controller: _code,
         onChanged: (code) {
-          setState(() {});
+          edited();
           // Nothing is left to do after the last digit.
           if (code.length == codeLength) _submit();
         },
@@ -73,6 +73,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
         onTap: _submit,
         isSending: isSending,
         error: error,
+        onToken: onToken,
       ),
     ],
   );
