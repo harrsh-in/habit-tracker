@@ -68,23 +68,27 @@ class _MonthRowState extends State<MonthRow> {
     final MonthRow(:extent, :dayBuilder) = widget;
     final DateTime(:year, :month) = widget.month;
     return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        controller: _controller ??= ScrollController(
-          initialScrollOffset: _offsetIn(constraints.maxWidth),
-        ),
-        child: Row(
-          // Days can differ in height. Lined up at the top, they stay on one straight line.
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var day = 1; day <= _dayCount; day++)
-              SizedBox(
-                width: extent,
-                child: dayBuilder(DateTime(year, month, day)),
-              ),
-          ],
-        ),
-      ),
+      builder: (context, constraints) {
+        // On a cold start Android can lay out one frame before it knows the size. The place of the day is not known then.
+        if (constraints.maxWidth == 0) return const SizedBox.shrink();
+        return SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          controller: _controller ??= ScrollController(
+            initialScrollOffset: _offsetIn(constraints.maxWidth),
+          ),
+          child: Row(
+            // Days can differ in height. Lined up at the top, they stay on one straight line.
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var day = 1; day <= _dayCount; day++)
+                SizedBox(
+                  width: extent,
+                  child: dayBuilder(DateTime(year, month, day)),
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
