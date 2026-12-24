@@ -30,14 +30,32 @@ const acceptLeakHeader = 'x-accept-leaked-password';
 // Every path that works without a session. The rest needs a token.
 const publicPaths = ['/sign-up/*', '/sign-in/*', '/email-otp/*'];
 
-// Sign-in by code, and the link versions of what the app does with codes.
+// What the app does not use: other ways to sign in, the link versions of what it does with codes, the list of logins and the status pages.
 const unusedPaths = [
   '/sign-in/email-otp',
+  '/sign-in/social',
+  '/link-social',
+  '/unlink-account',
+  '/list-accounts',
+  '/account-info',
+  '/refresh-token',
+  '/get-access-token',
   '/forget-password/email-otp',
   '/request-password-reset',
   '/reset-password',
   '/send-verification-email',
   '/verify-email',
+  '/change-email',
+  '/delete-user/callback',
+  '/email-otp/check-verification-otp',
+  '/verify-password',
+  '/list-sessions',
+  '/update-session',
+  '/revoke-session',
+  '/revoke-sessions',
+  '/revoke-other-sessions',
+  '/ok',
+  '/error',
 ];
 
 const codeMinutes = 5;

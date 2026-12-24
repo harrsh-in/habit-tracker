@@ -1,4 +1,5 @@
 import type { Email } from '../../lib/email';
+import type { Auth } from './auth';
 import type { FastifyInstance } from 'fastify';
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -32,12 +33,13 @@ vi.stubGlobal('fetch', async (_url: string, { body }: { body: string }) => {
 
 describe('auth routes', () => {
   let app: FastifyInstance;
+  let auth: Auth;
   let emails: Email[];
   let authTables: Record<string, unknown[]>;
 
   beforeEach(() => {
     isOtherLeaked = false;
-    ({ app, emails, authTables } = buildTestApp());
+    ({ app, auth, emails, authTables } = buildTestApp());
   });
   afterEach(async () => app.close());
 
@@ -265,12 +267,41 @@ describe('auth routes', () => {
     expect(await getSession(token.split('.')[0] ?? '')).toBeNull();
   });
 
-  it.each([
-    '/sign-in/email-otp',
-    '/request-password-reset',
-    '/send-verification-email',
-  ])('keeps the unused path %s closed', async (path) => {
-    expect((await post(path, { email })).statusCode).toBe(404);
+  // Reads the paths from Better Auth, so one that comes with an update fails here until it is used or closed.
+  it('keeps every path the app does not use closed', async () => {
+    const usedPaths = new Set<string | undefined>([
+      // Functions for the server itself have no path, although their type says so.
+      undefined,
+      '/get-session',
+      '/sign-out',
+      '/sign-up/email',
+      '/sign-in/email',
+      '/update-user',
+      '/change-password',
+      '/delete-user',
+      '/email-otp/send-verification-otp',
+      '/email-otp/verify-email',
+      '/email-otp/request-password-reset',
+      '/email-otp/reset-password',
+      '/email-otp/request-email-change',
+      '/email-otp/change-email',
+      // Cannot be closed by name. They do nothing without a login by another service or a link from an email.
+      '/callback/:id',
+      '/reset-password/:token',
+    ]);
+    const unusedPaths = Object.values(auth.api)
+      .map((endpoint) => endpoint.path)
+      .filter((path) => !usedPaths.has(path));
+    const responses = await Promise.all(
+      unusedPaths.map(async (path) => app.inject(`/api/auth${path}`)),
+    );
+
+    expect(unusedPaths).toContain('/sign-in/social');
+    expect(
+      unusedPaths.filter(
+        (_path, index) => responses[index]?.body !== 'Not Found',
+      ),
+    ).toEqual([]);
   });
 
   it.each([
@@ -280,7 +311,6 @@ describe('auth routes', () => {
     '//sign-in/email',
     '/sign-in/%65mail',
     '/email-otp/send-verification-otp',
-    '/email-otp/check-verification-otp',
     '/email-otp/verify-email',
     '/email-otp/request-password-reset',
     '/email-otp/reset-password',

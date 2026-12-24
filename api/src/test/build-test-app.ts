@@ -1,4 +1,5 @@
 import type { Email } from '../lib/email';
+import type { Auth } from '../modules/auth/auth';
 import type { FastifyInstance } from 'fastify';
 
 import { memoryAdapter } from 'better-auth/adapters/memory';
@@ -30,6 +31,7 @@ function createMemoryStorage() {
 
 interface TestApp {
   app: FastifyInstance;
+  auth: Auth;
   emails: Email[];
   // Every row that Better Auth keeps in Postgres, by table.
   authTables: Record<string, unknown[]>;
@@ -56,6 +58,7 @@ export function buildTestApp(): TestApp {
 
   return {
     app: buildApp({ auth, turnstileSiteKey: 'turnstile-site-key', logger }),
+    auth,
     emails,
     authTables,
   };
