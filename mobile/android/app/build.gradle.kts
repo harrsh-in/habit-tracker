@@ -40,6 +40,16 @@ android {
         versionName = flutter.versionName
     }
 
+    // The app is in English only. The libraries bring their texts in about 80 languages.
+    androidResources {
+        localeFilters += "en"
+    }
+
+    // Files of the libraries that only build tools and Kotlin reflection read. The app does not use that reflection.
+    packaging {
+        resources.excludes += listOf("**/*.proto", "**/*.kotlin_builtins")
+    }
+
     signingConfigs {
         if (keyFile.exists()) {
             create("release") {
