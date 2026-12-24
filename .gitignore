@@ -17,20 +17,10 @@ node_modules
 # Testing
 coverage
 
-# Turbo
-.turbo
-
-# Vercel
-.vercel
-
 # Build Outputs
-.next/
-out/
 build
 dist
 *.tsbuildinfo
-next-env.d.ts
-
 
 # Debug
 npm-debug.log*
@@ -47,13 +37,6 @@ yarn-error.log*
 # Obsidian
 .obsidian
 
-# generated types
-.astro/
-# Cloudflare adapter local dev/build cache
-.wrangler/
-
-# CI affected-app detection output (scripts/ci/detect-affected.mjs)
-detect.env
 # Local task scratchpad folders
 .claude/tasks/
 
