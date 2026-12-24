@@ -11,13 +11,45 @@ Contact: [dev@harrsh.com](mailto:dev@harrsh.com)
 - Your habits, tasks, notes, categories and results stay on your phone.
 - The app sends usage data only if you tap "Allow". Before that, and after "No thanks", it sends nothing.
 - You can change your answer at any time in Settings > Privacy > Share usage & crash data.
-- There are no ads, no ad tracking and no account. Your data is not sold.
+- An account is optional. If you make one, our server keeps your name, email and password. The password is kept only in a form that cannot be read back.
+- Deleting your account erases it from our server for good. It is not hidden or kept as "deleted".
+- There are no ads and no ad tracking. Your data is not sold.
 
 ## What stays on your phone
 
-Everything you type, and every result you mark. The app has no copy of it anywhere else. Uninstalling the app deletes it.
+Your habits, tasks, notes and categories, and every result you mark, also when you have an account. The app has no copy of them anywhere else. Uninstalling the app deletes them.
 
 It is kept in an encrypted database. To show reminders and the daily overview on time, the app also keeps the titles and times of planned items outside that database. This copy is not encrypted by the app, but it is in the private storage of the app, which Android does not let other apps read.
+
+## If you make an account
+
+The app works the same without one. With one, our server keeps:
+
+| What | Why |
+| --- | --- |
+| Your name and email | To know the account, and to send you codes |
+| Your password, only as a hash, which cannot be turned back into the password | To check it when you log in |
+| For each login: a random token, its start and end, the IP address, and the name of the software that connected | To keep you logged in, and to stop misuse |
+
+The app keeps your name, your email and the token in the encrypted storage of your phone (the Android Keystore).
+
+These companies help to run it:
+
+- Resend sends the emails with the codes. It gets your email address and the text of the email.
+- Cloudflare Turnstile checks that no bot uses the forms. It runs before each step without a login, such as signing up, logging in or asking for a code. It gets your IP address and technical data about your phone. See [Cloudflare's privacy policy for Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
+
+The legal basis is the contract with you, as an account cannot work without this data (Article 6(1)(b) of the GDPR). For the IP address and the check against bots it is our interest in keeping the server safe (Article 6(1)(f)).
+
+A login ends when you log out, or on its own when it was not used for 30 days. A code works for 5 minutes.
+
+### How to delete your account
+
+Open Settings > Account details > Delete account and enter your password. You do not have to give a reason. If you no longer have the app, write from the email address of the account to the contact above.
+
+- This is a hard delete. Your name, email, password hash and all logins are erased from our database at once. Nothing stays there marked as deleted.
+- It cannot be undone, and nobody can bring the account back. You can make a new one with the same email.
+- Your habits and tasks stay on your phone, as they were never on our server.
+- Uninstalling the app does not delete the account. Delete it first.
 
 ## What is sent if you allow it
 
@@ -25,7 +57,7 @@ The app uses three services of Google Firebase. They are off until you allow the
 
 | Service | What it gets | Why |
 | --- | --- | --- |
-| Google Analytics for Firebase | Screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the tab or month you moved to, changes of the theme, snooze length and overview time, and that you opened this policy | To see which parts of the app are used |
+| Google Analytics for Firebase | Screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the tab or month you moved to, that an account was made, used, or deleted, changes of the theme, snooze length and overview time, and that you opened this policy | To see which parts of the app are used |
 | Firebase Crashlytics | Where in the code the app failed, the type of the error, and the state of the phone at that time | To find and fix problems |
 | Firebase Performance Monitoring | Start time of the app, use of memory and processor | To keep the app fast |
 
@@ -37,34 +69,34 @@ Together with this, the services get:
 
 Never sent: titles, notes, units, numbers you enter, and names of categories.
 
-## Legal basis
+## Legal basis of the usage data
 
 Your consent (Article 6(1)(a) of the GDPR). It also covers the random IDs that the services keep on your phone. You do not have to give it, and the app works the same without it. You can take it back at any time, which does not change what was lawful before. Your answer, its time and the version of this policy are kept on your phone.
 
-## Who gets the data
+## Who gets the usage data
 
 Google, which runs Firebase and Google Analytics and works on the data for the maker of the app (as a data processor). Nobody else gets it. Google can store it on servers outside your country, also outside the European Union, for example in the United States. Google LLC is certified under the EU-U.S. Data Privacy Framework, its UK extension and the Swiss-U.S. framework. See [Privacy and security in Firebase](https://firebase.google.com/support/privacy) and [Google's privacy policy](https://policies.google.com/privacy).
 
-## How long it is kept
+## How long the usage data is kept
 
 - Crashlytics: 90 days.
 - Performance Monitoring: 30 days for events with an IP address, 60 days for the rest.
 - Analytics: up to 14 months.
 
-## How to stop it
+## How to stop the usage data
 
 - Turn off Settings > Privacy > Share usage & crash data. Usage data stops at once. The crash service turns off fully the next time the app starts.
 - Uninstalling the app also removes the random IDs from your phone.
 
 ## Your rights
 
-You can ask to see, correct or delete your data, to limit its use, or to get a copy. Write to the contact above. The data has no name on it, so it can be impossible to find which part is yours. In the European Union you can also complain to the data protection authority of your country.
+You can ask to see, correct or delete your data, to limit its use, or to get a copy. Write to the contact above. The usage data has no name on it, so it can be impossible to find which part is yours. In the European Union you can also complain to the data protection authority of your country.
 
 No decision about you is made by a computer from this data, and no profile of you is made.
 
 ## Children
 
-The app is for people aged 16 and older. If you are younger, tap "No thanks", or ask a parent to decide.
+The app is for people aged 16 and older. If you are younger, tap "No thanks" and do not make an account, or ask a parent to decide.
 
 ## Changes
 

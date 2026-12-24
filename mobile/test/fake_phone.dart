@@ -8,8 +8,9 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 const _plugin = MethodChannel('dexterous.com/flutter/local_notifications');
+const _storage = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
 
-// The Android side of the notifications: what is planned and what is on screen. A new one is made before every test (flutter_test_config.dart).
+// The Android side of the notifications and the Keystore: what is planned, what is on screen and what is kept. A new one is made before every test (flutter_test_config.dart).
 late FakePhone fakePhone;
 
 class FakePhone {
@@ -19,6 +20,7 @@ class FakePhone {
         InMemorySharedPreferencesAsync.empty();
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       ..setMockMethodCallHandler(_plugin, _answer)
+      ..setMockMethodCallHandler(_storage, _answerStorage)
       ..setMockMethodCallHandler(phoneChannel, _answer)
       ..setMockMethodCallHandler(SystemChannels.platform, _answer)
       ..setMockMethodCallHandler(const MethodChannel('home_widget'), _answer);
@@ -40,6 +42,9 @@ class FakePhone {
   bool canPlan = true;
   // False when the user turned exact alarms off, which only Android 12 allows.
   bool canPlanExact = true;
+  // What is in the Keystore, and whether it can change.
+  final stored = <String, String>{};
+  bool canStore = true;
 
   List<AppNotification> get planned => [
     for (final request in _planned.values)
@@ -75,6 +80,16 @@ class FakePhone {
     'notificationResponseType':
         NotificationResponseType.selectedNotification.index,
   };
+
+  Future<String?> _answerStorage(MethodCall call) async {
+    final request = call.arguments as Map<Object?, Object?>;
+    final key = request['key']! as String;
+    if (call.method == 'read') return stored[key];
+    if (!canStore) throw PlatformException(code: 'Keystore');
+    if (call.method == 'delete') return stored.remove(key);
+    stored[key] = request['value']! as String;
+    return null;
+  }
 
   Future<Object?> _answer(MethodCall call) async {
     calls.add(call);

@@ -2,6 +2,14 @@ const titleMaxLength = 50;
 const noteMaxLength = 200;
 const categoryNameMaxLength = 30;
 
+// Of the user. The server sets no limit.
+const nameMaxLength = 50;
+// Digits of the code in an email.
+const codeLength = 6;
+
+// The server has this long to answer.
+const requestTimeout = Duration(seconds: 20);
+
 // Priority of a new item. It is not shown on the Today list.
 const defaultPriority = 4;
 

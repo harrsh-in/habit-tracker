@@ -30,6 +30,8 @@ dependencies:
   url_launcher: ^6.3.3
   package_info_plus: ^10.2.2
   home_widget: ^0.11.0
+  http: ^1.7.0
+  webview_flutter: ^4.14.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -44,6 +46,7 @@ dev_dependencies:
   firebase_crashlytics_platform_interface: ^3.10.0
   firebase_performance_platform_interface: ^0.2.3+10
   url_launcher_platform_interface: ^2.3.2
+  webview_flutter_platform_interface: ^2.15.1
 
 flutter:
   uses-material-design: true

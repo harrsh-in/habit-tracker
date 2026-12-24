@@ -87,7 +87,7 @@ void main() {
     expect(find.byType(FloatingActionButton), findsOneWidget);
 
     // Without their data, and one that does not exist.
-    for (final path in ['/edit', '/alarm', '/nowhere']) {
+    for (final path in ['/edit', '/alarm', '/verify-email', '/nowhere']) {
       await _tap(tester, _tab('Settings'));
       GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
       await tester.pumpAndSettle();

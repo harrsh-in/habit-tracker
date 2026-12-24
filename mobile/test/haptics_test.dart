@@ -24,6 +24,7 @@ void main() {
   testWidgets('the switch turns the vibration off and on, and is kept', (
     tester,
   ) async {
+    useTallScreen(tester);
     await _pump(tester, const SettingsScreen());
     await tester.pumpAndSettle();
 

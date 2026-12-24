@@ -2,22 +2,22 @@
 # WARNING: removes all data of the app on the connected phone for good (habits, tasks, marks, categories, settings), without asking.
 # Then adds the test habits, tasks and recurring tasks of mobile/tool/seed.dart, with their marks and activity.
 # The database is encrypted with a key only the app can read, so a seed build of the app writes the data. The normal release build is then put back.
-# More than one phone connected: set ANDROID_SERIAL=<serial>.
 set -euo pipefail
 
 cd "$(dirname "$0")/../mobile"
 
 app_id=com.harrsh.nudge
-adb="$(command -v adb || echo "${ANDROID_HOME:-$HOME/Library/Android/sdk}/platform-tools/adb")"
+source ../scripts/local-api.sh
 built_apk=build/app/outputs/flutter-apk/app-release.apk
 apks="$(mktemp -d)"
 trap 'rm -rf "$apks"' EXIT
 
 "$adb" get-state >/dev/null
+reach_local_api
 
-# Both builds are ready before the phone is touched.
+# Both builds are ready before the data on the phone is touched.
 build() {
-  flutter build apk --release --target-platform android-arm64 -t "$1"
+  flutter build apk --release --target-platform android-arm64 "$api_define" -t "$1"
   cp "$built_apk" "$2"
 }
 build tool/seed.dart "$apks/seed.apk"

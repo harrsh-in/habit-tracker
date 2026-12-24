@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/theme_mode.dart';
-import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/section_header.dart';
 import 'package:nudge/core/widgets/segmented_bar.dart';
 import 'package:nudge/features/settings/about_settings.dart';
+import 'package:nudge/features/settings/account_settings.dart';
+import 'package:nudge/features/settings/log_out_row.dart';
 import 'package:nudge/features/settings/notification_settings.dart';
+import 'package:nudge/features/settings/page_row.dart';
 import 'package:nudge/features/settings/privacy_settings.dart';
 import 'package:nudge/features/settings/switch_row.dart';
 
@@ -52,17 +52,14 @@ class SettingsScreen extends ConsumerWidget {
             child: const Text('Settings', style: titleStyle),
           ),
           const SizedBox(height: space24),
+          const SectionHeader('ACCOUNT'),
+          const AccountSettings(),
+          const SizedBox(height: space24),
           const SectionHeader('GENERAL'),
-          FieldRow(
+          const PageRow(
             label: 'Categories',
             icon: Icons.category_outlined,
-            inset: 0,
-            trailing: Icon(
-              Icons.chevron_right,
-              size: rowIconSize,
-              color: context.colors.muted,
-            ),
-            onTap: () => context.pushNamed(AppRoute.categories.name),
+            route: AppRoute.categories,
           ),
           SwitchRow(
             label: 'Haptic feedback',
@@ -94,6 +91,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: space24),
           const SectionHeader('ABOUT'),
           const AboutSettings(),
+          const LogOutRow(),
         ],
       ),
     );

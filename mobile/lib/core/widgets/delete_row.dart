@@ -6,10 +6,17 @@ import 'package:nudge/core/widgets/tappable.dart';
 
 // The last row of the edit form: a red outline icon and label, like the rows above it.
 class DeleteRow extends StatelessWidget {
-  const DeleteRow({required this.label, required this.onTap, super.key});
+  const DeleteRow({
+    required this.label,
+    required this.onTap,
+    this.inset = sidePadding,
+    super.key,
+  });
 
   final String label;
   final VoidCallback onTap;
+  // Space at both sides. 0 on a page that has its own padding.
+  final double inset;
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +25,7 @@ class DeleteRow extends StatelessWidget {
       onTap: onTap,
       child: Container(
         constraints: const BoxConstraints(minHeight: rowHeight),
-        padding: const EdgeInsets.symmetric(horizontal: sidePadding),
+        padding: EdgeInsets.symmetric(horizontal: inset),
         child: Row(
           spacing: rowGap,
           children: [

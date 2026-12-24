@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_route.dart';
@@ -11,6 +12,12 @@ import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/tab_destination.dart';
+import 'package:nudge/features/account/account_screen.dart';
+import 'package:nudge/features/account/change_email_screen.dart';
+import 'package:nudge/features/account/forgot_password_screen.dart';
+import 'package:nudge/features/account/log_in_screen.dart';
+import 'package:nudge/features/account/sign_up_screen.dart';
+import 'package:nudge/features/account/verify_email_screen.dart';
 import 'package:nudge/features/alarm/alarm_screen.dart';
 import 'package:nudge/features/categories/categories_screen.dart';
 import 'package:nudge/features/create/action_form.dart';
@@ -91,6 +98,23 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         return CreateScreen(kind: item.kind, item: item);
       }, redirect: _needsExtra<ActionItem>),
       _route(AppRoute.categories, (context, state) => const CategoriesScreen()),
+      _route(AppRoute.logIn, (context, state) => const LogInScreen()),
+      _route(AppRoute.signUp, (context, state) => const SignUpScreen()),
+      _route(
+        AppRoute.verifyEmail,
+        (context, state) => VerifyEmailScreen(email: state.extra as String),
+        redirect: _needsExtra<String>,
+      ),
+      _route(
+        AppRoute.forgotPassword,
+        (context, state) => ForgotPasswordScreen(email: state.extra as String?),
+      ),
+      _route(AppRoute.account, (context, state) => const AccountScreen()),
+      _route(
+        AppRoute.changeEmail,
+        (context, state) => ChangeEmailScreen(state.extra as Account),
+        redirect: _needsExtra<Account>,
+      ),
       _route(
         AppRoute.alarm,
         (context, state) =>

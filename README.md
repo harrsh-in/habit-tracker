@@ -1,6 +1,6 @@
 # Nudge - Habit Tracker
 
-Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and habits, tasks and notes stay on the phone. Usage and crash data is sent only if the user allows it.
+Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and habits, tasks and notes stay on the phone. An account is optional. Usage and crash data is sent only if the user allows it.
 
 ## Features
 
@@ -14,7 +14,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 ## Folders
 
 - `mobile/`: the Flutter app (`com.harrsh.nudge`). Riverpod, go_router, Drift.
-- `api/`: Fastify, PostgreSQL, Redis, Drizzle, better-auth. Accounts with sign-up, sign-in and password reset. The base for sync later. The app does not use it yet.
+- `api/`: Fastify, PostgreSQL, Redis, Drizzle, better-auth. Accounts with sign-up, sign-in and password reset. The base for sync later. Only the account pages of the app use it.
 - `docs/`: [visual design](docs/visual-design.md), [app release steps](docs/release.md), [server release steps](docs/api-release.md) and [privacy policy](docs/privacy-policy.md).
 - `scripts/`: the commands below.
 
@@ -29,7 +29,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 
 ## Commands
 
-- `bash scripts/dev.sh`: run the app on a connected phone as a release build. Add `--hot` for a debug build with hot reload.
+- `bash scripts/dev.sh`: run the app on a connected phone as a release build. Add `--hot` for a debug build with hot reload. The app then uses the API on this computer, <http://localhost:8000>, through the cable. Start it with `cd api && pnpm dev`. A bundle for Google Play and a plain `flutter run` use `https://api-nudge.harrsh.com`.
 - `bash scripts/check.sh`: fix, format and test the app and the API.
 - `bash scripts/seed.sh`: fill the connected phone with test data. **It first deletes all data of the app on that phone, settings included, without asking.**
 - `bash scripts/manage.sh`: menu for the local Postgres and Redis, migrations and reset of the API. Asks before it deletes anything.

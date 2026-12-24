@@ -90,6 +90,7 @@ Every path that works without a session needs a Turnstile token in the `x-captch
 
 - [ ] Daily backup of Postgres, kept on another server and encrypted. Redis needs no backup.
 - [ ] Restore one backup into an empty database. A backup that was never restored does not count.
+- [ ] A deleted account must be gone for good (GDPR). Delete backups after a fixed time, and name that time in `docs/privacy-policy.md`, which says nothing about backups yet. After a restore, delete again the accounts that were deleted since the backup.
 
 ### Abuse
 
@@ -106,11 +107,13 @@ Already in place: Turnstile, rate limits per address, 3 tries per code, codes th
 
 ## 3. Before the app offers sign-in
 
-- [ ] Turnstile in the app. It does not run in a native app, so the app opens `GET /turnstile` in a WebView. The page sends `{"token"}` or `{"error"}` as JSON to a JavaScript channel named `TurnstileChannel`. The app side is not built yet. The WebView needs JavaScript, DOM storage and access to `challenges.cloudflare.com`, and must keep one user agent.
-- [ ] Change `docs/privacy-policy.md`. It says now that there is no account and that habits stay on the phone. Name what the server keeps: name, email, hashed password, and the IP address and device text of each session. Name the companies that get it: Resend and the host.
+- [x] Turnstile in the app. It does not run in a native app, so the app opens `GET /turnstile` in a WebView. The page sends `{"token"}` or `{"error"}` as JSON to a JavaScript channel named `TurnstileChannel`.
+- [ ] Try the check on a phone with the real server and the real widget, in light and dark. Local work uses the test keys, which always pass.
+- [x] `docs/privacy-policy.md` names what the server keeps, Resend and Cloudflare, and the hard delete of an account.
+- [ ] Add to the policy, once they are decided: the host of the server and its country, and how long logs and backups are kept.
 - [ ] Data safety form in Play Console: add name, email address and user IDs.
-- [ ] App access form in Play Console: "Everything is open, there is no login" in [release.md](release.md) is no longer true. Google needs a test account if a part of the app is behind sign-in.
-- [ ] A button in the app that deletes the account. The endpoint exists: `POST /api/auth/delete-user`.
+- [ ] App access form in Play Console: make a test account with a verified email for Google ([release.md](release.md)).
+- [x] A button in the app that deletes the account: Settings > Account details > Delete account. The server erases the rows of the user, the password and the sessions. It keeps no soft-deleted copy.
 - [ ] A web page where a user can ask to delete the account without the app, and its link in the Data safety form. Google Play requires both ways.
 
 ## 4. Every release
@@ -134,6 +137,7 @@ Already in place: Turnstile, rate limits per address, 3 tries per code, codes th
 | Sign in 4 times quickly with a wrong password             | 401 three times, then 429                           |
 | The same, with another `X-Forwarded-For` header each time | Still 429. If not, `trustProxy` is wrong            |
 | Sign in from a second network at that time                | Not 429. If it is, `trustProxy` is missing          |
+| Change the email in the app                               | The code arrives at the new address                 |
 | Reset the password                                        | The code arrives, and the old token no longer works |
 | Delete the account                                        | 200, and signing in gives 401                       |
 | Connect to the Postgres and Redis ports from outside      | Refused                                             |

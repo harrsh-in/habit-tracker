@@ -1,0 +1,163 @@
+import 'dart:convert';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart';
+import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/auth_failure.dart';
+import 'package:nudge/core/api_url.dart';
+import 'package:nudge/core/limits.dart';
+
+const _tokenHeader = 'set-auth-token';
+
+final authApiProvider = Provider((providerRef) {
+  final client = Client();
+  providerRef.onDispose(client.close);
+  return AuthApi(client);
+});
+
+// The account paths of the API. Each call throws an [AuthFailure] when it does not work. A `check` is the token of the security check, which every path without a login needs and which works once.
+class AuthApi {
+  const AuthApi(this._client);
+
+  final Client _client;
+
+  // The server then sends a code to [email].
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+    required String check,
+  }) => _post('/sign-up/email', {
+    'name': name,
+    'email': email,
+    'password': password,
+  }, check: check);
+
+  Future<Account> logIn({
+    required String email,
+    required String password,
+    required String check,
+  }) async => _account(
+    await _post('/sign-in/email', {
+      'email': email,
+      'password': password,
+    }, check: check),
+  );
+
+  // Logs in too.
+  Future<Account> verifyEmail({
+    required String email,
+    required String code,
+    required String check,
+  }) async => _account(
+    await _post('/email-otp/verify-email', {
+      'email': email,
+      'otp': code,
+    }, check: check),
+  );
+
+  Future<void> sendVerifyCode({required String email, required String check}) =>
+      _post('/email-otp/send-verification-otp', {
+        'email': email,
+        'type': 'email-verification',
+      }, check: check);
+
+  Future<void> sendResetCode({required String email, required String check}) =>
+      _post('/email-otp/request-password-reset', {
+        'email': email,
+      }, check: check);
+
+  // Logs out every phone of the account.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String password,
+    required String check,
+  }) => _post('/email-otp/reset-password', {
+    'email': email,
+    'otp': code,
+    'password': password,
+  }, check: check);
+
+  Future<void> logOut(Account account) =>
+      _post('/sign-out', const {}, account: account);
+
+  Future<void> changeName(Account account, String name) =>
+      _post('/update-user', {'name': name}, account: account);
+
+  // The server then sends a code to [newEmail].
+  Future<void> sendNewEmailCode(
+    Account account, {
+    required String newEmail,
+    required String check,
+  }) => _post(
+    '/email-otp/request-email-change',
+    {'newEmail': newEmail},
+    account: account,
+    check: check,
+  );
+
+  Future<void> changeEmail(
+    Account account, {
+    required String newEmail,
+    required String code,
+    required String check,
+  }) => _post(
+    '/email-otp/change-email',
+    {'newEmail': newEmail, 'otp': code},
+    account: account,
+    check: check,
+  );
+
+  // Logs out every other phone, and returns the account with its new token.
+  Future<Account> changePassword(
+    Account account, {
+    required String current,
+    required String password,
+  }) async {
+    final response = await _post('/change-password', {
+      'currentPassword': current,
+      'newPassword': password,
+      'revokeOtherSessions': true,
+    }, account: account);
+    return account.copyWith(token: response.headers[_tokenHeader]);
+  }
+
+  // The server erases the account and its logins for good.
+  Future<void> deleteAccount(Account account, {required String password}) =>
+      _post('/delete-user', {'password': password}, account: account);
+
+  Future<Response> _post(
+    String path,
+    Map<String, Object> body, {
+    String? check,
+    Account? account,
+  }) async {
+    final Response response;
+    try {
+      response = await _client
+          .post(
+            apiUrl.resolve('/api/auth$path'),
+            headers: {
+              'content-type': 'application/json',
+              'x-captcha-response': ?check,
+              if (account != null) 'authorization': 'Bearer ${account.token}',
+            },
+            body: jsonEncode(body),
+          )
+          .timeout(requestTimeout);
+    } on Exception {
+      throw AuthFailure.offline;
+    }
+    if (response.statusCode != 200) throw AuthFailure.of(response);
+    return response;
+  }
+
+  Account _account(Response response) {
+    final body = jsonDecode(response.body) as Map<String, Object?>;
+    return Account.fromJson({
+      ...body['user'] as Map<String, Object?>,
+      'token': response.headers[_tokenHeader],
+    });
+  }
+}

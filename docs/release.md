@@ -12,7 +12,8 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 | Bundle | `mobile/build/app/outputs/bundle/release/app-release.aab` |
 | Dart symbols | `mobile/build/app/outputs/symbols` |
 | Database schema | Version 1 (`mobile/drift_schemas/`) |
-| Internet permission | Yes, for Firebase only. Nothing is sent before the user allows it |
+| Internet permission | Yes, for the optional account and for Firebase. Nothing goes to Firebase before the user allows it |
+| API address | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh` and `scripts/seed.sh` build an app for the API on this computer |
 
 ## 1. Once, before the first release
 
@@ -128,10 +129,10 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | Full-screen intent | Alarm app: alarm reminders open over the lock screen |
 | Exact alarm | Reminders and alarms ring at the minute the user picks |
 | Ads | None |
-| App access | Everything is open, there is no login |
+| App access | Everything works without a login. An account is optional: give Google the email and password of a test account |
 | Target audience | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
 
-- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google works on it as a service provider. Every type is optional, with the purpose Analytics:
+- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, and Account management for the name, the email and the user ID. Users can ask to delete their data: in the app, and on a web page, which is still to be made ([api-release.md](api-release.md)):
 
 | Data type            | Why                                               |
 | -------------------- | ------------------------------------------------- |
@@ -140,6 +141,8 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | Diagnostics          | Crashlytics and Performance Monitoring            |
 | Device or other IDs  | Random IDs of the install, made by Firebase       |
 | Approximate location | Country or region, worked out from the IP address |
+| Name, email address  | The account                                       |
+| User IDs             | The ID of the account on the server               |
 
 - [ ] Store listing:
 
@@ -243,6 +246,10 @@ An app installed from this computer has another signature than the one from Goog
 | Mark days in Plans, then open Statistics | Score and streak are the same on both |
 | Delete a habit, press Undo | The habit is back |
 | Change the theme, close and open the app | The theme is kept, with no flash of the other one |
+| Settings > Log in > Sign up, then enter the code from the email | Settings starts with "Account details", also after a restart of the app |
+| Change the name, the email and the password in Account details | Each is kept. The email changes only with the code sent to the new one |
+| Log out, then use "Forgot password?" and log in with the new password | It works, and the old password does not |
+| Delete the account, then try to log in | "Wrong email or password." The habits are still there |
 | Set the largest text size in Android | No text is cut on Today, Plans and the form |
 
 ## 3. After the release

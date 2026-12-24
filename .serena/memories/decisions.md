@@ -2,7 +2,7 @@
 
 ## Project
 
-- The released app is offline only, with no login and no sync. The API now gets accounts first, then sync, and the app is connected after that.
+- The app works fully offline and without an account. Login is optional and only in Settings (user choice). Sync comes next.
 - The app will be published on Google Play. Android only.
 - Release notes have one file per version, `docs/play-store/release-notes/<version>.md`, with the commit it was published from. The next notes are written from the changes since that commit. Old files stay.
 - The store descriptions in `docs/play-store/listing.md` are checked against the app at every release.
@@ -51,6 +51,7 @@
 
 - The public address of the API is `https://api-nudge.harrsh.com` (user choice).
 - better-auth with email and password. The email must be verified before the first sign-in (user choice).
+- A password has 8 to 128 characters with a small letter, a capital letter, a number and one of the symbols ! @ # $ % & * - _ . (common ones only, as a long list confuses). Other characters are allowed, but do not count as a symbol. The user wants these rules, although NIST SP 800-63B-4 and OWASP advise against them and ask for length (15 without a second factor) and a check for leaked passwords. The strength bar gives its top level only for 15 or more characters. One pattern for login, sign-up, reset and change, the same in the app and the API (user choice). A test of the app compares the two.
 - Verification and password reset use a 6-digit code typed in the app, not a link, because there is no website (user choice).
 - Emails go out through Resend (user choice).
 - Every public page with a form and every API path that works without a session is behind Cloudflare Turnstile (user choice). `/live` is the exception, as an uptime service calls it. The Android app gets its token from the page `GET /turnstile` in a WebView.
@@ -60,7 +61,10 @@
 - No CORS plugin is used: the app is not a browser, and CORS does not keep attackers out.
 - The app sends the signed token from the `set-auth-token` header as a bearer token, and must not send cookies: a cookie without an `Origin` is refused.
 - Sessions are in Postgres and Redis, so losing Redis signs nobody out. Codes and rate limits are only in Redis.
-- A user can delete the account, as Google Play requires it.
+- Deleting an account is a hard delete, for the GDPR and Google Play (user choice): the rows of the user, password and sessions are erased, never soft deleted. The app, the sign-up page and the privacy policy must say so clearly. It asks for the password.
+- A new email needs only a code sent to the new address. No code from the old one (user choice).
+- A build with no flag, such as the bundle for Google Play, uses the public address. The scripts that run the app from the command line use `http://localhost:8000` (user choice).
+- Logging out always works on the phone, also offline. The server is told if it can be reached.
 - Docker images are the latest version of Postgres and Redis, pinned by digest.
 - TypeScript stays below 6.1 while typescript-eslint does not support newer, and ioredis on 5 while the Better Auth Redis package asks for it.
 - Migrations are in `api/drizzle/`, found from the working directory, so run API commands inside `api/`.

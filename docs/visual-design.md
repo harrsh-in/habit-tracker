@@ -9,7 +9,7 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 - **Never color alone.** A status has an icon or a shape, a priority has a text, a selection has a fill or an outline.
 - **Delicate.** System font, default weight, 0.5dp hairlines, outlined icons.
 - **Plain record.** Numbers and facts only. No points, badges or praise.
-- **Instant.** Every read and write is local. No spinners.
+- **Instant.** Every read and write is local, except on the account pages. No spinners, except in their button.
 
 ## 2. Color
 
@@ -61,12 +61,13 @@ Each color is for text and icons (4.5:1). Its soft fill (`doneSoft` and so on) g
 
 ## 3. Typography
 
-- Android system font, default weight everywhere. No `fontWeight`.
+- Android system font, default weight. Only the heading of an account page has a medium weight.
 - Sizes are in `core/text_styles.dart`.
 
 | Style | Size (sp) | Use |
 | --- | --- | --- |
 | `displayStyle` | 48 | Alarm time, time picker, middle of the score ring |
+| `pageTitleStyle` | 28, medium | Heading of an account page |
 | `titleStyle` | 22 | Screen titles, title field, numbers in a sheet |
 | `headingStyle` | 18 | Item title in a sheet or card, month titles, day in the date strip |
 | `dialogTitleStyle` | 16 | Dialog titles, options of the add sheet |
@@ -114,6 +115,7 @@ In `core/widgets/` unless a path is given.
 
 - **Field row** (`field_row.dart`): icon, label, value on the right, hairline below. An empty value shows "Not set" in `muted`. An optional cross clears it.
 - **Input row** (`features/create/input_row.dart`): a field row with a text field on the right.
+- **Account field** (`features/account/account_field.dart`): 60 high, outlined, corner 12, with a label that moves up inside it. The outline is in the accent while it has the focus, and red with the reason under it after a try to send. `password_field.dart` adds a button that shows the password.
 - **Dropdown** (`dropdown.dart`): a field row that opens a dialog with a radio list. A choice closes it. Used for every single choice in a form.
 - **Option row** (`option_row.dart`): radio circle and label.
 - **Field hint** (`field_hint.dart`): one line that says why something is disabled or wrong. Grows in under the row or above the button.
@@ -235,11 +237,26 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Settings
 
+- ACCOUNT, the first entry: "Log in", or "Account details" once logged in.
 - GENERAL: Categories, and Haptic feedback with a switch.
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
 - PRIVACY: "Share usage & crash data" with a switch, and Privacy policy, which opens the browser.
 - ABOUT: Send feedback, which opens an email with the version in its subject, and the version.
+- Log out is the last row, only when logged in.
+
+### Account pages
+
+- One frame for all (`features/account/account_page.dart`): back, a big heading, one line on what to do, the fields, and a wide button right under them.
+- Settings opens only Log in. From there: "Forgot your password?" under the button, and "Sign up" at the bottom.
+- Sign up leads to the page for the code, and back from it leads to Log in. The right code logs in and closes everything up to Settings.
+- Reset password asks for the email, then for the code and the new password, and ends on Log in.
+- A field shows its problem only after a tap on the button. Under a new password: a strength bar of five parts with its level, and a list of what it must contain, with a cross that turns into a green check. All rules met is "Strong", and 15 or more characters is "Very strong".
+- A refusal of the server is a red box above the button. While the server answers, the button shows a turning circle, and back waits.
+- The code from the email is six tiles (`code_field.dart`). The last digit sends it, except when a new password is still to be typed.
+- "Security check": a bottom sheet with the Turnstile page before each request that needs it. It closes on its own. Closing it sends nothing.
+- Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
+- Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.
 
 ### Question for usage data
 

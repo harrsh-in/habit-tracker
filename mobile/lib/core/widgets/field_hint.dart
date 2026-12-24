@@ -6,10 +6,17 @@ import 'package:nudge/core/widgets/reveal.dart';
 
 // One quiet line of text that grows in under a row or button. Nothing is shown when [message] is null.
 class FieldHint extends StatelessWidget {
-  const FieldHint(this.message, {this.indent = rowTextInset, super.key});
+  const FieldHint(
+    this.message, {
+    this.indent = rowTextInset,
+    this.color,
+    super.key,
+  });
 
   final String? message;
   final double indent;
+  // Defaults to the text color.
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +35,9 @@ class FieldHint extends StatelessWidget {
                 ),
                 child: Text(
                   text,
-                  style: hintStyle.copyWith(color: context.colors.text),
+                  style: hintStyle.copyWith(
+                    color: color ?? context.colors.text,
+                  ),
                 ),
               ),
             ),

@@ -4,7 +4,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 
 ## Style
 
-- Minimal and delicate: neutral surfaces, thin hairlines, outlined Material icons, system font at default weight, no shadows, no ripple.
+- Minimal and delicate: neutral surfaces, thin hairlines, outlined Material icons, system font at default weight (only the heading of an account page is heavier), no shadows, no ripple.
 - Dusk indigo palette: neutral surfaces and text for about 90% of the screen. The accent is one indigo violet hue in both themes, deep in light and pale in dark, as no single shade passes 4.5:1 on both. The user allows any accent from violet to blue. It is only for what is selected, progress bars and the main action. Text on the accent is white in light and dark in dark, never white in dark. The dark theme is a lifted dusk blue with bright accents, never near black: the user found darker shades dull. The accent must stay clearly bluer than the muted text, or a selected tab looks like the others.
 - Every color has a meaning. The colors are lively but not too much. The four statuses must be easy to tell apart in both themes: Done is a proper green and Failed a proper red (user rule), Pending is amber, Skipped is sky blue. Shapes with no text use a brighter shade than text, as they need only 3:1. Selection also has a fill, an outline or a shape.
 - Contrast comes before an exact shade: text 4.5:1, disabled text included, outlines 3:1, in both themes.
@@ -41,4 +41,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - Months ahead can be opened on Today and Plans, as an item can start in a later month. A Plans card has only the Edit icon there, and no streak, score or count.
 - A Plans card of an item that has not started says when it starts, in place of its numbers.
 - Months and years before the start of an item can be opened, with a note that says when it started.
-- Settings order: General, Notifications, Appearance, Privacy, About.
+- Settings order: Account first, then General, Notifications, Appearance, Privacy, About, and Log out as the last row.
+- Settings opens only Log in. Sign up and reset password open from there, and back leads there.
+- Account pages look like the ones of well-known apps, by a picture the user gave: a big medium-weight heading, one line of text, outlined fields with the error in red under them, a wide button right under the fields, links below. No rows as in Settings: the user refused them.
+- Account details is one page: name and email are changed separately, the password in its own section with a confirmation, Delete account at the end.
