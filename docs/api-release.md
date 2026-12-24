@@ -28,7 +28,7 @@ Everything to do before the API in `api/` runs in production. The steps for the 
 - [ ] Set `trustProxy` in `api/src/app.ts` to the IP address or range of that proxy, never to `true`. Without it, every user has the address of the proxy, so all users share one rate limit and one person can block sign-in for everybody. With `true`, an attacker can invent an address for each request and pass the limit.
 - [ ] The API port is reachable only through the proxy, not directly from the internet.
 - [ ] Postgres and Redis have no port on the server. `docker-compose.yml` already keeps them on the internal network `nudge-data`. Never add `ports:` there.
-- [ ] The API container joins `nudge-data`, and also a normal network. The internal one has no internet, which Resend and Turnstile need.
+- [ ] The API container joins `nudge-data`, and also a normal network. The internal one has no internet, which Resend, Turnstile and Have I Been Pwned need.
 - [ ] Firewall: only the HTTPS and SSH ports are open.
 
 ### Work on Postgres and Redis from inside the server
@@ -54,6 +54,7 @@ Every path that works without a session needs a Turnstile token in the `x-captch
 - [x] The widget in Cloudflare: hostname `harrsh.com`, which covers `api-nudge.harrsh.com`, without `localhost`. Mode Managed. Pre-clearance off.
 - [ ] `TURNSTILE_SECRET_KEY` is the real key. The test keys of Cloudflare start with `1x`, `2x` or `3x` and let everybody in, or nobody.
 - [ ] If Cloudflare is down, sign-up, sign-in and codes fail with 500. Users who are signed in are not affected.
+- [x] If Have I Been Pwned is down, a new password is saved after 3 tries within 10 seconds, with `is_password_checked` set to false in `accounts`. Nothing checks it again yet.
 - [ ] Every new public page with a form, such as the one to delete an account, has the widget too, and the server checks its token.
 
 ### Secrets
@@ -133,6 +134,7 @@ Already in place: Turnstile, rate limits per address, 3 tries per code, codes th
 | Sign up without a Turnstile token                         | 400, `MISSING_RESPONSE`                             |
 | Sign up with a new email                                  | 200, and the code arrives                           |
 | Verify with the code                                      | 200, with the `set-auth-token` header               |
+| Sign up with `Password1!` in the app                      | A warning, and "Use it anyway" makes the account    |
 | Sign up again with the same email                         | 422, `USER_ALREADY_EXISTS`                          |
 | Sign in 4 times quickly with a wrong password             | 401 three times, then 429                           |
 | The same, with another `X-Forwarded-For` header each time | Still 429. If not, `trustProxy` is wrong            |

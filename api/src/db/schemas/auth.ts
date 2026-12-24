@@ -55,6 +55,8 @@ export const accounts = pgTable(
     refreshTokenExpiresAt: timestamp({ withTimezone: true }),
     scope: text(),
     password: text(),
+    // False when Have I Been Pwned did not answer, and for passwords from before the check. Nothing checks them again yet. True does not say that the password is safe, as the user can keep a leaked one. That is not stored, or a stolen database would show the weak accounts.
+    isPasswordChecked: boolean().notNull().default(false),
     ...timestamps,
   },
   (table) => [index().on(table.userId)],

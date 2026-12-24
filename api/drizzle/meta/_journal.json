@@ -8,6 +8,13 @@
       "when": 1798104834974,
       "tag": "20261224093354_auth",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798110884686,
+      "tag": "20261224111444_password_checked",
+      "breakpoints": true
     }
   ]
 }

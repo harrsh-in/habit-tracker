@@ -28,7 +28,7 @@ The app works the same without one. With one, our server keeps:
 | What | Why |
 | --- | --- |
 | Your name and email | To know the account, and to send you codes |
-| Your password, only as a hash, which cannot be turned back into the password | To check it when you log in |
+| Your password, only as a hash, which cannot be turned back into the password, and whether it was checked for data leaks | To check it when you log in, and to keep the account safe |
 | For each login: a random token, its start and end, the IP address, and the name of the software that connected | To keep you logged in, and to stop misuse |
 
 The app keeps your name, your email and the token in the encrypted storage of your phone (the Android Keystore).
@@ -36,7 +36,8 @@ The app keeps your name, your email and the token in the encrypted storage of yo
 These companies help to run it:
 
 - Resend sends the emails with the codes. It gets your email address and the text of the email.
-- Cloudflare Turnstile checks that no bot uses the forms. It runs before each step without a login, such as signing up, logging in or asking for a code. It gets your IP address and technical data about your phone. See [Cloudflare's privacy policy for Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
+- Cloudflare Turnstile checks that no bot uses the forms. It runs when you open a page to log in, sign up, reset your password, enter a code or change your email. It gets your IP address and technical data about your phone. See [Cloudflare's privacy policy for Turnstile](https://www.cloudflare.com/turnstile-privacy-policy/).
+- Have I Been Pwned tells our server whether a new password is known from a data leak. It gets only the first 5 characters of a hash of the password, from which nobody can work out the password. It gets nothing about you or your phone. See [its privacy policy](https://haveibeenpwned.com/Privacy).
 
 The legal basis is the contract with you, as an account cannot work without this data (Article 6(1)(b) of the GDPR). For the IP address and the check against bots it is our interest in keeping the server safe (Article 6(1)(f)).
 

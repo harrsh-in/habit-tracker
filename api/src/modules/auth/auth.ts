@@ -9,15 +9,23 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { bearer, captcha, emailOTP } from 'better-auth/plugins';
 import { z } from 'zod';
 
-import { passwordKeys, passwordPattern } from './password';
+import { isPasswordLeaked } from './leaked-password';
+import { passwordSchemas, signInPath } from './password';
 
 const weakPasswordError = {
   code: 'WEAK_PASSWORD',
   message: 'Password does not meet the rules',
 };
+const leakedPasswordError = {
+  code: 'PASSWORD_COMPROMISED',
+  message: 'Password was found in a data leak',
+};
 
 // The auth route writes the address Fastify saw into this header, so a client cannot fake its own.
 export const clientIpHeader = 'x-client-ip';
+
+// The app sends it as "true" when the user keeps a leaked password after the warning (user choice).
+const acceptLeakHeader = 'x-accept-leaked-password';
 
 // Every path that works without a session. The rest needs a token.
 const publicPaths = ['/sign-up/*', '/sign-in/*', '/email-otp/*'];
@@ -66,6 +74,11 @@ interface AuthDependencies {
 
 export type Auth = ReturnType<typeof createAuth>;
 
+type DatabaseHooks = NonNullable<BetterAuthOptions['databaseHooks']>;
+type SaveAccountHook = NonNullable<
+  NonNullable<NonNullable<DatabaseHooks['account']>['update']>['before']
+>;
+
 // The return type is inferred, because Better Auth builds it from the options.
 export function createAuth({
   env,
@@ -74,6 +87,21 @@ export function createAuth({
   sendEmail,
   logger,
 }: AuthDependencies) {
+  // Requests whose new password was checked for leaks. The hook runs when that password is saved.
+  const checkedRequests = new WeakSet<Request>();
+  const markPassword: SaveAccountHook = async ({ password }, context) => {
+    if (typeof password !== 'string') return Promise.resolve();
+
+    const request = context?.request;
+    const change: Awaited<ReturnType<SaveAccountHook>> = {
+      data: {
+        isPasswordChecked:
+          request !== undefined && checkedRequests.has(request),
+      },
+    };
+    return Promise.resolve(change);
+  };
+
   const options = {
     appName: 'Nudge',
     baseURL: env.BETTER_AUTH_URL,
@@ -93,32 +121,60 @@ export function createAuth({
     },
     // Google Play and the GDPR require a way to delete the account. The rows are erased, never only marked as deleted (user choice).
     user: { deleteUser: { enabled: true } },
+    account: {
+      additionalFields: {
+        isPasswordChecked: {
+          type: 'boolean',
+          defaultValue: false,
+          input: false,
+        },
+      },
+    },
+    databaseHooks: {
+      account: {
+        create: { before: markPassword },
+        update: { before: markPassword },
+      },
+    },
     rateLimit: { enabled: true, storage: 'secondary-storage' },
     disabledPaths: unusedPaths,
     hooks: {
-      // Better Auth hides that an email is taken, and the user would wait for a code that never comes.
-      before: createAuthMiddleware(async ({ path, body, context }) => {
-        const passwordKey = passwordKeys[path];
-        if (
-          passwordKey !== undefined &&
-          !z
-            .object({ [passwordKey]: z.string().regex(passwordPattern) })
-            .safeParse(body).success
-        ) {
-          throw APIError.from('BAD_REQUEST', weakPasswordError);
-        }
+      before: createAuthMiddleware(
+        async ({ path, body, context, headers, request }) => {
+          const password = passwordSchemas[path]?.safeParse(body);
+          if (password?.success === false) {
+            throw APIError.from('BAD_REQUEST', weakPasswordError);
+          }
 
-        const email = newEmailSchemas[path]?.safeParse(body).data;
-        if (
-          email !== undefined &&
-          (await context.internalAdapter.findUserByEmail(email))
-        ) {
-          throw APIError.from(
-            'UNPROCESSABLE_ENTITY',
-            BASE_ERROR_CODES.USER_ALREADY_EXISTS,
-          );
-        }
-      }),
+          // Better Auth hides that an email is taken, and the user would wait for a code that never comes.
+          const email = newEmailSchemas[path]?.safeParse(body).data;
+          if (
+            email !== undefined &&
+            (await context.internalAdapter.findUserByEmail(email))
+          ) {
+            throw APIError.from(
+              'UNPROCESSABLE_ENTITY',
+              BASE_ERROR_CODES.USER_ALREADY_EXISTS,
+            );
+          }
+
+          // A login is not checked, or its user could not get in to change the password.
+          if (password && request && path !== signInPath) {
+            const isLeaked = await isPasswordLeaked(password.data);
+            if (
+              isLeaked === true &&
+              headers?.get(acceptLeakHeader) !== 'true'
+            ) {
+              throw APIError.from('BAD_REQUEST', leakedPasswordError);
+            }
+            if (isLeaked === undefined) {
+              logger.warn({ path }, 'Password was not checked for leaks');
+            } else {
+              checkedRequests.add(request);
+            }
+          }
+        },
+      ),
     },
     plugins: [
       bearer({ requireSignature: true }),

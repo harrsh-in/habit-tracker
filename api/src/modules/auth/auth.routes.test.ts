@@ -11,6 +11,15 @@ const newPassword = 'Second-password-2';
 const newUser = { name: 'Asha', email, password };
 const passedCheck = { 'x-captcha-response': 'passed' };
 
+const leakedPassword = 'Leaked-password-3';
+// What isPasswordLeaked says about any other password. Undefined means that the service is down.
+let isOtherLeaked: boolean | undefined;
+
+vi.mock('./leaked-password', () => ({
+  isPasswordLeaked: async (candidate: string) =>
+    Promise.resolve(candidate === leakedPassword ? true : isOtherLeaked),
+}));
+
 // Stands in for Cloudflare, which only accepts the token above.
 vi.stubGlobal('fetch', async (_url: string, { body }: { body: string }) => {
   const isPassed = body.includes(passedCheck['x-captcha-response']);
@@ -27,17 +36,24 @@ describe('auth routes', () => {
   let authTables: Record<string, unknown[]>;
 
   beforeEach(() => {
+    isOtherLeaked = false;
     ({ app, emails, authTables } = buildTestApp());
   });
   afterEach(async () => app.close());
 
-  const post = async (path: string, payload: object, token?: string) =>
+  const post = async (
+    path: string,
+    payload: object,
+    token?: string,
+    extraHeaders?: Record<string, string>,
+  ) =>
     app.inject({
       method: 'POST',
       url: `/api/auth${path}`,
       payload,
       headers: {
         ...passedCheck,
+        ...extraHeaders,
         ...(token !== undefined && { authorization: `Bearer ${token}` }),
       },
     });
@@ -154,6 +170,48 @@ describe('auth routes', () => {
     const response = await post(path, payload);
     expect(response.statusCode).toBe(400);
     expect(response.json()).toMatchObject({ code: 'WEAK_PASSWORD' });
+  });
+
+  it('takes a leaked password only after the user accepts it', async () => {
+    const leakedUser = { ...newUser, password: leakedPassword };
+    const response = await post('/sign-up/email', leakedUser);
+    expect(response.statusCode).toBe(400);
+    expect(response.json()).toMatchObject({ code: 'PASSWORD_COMPROMISED' });
+    expect(authTables).toMatchObject({ user: [], account: [] });
+
+    const accepted = await post('/sign-up/email', leakedUser, undefined, {
+      'x-accept-leaked-password': 'true',
+    });
+    expect(accepted.statusCode).toBe(200);
+    expect(authTables).toMatchObject({
+      account: [{ isPasswordChecked: true }],
+    });
+    // The login only waits for the code, as it is not checked for leaks.
+    expect((await signIn(leakedPassword)).statusCode).toBe(403);
+  });
+
+  it('marks each new password as checked only when the check worked', async () => {
+    const expectChecked = (isPasswordChecked: boolean) => {
+      expect(authTables).toMatchObject({ account: [{ isPasswordChecked }] });
+    };
+    isOtherLeaked = undefined;
+    const token = await signUp();
+    expectChecked(false);
+
+    isOtherLeaked = false;
+    const change = { currentPassword: password, newPassword };
+    expect((await post('/change-password', change, token)).statusCode).toBe(
+      200,
+    );
+    expectChecked(true);
+
+    isOtherLeaked = undefined;
+    await post('/email-otp/request-password-reset', { email });
+    const reset = { email, otp: readCode(), password };
+    expect((await post('/email-otp/reset-password', reset)).statusCode).toBe(
+      200,
+    );
+    expectChecked(false);
   });
 
   it('changes the name of a signed-in user', async () => {
