@@ -8,7 +8,7 @@ Contact: [dev@harrsh.com](mailto:dev@harrsh.com)
 
 ## Short version
 
-- Your habits, tasks, notes, categories and results stay on your phone, in an encrypted file.
+- Your habits, tasks, notes, categories and results stay on your phone.
 - The app sends usage data only if you tap "Allow". Before that, and after "No thanks", it sends nothing.
 - You can change your answer at any time in Settings > Privacy > Share usage & crash data.
 - There are no ads, no ad tracking and no account. Your data is not sold.
@@ -16,6 +16,8 @@ Contact: [dev@harrsh.com](mailto:dev@harrsh.com)
 ## What stays on your phone
 
 Everything you type, and every result you mark. The app has no copy of it anywhere else. Uninstalling the app deletes it.
+
+It is kept in an encrypted database. To show reminders and the daily overview on time, the app also keeps the titles and times of planned items outside that database. This copy is not encrypted by the app, but it is in the private storage of the app, which Android does not let other apps read.
 
 ## What is sent if you allow it
 

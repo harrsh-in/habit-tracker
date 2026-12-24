@@ -1,6 +1,6 @@
 # Nudge - Habit Tracker
 
-Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and habits, tasks and notes stay encrypted on the phone. Usage and crash data is sent only if the user allows it.
+Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline, and habits, tasks and notes stay on the phone. Usage and crash data is sent only if the user allows it.
 
 ## Features
 
