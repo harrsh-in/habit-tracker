@@ -62,6 +62,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - Tables, indexes and the migration are in `core/database.dart`. Name an index after its table and columns (`activities_action_id_date`).
 - `drift_schemas/` holds one snapshot for each schema version. Commit it. Never edit or replace the snapshot of a released version.
 - To change a table after release: raise `schemaVersion`, run `dart run build_runner build`, then `dart run drift_dev make-migrations`. It writes the migration steps and their tests. Use the steps in `onUpgrade`.
+- `updated_at` moves with every change, a note too. When a day was marked is in `activities`.
 - Foreign keys are on. Save an item before its entries, in tests too (`habitDatabase` in `test/habit_fixtures.dart`).
 
 ## Release (Google Play)

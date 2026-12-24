@@ -13,6 +13,14 @@ Stream<List<ActionItem>> watchDayItems(
   required DateTime today,
 }) {
   final day = isoDate(date);
+  // From the log, as `updatedAt` of the entry also moves when only its note changes.
+  final changedToday = database.select(database.activities)
+    ..where(
+      (activity) =>
+          activity.actionId.equalsExp(database.actions.actionId) &
+          activity.date.equalsExp(database.actions.startDate) &
+          activity.changedAt.isBiggerOrEqualValue(today.millisecondsSinceEpoch),
+    );
   final doneBeforeToday = database.select(database.entries)
     ..where(
       (entry) =>
@@ -20,7 +28,7 @@ Stream<List<ActionItem>> watchDayItems(
           entry.date.equalsExp(database.actions.startDate) &
           entry.deletedAt.isNull() &
           entry.status.equals(ItemStatus.done.name) &
-          entry.updatedAt.isSmallerThanValue(today.millisecondsSinceEpoch),
+          notExistsQuery(changedToday),
     );
   final query = activeItems(database)
     ..where(

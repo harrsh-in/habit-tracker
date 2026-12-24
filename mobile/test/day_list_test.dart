@@ -5,6 +5,7 @@ import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/features/create/save_action.dart';
 import 'package:nudge/features/today/day_rows.dart';
@@ -74,17 +75,27 @@ void main() {
     expect(find.text(due), findsNothing);
     expect(find.byIcon(Icons.check), findsOneWidget);
 
-    // Done on an earlier day, it is not on today any more.
+    // Done on an earlier day, it is not on today any more, also when its note changes today.
+    final ActionItem(:actionId) = tester
+        .widget<ItemRow>(find.byType(ItemRow))
+        .dayItem
+        .item;
     container.read(selectedDateProvider.notifier).select(today());
-    await tester.runAsync(
-      () => testDatabase
-          .update(testDatabase.entries)
+    await tester.runAsync(() async {
+      await testDatabase
+          .update(testDatabase.activities)
           .write(
-            EntriesCompanion(
-              updatedAt: Value(_daysAgo(1).millisecondsSinceEpoch),
+            ActivitiesCompanion(
+              changedAt: Value(_daysAgo(1).millisecondsSinceEpoch),
             ),
-          ),
-    );
+          );
+      await saveEntry(
+        testDatabase,
+        actionId,
+        _daysAgo(2),
+        note: const Value('paid in cash'),
+      );
+    });
     await loadDatabase(tester);
     expect(_titles(tester), ['Late 1', 'Habit']);
   });
