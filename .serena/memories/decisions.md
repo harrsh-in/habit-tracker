@@ -39,6 +39,8 @@
 - Firebase Analytics, Crashlytics and Performance, only after opt-in consent. Collect as much as possible after a yes (user choice).
 - Never sent, in any case: texts the user typed, categories (a health category would be health data), ids of items, the advertising ID, a user id. Of an exception only its type is sent, as its text can hold typed values.
 - Back or closing the question is a no. It is asked once per version of the privacy policy, also after a no.
+- "Allow" is the filled button. "No thanks" is an outlined button of the same size with full text color, never plain or faded text: CNIL (France) treats a weaker way to refuse as a dark pattern. The EDPB sets no color rule and judges case by case.
+- After a no, in the question or with the switch in Settings, one short message says where the switch is. Turning it off never asks to confirm, as taking consent back must be as easy as giving it (GDPR article 7).
 - The answer is kept on the phone with its time and the version of the policy, as proof of the consent.
 - The app is for people aged 16 and older, the highest age of consent in the European Union.
 - `google-services.json` is not in git, as the repository is public. Without it the app builds and collects nothing.
