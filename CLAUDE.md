@@ -62,7 +62,7 @@ Applies to every code change, in every session. Modular and central: each thing 
 - Before writing a literal, widget, style or helper, search for an existing one and reuse it. Repeated twice means it gets a named home.
 - Use the framework or library tool first (Flutter, Riverpod, Drift, go_router, Fastify, Drizzle). Write your own only when none fits.
 - Follow the standards of the stack: Effective Dart and the lints in `mobile/analysis_options.yaml`, ESLint and Prettier in `api/`. Do not invent patterns.
-- Found a repeat or a misplaced file outside the change? List it and ask before widening. Do not leave it unmentioned.
+- Found a repeat or a misplaced file outside the change? List it. Do not leave it unmentioned.
 - Before "done": search the repo for each literal and helper you added. Report what you found and what you centralized.
 
 ## Memory
