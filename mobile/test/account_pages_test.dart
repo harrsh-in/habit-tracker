@@ -111,6 +111,22 @@ void main() {
     }
   });
 
+  testWidgets('only the email field gets suggestions, for its own keyboard', (
+    tester,
+  ) async {
+    await pumpAccount(tester);
+    await tapSetting(tester, 'Log in');
+    for (final (label, keyboard, hasSuggestions) in [
+      ('Email', TextInputType.emailAddress, true),
+      ('Password', TextInputType.visiblePassword, false),
+    ]) {
+      final TextField(:keyboardType, :enableSuggestions) = tester.widget(
+        field(label),
+      );
+      expect((keyboardType, enableSuggestions), (keyboard, hasSuggestions));
+    }
+  });
+
   testWidgets('a wrong password stays on the page, the right one logs in', (
     tester,
   ) async {

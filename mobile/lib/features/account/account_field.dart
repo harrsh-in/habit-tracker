@@ -109,9 +109,10 @@ class _AccountFieldState extends State<AccountField> {
                   textCapitalization: widget.capitalization,
                   maxLength: widget.maxLength,
                   obscureText: widget.obscured,
-                  // The keyboard must not learn or change what is typed here.
+                  // The keyboard must not learn or change what is typed here. Suggestions stay on for an email, as Flutter gives Android the keyboard of a password without them.
                   autocorrect: false,
-                  enableSuggestions: false,
+                  enableSuggestions:
+                      widget.keyboardType == TextInputType.emailAddress,
                   style: rowStyle,
                   decoration: InputDecoration(
                     isCollapsed: false,
