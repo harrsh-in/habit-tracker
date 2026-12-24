@@ -11,13 +11,14 @@ function renderPage(siteKey: string, nonce: string): string {
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Nudge security check</title>
     <style>
-      :root { color-scheme: light dark; }
+      /* No background and no color-scheme, so the color of the app shows through. */
       body { display: grid; min-height: 100vh; margin: 0; place-items: center; }
     </style>
     <script nonce="${nonce}">
-      const send = (message) => window.TurnstileChannel?.postMessage(JSON.stringify(message));
-      const onToken = (token) => send({ token });
-      const onError = (error) => send({ error });
+      // Turnstile looks for the callbacks on window, where a const is not.
+      function send(message) { window.TurnstileChannel?.postMessage(JSON.stringify(message)); }
+      function onToken(token) { send({ token }); }
+      function onError(error) { send({ error }); }
     </script>
     <script nonce="${nonce}" src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
   </head>
