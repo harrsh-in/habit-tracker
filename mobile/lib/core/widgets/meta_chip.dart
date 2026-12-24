@@ -3,13 +3,14 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 
-// Small tag under an item title: kind with priority, reminder time. [color] replaces the grey of the text and tints the fill.
+// Small tag under an item title: kind with priority, reminder time. [color] replaces the grey of the text and tints the fill, unless there is a [fill].
 class MetaChip extends StatelessWidget {
-  const MetaChip(this.label, {super.key, this.icon, this.color});
+  const MetaChip(this.label, {super.key, this.icon, this.color, this.fill});
 
   final String label;
   final IconData? icon;
   final Color? color;
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) {
@@ -17,7 +18,7 @@ class MetaChip extends StatelessWidget {
     final tint = color ?? colors.muted;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: color == null ? colors.cell : colors.soft(tint),
+        color: fill ?? (color == null ? colors.cell : colors.soft(tint)),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Padding(
@@ -35,7 +36,7 @@ class MetaChip extends StatelessWidget {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: captionStyle.copyWith(color: tint),
+                style: hintStyle.copyWith(color: tint),
               ),
             ),
           ],

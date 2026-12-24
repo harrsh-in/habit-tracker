@@ -49,7 +49,7 @@ class StatusRing extends StatelessWidget {
               sectionsSpace: sections.length > 1 ? space2 : 0,
               centerSpaceRadius: _hole / 2,
               sections: sections.isEmpty
-                  ? [section(1, colors.hairline)]
+                  ? [section(1, colors.highlightSoft)]
                   : sections,
             ),
           ),

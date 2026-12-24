@@ -68,10 +68,10 @@ private class Shade(private val day: Color, private val night: Color) {
 }
 
 // The shades of lib/core/app_colors.dart.
-private val background = Shade(Color(0xFFFFFFFF), Color(0xFF141417))
-private val cell = Shade(Color(0xFFE4E4E7), Color(0xFF27272D))
-private val text = Shade(Color(0xFF18181B), Color(0xFFFAFAFA))
-private val muted = Shade(Color(0xFF52525B), Color(0xFFA1A1AA))
+private val background = Shade(Color(0xFFFFFFFF), Color(0xFF262D40))
+private val cell = Shade(Color(0xFFE4E7EE), Color(0xFF38415A))
+private val text = Shade(Color(0xFF1E222B), Color(0xFFF2F4FA))
+private val muted = Shade(Color(0xFF555E6E), Color(0xFFC6CEE1))
 
 private class StatusLook(val icon: Int, val label: String, day: Color, night: Color, isSoft: Boolean = true) {
     val shade = Shade(day, night)
@@ -80,11 +80,11 @@ private class StatusLook(val icon: Int, val label: String, day: Color, night: Co
 
 private val looks =
     mapOf(
-        "done" to StatusLook(R.drawable.ic_notification, "Done", Color(0xFF137337), Color(0xFF4ADE80)),
-        "failed" to StatusLook(R.drawable.ic_widget_failed, "Failed", Color(0xFFB91C1C), Color(0xFFF87171)),
-        "skipped" to StatusLook(R.drawable.ic_widget_skipped, "Skipped", Color(0xFF475569), Color(0xFF94A3B8)),
+        "done" to StatusLook(R.drawable.ic_notification, "Done", Color(0xFF116F35), Color(0xFF4ADE80)),
+        "failed" to StatusLook(R.drawable.ic_widget_failed, "Failed", Color(0xFFB91C1C), Color(0xFFFF6270)),
+        "skipped" to StatusLook(R.drawable.ic_widget_skipped, "Skipped", Color(0xFF0F6A73), Color(0xFF5CD0DC)),
         "pending" to
-            StatusLook(R.drawable.ic_widget_pending, "Not done", Color(0xFF52525B), Color(0xFFA1A1AA), isSoft = false),
+            StatusLook(R.drawable.ic_widget_pending, "Not done", Color(0xFF555E6E), Color(0xFFC6CEE1), isSoft = false),
     )
 
 // The saved list, or null when there is none for today.

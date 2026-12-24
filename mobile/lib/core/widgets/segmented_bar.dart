@@ -13,7 +13,7 @@ class SegmentedBarItem<T> {
   final IconData? icon;
 }
 
-// Equal-width segments with one shared indicator that slides to the selected one. Material's SegmentedButton is not used: its selected fill brings in a theme colour.
+// Equal-width segments with one shared indicator that slides to the selected one. Material's SegmentedButton is not used: its selected fill does not slide.
 class SegmentedBar<T> extends StatelessWidget {
   const SegmentedBar({
     required this.items,
@@ -36,7 +36,10 @@ class SegmentedBar<T> extends StatelessWidget {
     final index = items.indexWhere((item) => item.value == selected);
     return Container(
       height: tapTargetSize,
-      decoration: BoxDecoration(color: colors.surface, borderRadius: radius),
+      decoration: BoxDecoration(
+        color: colors.highlightSoft,
+        borderRadius: radius,
+      ),
       child: Stack(
         children: [
           AnimatedAlign(
@@ -48,9 +51,8 @@ class SegmentedBar<T> extends StatelessWidget {
               heightFactor: 1,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: colors.elevated,
+                  color: colors.highlight,
                   borderRadius: radius,
-                  border: Border.all(color: colors.highlight),
                 ),
               ),
             ),
@@ -77,7 +79,7 @@ class SegmentedBar<T> extends StatelessWidget {
                               child: TweenAnimationBuilder(
                                 tween: ColorTween(
                                   end: item.value == selected
-                                      ? colors.highlight
+                                      ? colors.onHighlight
                                       : colors.muted,
                                 ),
                                 duration: duration,

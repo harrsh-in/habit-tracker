@@ -32,6 +32,7 @@ void main() {
       // Text: 4.5:1.
       expectRatio(4.5, [colors.text, colors.muted], [colors.hairline]);
       expectRatio(4.5, [colors.text, colors.muted, colors.faint], [cell]);
+      expectRatio(4.5, [colors.muted], [colors.highlightSoft]);
       expectRatio(
         4.5,
         [
@@ -55,7 +56,13 @@ void main() {
           ],
         );
       }
-      for (final color in [colors.failed, colors.orange, colors.yellow]) {
+      for (final color in [
+        colors.done,
+        colors.failed,
+        colors.pending,
+        colors.orange,
+        colors.yellow,
+      ]) {
         expectRatio(
           4.5,
           [color],

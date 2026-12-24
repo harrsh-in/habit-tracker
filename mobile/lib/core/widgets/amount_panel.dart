@@ -11,7 +11,7 @@ import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
-// The number of a numeric item on [day], in place of the Pending, Done and Fail cells: how far it is to the target, as text and as a bar in the color of the status. A tap edits the number. A day ahead cannot be edited.
+// The number of a numeric item on [day], in place of the Pending, Done and Fail cells: how far it is to the target, as text and as a bar in the accent, after the icon of the status. A tap edits the number. A day ahead cannot be edited.
 class AmountPanel extends ConsumerWidget {
   const AmountPanel({
     required this.item,
@@ -87,8 +87,8 @@ class AmountPanel extends ConsumerWidget {
                         builder: (_, progress, _) => LinearProgressIndicator(
                           value: progress,
                           minHeight: space6,
-                          color: color,
-                          backgroundColor: colors.hairline,
+                          color: colors.highlight,
+                          backgroundColor: colors.highlightSoft,
                           borderRadius: BorderRadius.circular(tinyRadius),
                         ),
                       ),

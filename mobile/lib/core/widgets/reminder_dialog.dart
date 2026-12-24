@@ -113,14 +113,12 @@ class _TypeCells extends StatelessWidget {
                   onTap: () => onChanged(reminder),
                   child: AnimatedContainer(
                     duration: fadeDuration,
-                    color: reminder == value
-                        ? colors.highlightSoft
-                        : colors.cell,
+                    color: reminder == value ? colors.highlight : colors.cell,
                     padding: const EdgeInsets.symmetric(vertical: space14),
                     child: TweenAnimationBuilder(
                       tween: ColorTween(
                         end: reminder == value
-                            ? colors.highlight
+                            ? colors.onHighlight
                             : colors.muted,
                       ),
                       duration: fadeDuration,

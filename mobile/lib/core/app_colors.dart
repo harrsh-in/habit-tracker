@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Shades follow Focus Pomodoro: canvas, surface (bottom sheet), elevated (dialog), hairline (dividers), border (unselected outlines).
+// The Dusk Indigo palette (user choice): canvas, surface (cards, sheets), elevated (dialogs), hairline (dividers), border (unselected outlines, darker than a divider to reach 3:1).
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors._({
     required this.background,
@@ -30,56 +30,57 @@ class AppColors extends ThemeExtension<AppColors> {
   });
 
   static const light = AppColors._(
-    background: Color(0xFFFFFFFF),
-    text: Color(0xFF18181B),
-    surface: Color(0xFFF4F4F5),
+    background: Color(0xFFF5F6F8),
+    text: Color(0xFF1E222B),
+    surface: Color(0xFFFFFFFF),
     elevated: Color(0xFFFFFFFF),
-    hairline: Color(0xFFD4D4D8),
-    border: Color(0xFF85858E),
-    muted: Color(0xFF52525B),
-    faint: Color(0xFF65656E),
-    cell: Color(0xFFE4E4E7),
-    highlight: Color(0xFF6D28D9),
-    onHighlight: Color(0xFFFAFAFA),
-    highlightSoft: Color(0x146D28D9),
-    done: Color(0xFF137337),
-    doneSoft: Color(0x1F137337),
+    hairline: Color(0xFFDFE3EC),
+    border: Color(0xFF858DA0),
+    muted: Color(0xFF555E6E),
+    faint: Color(0xFF5F6878),
+    cell: Color(0xFFE4E7EE),
+    highlight: Color(0xFF34487F),
+    onHighlight: Color(0xFFFFFFFF),
+    highlightSoft: Color(0xFFE6EBF3),
+    done: Color(0xFF116F35),
+    doneSoft: Color(0x1F116F35),
     failed: Color(0xFFB91C1C),
     failedSoft: Color(0x1FB91C1C),
-    pending: Color(0xFFA24907),
-    pendingSoft: Color(0x1FA24907),
-    skipped: Color(0xFF475569),
-    skippedSoft: Color(0x1F475569),
+    pending: Color(0xFFA04806),
+    pendingSoft: Color(0x1FA04806),
+    skipped: Color(0xFF0F6A73),
+    skippedSoft: Color(0x1F0F6A73),
     edit: Color(0xFF1D4ED8),
     editSoft: Color(0x1F1D4ED8),
-    orange: Color(0xFFB23A0A),
+    orange: Color(0xFFAD380A),
     yellow: Color(0xFF7A5F00),
   );
 
   static const dark = AppColors._(
-    background: Color(0xFF09090B),
-    text: Color(0xFFFAFAFA),
-    surface: Color(0xFF141417),
-    elevated: Color(0xFF1E1E24),
-    hairline: Color(0xFF36363C),
-    border: Color(0xFF6F6F78),
-    muted: Color(0xFFA1A1AA),
-    faint: Color(0xFF8E8E97),
-    cell: Color(0xFF27272D),
-    highlight: Color(0xFFA78BFA),
-    onHighlight: Color(0xFF09090B),
-    highlightSoft: Color(0x24A78BFA),
+    background: Color(0xFF1B202E),
+    text: Color(0xFFF2F4FA),
+    surface: Color(0xFF262D40),
+    elevated: Color(0xFF262D40),
+    hairline: Color(0xFF39425A),
+    border: Color(0xFF7A86A4),
+    muted: Color(0xFFC6CEE1),
+    faint: Color(0xFFA9B3CA),
+    cell: Color(0xFF38415A),
+    highlight: Color(0xFF93ABFA),
+    onHighlight: Color(0xFF14161C),
+    highlightSoft: Color(0xFF303A56),
     done: Color(0xFF4ADE80),
     doneSoft: Color(0x2E4ADE80),
-    failed: Color(0xFFF87171),
-    failedSoft: Color(0x2EF87171),
+    failed: Color(0xFFFF6270),
+    // Solid, as a see-through red turns pink on the blue surfaces.
+    failedSoft: Color(0xFF4A1F2E),
     pending: Color(0xFFFBBF24),
     pendingSoft: Color(0x2EFBBF24),
-    skipped: Color(0xFF94A3B8),
-    skippedSoft: Color(0x2E94A3B8),
-    edit: Color(0xFF60A5FA),
-    editSoft: Color(0x2E60A5FA),
-    orange: Color(0xFFFB923C),
+    skipped: Color(0xFF5CD0DC),
+    skippedSoft: Color(0x2E5CD0DC),
+    edit: Color(0xFF7DB7FF),
+    editSoft: Color(0x2E7DB7FF),
+    orange: Color(0xFFFFA25C),
     yellow: Color(0xFFFDE047),
   );
 
@@ -98,12 +99,12 @@ class AppColors extends ThemeExtension<AppColors> {
   // Soft fill for date cells and chips: a small step away from the surface under it.
   final Color cell;
 
-  // [highlight] is the accent, violet (user choice): what is selected and what to tap next. [onHighlight] goes on top of it and [highlightSoft] is its tint.
+  // [highlight] is the accent, dusk indigo (user choice): what is selected, progress bars and what to tap next. [onHighlight] goes on top of it and [highlightSoft] is its tint, also for the track under a bar.
   final Color highlight;
   final Color onHighlight;
   final Color highlightSoft;
 
-  // Colors with a fixed meaning (user choice): the status colors (done green, failed red, pending amber, skipped blue grey) and the swipe actions of a list row (delete is red like [failed], edit is blue), each with a soft fill behind it. [pending] shows on the habit detail screens, the entry sheet and the time chip of an item that is due now: the status disc of the Today list keeps its grey clock for a day with no result.
+  // Colors with a fixed meaning (user choice): the status colors (done green, failed red, pending amber, skipped teal, away from the accent) and the swipe actions of a list row (delete is red like [failed], edit is blue), each with a soft fill behind it. [pending] shows on the habit detail screens, the entry sheet and the time chip of an item that is due now: the status disc of the Today list keeps its grey clock for a day with no result.
   final Color done;
   final Color doneSoft;
   final Color failed;
@@ -126,6 +127,9 @@ class AppColors extends ThemeExtension<AppColors> {
 
   // [color], which the user can pick freely, moved towards the text color so that small text in it can be read.
   Color readable(Color color) => Color.lerp(color, text, 0.6) ?? text;
+
+  // The fill of a chip with [readable] text in [color]. Made from [color] itself, as a tint of the text would lose the color.
+  Color readableSoft(Color color) => color.withValues(alpha: 0.3);
 
   // Flutter asks for it, but the app never changes a single color.
   // coverage:ignore-start

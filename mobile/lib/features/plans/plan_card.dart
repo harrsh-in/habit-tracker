@@ -28,7 +28,10 @@ class PlanCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final colors = context.colors;
-    final category = widgetRef.watch(categoryProvider(item.categoryId));
+    final color = switch (widgetRef.watch(categoryProvider(item.categoryId))) {
+      final category? => Color(category.color),
+      null => null,
+    };
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.surface,
@@ -48,9 +51,8 @@ class PlanCard extends ConsumerWidget {
               // The chip takes the category color (user choice, from the screenshot).
               chip: MetaChip(
                 chip,
-                color: category == null
-                    ? null
-                    : colors.readable(Color(category.color)),
+                color: color == null ? null : colors.readable(color),
+                fill: color == null ? null : colors.readableSoft(color),
               ),
             ),
           ),
