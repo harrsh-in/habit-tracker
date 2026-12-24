@@ -35,7 +35,7 @@ class AmountDay extends StatelessWidget {
           height: _barArea,
           alignment: Alignment.bottomCenter,
           decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.hairline)),
+            border: Border(bottom: BorderSide(color: colors.subtle)),
           ),
           child: amount > 0 && result != null
               ? Container(

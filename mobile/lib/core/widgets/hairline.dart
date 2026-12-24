@@ -11,7 +11,7 @@ class Hairline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = context.colors.hairline;
+    final color = context.colors.subtle;
     return vertical
         ? VerticalDivider(
             width: hairlineWidth,
@@ -28,4 +28,4 @@ class Hairline extends StatelessWidget {
 }
 
 BorderSide hairlineSide(AppColors colors) =>
-    BorderSide(color: colors.hairline, width: hairlineWidth);
+    BorderSide(color: colors.subtle, width: hairlineWidth);

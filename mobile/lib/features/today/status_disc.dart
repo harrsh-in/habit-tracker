@@ -5,7 +5,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/row_metrics.dart';
 import 'package:nudge/core/status_style.dart';
 
-// Grey clock while waiting (faint with no fill on a future date), green check when done, red cross when failed, blue minus when skipped.
+// Grey clock while waiting (faint with no fill on a future date), green check when done, red cross when failed, violet minus when skipped.
 class StatusDisc extends StatelessWidget {
   const StatusDisc(this.status, {super.key});
 
@@ -16,7 +16,7 @@ class StatusDisc extends StatelessWidget {
     final colors = context.colors;
     final style = statusStyle(colors, status);
     final (color, fill) = status == ItemStatus.pending
-        ? (colors.muted, colors.cell)
+        ? (colors.muted, colors.subtle)
         : (style.color, style.fill);
     return Semantics(
       label: status.label,

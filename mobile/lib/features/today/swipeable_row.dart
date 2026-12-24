@@ -33,8 +33,8 @@ class SwipeableRow extends ConsumerWidget {
       secondaryBackground: SwipeBackground(
         icon: Icons.edit_outlined,
         label: 'Edit',
-        color: colors.edit,
-        fill: colors.editSoft,
+        color: colors.text,
+        fill: colors.highlightSoft,
         alignment: Alignment.centerRight,
       ),
       confirmDismiss: (direction) async {

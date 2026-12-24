@@ -132,8 +132,10 @@ final routerProvider = Provider<GoRouter>((providerRef) {
           child: Scaffold(
             body: FadeOnChange(value: shell.currentIndex, child: shell),
             bottomNavigationBar: DecoratedBox(
+              // Also colors the offline line and the gesture area under the bar.
               decoration: BoxDecoration(
-                border: Border(top: BorderSide(color: context.colors.hairline)),
+                color: context.colors.surface,
+                border: Border(top: BorderSide(color: context.colors.subtle)),
               ),
               child: OfflineFooter(
                 child: NavigationBar(

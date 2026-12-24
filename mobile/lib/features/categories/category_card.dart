@@ -32,7 +32,7 @@ class CategoryCard extends StatelessWidget {
             padding: const EdgeInsets.only(left: space12, right: space8),
             decoration: BoxDecoration(
               color: isOutlined ? null : colors.surface,
-              border: isOutlined ? Border.all(color: colors.hairline) : null,
+              border: isOutlined ? Border.all(color: colors.border) : null,
               borderRadius: BorderRadius.circular(mediumRadius),
             ),
             child: Row(

@@ -18,7 +18,7 @@ class MetaChip extends StatelessWidget {
     final tint = color ?? colors.muted;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: fill ?? (color == null ? colors.cell : colors.soft(tint)),
+        color: fill ?? (color == null ? colors.subtle : colors.soft(tint)),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Padding(

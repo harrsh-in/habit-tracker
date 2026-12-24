@@ -49,7 +49,7 @@ class StatusCell extends StatelessWidget {
                     height: rowTileSize,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: selected ? style.fill : colors.cell,
+                      color: selected ? style.fill : colors.subtle,
                     ),
                     child: Icon(style.icon, size: mediumIconSize, color: tint),
                   ),

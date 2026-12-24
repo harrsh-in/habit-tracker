@@ -31,7 +31,7 @@ class IconChoice extends StatelessWidget {
         onTap: onTap,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: selected ? color : colors.cell,
+            color: selected ? color : colors.subtle,
             borderRadius: BorderRadius.circular(mediumRadius),
           ),
           child: Icon(

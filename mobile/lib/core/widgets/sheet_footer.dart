@@ -36,8 +36,7 @@ class SheetFooter extends StatelessWidget {
         Row(
           children: [
             _button('CLOSE', colors.muted, () => Navigator.pop(context)),
-            if (endLabel case final label?)
-              _button(label, colors.highlight, onEnd),
+            if (endLabel case final label?) _button(label, colors.text, onEnd),
           ],
         ),
       ],

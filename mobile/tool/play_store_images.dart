@@ -15,6 +15,7 @@ import 'package:nudge/core/app_theme.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/internet.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
@@ -148,7 +149,10 @@ void main() {
         addTearDown(() => closeDatabase(tester, database));
         await tester.runAsync(() => _addSampleData(database));
         final container = ProviderContainer(
-          overrides: [databaseProvider.overrideWithValue(database)],
+          overrides: [
+            databaseProvider.overrideWithValue(database),
+            isOnlineProvider.overrideWith((_) => Stream.value(true)),
+          ],
         );
         addTearDown(container.dispose);
         await tester.pumpWidget(

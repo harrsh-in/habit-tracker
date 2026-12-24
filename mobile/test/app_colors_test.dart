@@ -8,7 +8,7 @@ void main() {
   for (final brightness in Brightness.values) {
     test('every ${brightness.name} color can be read where it is used', () {
       final colors = AppColors.of(brightness);
-      final AppColors(:background, :surface, :elevated, :cell) = colors;
+      final AppColors(:background, :surface, :subtle, :highlightSoft) = colors;
       void expectRatio(double ratio, List<Color> inks, List<Color> fills) {
         for (final ink in inks) {
           for (final fill in fills) {
@@ -22,52 +22,40 @@ void main() {
       }
 
       final soft = [
-        (colors.highlight, colors.highlightSoft),
         (colors.done, colors.doneSoft),
         (colors.failed, colors.failedSoft),
         (colors.pending, colors.pendingSoft),
         (colors.skipped, colors.skippedSoft),
-        (colors.edit, colors.editSoft),
         (colors.orange, colors.orangeSoft),
-        (colors.yellow, colors.yellowSoft),
       ];
       // Text: 4.5:1.
-      expectRatio(4.5, [colors.text, colors.muted], [colors.hairline]);
-      expectRatio(4.5, [colors.text, colors.muted, colors.faint], [cell]);
-      expectRatio(4.5, [colors.muted], [colors.highlightSoft]);
       expectRatio(
         4.5,
-        [
-          colors.text,
-          colors.muted,
-          colors.faint,
-          for (final (color, _) in soft) color,
-        ],
-        [background, surface, elevated],
+        [colors.text, colors.muted, colors.faint],
+        [background, surface, subtle],
       );
+      expectRatio(4.5, [colors.text, colors.muted], [highlightSoft]);
       expectRatio(4.5, [colors.onHighlight], [colors.highlight]);
+      // The Stop button of an alarm has very large text.
+      expectRatio(3, [colors.onHighlight], [colors.failedSolid]);
       for (final (color, fill) in soft) {
-        expectRatio(
-          4.5,
-          [color, colors.text],
-          [
-            for (final base in [background, surface])
-              Color.alphaBlend(fill, base),
-          ],
-        );
+        expectRatio(4.5, [color], [background, surface, fill]);
+        expectRatio(4.5, [colors.text], [fill]);
       }
       // Outlines and shapes: 3:1.
       expectRatio(
         3,
         [
+          colors.highlight,
           colors.border,
           colors.doneSolid,
           colors.failedSolid,
           colors.pendingSolid,
           colors.skippedSolid,
         ],
-        [background, surface, elevated],
+        [background, surface],
       );
+      expectRatio(3, [colors.highlight], [highlightSoft]);
     });
   }
 }

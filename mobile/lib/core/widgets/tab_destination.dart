@@ -22,7 +22,7 @@ class TabDestination extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return TweenAnimationBuilder(
-      tween: ColorTween(end: selected ? colors.highlight : colors.muted),
+      tween: ColorTween(end: selected ? colors.text : colors.muted),
       duration: slideDuration,
       curve: motionCurve,
       builder: (context, tint, _) => NavigationBarTheme(

@@ -13,17 +13,17 @@ WidgetStateColor selectedColor(Color selected, Color other) =>
 TimePickerThemeData timePickerTheme(AppColors colors) {
   final hairline = hairlineSide(colors);
   return TimePickerThemeData(
-    backgroundColor: colors.elevated,
+    backgroundColor: colors.surface,
     elevation: 0,
     shape: dialogShape(colors, 16),
     helpTextStyle: captionStyle.copyWith(color: colors.text),
-    dialBackgroundColor: colors.hairline,
+    dialBackgroundColor: colors.subtle,
     dialHandColor: colors.highlight,
     dialTextStyle: labelStyle,
     dialTextColor: selectedColor(colors.onHighlight, colors.text),
-    hourMinuteColor: Colors.transparent,
+    hourMinuteColor: selectedColor(colors.highlight, Colors.transparent),
     hourMinuteTextStyle: displayStyle,
-    hourMinuteTextColor: selectedColor(colors.highlight, colors.text),
+    hourMinuteTextColor: selectedColor(colors.onHighlight, colors.text),
     hourMinuteShape: RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(mediumRadius),
       side: hairline,

@@ -73,13 +73,13 @@ void main() {
     expect(habitScore(log.steps), (percent: 67, done: 2, total: 3));
   });
 
-  test('the score goes from green to yellow, orange and red', () {
+  test('the score goes from green to amber, orange and red', () {
     const colors = AppColors.light;
     for (final (percent, color) in [
       (100, colors.done),
       (75, colors.done),
-      (74, colors.yellow),
-      (50, colors.yellow),
+      (74, colors.pending),
+      (50, colors.pending),
       (49, colors.orange),
       (25, colors.orange),
       (24, colors.failed),

@@ -21,7 +21,7 @@ class ConsentAnswers extends StatelessWidget {
           ),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: colors.elevated,
+              backgroundColor: colors.surface,
               foregroundColor: colors.text,
               side: BorderSide(color: colors.border),
             ),

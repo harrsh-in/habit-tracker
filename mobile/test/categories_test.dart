@@ -44,7 +44,7 @@ void main() {
         final text = colors.readable(color);
         // The icons to choose from.
         expect(
-          contrast(text, colors.cell),
+          contrast(text, colors.subtle),
           greaterThanOrEqualTo(3),
           reason: colorHex(color),
         );

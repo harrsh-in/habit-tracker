@@ -20,7 +20,7 @@ void main() {
     for (final (priority, label, color) in [
       (1, 'Habit | P1', colors.failed),
       (2, 'Habit | P2', colors.orange),
-      (3, 'Habit | P3', colors.yellow),
+      (3, 'Habit | P3', colors.pending),
       (4, 'Habit', colors.muted),
     ]) {
       await tester.pumpWidget(

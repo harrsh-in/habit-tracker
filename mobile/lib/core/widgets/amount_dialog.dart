@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/number_format.dart';
@@ -64,7 +63,6 @@ class _AmountDialogState extends State<_AmountDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final typed = double.tryParse(_controller.text);
     final amount = typed ?? 0;
     final isValid = typed != null || _controller.text.isEmpty;
@@ -81,7 +79,6 @@ class _AmountDialogState extends State<_AmountDialog> {
               children: [
                 IconButton(
                   tooltip: 'Subtract 1',
-                  color: colors.highlight,
                   onPressed: withHaptic(
                     amount > 0 ? () => _step(amount - 1) : null,
                   ),
@@ -103,7 +100,6 @@ class _AmountDialogState extends State<_AmountDialog> {
                 ),
                 IconButton(
                   tooltip: 'Add 1',
-                  color: colors.highlight,
                   onPressed: withHaptic(() => _step(amount + 1)),
                   icon: const Icon(Icons.add),
                 ),

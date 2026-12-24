@@ -11,6 +11,6 @@ String priorityLabel(int priority) => 'P$priority';
 Color? priorityColor(AppColors colors, int priority) => switch (priority) {
   1 => colors.failed,
   2 => colors.orange,
-  3 => colors.yellow,
+  3 => colors.pending,
   _ => null,
 };

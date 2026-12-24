@@ -5,7 +5,6 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/text_styles.dart';
-import 'package:nudge/features/alarm/alarm_colors.dart';
 import 'package:nudge/features/alarm/snooze_button.dart';
 
 const _stopHeight = 64.0;
@@ -67,8 +66,8 @@ class AlarmScreen extends StatelessWidget {
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(_stopHeight),
-                    backgroundColor: alarmButtonColors.failed,
-                    foregroundColor: alarmButtonColors.onHighlight,
+                    backgroundColor: context.colors.failedSolid,
+                    foregroundColor: context.colors.onHighlight,
                     textStyle: titleStyle,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(largeRadius),

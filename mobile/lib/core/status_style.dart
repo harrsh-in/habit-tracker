@@ -21,7 +21,7 @@ Color? streakColor(AppColors colors, int current) =>
 Color scoreColor(AppColors colors, int percent) => switch (percent) {
   < 25 => colors.failed,
   < 50 => colors.orange,
-  < 75 => colors.yellow,
+  < 75 => colors.pending,
   _ => colors.done,
 };
 

@@ -1,19 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-// The Dusk Indigo palette (user choice), with one hue for the accent in both themes: canvas, surface (cards, sheets), elevated (dialogs), hairline (dividers), border (unselected outlines, darker than a divider to reach 3:1).
+// The palette (user choice): one blue accent for both themes, on plain grey surfaces, as a blue screen would hide it. Every other color drawn on a surface is a darker shade in light and a lighter shade in dark (user rule).
 class AppColors extends ThemeExtension<AppColors> {
   const AppColors._({
     required this.background,
-    required this.text,
     required this.surface,
-    required this.elevated,
-    required this.hairline,
+    required this.subtle,
     required this.border,
+    required this.text,
     required this.muted,
     required this.faint,
-    required this.cell,
-    required this.highlight,
-    required this.onHighlight,
     required this.highlightSoft,
     required this.done,
     required this.doneSolid,
@@ -27,101 +23,82 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.skipped,
     required this.skippedSolid,
     required this.skippedSoft,
-    required this.edit,
-    required this.editSoft,
     required this.orange,
     required this.orangeSoft,
-    required this.yellow,
-    required this.yellowSoft,
   });
 
   static const light = AppColors._(
-    background: Color(0xFFF6F7FC),
-    text: Color(0xFF1E222B),
+    background: Color(0xFFF3F4F6),
     surface: Color(0xFFFFFFFF),
-    elevated: Color(0xFFFFFFFF),
-    hairline: Color(0xFFDFE3F0),
-    border: Color(0xFF858DA0),
-    muted: Color(0xFF555E6E),
-    faint: Color(0xFF5F6878),
-    cell: Color(0xFFE6E9F4),
-    highlight: Color(0xFF5350DB),
-    onHighlight: Color(0xFFFFFFFF),
-    highlightSoft: Color(0xFFE5E6FE),
-    done: Color(0xFF00752F),
-    doneSolid: Color(0xFF16A249),
-    doneSoft: Color(0xFFC6F3CE),
-    failed: Color(0xFFC5111D),
-    failedSolid: Color(0xFFD71A21),
-    failedSoft: Color(0xFFFFDBD8),
-    pending: Color(0xFF8A5A00),
-    pendingSolid: Color(0xFFC87D00),
-    pendingSoft: Color(0xFFFFE59B),
-    skipped: Color(0xFF00659A),
-    skippedSolid: Color(0xFF0A8FD8),
-    skippedSoft: Color(0xFFC4E6FF),
-    edit: Color(0xFF1D4ED8),
-    editSoft: Color(0x1F1D4ED8),
-    orange: Color(0xFFAE4400),
-    orangeSoft: Color(0xFFFFDFCC),
-    yellow: Color(0xFF6F6000),
-    yellowSoft: Color(0xFFF5F0AC),
+    subtle: Color(0xFFE4E6EA),
+    border: Color(0xFF82868F),
+    text: Color(0xFF17181C),
+    muted: Color(0xFF52555D),
+    faint: Color(0xFF5E626B),
+    highlightSoft: Color(0xFFDBE8FF),
+    done: Color(0xFF0A7434),
+    doneSolid: Color(0xFF149A44),
+    doneSoft: Color(0xFFCDF4D8),
+    failed: Color(0xFFC8141E),
+    failedSolid: Color(0xFFDC2626),
+    failedSoft: Color(0xFFFFDFDE),
+    pending: Color(0xFF855200),
+    pendingSolid: Color(0xFFC27700),
+    pendingSoft: Color(0xFFFFE8A6),
+    skipped: Color(0xFF6A2BC4),
+    skippedSolid: Color(0xFF7C3AED),
+    skippedSoft: Color(0xFFEBDFFF),
+    orange: Color(0xFFAB4000),
+    orangeSoft: Color(0xFFFFE2D1),
   );
 
   static const dark = AppColors._(
-    background: Color(0xFF1B202E),
-    text: Color(0xFFF2F4FA),
-    surface: Color(0xFF262D40),
-    elevated: Color(0xFF262D40),
-    hairline: Color(0xFF39425A),
-    border: Color(0xFF7A86A4),
-    muted: Color(0xFFC6CEE1),
-    faint: Color(0xFFA9B3CA),
-    cell: Color(0xFF38415A),
-    highlight: Color(0xFFA9ABFF),
-    onHighlight: Color(0xFF14161C),
-    highlightSoft: Color(0xFF353A68),
-    done: Color(0xFF4ADE80),
-    doneSolid: Color(0xFF2FC868),
-    doneSoft: Color(0xFF1B4A35),
-    failed: Color(0xFFFF6E64),
-    failedSolid: Color(0xFFF4443E),
-    failedSoft: Color(0xFF521D22),
-    pending: Color(0xFFFBBF24),
-    pendingSolid: Color(0xFFFBBF24),
-    pendingSoft: Color(0xFF4D3E17),
-    skipped: Color(0xFF56C7FA),
-    skippedSolid: Color(0xFF2FB1EE),
-    skippedSoft: Color(0xFF17465F),
-    edit: Color(0xFF7DB7FF),
-    editSoft: Color(0x2E7DB7FF),
-    orange: Color(0xFFFF9F55),
-    orangeSoft: Color(0xFF54331F),
-    yellow: Color(0xFFFDE047),
-    yellowSoft: Color(0xFF47431F),
+    background: Color(0xFF18191C),
+    surface: Color(0xFF242529),
+    subtle: Color(0xFF37393F),
+    border: Color(0xFF858993),
+    text: Color(0xFFF5F6F8),
+    muted: Color(0xFFC2C5CC),
+    faint: Color(0xFFABAEB7),
+    highlightSoft: Color(0xFF122B52),
+    done: Color(0xFF41DE7E),
+    doneSolid: Color(0xFF2CC768),
+    doneSoft: Color(0xFF0F5230),
+    failed: Color(0xFFFF6B66),
+    failedSolid: Color(0xFFF04A46),
+    failedSoft: Color(0xFF641322),
+    pending: Color(0xFFFFC233),
+    pendingSolid: Color(0xFFFFC233),
+    pendingSoft: Color(0xFF573D00),
+    skipped: Color(0xFFC3A1FF),
+    skippedSolid: Color(0xFFA488FA),
+    skippedSoft: Color(0xFF4A2A8C),
+    orange: Color(0xFFFF9647),
+    orangeSoft: Color(0xFF6B2F07),
   );
 
   static AppColors of(Brightness brightness) =>
       brightness == Brightness.light ? light : dark;
 
+  // The screen.
   final Color background;
-  final Color text;
+  // What lies on the screen: bottom bar, cards, sheets, dialogs.
   final Color surface;
-  final Color elevated;
-  final Color hairline;
+  // Dividers and quiet fills, such as date cells and grey chips: a small step away from what is under it.
+  final Color subtle;
+  // Outlines of what can be tapped, at 3:1.
   final Color border;
+  final Color text;
   final Color muted;
-  // Fainter than [muted], for what cannot be tapped (days out of range) or has not come yet. Still 4.5:1 or more on every surface and on [cell] (user choice).
+  // Fainter than [muted], for what cannot be tapped (days out of range) or has not come yet. Still 4.5:1 or more on every surface and on [subtle] (user choice).
   final Color faint;
-  // Soft fill for date cells and chips: a small step away from the surface under it.
-  final Color cell;
 
-  // [highlight] is the accent, dusk indigo (user choice): what is selected, progress bars and what to tap next. [onHighlight] goes on top of it and [highlightSoft] is its tint, also for the track under a bar.
-  final Color highlight;
-  final Color onHighlight;
+  // The accent, the same in both themes (user choice): what is selected, progress bars and what to tap next. Only for fills, bars and outlines, never for text or thin icons, as no single shade is easy to read in both themes. [highlightSoft] is its tint, also for the track under a bar.
+  Color get highlight => const Color(0xFF1F6FEB);
+  Color get onHighlight => const Color(0xFFFFFFFF);
   final Color highlightSoft;
 
-  // Colors with a fixed meaning (user choice): the status colors (done green, failed red, pending amber, skipped sky blue) and the swipe actions of a list row (delete is red like [failed], edit is blue), each with a soft fill behind it. A status also has a solid shade for shapes with no text, such as the ring, bars and outlines: they need only 3:1, so it can be brighter than the shade for text. The soft fills of a status are opaque, as a see-through one turns grey. [pending] shows on the habit detail screens, the entry sheet and the time chip of an item that is due now: the status disc of the Today list keeps its grey clock for a day with no result.
+  // The status colors have a fixed meaning (user choice): done green, failed red, pending amber, skipped violet, as blue is the accent. Each has a shade for text, a solid one for shapes such as the ring, bars and outlines, which need only 3:1 and can be livelier, and an opaque soft fill, as a see-through one turns grey. [failed] is also delete, and priority P1. [pending] is also priority P3. A pending item on the Today list keeps its grey clock.
   final Color done;
   final Color doneSolid;
   final Color doneSoft;
@@ -134,16 +111,10 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color skipped;
   final Color skippedSolid;
   final Color skippedSoft;
-  final Color edit;
-  final Color editSoft;
 
-  // Priority P2.
+  // Between [failed] and [pending]: priority P2, a low score, a fair password.
   final Color orange;
   final Color orangeSoft;
-
-  // Priority P3. P1 shares [failed] (`priorities.dart`). Dark mustard in light, as bright yellow text cannot be read on white.
-  final Color yellow;
-  final Color yellowSoft;
 
   // The soft fill behind text in [color], one of the colors a chip can have.
   Color soft(Color color) {
@@ -152,9 +123,8 @@ class AppColors extends ThemeExtension<AppColors> {
       failed: failedSoft,
       pending: pendingSoft,
       orange: orangeSoft,
-      yellow: yellowSoft,
     };
-    return fills[color] ?? cell;
+    return fills[color] ?? subtle;
   }
 
   // [color], which the user can pick freely, moved towards the text color so that small text in it can be read.
@@ -177,16 +147,12 @@ class AppColors extends ThemeExtension<AppColors> {
         Color.lerp(pick(this), pick(end), t) ?? pick(end);
     return AppColors._(
       background: mix((colors) => colors.background),
-      text: mix((colors) => colors.text),
       surface: mix((colors) => colors.surface),
-      elevated: mix((colors) => colors.elevated),
-      hairline: mix((colors) => colors.hairline),
+      subtle: mix((colors) => colors.subtle),
       border: mix((colors) => colors.border),
+      text: mix((colors) => colors.text),
       muted: mix((colors) => colors.muted),
       faint: mix((colors) => colors.faint),
-      cell: mix((colors) => colors.cell),
-      highlight: mix((colors) => colors.highlight),
-      onHighlight: mix((colors) => colors.onHighlight),
       highlightSoft: mix((colors) => colors.highlightSoft),
       done: mix((colors) => colors.done),
       doneSolid: mix((colors) => colors.doneSolid),
@@ -200,12 +166,8 @@ class AppColors extends ThemeExtension<AppColors> {
       skipped: mix((colors) => colors.skipped),
       skippedSolid: mix((colors) => colors.skippedSolid),
       skippedSoft: mix((colors) => colors.skippedSoft),
-      edit: mix((colors) => colors.edit),
-      editSoft: mix((colors) => colors.editSoft),
       orange: mix((colors) => colors.orange),
       orangeSoft: mix((colors) => colors.orangeSoft),
-      yellow: mix((colors) => colors.yellow),
-      yellowSoft: mix((colors) => colors.yellowSoft),
     );
   }
 }

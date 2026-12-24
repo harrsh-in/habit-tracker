@@ -31,7 +31,7 @@ class PageSwitch extends StatelessWidget {
         children: [
           TextSpan(
             text: label,
-            style: TextStyle(color: context.colors.highlight),
+            style: TextStyle(color: context.colors.text),
           ),
         ],
       ),

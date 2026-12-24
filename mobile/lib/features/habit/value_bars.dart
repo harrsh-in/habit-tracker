@@ -29,7 +29,7 @@ class ValueBars extends StatelessWidget {
           alignment: BarChartAlignment.spaceAround,
           gridData: const FlGridData(show: false),
           borderData: FlBorderData(
-            border: Border(bottom: BorderSide(color: colors.hairline)),
+            border: Border(bottom: BorderSide(color: colors.subtle)),
           ),
           barTouchData: BarTouchData(
             enabled: false,

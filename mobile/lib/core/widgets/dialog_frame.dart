@@ -25,7 +25,7 @@ class DialogFrame extends StatelessWidget {
   final bool actions;
   final String cancelLabel;
   final String confirmLabel;
-  // Defaults to the highlight color.
+  // Defaults to the text color.
   final Color? confirmColor;
   final VoidCallback? onConfirm;
   // Takes the place of the two text actions.
@@ -73,7 +73,7 @@ class DialogFrame extends StatelessWidget {
                   Expanded(
                     child: _Action(
                       label: confirmLabel,
-                      color: confirmColor ?? colors.highlight,
+                      color: confirmColor ?? colors.text,
                       onPressed: onConfirm,
                     ),
                   ),

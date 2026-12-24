@@ -53,7 +53,7 @@ class DateTile extends StatelessWidget {
               borderRadius: BorderRadius.circular(radius),
               color: selected
                   ? colors.highlight
-                  : fill ?? (filled ? colors.cell : null),
+                  : fill ?? (filled ? colors.subtle : null),
               border: switch (outline) {
                 final color? => Border.all(color: color),
                 _ when today && !selected => Border.all(

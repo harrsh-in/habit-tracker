@@ -5,5 +5,5 @@ import 'package:nudge/core/app_colors.dart';
 RoundedRectangleBorder dialogShape(AppColors colors, double radius) =>
     RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: BorderSide(color: colors.hairline),
+      side: BorderSide(color: colors.subtle),
     );
