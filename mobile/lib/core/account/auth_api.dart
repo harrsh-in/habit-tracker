@@ -165,11 +165,10 @@ class AuthApi {
     return response;
   }
 
-  Account _account(Response response) {
-    final body = jsonDecode(response.body) as Map<String, Object?>;
-    return Account.fromJson({
-      ...body['user'] as Map<String, Object?>,
-      'token': response.headers[_tokenHeader],
-    });
-  }
+  Account _account(Response response) =>
+      switch ((jsonDecode(response.body), response.headers[_tokenHeader])) {
+        ({'user': final Map<String, Object?> user}, final token?) =>
+          Account.fromJson({...user, 'token': token}),
+        _ => throw AuthFailure.server,
+      };
 }

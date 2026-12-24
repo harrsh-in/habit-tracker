@@ -28,6 +28,16 @@ void main() {
     });
   }
 
+  test('a login answered without a token is a problem of the server', () {
+    final server = FakeServer()
+      ..answers['/sign-in/email'] = Response('{"user":{}}', 200);
+    expect(
+      AuthApi(server.client)
+          .logIn(email: testEmail, password: testPassword, check: 'passed'),
+      throwsA(AuthFailure.server),
+    );
+  });
+
   // flutter_test answers every real request with 400.
   test('the app uses a real client', () {
     TestWidgetsFlutterBinding.ensureInitialized();
