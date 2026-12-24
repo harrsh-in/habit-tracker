@@ -228,8 +228,6 @@ An app installed from this computer has another signature than the one from Goog
 | Set a reminder a few minutes ahead of the time in another time zone, close the app, change the phone to that time zone | The reminder comes at its time there |
 | Mark days in Plans, then open Statistics | Score and streak are the same on both |
 | Delete a habit, press Undo | The habit is back |
-| Add the widget "Today" to the home screen, close the app, tap a disc | The disc turns green at once, and the item is Done in the app |
-| Look at the widget on the next day, before opening the app | It shows the list of the new day |
 | Change the theme, close and open the app | The theme is kept, with no flash of the other one |
 | Set the largest text size in Android | No text is cut on Today, Plans and the form |
 

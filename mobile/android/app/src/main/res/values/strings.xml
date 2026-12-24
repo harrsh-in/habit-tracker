@@ -2,10 +2,4 @@
 <resources>
     <!-- The same as in lib/core/app_name.dart. -->
     <string name="app_name">Nudge - Habit Tracker</string>
-    <string name="widget_no_list">Open Nudge - Habit Tracker to see your day.</string>
-    <string name="widget_description">See what is left today, and mark it done</string>
-    <string name="widget_theme">Widget theme</string>
-    <string name="theme_system">System</string>
-    <string name="theme_light">Light</string>
-    <string name="theme_dark">Dark</string>
 </resources>

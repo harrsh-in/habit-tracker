@@ -39,7 +39,6 @@ REMINDERS AND ALARMS
 • Choose a notification, or an alarm that opens over the lock screen
 • Mark a habit as done from its notification, or snooze it
 • Get an overview of the day at the time you choose
-• See today on your home screen, and mark items done from the widget
 
 SEE HOW YOU ARE DOING
 • Current streak, best streak and score for every habit
@@ -54,7 +53,6 @@ MAKE IT YOURS
 
 PRIVATE AND OFFLINE
 • Your habits, tasks and notes stay on your phone, in an encrypted file
-• The home screen widget keeps an unencrypted list of today, only on your phone and only while you use it
 • No account needed, and it works without internet
 • No ads and no ad tracking
 • Usage and crash data is sent only if you allow it, and you can turn it off at any time

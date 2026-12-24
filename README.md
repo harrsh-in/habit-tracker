@@ -8,7 +8,6 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 - Yes/no items, or numbers with a target and a unit.
 - Streaks, scores, a calendar and statistics for each habit.
 - Reminders, alarms over the lock screen, and a daily overview.
-- A home screen widget with the list of today.
 - Own categories with icons and colors. Dark and light theme.
 - No ads and no ad tracking. Usage and crash data is off until allowed ([privacy policy](docs/privacy-policy.md)).
 

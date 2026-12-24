@@ -69,42 +69,12 @@
                 <action android:name="com.htc.intent.action.QUICKBOOT_POWERON"/>
             </intent-filter>
         </receiver>
-        <!-- The widget with the list of Today. Android itself sends its updates, so it is exported. -->
-        <receiver
-            android:name=".TodayWidgetReceiver"
-            android:exported="true"
-            android:label="Today">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
-            </intent-filter>
-            <meta-data
-                android:name="android.appwidget.provider"
-                android:resource="@xml/today_widget_info" />
-        </receiver>
-        <!-- The theme of one widget. Some launchers start it themselves, not through Android, so it is exported. -->
-        <activity
-            android:name=".NudgeWidgetConfigActivity"
-            android:exported="true"
-            android:label="@string/widget_theme"
-            android:theme="@style/WidgetConfigTheme">
-            <intent-filter>
-                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/>
-            </intent-filter>
-        </activity>
-        <!-- home_widget: runs Dart for a tap on the widget, and draws the widget again at midnight. A new time zone runs it too, as planned reminders are exact moments: a reminder at 10:00 must ring at 10:00 there. -->
+        <!-- home_widget: only its way to run Dart with the app closed. A new time zone needs it, as planned reminders are exact moments: a reminder at 10:00 must ring at 10:00 there. -->
         <receiver
             android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
             android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
-            </intent-filter>
-        </receiver>
-        <receiver
-            android:name="es.antonborri.home_widget.HomeWidgetScheduledUpdateReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED"/>
             </intent-filter>
         </receiver>
         <!-- Firebase collects nothing until the user agrees. lib/core/usage_data/collection.dart turns it on. -->

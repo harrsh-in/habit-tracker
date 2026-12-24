@@ -11,6 +11,4 @@
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">?android:colorBackground</item>
     </style>
-    <!-- The small window of NudgeWidgetConfigActivity.kt -->
-    <style name="WidgetConfigTheme" parent="@android:style/Theme.DeviceDefault.Light.Dialog.MinWidth" />
 </resources>

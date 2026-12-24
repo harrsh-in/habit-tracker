@@ -1,19 +1,19 @@
 import 'dart:ui';
 
 import 'package:nudge/core/database.dart';
-import 'package:nudge/core/sync_phone.dart';
+import 'package:nudge/core/notifications/sync_notifications.dart';
 
 // Where the open app listens for a change made here.
 const databaseChangedPort = 'database_changed';
 
-// For a tap outside the app, on a notification or the home screen widget: runs [write], brings the phone in step and closes [database]. Then it tells the open app, if any, to read again.
+// For a tap on a notification, outside the app: runs [write], brings the notifications in step and closes [database]. Then it tells the open app, if any, to read again.
 Future<void> writeInBackground(
   AppDatabase database,
   Future<void> Function() write,
 ) async {
   try {
     await write();
-    await syncPhone(database);
+    await syncNotifications(database);
   } finally {
     await database.close();
   }

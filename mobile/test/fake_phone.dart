@@ -21,15 +21,7 @@ class FakePhone {
       ..setMockMethodCallHandler(_plugin, _answer)
       ..setMockMethodCallHandler(phoneChannel, _answer)
       ..setMockMethodCallHandler(SystemChannels.platform, _answer)
-      ..setMockMethodCallHandler(const MethodChannel('home_widget'), _answer)
-      ..setMockStreamHandler(
-        const EventChannel('home_widget/updates'),
-        MockStreamHandler.inline(
-          onListen: (_, taps) {
-            widgetTaps = taps;
-          },
-        ),
-      );
+      ..setMockMethodCallHandler(const MethodChannel('home_widget'), _answer);
   }
 
   final calls = <MethodCall>[];
@@ -46,10 +38,6 @@ class FakePhone {
   String? blockedChannel;
   // False when Android refuses to plan one more.
   bool canPlan = true;
-  bool hasWidget = false;
-  // The address of the widget tap that opened the app, and where later ones go.
-  String? widgetLaunch;
-  late MockStreamHandlerEventSink widgetTaps;
 
   List<AppNotification> get planned => [
     for (final request in _planned.values)
@@ -142,12 +130,6 @@ class FakePhone {
               'enableVibration': true,
               'ledColor': 0,
             },
-        ];
-      case 'initiallyLaunchedFromHomeWidget':
-        return widgetLaunch;
-      case 'getInstalledWidgets':
-        return [
-          if (hasWidget) {'widgetId': 1},
         ];
       case 'initialize':
         return true;

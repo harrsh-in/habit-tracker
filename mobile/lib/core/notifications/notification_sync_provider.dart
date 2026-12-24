@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/notifications/overview_time.dart';
-import 'package:nudge/core/sync_phone.dart';
+import 'package:nudge/core/notifications/sync_notifications.dart';
 import 'package:nudge/core/write_in_background.dart';
 
-// Keeps the notifications and the home screen widget in step while the app runs: at the start, after every change of the data or the overview time, and when the app comes back to the front, which also plans the days ahead.
+// Keeps the notifications in step while the app runs: at the start, after every change of the data or the overview time, and when the app comes back to the front, which also plans the days ahead.
 final notificationSyncProvider = Provider<void>((providerRef) {
   final database = providerRef.watch(databaseProvider);
   final requests = StreamController<void>();
@@ -25,14 +25,14 @@ final notificationSyncProvider = Provider<void>((providerRef) {
   final syncs = requests.stream
       .asyncMap((_) {
         isWaiting = false;
-        return syncPhone(database);
+        return syncNotifications(database);
       })
       .listen(null);
   final changes = database.tableUpdates().listen((_) => request());
   final lifecycle = AppLifecycleListener(onResume: request);
   providerRef.listen(overviewTimeProvider, (_, _) => request());
 
-  // A notification button or the widget writes to the database outside the app. A name left by an earlier run would block this one.
+  // A notification button writes to the database outside the app. A name left by an earlier run would block this one.
   final port = ReceivePort()
     ..listen((_) => database.markTablesUpdated(database.allTables));
   IsolateNameServer.removePortNameMapping(databaseChangedPort);
