@@ -2,7 +2,7 @@
 <!-- Android 8 and newer cut this to the icon shape of the phone. Older ones use the PNG files. -->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
     <background>
-        <color android:color="#FF34487F" />
+        <color android:color="#FF5350DB" />
     </background>
     <foreground android:drawable="@drawable/ic_launcher_foreground" />
     <!-- Themed icons of Android 13: only the shape is used, in the colors of the wallpaper. -->
