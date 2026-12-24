@@ -36,7 +36,7 @@ class AmountPanel extends ConsumerWidget {
     final isFuture = day.isAfter(now);
     final status =
         ItemStatus.resultOf(entry, now) ?? ItemStatus.forDate(day, now);
-    final (:icon, :color, fill: _) = statusStyle(colors, status);
+    final (:icon, :color, solid: _, fill: _) = statusStyle(colors, status);
     final amount = entry?.amount ?? 0;
     return Semantics(
       button: true,

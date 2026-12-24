@@ -42,7 +42,7 @@ class CardDay extends StatelessWidget {
             onTap: canMark ? () => onTap(day) : null,
             today: isToday,
             fill: style?.fill,
-            outline: style?.color,
+            outline: style?.solid,
             textColor: canMark ? null : colors.faint,
             child: DayNumber(day, status),
           ),

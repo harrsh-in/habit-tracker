@@ -69,7 +69,7 @@ class ValueBars extends StatelessWidget {
                 barRods: [
                   BarChartRodData(
                     toY: bar.value,
-                    color: colors.done,
+                    color: colors.doneSolid,
                     width: barWidth,
                     borderRadius: barRadius,
                   ),

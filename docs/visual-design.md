@@ -21,32 +21,32 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#F5F6F8` | `#1B202E` | Screens, bottom bar |
+| `background` | `#F6F7FC` | `#1B202E` | Screens, bottom bar |
 | `surface` | `#FFFFFF` | `#262D40` | Bottom sheets, cards, bands of the habit screen |
 | `elevated` | `#FFFFFF` | `#262D40` | Dialogs, time picker, snackbar |
-| `cell` | `#E4E7EE` | `#38415A` | Soft fill of day tiles, grey chips and choices not selected |
-| `hairline` | `#DFE3EC` | `#39425A` | Dividers, dialog outline, fill of a disabled button |
+| `cell` | `#E6E9F4` | `#38415A` | Soft fill of day tiles, grey chips and choices not selected |
+| `hairline` | `#DFE3F0` | `#39425A` | Dividers, dialog outline, fill of a disabled button |
 | `border` | `#858DA0` | `#7A86A4` | Empty radio circle, drag handle, timeline |
 | `text` | `#1E222B` | `#F2F4FA` | Titles, labels, values, row icons |
 | `muted` | `#555E6E` | `#C6CEE1` | "Not set", placeholders, Cancel, icons not selected, secondary text |
 | `faint` | `#5F6878` | `#A9B3CA` | What cannot be tapped or has not come yet |
-| `highlight` | `#34487F` | `#93ABFA` | Accent: what is selected, progress bars and the main action |
+| `highlight` | `#5350DB` | `#A9ABFF` | Accent: what is selected, progress bars and the main action |
 | `onHighlight` | `#FFFFFF` | `#14161C` | Text and icons on the accent |
-| `highlightSoft` | `#E6EBF3` | `#303A56` | Fill of picked-day chips, track of the segmented bar, the progress bar and the empty score ring |
+| `highlightSoft` | `#E5E6FE` | `#353A68` | Fill of picked-day chips, track of the segmented bar, the progress bar and the empty score ring |
 
 ### Status and actions
 
-Each has a soft fill (`doneSoft` and so on): 12% in light, 18% in dark. The red one in dark is the solid `#4A1F2E`.
+Each color is for text and icons (4.5:1). Its soft fill (`doneSoft` and so on) goes behind them, and is opaque, except for `edit`. A status also has a solid shade (`doneSolid` and so on) for shapes with no text: the ring, dots, bars and day outlines (3:1).
 
-| Token | Light | Dark | Use |
+| Token | Light: text, solid, soft | Dark: text, solid, soft | Use |
 |---|---|---|---|
-| `done` | `#116F35` | `#4ADE80` | Done, running streak |
-| `failed` | `#B91C1C` | `#FF6270` | Failed, delete, Discard, priority P1, time that is past |
-| `pending` | `#A04806` | `#FBBF24` | Pending, time that is near |
-| `skipped` | `#0F6A73` | `#5CD0DC` | Skipped |
-| `edit` | `#1D4ED8` | `#7DB7FF` | Swipe to edit |
-| `orange` | `#AD380A` | `#FFA25C` | Priority P2 |
-| `yellow` | `#7A5F00` | `#FDE047` | Priority P3 |
+| `done` | `#00752F`, `#16A249`, `#C6F3CE` | `#4ADE80`, `#2FC868`, `#1B4A35` | Done, running streak |
+| `failed` | `#C5111D`, `#D71A21`, `#FFDBD8` | `#FF6E64`, `#F4443E`, `#521D22` | Failed, delete, Discard, priority P1, time that is past |
+| `pending` | `#8A5A00`, `#C87D00`, `#FFE59B` | `#FBBF24`, `#FBBF24`, `#4D3E17` | Pending, time that is near |
+| `skipped` | `#00659A`, `#0A8FD8`, `#C4E6FF` | `#56C7FA`, `#2FB1EE`, `#17465F` | Skipped |
+| `edit` | `#1D4ED8`, soft at 12% | `#7DB7FF`, soft at 18% | Swipe to edit |
+| `orange` | `#AE4400`, soft `#FFDFCC` | `#FF9F55`, soft `#54331F` | Priority P2 |
+| `yellow` | `#6F6000`, soft `#F5F0AC` | `#FDE047`, soft `#47431F` | Priority P3 |
 
 - **Status look:** icon, color and fill come from `statusStyle` (`core/status_style.dart`). On the Today list, pending is a grey clock.
 - **Priority:** P1 to P3 color the kind chip on the Today list and the value in the form. P4 is the default, shown only in the form, in the normal text color.

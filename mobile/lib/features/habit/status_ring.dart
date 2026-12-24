@@ -34,7 +34,7 @@ class StatusRing extends StatelessWidget {
     );
     final sections = [
       for (final MapEntry(key: status, value: total) in totals.entries)
-        if (total > 0) section(total, statusStyle(colors, status).color),
+        if (total > 0) section(total, statusStyle(colors, status).solid),
     ];
     return SizedBox.square(
       dimension: _size,

@@ -42,7 +42,7 @@ class AmountDay extends StatelessWidget {
                   width: barWidth,
                   height: _barArea * amount / best,
                   decoration: BoxDecoration(
-                    color: statusStyle(colors, result).color,
+                    color: statusStyle(colors, result).solid,
                     borderRadius: barRadius,
                   ),
                 )

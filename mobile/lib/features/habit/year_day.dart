@@ -23,9 +23,9 @@ class YearDay extends StatelessWidget {
         margin: const EdgeInsets.all(0.5),
         decoration: BoxDecoration(
           color: status == ItemStatus.done
-              ? style?.color
+              ? style?.solid
               : style?.fill ?? colors.cell,
-          border: style == null ? null : Border.all(color: style.color),
+          border: style == null ? null : Border.all(color: style.solid),
           borderRadius: BorderRadius.circular(space2),
         ),
       ),

@@ -88,7 +88,7 @@ class MonthGrid extends StatelessWidget {
                 today: date == now,
                 filled: statusOf == null ? isInMonth : status != null,
                 fill: style?.fill,
-                outline: style?.color,
+                outline: style?.solid,
                 textColor: !isEnabled
                     ? colors.faint
                     : isInMonth

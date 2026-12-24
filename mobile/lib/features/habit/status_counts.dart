@@ -22,7 +22,7 @@ class StatusCounts extends StatelessWidget {
             DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: statusStyle(context.colors, status).color,
+                color: statusStyle(context.colors, status).solid,
               ),
               child: const SizedBox.square(dimension: dotSize),
             ),

@@ -87,10 +87,10 @@ void main() {
 
       var current = 'Pending';
       for (final (label, color) in [
-        ('Done', AppColors.light.done),
-        ('Fail', AppColors.light.failed),
-        ('Skip', AppColors.light.skipped),
-        ('Pending', AppColors.light.pending),
+        ('Done', AppColors.light.doneSolid),
+        ('Fail', AppColors.light.failedSolid),
+        ('Skip', AppColors.light.skippedSolid),
+        ('Pending', AppColors.light.pendingSolid),
       ]) {
         await tapAndSettle(tester, _day(_now.day));
         expect(_cells(tester).map((cell) => cell.label), [
@@ -112,7 +112,7 @@ void main() {
       await tapAndSettle(tester, _day(_now.day));
       await tester.tapAt(const Offset(10, 10));
       await loadDatabase(tester);
-      expect(_outline(tester, _now.day), AppColors.light.pending);
+      expect(_outline(tester, _now.day), AppColors.light.pendingSolid);
     },
   );
 

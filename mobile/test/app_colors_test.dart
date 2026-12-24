@@ -28,6 +28,8 @@ void main() {
         (colors.pending, colors.pendingSoft),
         (colors.skipped, colors.skippedSoft),
         (colors.edit, colors.editSoft),
+        (colors.orange, colors.orangeSoft),
+        (colors.yellow, colors.yellowSoft),
       ];
       // Text: 4.5:1.
       expectRatio(4.5, [colors.text, colors.muted], [colors.hairline]);
@@ -39,8 +41,6 @@ void main() {
           colors.text,
           colors.muted,
           colors.faint,
-          colors.orange,
-          colors.yellow,
           for (final (color, _) in soft) color,
         ],
         [background, surface, elevated],
@@ -49,28 +49,25 @@ void main() {
       for (final (color, fill) in soft) {
         expectRatio(
           4.5,
-          [color],
+          [color, colors.text],
           [
             for (final base in [background, surface])
               Color.alphaBlend(fill, base),
           ],
         );
       }
-      for (final color in [
-        colors.done,
-        colors.failed,
-        colors.pending,
-        colors.orange,
-        colors.yellow,
-      ]) {
-        expectRatio(
-          4.5,
-          [color],
-          [Color.alphaBlend(colors.soft(color), background)],
-        );
-      }
-      // Outlines: 3:1.
-      expectRatio(3, [colors.border], [background, surface, elevated]);
+      // Outlines and shapes: 3:1.
+      expectRatio(
+        3,
+        [
+          colors.border,
+          colors.doneSolid,
+          colors.failedSolid,
+          colors.pendingSolid,
+          colors.skippedSolid,
+        ],
+        [background, surface, elevated],
+      );
     });
   }
 }

@@ -27,8 +27,8 @@ void main() {
     await openHabitFromSheet(tester, HabitTab.calendar);
     const colors = AppColors.light;
     expect(find.text('No notes for this month'), findsOneWidget);
-    expect(_outlined(tester, colors.pending), 1);
-    expect(_outlined(tester, colors.done), 0);
+    expect(_outlined(tester, colors.pendingSolid), 1);
+    expect(_outlined(tester, colors.doneSolid), 0);
 
     await tester.runAsync(
       () async => saveEntry(
@@ -40,7 +40,7 @@ void main() {
       ),
     );
     await loadDatabase(tester);
-    expect(_outlined(tester, colors.done), 1);
+    expect(_outlined(tester, colors.doneSolid), 1);
     expect(find.bySemanticsLabel('${today().day}, Done'), findsOneWidget);
     expect(find.text('felt good'), findsOneWidget);
   });
@@ -59,7 +59,7 @@ void main() {
         find.bySemanticsLabel('${today().day}, Not done'),
       );
       await tapAndLoad(tester, find.text('Fail'));
-      expect(_outlined(tester, colors.failed), 1);
+      expect(_outlined(tester, colors.failedSolid), 1);
 
       // The habit starts today, so the month before has no day to mark.
       await tapAndSettle(tester, find.byTooltip('Previous month'));

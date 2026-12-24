@@ -25,34 +25,39 @@ Color scoreColor(AppColors colors, int percent) => switch (percent) {
   _ => colors.done,
 };
 
-typedef StatusStyle = ({IconData icon, Color color, Color? fill});
+typedef StatusStyle = ({IconData icon, Color color, Color solid, Color? fill});
 
-// How a status looks wherever it is drawn: icon, color and the soft fill behind it. Pending is amber here. The Today list keeps its grey clock instead (see `StatusDisc`).
+// How a status looks wherever it is drawn: icon, color for text and icons, solid for shapes, and the soft fill behind them. Pending is amber here. The Today list keeps its grey clock instead (see `StatusDisc`).
 StatusStyle statusStyle(AppColors colors, ItemStatus status) =>
     switch (status) {
       ItemStatus.pending => (
         icon: Icons.schedule,
         color: colors.pending,
+        solid: colors.pendingSolid,
         fill: colors.pendingSoft,
       ),
       ItemStatus.upcoming => (
         icon: Icons.schedule,
         color: colors.faint,
+        solid: colors.faint,
         fill: null,
       ),
       ItemStatus.done => (
         icon: Icons.check,
         color: colors.done,
+        solid: colors.doneSolid,
         fill: colors.doneSoft,
       ),
       ItemStatus.failed => (
         icon: Icons.close,
         color: colors.failed,
+        solid: colors.failedSolid,
         fill: colors.failedSoft,
       ),
       ItemStatus.skipped => (
         icon: Icons.remove,
         color: colors.skipped,
+        solid: colors.skippedSolid,
         fill: colors.skippedSoft,
       ),
     };

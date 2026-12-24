@@ -23,7 +23,10 @@ class TaskCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef widgetRef) {
     final HabitLog(:item, :start, :today) = log;
     final status = log.statusOn(start) ?? ItemStatus.pending;
-    final (:icon, :color, fill: _) = statusStyle(context.colors, status);
+    final (:icon, :color, solid: _, fill: _) = statusStyle(
+      context.colors,
+      status,
+    );
     return Tappable(
       onTap: start.isAfter(today)
           ? null
