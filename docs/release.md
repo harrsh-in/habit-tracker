@@ -225,6 +225,7 @@ An app installed from this computer has another signature than the one from Goog
 | Press Snooze, then Stop on the next ring | It rings again after the snooze, then stops |
 | Set a notification reminder, press "Mark done" on it with the app closed | The habit is Done on Today |
 | Restart the phone with a reminder ahead | The reminder still comes |
+| Set a reminder a few minutes ahead of the time in another time zone, close the app, change the phone to that time zone | The reminder comes at its time there |
 | Mark days in Plans, then open Statistics | Score and streak are the same on both |
 | Delete a habit, press Undo | The habit is back |
 | Add the widget "Today" to the home screen, close the app, tap a disc | The disc turns green at once, and the item is Done in the app |

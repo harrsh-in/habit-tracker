@@ -9,7 +9,7 @@ import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/core/write_in_background.dart';
 
-// Android runs this for a tap on the widget, like `answerInBackground` for a notification. The engine stays for the next tap, so quick taps wait for each other here.
+// Android runs this for a tap on the widget, like `answerInBackground` for a notification, and for a new time zone (AndroidManifest.xml). The engine stays for the next tap, so quick taps wait for each other here.
 // coverage:ignore-start
 Future<void> _last = Future.value();
 
@@ -22,7 +22,7 @@ Future<void> answerHomeWidget(Uri? uri) => _last = _last.whenComplete(() async {
 });
 // coverage:ignore-end
 
-// Saves the status that TodayWidget.kt put in [uri]. Without one the widget only asks for the list of a new day. After a failed save the widget goes back to what is stored.
+// Saves the status that TodayWidget.kt put in [uri]. Without one the day or the time zone is new, and only `syncPhone` has to run. After a failed save the widget goes back to what is stored.
 Future<void> answerWidgetTap(AppDatabase database, Uri? uri) =>
     writeInBackground(database, () async {
       if (uri?.queryParameters case {

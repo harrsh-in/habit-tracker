@@ -81,10 +81,14 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/today_widget_info" />
         </receiver>
-        <!-- home_widget: runs Dart for a tap on the widget, and draws the widget again at midnight. -->
+        <!-- home_widget: runs Dart for a tap on the widget, and draws the widget again at midnight. A new time zone runs it too, as planned reminders are exact moments: a reminder at 10:00 must ring at 10:00 there. -->
         <receiver
             android:name="es.antonborri.home_widget.HomeWidgetBackgroundReceiver"
-            android:exported="false" />
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
+            </intent-filter>
+        </receiver>
         <receiver
             android:name="es.antonborri.home_widget.HomeWidgetScheduledUpdateReceiver"
             android:exported="false">

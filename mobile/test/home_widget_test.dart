@@ -103,10 +103,17 @@ void main() {
     expect(_shown?['progress'], 'All done for today');
   });
 
-  test('a new day only gives a new list', () async {
-    await answerWidgetTap(database, Uri.parse('nudge://refresh'));
-    expect(_shown?['progress'], '0 of 1 done');
-  });
+  // The address is empty for a new time zone.
+  for (final address in ['nudge://refresh', '']) {
+    test('"$address" gives a new list and plans again', () async {
+      await answerWidgetTap(database, Uri.parse(address));
+      expect(_shown?['progress'], '0 of 1 done');
+      expect(
+        fakePhone.argumentsOf('pendingNotificationRequests'),
+        hasLength(1),
+      );
+    });
+  }
 
   test('after a failed save the widget shows what is stored', () async {
     await database.customStatement(
