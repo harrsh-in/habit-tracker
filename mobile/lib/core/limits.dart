@@ -1,8 +1,13 @@
+// The limits of what the user enters, up to [nameMaxLength], are the same in the API (api/src/contracts/limits.ts). A test compares the two.
 const titleMaxLength = 50;
 const noteMaxLength = 200;
 const categoryNameMaxLength = 30;
+const unitMaxLength = 20;
 
-// Of the user. The server sets no limit.
+// The largest target or number of a day: 1 crore (user choice).
+const maxAmount = 10000000.0;
+
+// Of the user.
 const nameMaxLength = 50;
 // Digits of the code in an email.
 const codeLength = 6;

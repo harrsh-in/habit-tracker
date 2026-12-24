@@ -75,4 +75,4 @@
 - A push must lock the row of the user first. Two pushes at the same time could otherwise let a pull miss rows.
 - The tables of the app have a copy on the server (`api/src/db/schemas/sync.ts`) with the same column names. Every key starts with `user_id`, as the app makes the ids and the default categories have the same ids for all users.
 - `entries` is `action_entries` on the server. Its key is the item and the date in both, with no id, as two phones can mark the same day offline.
-- The server has no length limits in the database. The app counts what the user sees as one character, Postgres does not. The sync endpoint must limit the texts.
+- The limits of texts and numbers are the same in the app (`mobile/lib/core/limits.dart`) and the API (`api/src/contracts/limits.ts`), and a test of the app compares the two (user choice). The database has none: the app counts what the user sees as one character, Postgres does not. So the sync endpoint must check every row with its schema in `api/src/contracts/`.

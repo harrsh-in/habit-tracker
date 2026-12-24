@@ -5,6 +5,7 @@ import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/recurrence.dart';
@@ -129,6 +130,25 @@ void main() {
 
     await tester.enterText(_field, '1.239');
     expect(tester.widget<TextField>(_field).controller?.text, '1.23');
+  });
+
+  testWidgets('a number goes up to 1 crore, typed or with plus', (
+    tester,
+  ) async {
+    await pumpToday(tester);
+    await addItem(tester, target: 5);
+    await tapAndSettle(tester, find.text('Test 1'));
+    await tapAndSettle(tester, _panel);
+    String? typed() => tester.widget<TextField>(_field).controller?.text;
+
+    await tester.enterText(_field, '9999999.5');
+    await tester.enterText(_field, '10000000.01');
+    expect(typed(), '9999999.5');
+    await tester.pumpAndSettle();
+    for (var tap = 0; tap < 2; tap++) {
+      await tapAndSettle(tester, find.byTooltip('Add 1'));
+      expect(typed(), '10000000');
+    }
   });
 
   testWidgets('a day ahead takes no number', (tester) async {
@@ -273,9 +293,9 @@ void main() {
   ) async {
     useLargeText(tester);
     await pumpToday(tester, routed: true);
-    await addItem(tester, target: 123456789);
+    await addItem(tester, target: maxAmount);
     await tapAndSettle(tester, find.text('Test 1'));
-    await _enter(tester, '98765432.25');
+    await _enter(tester, '9876543.25');
     expect(tester.takeException(), isNull);
 
     Navigator.of(tester.element(_panel)).pop();

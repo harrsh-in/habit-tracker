@@ -1,10 +1,15 @@
 import 'package:flutter/services.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/limits.dart';
 
-// One point and 2 decimals, as numbers are shown with no more. 9 digits keep a total readable.
-final decimalInput = FilteringTextInputFormatter.allow(
-  RegExp(r'^\d{0,9}\.?\d{0,2}'),
-);
+// One point and 2 decimals, as numbers are shown with no more. A key that would go above [maxAmount] does nothing.
+final decimalInput = [
+  FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+  TextInputFormatter.withFunction(
+    (before, after) =>
+        (double.tryParse(after.text) ?? 0) > maxAmount ? before : after,
+  ),
+];
 
 final _endZeros = RegExp(r'\.?0+$');
 

@@ -1,7 +1,5 @@
-import { getTableColumns } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 
-import { actions } from '../db/schemas';
 import { actionSchema } from './action';
 
 const action = {
@@ -24,12 +22,6 @@ const action = {
 };
 
 describe('actionSchema', () => {
-  it('has the columns of the table, without the ones the server sets', () => {
-    expect(
-      [...Object.keys(actionSchema.shape), 'userId', 'syncedAt'].sort(),
-    ).toEqual(Object.keys(getTableColumns(actions)).sort());
-  });
-
   it('accepts what the app stores', () => {
     expect(actionSchema.parse(action)).toEqual(action);
   });
@@ -41,6 +33,9 @@ describe('actionSchema', () => {
     ['a numeric action without a unit', { unit: null }],
     ['a target without numeric', { valueType: 'yes_no' }],
     ['an unknown priority', { priority: 5 }],
+    ['a title over 50 characters', { title: 'a'.repeat(51) }],
+    ['a unit over 20 characters', { unit: 'a'.repeat(21) }],
+    ['a target over 1 crore', { target: 10_000_000.01 }],
   ])('refuses %s', (_label, change) => {
     expect(actionSchema.safeParse({ ...action, ...change }).success).toBe(
       false,

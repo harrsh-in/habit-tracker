@@ -304,6 +304,20 @@ describe('auth routes', () => {
     ).toEqual([]);
   });
 
+  it('refuses a name over 50 characters on a sign-up and a change', async () => {
+    const token = await signUp();
+    const name = 'A'.repeat(51);
+    for (const response of await Promise.all([
+      post('/sign-up/email', { ...newUser, email: 'new@example.com', name }),
+      post('/update-user', { name }, token),
+    ])) {
+      expect(response.statusCode).toBe(400);
+      expect(response.json()).toMatchObject({ code: 'NAME_TOO_LONG' });
+    }
+    const longest = await post('/update-user', { name: name.slice(1) }, token);
+    expect(longest.statusCode).toBe(200);
+  });
+
   it('refuses a body larger than any form of the app', async () => {
     const response = await post('/sign-up/email', {
       ...newUser,

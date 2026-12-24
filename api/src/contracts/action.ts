@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { maxAmount, textUpTo, titleMaxLength, unitMaxLength } from './limits';
+
 // The names are the ones the app stores. The database makes its enums from these lists.
 export const actionKindSchema = z.enum(['habit', 'recurring', 'oneOff']);
 export const actionStatusSchema = z.enum(['active']);
@@ -19,7 +21,7 @@ export const actionSchema = z
   .object({
     actionId: z.uuidv4(),
     categoryId: z.string().min(1),
-    title: z.string().min(1),
+    title: textUpTo(titleMaxLength).min(1),
     kind: actionKindSchema,
     status: actionStatusSchema,
     priority: z.int().min(1).max(4),
@@ -30,8 +32,8 @@ export const actionSchema = z
     reminder: actionReminderSchema,
     recurrenceRule: recurrenceRuleSchema.nullable(),
     valueType: actionValueTypeSchema,
-    target: z.number().positive().nullable(),
-    unit: z.string().min(1).nullable(),
+    target: z.number().positive().max(maxAmount).nullable(),
+    unit: textUpTo(unitMaxLength).min(1).nullable(),
     updatedAt: z.iso.datetime(),
     deletedAt: z.iso.datetime().nullable(),
   })

@@ -9,6 +9,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { bearer, captcha, emailOTP } from 'better-auth/plugins';
 import { z } from 'zod';
 
+import { countCharacters, nameMaxLength } from '../../contracts/limits';
 import { isPasswordLeaked } from './leaked-password';
 import { passwordSchemas, signInPath } from './password';
 
@@ -19,6 +20,10 @@ const weakPasswordError = {
 const leakedPasswordError = {
   code: 'PASSWORD_COMPROMISED',
   message: 'Password was found in a data leak',
+};
+const longNameError = {
+  code: 'NAME_TOO_LONG',
+  message: `Name has more than ${nameMaxLength} characters`,
 };
 
 // The auth route writes the address Fastify saw into this header, so a client cannot fake its own.
@@ -78,6 +83,12 @@ const newEmailSchemas: Partial<Record<string, z.ZodType<string>>> = {
     .object({ newEmail: emailSchema })
     .transform(({ newEmail }) => newEmail),
 };
+
+// Better Auth has no limit of its own. It reports any other problem with the name itself.
+const namePaths = ['/sign-up/email', '/update-user'];
+const longNameSchema = z.object({
+  name: z.string().refine((name) => countCharacters(name) > nameMaxLength),
+});
 
 interface AuthDependencies {
   database: ReturnType<typeof drizzleAdapter>;
@@ -162,6 +173,13 @@ export function createAuth({
           const password = passwordSchemas[path]?.safeParse(body);
           if (password?.success === false) {
             throw APIError.from('BAD_REQUEST', weakPasswordError);
+          }
+
+          if (
+            namePaths.includes(path) &&
+            longNameSchema.safeParse(body).success
+          ) {
+            throw APIError.from('BAD_REQUEST', longNameError);
           }
 
           // Better Auth hides that an email is taken, and the user would wait for a code that never comes.

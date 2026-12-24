@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/core/widgets/reveal.dart';
@@ -56,6 +57,7 @@ class TrackingFields extends StatelessWidget {
                     icon: Icons.straighten,
                     controller: unit,
                     hint: 'e.g. km',
+                    maxLength: unitMaxLength,
                     onChanged: (_) => onEdited(),
                   ),
                   FieldHint(unitError),

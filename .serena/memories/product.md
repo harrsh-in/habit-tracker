@@ -10,7 +10,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - A single task that is not done stays on today, on top of the list, with its due date. It leaves on the day after it is done. Its result is always kept on its own date.
 - Kind and tracking are fixed once the item is saved.
 - Priority P1 (most urgent) to P4 (default) sets the order and a small color.
-- Title up to 50 characters, note up to 200, category name up to 30.
+- Title up to 50 characters, note up to 200, category name up to 30, unit up to 20.
 - Delete is soft and asks first, with an Undo.
 
 ## Repeat rule
@@ -48,6 +48,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - A day has a number, a target and a unit. The only other choices are Skip and Reset.
 - At or above the target is Done. Below it is open today, and failed once the day is past.
 - The number of a failed or skipped day counts in the totals.
+- A target and the number of a day go up to 1 crore (10,000,000).
 - A new target judges only today again. Older days keep their result and target.
 - The daily average is over all scheduled days so far, empty days included.
 

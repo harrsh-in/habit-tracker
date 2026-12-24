@@ -1,0 +1,20 @@
+import { z } from 'zod';
+
+// The same as in `mobile/lib/core/limits.dart` (user choice). A test of the app compares the two.
+export const titleMaxLength = 50;
+export const noteMaxLength = 200;
+export const categoryNameMaxLength = 30;
+export const unitMaxLength = 20;
+export const nameMaxLength = 50;
+export const maxAmount = 10_000_000;
+
+const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+// Counts what the user sees as one character, as the app does: an emoji is one, although it has several code units.
+export const countCharacters = (text: string) =>
+  [...segmenter.segment(text)].length;
+
+export const textUpTo = (maxLength: number) =>
+  z.string().refine((text) => countCharacters(text) <= maxLength, {
+    error: `Must have at most ${maxLength} characters`,
+  });

@@ -11,6 +11,7 @@ class InputRow extends StatelessWidget {
     required this.hint,
     this.numeric = false,
     this.integer = false,
+    this.maxLength,
     this.onChanged,
     super.key,
   });
@@ -21,6 +22,7 @@ class InputRow extends StatelessWidget {
   final String hint;
   final bool numeric;
   final bool integer;
+  final int? maxLength;
   final ValueChanged<String>? onChanged;
 
   @override
@@ -36,9 +38,13 @@ class InputRow extends StatelessWidget {
             ? TextInputType.numberWithOptions(decimal: !integer)
             : null,
         inputFormatters: numeric
-            ? [integer ? FilteringTextInputFormatter.digitsOnly : decimalInput]
+            ? (integer
+                  ? [FilteringTextInputFormatter.digitsOnly]
+                  : decimalInput)
             : null,
-        decoration: InputDecoration(hintText: hint),
+        maxLength: maxLength,
+        // No counter, as it does not fit in a row.
+        decoration: InputDecoration(hintText: hint, counterText: ''),
         onChanged: onChanged,
       ),
     ),

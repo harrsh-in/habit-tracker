@@ -324,9 +324,10 @@ void main() {
     expect(find.text('Enter a target above 0.'), findsNothing);
     expect(find.text('Enter a unit, for example km.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField).at(2), 'km');
+    await tester.enterText(find.byType(TextField).at(2), 'a' * 21);
     await tester.pumpAndSettle();
     expect(find.text('Enter a unit, for example km.'), findsNothing);
+    expect(find.text('a' * 20), findsOneWidget);
 
     await tester.runAsync(() => database.customStatement('DROP TABLE actions'));
     await _tapSave(tester);

@@ -1,8 +1,7 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
@@ -52,9 +51,9 @@ class _AmountDialogState extends State<_AmountDialog> {
     super.dispose();
   }
 
-  // Never below 0. The cursor goes to the end, as setting the text alone would lose it.
+  // Stays from 0 to [maxAmount]. The cursor goes to the end, as setting the text alone would lose it.
   void _step(double amount) => setState(() {
-    final text = formatNumber(max(0, amount));
+    final text = formatNumber(amount.clamp(0, maxAmount));
     _controller.value = TextEditingValue(
       text: text,
       selection: TextSelection.collapsed(offset: text.length),
@@ -93,7 +92,7 @@ class _AmountDialogState extends State<_AmountDialog> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    inputFormatters: [decimalInput],
+                    inputFormatters: decimalInput,
                     decoration: const InputDecoration(hintText: '0'),
                     onChanged: (_) => setState(() {}),
                   ),
