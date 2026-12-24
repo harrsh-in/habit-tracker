@@ -265,7 +265,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Reminder: title and time, with Mark done and Snooze. A numeric item has only Snooze.
 - Alarm: title and time, with Snooze and Stop.
 - Daily overview: "Today: 6 items" with a line for each item, or "Nothing planned today."
-- The app icon is violet. Times are in the 12-hour format.
+- The app icon is white on the light accent. Times are in the 12-hour format.
 
 ### Home screen widget
 
