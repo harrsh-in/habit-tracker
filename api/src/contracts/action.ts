@@ -57,5 +57,3 @@ export const actionSchema = z
       error: 'Only a numeric action has a target and a unit, and it needs both',
     },
   );
-
-export type Action = z.infer<typeof actionSchema>;

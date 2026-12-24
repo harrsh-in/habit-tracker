@@ -9,7 +9,7 @@ Each `register()` makes a child scope. Decorators, hooks and error handlers adde
 ## Which one to use
 
 - Plain plugin (scoped): routes for one area, area-only hooks and guards.
-- `fastify-plugin` (shared): decorators or hooks that sibling and parent code must see (database, auth).
+- `fastify-plugin` (shared, not installed yet): decorators or hooks that sibling and parent code must see (database, auth).
 
 ```ts
 import fp from 'fastify-plugin';

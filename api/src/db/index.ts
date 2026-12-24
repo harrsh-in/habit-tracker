@@ -7,14 +7,10 @@ import { Pool } from 'pg';
 
 import * as schemas from './schemas';
 
-export type * from './schemas';
-export { isSchemaCurrent, runMigrations } from './migrations';
-export type { NodePgDatabase };
-export type DrizzleSchema = typeof schemas;
-export type Database = NodePgDatabase<DrizzleSchema>;
+export { isSchemaCurrent } from './migrations';
 
-export interface DatabaseClient {
-  database: Database;
+interface DatabaseClient {
+  database: NodePgDatabase<typeof schemas>;
   pool: Pool;
 }
 
