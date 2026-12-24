@@ -12,16 +12,21 @@ final categoriesProvider = StreamProvider<List<ItemCategory>>((providerRef) {
       .watch();
 });
 
+// By id, made once for all the rows that look one up.
+final _categoriesByIdProvider = Provider<Map<String, ItemCategory>>(
+  (providerRef) => {
+    for (final category
+        in providerRef.watch(categoriesProvider).value ??
+            const <ItemCategory>[])
+      category.categoryId: category,
+  },
+);
+
 // One category by id. An unknown id gives "Other", and null means they are not loaded yet.
 final categoryProvider = Provider.family<ItemCategory?, String>((
   providerRef,
   categoryId,
 ) {
-  final byId = {
-    for (final category
-        in providerRef.watch(categoriesProvider).value ??
-            const <ItemCategory>[])
-      category.categoryId: category,
-  };
+  final byId = providerRef.watch(_categoriesByIdProvider);
   return byId[categoryId] ?? byId[otherCategoryId];
 });

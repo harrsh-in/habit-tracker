@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/habit_score.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/status_style.dart';
@@ -34,7 +35,7 @@ class AllTimeCard extends StatelessWidget {
             ),
             FigureRow('Best streak', stepLabel(log, best)),
           ],
-          FigureRow('Times completed', '$doneCount'),
+          FigureRow(timesCompletedLabel, '$doneCount'),
           if (log.item.target != null)
             FigureRow(
               'Total',

@@ -27,7 +27,9 @@ class ChannelRow extends ConsumerWidget {
     return SwitchRow(
       label: channel.label,
       icon: icon,
-      value: isAllowed && !(access?.blockedIds.contains(channel.id) ?? false),
+      value:
+          isAllowed &&
+          !(access?.blockedIds.contains(channel.channelId) ?? false),
       onTap: change,
     );
   }

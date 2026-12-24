@@ -32,11 +32,12 @@ Future<void> deleteUnsentReports() async {
   await FirebaseCrashlytics.instance.deleteUnsentReports();
 }
 
+// What cannot be sent is dropped, here and below. As an uncaught error it would count as a crash of the app and be sent again.
 void logEvent(String name, [Map<String, Object>? parameters]) {
   if (!_isCollecting) return;
-  unawaited(
-    FirebaseAnalytics.instance.logEvent(name: name, parameters: parameters),
-  );
+  FirebaseAnalytics.instance
+      .logEvent(name: name, parameters: parameters)
+      .ignore();
 }
 
 void showScreen(String? name) {
@@ -47,18 +48,18 @@ void showScreen(String? name) {
 
 void _sendScreen() {
   if (!_isCollecting) return;
-  unawaited(FirebaseAnalytics.instance.logScreenView(screenName: _screen));
+  FirebaseAnalytics.instance.logScreenView(screenName: _screen).ignore();
 }
 
 // The text of an exception can hold what the user typed, such as the values of a failed database write, so only its type is sent.
 void reportError(Object error, StackTrace? stack, {bool isFatal = false}) {
   if (!_isCollecting) return;
-  unawaited(
-    FirebaseCrashlytics.instance.recordError(
-      error is Exception ? error.runtimeType : error,
-      stack,
-      printDetails: false,
-      fatal: isFatal,
-    ),
-  );
+  FirebaseCrashlytics.instance
+      .recordError(
+        error is Exception ? error.runtimeType : error,
+        stack,
+        printDetails: false,
+        fatal: isFatal,
+      )
+      .ignore();
 }

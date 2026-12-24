@@ -61,60 +61,77 @@ class SegmentedBar<T> extends StatelessWidget {
             children: [
               for (final item in items)
                 Expanded(
-                  child: Semantics(
-                    button: true,
+                  child: _Segment(
+                    item: item,
                     selected: item.value == selected,
-                    label: item.label,
-                    child: Tappable(
-                      onTap: () => onSelected(item.value),
-                      child: ExcludeSemantics(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: space6,
-                          ),
-                          // Scales the content down instead of cutting it at large font sizes; the segments share a narrow row.
-                          child: Center(
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: TweenAnimationBuilder(
-                                tween: ColorTween(
-                                  end: item.value == selected
-                                      ? colors.onHighlight
-                                      : colors.muted,
-                                ),
-                                duration: duration,
-                                curve: motionCurve,
-                                builder: (_, tint, _) => Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  spacing: space6,
-                                  children: [
-                                    if (item.icon != null)
-                                      Icon(
-                                        item.icon,
-                                        size: smallIconSize,
-                                        color: tint,
-                                      ),
-                                    Text(
-                                      item.label,
-                                      maxLines: 1,
-                                      style: hintStyle.copyWith(
-                                        letterSpacing: 0.2,
-                                        color: tint,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                    duration: duration,
+                    onTap: () => onSelected(item.value),
                   ),
                 ),
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.item,
+    required this.selected,
+    required this.duration,
+    required this.onTap,
+  });
+
+  final SegmentedBarItem<Object?> item;
+  final bool selected;
+  final Duration duration;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: item.label,
+      child: Tappable(
+        onTap: onTap,
+        child: ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: space6),
+            // Scales the content down instead of cutting it at large font sizes; the segments share a narrow row.
+            child: Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: TweenAnimationBuilder(
+                  tween: ColorTween(
+                    end: selected ? colors.onHighlight : colors.muted,
+                  ),
+                  duration: duration,
+                  curve: motionCurve,
+                  builder: (_, tint, _) => Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: space6,
+                    children: [
+                      if (item.icon != null)
+                        Icon(item.icon, size: smallIconSize, color: tint),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        style: hintStyle.copyWith(
+                          letterSpacing: 0.2,
+                          color: tint,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

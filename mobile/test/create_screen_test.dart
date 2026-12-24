@@ -19,7 +19,15 @@ import 'package:nudge/features/create/repeat_screen.dart';
 import 'package:nudge/features/create/save_action.dart';
 
 import 'close_database.dart';
-import 'pump_today.dart' show loadDatabase, swipeAndSettle;
+import 'pump_today.dart'
+    show
+        failWrites,
+        loadDatabase,
+        sidewaysPhone,
+        swipeAndSettle,
+        tapAndLoad,
+        tapAndSettle,
+        useLargeText;
 
 Future<AppDatabase> _pumpCreate(
   WidgetTester tester, {
@@ -235,6 +243,21 @@ void main() {
     await tap(find.text('29'));
     expect(find.text('Feb 29'), findsOneWidget);
     expect(find.text('Pick at least one date.'), findsNothing);
+  });
+
+  testWidgets('the sheet for a date of the year fits a phone held sideways', (
+    tester,
+  ) async {
+    useLargeText(tester, size: sidewaysPhone);
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: RepeatScreen(initial: Recurrence(type: RepeatType.yearly)),
+      ),
+    );
+    await tester.ensureVisible(find.byIcon(Icons.add));
+    await tapAndSettle(tester, find.byIcon(Icons.add));
+    await tapAndSettle(tester, find.text('CLOSE'));
+    expect(find.text('CLOSE'), findsNothing);
   });
 
   testWidgets('close on repeat screen keeps the old rule', (tester) async {
@@ -509,6 +532,58 @@ void main() {
     expect(find.text('New habit'), findsNothing);
   });
 
+  testWidgets('back during a slow save neither asks nor closes more', (
+    tester,
+  ) async {
+    final database = AppDatabase(NativeDatabase.memory());
+    addTearDown(() => closeDatabase(tester, database));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(database)],
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const CreateScreen(kind: ActionKind.habit),
+                ),
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tapAndSettle(tester, find.text('Open'));
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.pump();
+
+    // Other writes wait until this transaction ends.
+    final slowWrite = Completer<void>();
+    unawaited(database.transaction(() => slowWrite.future));
+    await tester.tap(find.text('Save'));
+    await tester.pump();
+    await tapAndSettle(tester, find.byType(CloseButton));
+    expect(find.text('Discard changes?'), findsNothing);
+
+    slowWrite.complete();
+    await loadDatabase(tester);
+    expect(find.text('New habit'), findsNothing);
+    expect(find.text('Open'), findsOneWidget);
+  });
+
+  testWidgets('after a failed save the form can be left again', (tester) async {
+    final database = await _pumpCreate(tester);
+    await failWrites(tester, 'INSERT', 'actions', database: database);
+    await tester.enterText(find.byType(TextField).first, 'Read');
+    await tester.pump();
+    await tapAndLoad(tester, find.text('Save'));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text('Discard changes?'), findsOneWidget);
+  });
+
   testWidgets('saves a habit with defaults', (tester) async {
     final database = await _pumpCreate(tester);
     bool isTitleFocused() => tester
@@ -556,7 +631,7 @@ void main() {
   testWidgets('a picker that closes after its form is gone changes nothing', (
     tester,
   ) async {
-    // The reminder dialog closes after the form under it was removed.
+    // The reminder dialog or a dropdown closes after the form under it was removed.
     final navigatorKey = GlobalKey<NavigatorState>();
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(() => closeDatabase(tester, database));
@@ -566,19 +641,22 @@ void main() {
         child: MaterialApp(navigatorKey: navigatorKey, home: const SizedBox()),
       ),
     );
-    final formRoute = MaterialPageRoute<void>(
-      builder: (_) => const CreateScreen(kind: ActionKind.habit),
-    );
-    unawaited(navigatorKey.currentState!.push(formRoute));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Time'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    navigatorKey.currentState!.removeRoute(formRoute);
-    await tester.pump();
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    for (final (openPicker, answer) in [
+      (['Time', 'OK'], 'Confirm'),
+      (['Tracking'], 'Numeric'),
+    ]) {
+      final formRoute = MaterialPageRoute<void>(
+        builder: (_) => const CreateScreen(kind: ActionKind.habit),
+      );
+      unawaited(navigatorKey.currentState!.push(formRoute));
+      await tester.pumpAndSettle();
+      for (final label in openPicker) {
+        await tapAndSettle(tester, find.text(label));
+      }
+      navigatorKey.currentState!.removeRoute(formRoute);
+      await tester.pump();
+      await tapAndSettle(tester, find.text(answer));
+      expect(tester.takeException(), isNull, reason: answer);
+    }
   });
 }

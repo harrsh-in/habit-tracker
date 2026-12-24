@@ -307,6 +307,21 @@ void main() {
     expect(find.text('Today').hitTestable(), findsOneWidget);
   });
 
+  testWidgets('the last choice of the add sheet can be reached on any phone', (
+    tester,
+  ) async {
+    await pumpToday(tester, routed: true);
+    for (final size in [const Size(360, 640), sidewaysPhone]) {
+      useLargeText(tester, size: size);
+      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.byType(FloatingActionButton));
+      await tester.ensureVisible(find.text('Task'));
+      await tapAndSettle(tester, find.text('Task'));
+      expect(find.text('New task'), findsOneWidget, reason: '$size');
+      await tapAndSettle(tester, find.byType(CloseButton));
+    }
+  });
+
   testWidgets('strip fits large text and glides to the centre', (tester) async {
     useLargeText(tester);
     final container = await pumpToday(tester);

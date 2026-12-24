@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
@@ -30,6 +32,18 @@ void _sendAll() {
   reportError(StateError('test'), null);
 }
 
+// Starts Firebase with [consent] saved by an earlier run.
+Future<void> _start(Consent consent) async {
+  if (consent != Consent.notAsked) {
+    final lastRun = ProviderContainer();
+    await lastRun
+        .read(consentProvider.notifier)
+        .setConsent(isGranted: consent == Consent.granted);
+    lastRun.dispose();
+  }
+  await startUsageData();
+}
+
 void main() {
   late FlutterExceptionHandler? showError;
   setUp(() => showError = FlutterError.onError);
@@ -46,7 +60,7 @@ void main() {
 
   for (final consent in [Consent.notAsked, Consent.denied]) {
     test('nothing is sent while the consent is ${consent.name}', () async {
-      await startUsageData(consent);
+      await _start(consent);
       _sendAll();
 
       expect(fakeFirebase.switches, _off);
@@ -56,7 +70,7 @@ void main() {
   }
 
   test('a saved yes turns everything on at the start', () async {
-    await startUsageData(Consent.granted);
+    await _start(Consent.granted);
     _sendAll();
 
     // No delete: these crashes are from after the consent.
@@ -65,8 +79,32 @@ void main() {
     expect(fakeFirebase.errors, hasLength(1));
   });
 
+  test('an answer given while Firebase starts counts', () async {
+    final slowStart = Completer<void>();
+    fakeFirebase.start = slowStart.future;
+    final started = _start(Consent.granted);
+    await pumpEventQueue();
+    await makeContainer()
+        .read(consentProvider.notifier)
+        .setConsent(isGranted: false);
+    slowStart.complete();
+    await started;
+    _sendAll();
+    expect(fakeFirebase.switches, _off);
+    expect(fakeFirebase.events, isEmpty);
+  });
+
+  test('usage data that cannot be sent is not an error of the app', () async {
+    await _start(Consent.granted);
+    fakeFirebase.canSend = false;
+    // An error nobody catches would fail this test.
+    _sendAll();
+    await pumpEventQueue();
+    expect(fakeFirebase.errors, isEmpty);
+  });
+
   test('a yes deletes old crashes first, and a no stops at once', () async {
-    await startUsageData(Consent.notAsked);
+    await _start(Consent.notAsked);
     showScreen('today');
     fakeFirebase.switches.clear();
     final consent = makeContainer().read(consentProvider.notifier);
@@ -115,7 +153,7 @@ void main() {
     'without google-services.json the answer is kept and nothing is sent',
     () async {
       fakeFirebase.hasSettings = false;
-      await startUsageData(Consent.notAsked);
+      await _start(Consent.notAsked);
       await makeContainer()
           .read(consentProvider.notifier)
           .setConsent(isGranted: true);
@@ -132,7 +170,7 @@ void main() {
     () async {
       final shown = <Object>[];
       FlutterError.onError = (details) => shown.add(details.exception);
-      await startUsageData(Consent.granted);
+      await _start(Consent.granted);
 
       const exception = FormatException('Secret');
       FlutterError.reportError(const FlutterErrorDetails(exception: exception));
@@ -151,7 +189,7 @@ void main() {
   );
 
   test('events never hold a text of the user or a category', () async {
-    await startUsageData(Consent.granted);
+    await _start(Consent.granted);
     fakeFirebase.events.clear();
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);

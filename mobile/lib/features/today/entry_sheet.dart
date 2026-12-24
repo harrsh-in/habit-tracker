@@ -17,8 +17,10 @@ import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/core/widgets/amount_panel.dart';
 import 'package:nudge/core/widgets/entry_sheet_header.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/reminder_dialog.dart';
+import 'package:nudge/core/widgets/reset_row.dart';
 import 'package:nudge/core/widgets/sheet_row.dart';
 import 'package:nudge/core/widgets/skip_row.dart';
 import 'package:nudge/core/widgets/status_cells.dart';
@@ -176,13 +178,13 @@ class EntrySheet extends ConsumerWidget {
               icon: Icons.notifications_outlined,
               caption: isOneOff ? 'Reminders' : 'Reminders for all days',
               label: reminder == null
-                  ? 'Not set'
+                  ? notSetLabel
                   : reminder.time.format(context),
               onTap: () => _editReminder(context, widgetRef, reminder),
             ),
             SheetRow(
               icon: Icons.chat_bubble_outline,
-              label: entry?.note ?? 'Add note ...',
+              label: entry?.note ?? addNoteLabel,
               onTap: () => _editNote(context, widgetRef, entry?.note),
             ),
             if (!isOneOff)
@@ -191,11 +193,7 @@ class EntrySheet extends ConsumerWidget {
                 onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
               ),
             if (target != null)
-              SheetRow(
-                icon: Icons.refresh,
-                label: 'Reset entry',
-                onTap: () => _reset(context, widgetRef),
-              ),
+              ResetRow(onTap: () => _reset(context, widgetRef)),
             SheetRow(
               icon: Icons.history,
               label: 'Activity',

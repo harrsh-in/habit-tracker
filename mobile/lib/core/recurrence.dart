@@ -6,6 +6,9 @@ import 'package:nudge/core/dates.dart';
 // Month date meaning "last day of the month".
 const lastDay = -1;
 
+// "15", or "Last" for [lastDay].
+String monthDateLabel(int date) => date == lastDay ? 'Last' : '$date';
+
 // How a yearly date is stored: June 15 is 615.
 int yearlyDate(int month, int day) => month * 100 + day;
 
@@ -120,7 +123,7 @@ class Recurrence {
   String label(int day) => switch (type) {
     RepeatType.weekdays => abbreviate(weekdayNames[day - 1]),
     RepeatType.yearly => monthDay(day ~/ 100, day % 100),
-    _ => day == lastDay ? 'Last' : '$day',
+    _ => monthDateLabel(day),
   };
 
   String get summary => switch (type) {

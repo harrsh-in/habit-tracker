@@ -29,7 +29,7 @@ class PeriodHeader extends StatelessWidget {
       lastDate: last,
       unit: period == Period.year ? DateUnit.year : DateUnit.month,
     );
-    if (picked == null) return;
+    if (picked == null || !context.mounted) return;
     logPeriod(period, picked);
     onDay(picked);
   }

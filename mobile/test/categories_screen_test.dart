@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/category_colors.dart';
@@ -174,6 +176,23 @@ void main() {
     await tapAndSettle(tester, find.text('Art'));
     await tapAndLoad(tester, find.text('Save'));
     expect(find.text(saveFailedMessage), findsOneWidget);
+  });
+
+  testWidgets('a sheet closed during a slow save leaves the screen open', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    await _openCategories(tester);
+    await tapAndSettle(tester, find.text('Art'));
+    // Other writes wait until this transaction ends.
+    final slowWrite = Completer<void>();
+    unawaited(testDatabase.transaction(() => slowWrite.future));
+    await tester.tap(find.text('Save'));
+    await tester.tapAt(Offset.zero);
+    slowWrite.complete();
+    await loadDatabase(tester);
+    expect(find.text('Save'), findsNothing);
+    expect(find.byType(CategoriesScreen), findsOneWidget);
   });
 
   testWidgets('categories that cannot be read show an error', (tester) async {

@@ -85,7 +85,7 @@ void main() {
   ) async {
     fakePhone
       ..launch = _alarm
-      ..shown[_alarm.id] = NotificationChannel.alarm.id;
+      ..shown[_alarm.notificationId] = NotificationChannel.alarm.channelId;
     await start(tester);
     expect(find.byType(AlarmScreen), findsOneWidget);
 

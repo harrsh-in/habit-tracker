@@ -32,8 +32,10 @@ class HabitLog {
       if (isOn(DateTime.parse(entry.date))) entry.date: ?entry.amount,
   };
 
-  Entry? entryOn(DateTime day) =>
-      _entries.where((entry) => entry.date == isoDate(day)).firstOrNull;
+  Entry? entryOn(DateTime day) {
+    final date = isoDate(day);
+    return _entries.where((entry) => entry.date == date).firstOrNull;
+  }
 
   // Date (`isoDate`) to the note written on it.
   late final notes = {

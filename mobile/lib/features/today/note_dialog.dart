@@ -3,6 +3,8 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 
+const addNoteLabel = 'Add note ...';
+
 // Returns the new note (empty clears it), or null when cancelled.
 Future<String?> showNoteDialog(BuildContext context, {String? initial}) =>
     showDialog<String>(context: context, builder: (_) => _NoteDialog(initial));
@@ -39,7 +41,7 @@ class _NoteDialogState extends State<_NoteDialog> {
         minLines: 1,
         maxLength: noteMaxLength,
         textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(hintText: 'Add note ...'),
+        decoration: const InputDecoration(hintText: addNoteLabel),
       ),
     ),
   );

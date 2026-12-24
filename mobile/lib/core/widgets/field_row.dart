@@ -6,6 +6,9 @@ import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
+// Shown in place of a value that is missing.
+const notSetLabel = 'Not set';
+
 class FieldRow extends StatelessWidget {
   const FieldRow({
     required this.label,
@@ -68,7 +71,7 @@ class FieldRow extends StatelessWidget {
                       child: FadeOnChange(
                         value: value,
                         child: Text(
-                          value ?? 'Not set',
+                          value ?? notSetLabel,
                           textAlign: TextAlign.end,
                           overflow: TextOverflow.ellipsis,
                           style: rowStyle.copyWith(

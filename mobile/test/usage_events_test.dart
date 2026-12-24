@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/privacy_policy.dart';
 import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/features/consent/consent_dialog.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'fake_browser.dart';
@@ -84,9 +85,12 @@ void main() {
     expect(_events('form_abandoned'), isEmpty);
   });
 
-  test('it logs that the policy was opened', () async {
+  testWidgets('it logs that the policy was opened', (tester) async {
     UrlLauncherPlatform.instance = FakeBrowser();
-    await openPrivacyPolicy();
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: ConsentDialog())),
+    );
+    await tapAndSettle(tester, find.text(privacyPolicyLabel));
 
     expect(_events('privacy_policy_opened'), hasLength(1));
   });

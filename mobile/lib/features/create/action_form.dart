@@ -1,17 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_values.dart';
-import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/categories.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/date_picker/date_picker_sheet.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/delete_action.dart';
-import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
-import 'package:nudge/core/priorities.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/save_or_tell.dart';
@@ -19,11 +15,12 @@ import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/delete_row.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_row.dart';
-import 'package:nudge/core/widgets/item_icon.dart';
 import 'package:nudge/core/widgets/reminder_dialog.dart';
 import 'package:nudge/core/widgets/save_bar.dart';
 import 'package:nudge/features/create/advanced_options.dart';
+import 'package:nudge/features/create/category_field.dart';
 import 'package:nudge/features/create/discard_dialog.dart';
+import 'package:nudge/features/create/priority_field.dart';
 import 'package:nudge/features/create/repeat_screen.dart';
 import 'package:nudge/features/create/save_action.dart';
 import 'package:nudge/features/create/title_field.dart';
@@ -192,18 +189,17 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   }
 
   Future<void> _delete(ActionItem item) async {
-    final deleted = await confirmDeleteAction(
+    final isDeleted = await confirmDeleteAction(
       context,
       ref.read(databaseProvider),
       item,
     );
-    if (deleted && mounted) Navigator.pop(context);
+    if (isDeleted && mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
-    final categories = ref.watch(categoriesProvider).value ?? const [];
     final reminder = _reminder;
     final end = _end;
     // A one-off task has one date: no repeat, tracking, end or other type.
@@ -215,7 +211,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
       onTap: _pickStart,
     );
     return PopScope(
-      canPop: _snapshot == _initial,
+      canPop: !_isSaving && _snapshot == _initial,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) {
           // A save closes the form too, while it is still saving.
@@ -227,8 +223,10 @@ class _ActionFormState extends ConsumerState<ActionForm> {
           }
           return;
         }
-        final discard = await confirmDiscard(context);
-        if (discard && context.mounted) Navigator.pop(context);
+        // The save closes the form. A question over it would be closed in its place.
+        if (_isSaving) return;
+        final isDiscarded = await confirmDiscard(context);
+        if (isDiscarded && context.mounted) Navigator.pop(context);
       },
       child: Column(
         children: [
@@ -299,35 +297,13 @@ class _ActionFormState extends ConsumerState<ActionForm> {
                               : null,
                         ),
                       ],
-                      Dropdown<int>(
-                        title: 'Priority',
-                        icon: Icons.flag_outlined,
+                      PriorityField(
                         value: _priority,
-                        values: priorities,
-                        label: priorityLabel,
-                        valueColor: priorityColor(context.colors, _priority),
-                        trailing: (priority) => Icon(
-                          Icons.flag_outlined,
-                          size: rowIconSize,
-                          color:
-                              priorityColor(context.colors, priority) ??
-                              context.colors.muted,
-                        ),
                         onChanged: (priority) =>
                             setState(() => _priority = priority),
                       ),
-                      Dropdown<String>(
-                        title: 'Category',
-                        icon: Icons.category_outlined,
+                      CategoryField(
                         value: _categoryId,
-                        values: [
-                          for (final category in categories)
-                            category.categoryId,
-                        ],
-                        label: (categoryId) =>
-                            ref.read(categoryProvider(categoryId))?.name ?? '',
-                        trailing: (categoryId) =>
-                            ItemIcon(categoryId, size: smallTileSize),
                         onChanged: (categoryId) =>
                             setState(() => _categoryId = categoryId),
                       ),

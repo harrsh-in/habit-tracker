@@ -95,15 +95,18 @@ void useTallScreen(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
-// A small phone with the text size at 200%.
-void useLargeText(WidgetTester tester) {
+// A small phone with the text size at 200%, held upright unless [size] says otherwise.
+void useLargeText(WidgetTester tester, {Size size = const Size(360, 640)}) {
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = const Size(360, 640);
+    ..physicalSize = size;
   tester.platformDispatcher.textScaleFactorTestValue = 2;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 }
+
+// The size of a small phone held sideways, for [useLargeText].
+const sidewaysPhone = Size(640, 360);
 
 // Taps the "Test 1" row, then the icon of [tab] at the foot of its sheet.
 Future<void> openHabitFromSheet(WidgetTester tester, HabitTab tab) async {

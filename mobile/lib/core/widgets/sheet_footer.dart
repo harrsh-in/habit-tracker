@@ -4,18 +4,10 @@ import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 
-// Full-width actions at the bottom of a bottom sheet, under a hairline. The start action is quiet ([AppColors.muted]), the optional end action is the main one.
+// Full-width actions at the bottom of a bottom sheet, under a hairline: a quiet CLOSE, then the optional end action, which is the main one.
 class SheetFooter extends StatelessWidget {
-  const SheetFooter({
-    super.key,
-    required this.startLabel,
-    required this.onStart,
-    this.endLabel,
-    this.onEnd,
-  });
+  const SheetFooter({super.key, this.endLabel, this.onEnd});
 
-  final String startLabel;
-  final VoidCallback onStart;
   final String? endLabel;
   // Null disables the end action.
   final VoidCallback? onEnd;
@@ -43,7 +35,7 @@ class SheetFooter extends StatelessWidget {
         const Hairline(),
         Row(
           children: [
-            _button(startLabel, colors.muted, onStart),
+            _button('CLOSE', colors.muted, () => Navigator.pop(context)),
             if (endLabel case final label?)
               _button(label, colors.highlight, onEnd),
           ],

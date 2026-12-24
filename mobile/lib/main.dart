@@ -31,13 +31,13 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(container: container, child: const NudgeApp()),
   );
-  unawaited(_start(container, consent));
+  unawaited(_start(container));
 }
 
 // The question about usage data comes after the one about notifications, never together with it (user choice).
-Future<void> _start(ProviderContainer container, Consent consent) async {
+Future<void> _start(ProviderContainer container) async {
   await (
-    startUsageData(consent),
+    startUsageData(),
     startNotifications(container),
     HomeWidget.registerInteractivityCallback(planInNewTimeZone),
   ).wait;

@@ -42,10 +42,10 @@ class AppNotification {
   final bool canMarkDone;
   final bool isSnoozed;
 
-  int get id => idOf(actionId, day);
+  int get notificationId => notificationIdOf(actionId, day);
 
   // The same number for the same item and day in every run of the app, so what was planned earlier can be found again (`hashCode` does not promise that). FNV-1a, cut to the 31 bits Android takes.
-  static int idOf(String? actionId, DateTime day) =>
+  static int notificationIdOf(String? actionId, DateTime day) =>
       '$actionId ${isoDate(day)}'.codeUnits.fold(
         0x811c9dc5,
         (hash, unit) => ((hash ^ unit) * 0x01000193) & 0xffffffff,

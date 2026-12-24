@@ -6,9 +6,11 @@ final decimalInput = FilteringTextInputFormatter.allow(
   RegExp(r'^\d{0,9}\.?\d{0,2}'),
 );
 
+final _endZeros = RegExp(r'\.?0+$');
+
 // "5", "2.5", "1.25": at most [decimals] decimals and no zeros at the end.
 String formatNumber(num value, {int decimals = 2}) =>
-    value.toStringAsFixed(decimals).replaceFirst(RegExp(r'\.?0+$'), '');
+    value.toStringAsFixed(decimals).replaceFirst(_endZeros, '');
 
 // "950", "10K", "1.2M": short enough to stand above a narrow bar.
 String compactNumber(num value) => switch (value) {

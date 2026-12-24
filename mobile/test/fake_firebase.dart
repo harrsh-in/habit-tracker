@@ -22,6 +22,10 @@ class FakeFirebase {
 
   // False for a build without google-services.json.
   bool hasSettings = true;
+  // Firebase takes until then to start.
+  Future<void>? start;
+  // False when nothing can be sent, such as with broken Play services.
+  bool canSend = true;
   // Every switch and delete, in order.
   final switches = <String>[];
   final events = <(String, Map<String, Object?>?)>[];
@@ -43,6 +47,7 @@ class _Core extends MockFirebaseApp {
     String appName,
     CoreFirebaseOptions initializeAppRequest,
   ) async {
+    await fakeFirebase.start;
     final response = await super.initializeApp(appName, initializeAppRequest);
     return CoreInitializeResponse(
       name: response.name,
@@ -73,7 +78,10 @@ class _Analytics extends FirebaseAnalyticsPlatform {
     required String name,
     Map<String, Object?>? parameters,
     AnalyticsCallOptions? callOptions,
-  }) async => fakeFirebase.events.add((name, parameters));
+  }) async {
+    if (!fakeFirebase.canSend) throw PlatformException(code: 'refused');
+    fakeFirebase.events.add((name, parameters));
+  }
 }
 
 class _App extends Fake implements FirebaseApp {}
@@ -103,7 +111,10 @@ class _Crashlytics extends FirebaseCrashlyticsPlatform {
     String? buildId,
     List<String> loadingUnits = const [],
     List<Map<String, String>>? stackTraceElements,
-  }) async => fakeFirebase.errors.add((text: exception, isFatal: fatal));
+  }) async {
+    if (!fakeFirebase.canSend) throw PlatformException(code: 'refused');
+    fakeFirebase.errors.add((text: exception, isFatal: fatal));
+  }
 }
 
 class _Performance extends FirebasePerformancePlatform {

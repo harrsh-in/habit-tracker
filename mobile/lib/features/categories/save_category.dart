@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:material_ui/material_ui.dart' show Color;
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
@@ -13,7 +14,7 @@ Future<void> saveCategory(
   required Color color,
   String? categoryId,
 }) async {
-  final now = DateTime.now().millisecondsSinceEpoch;
+  final now = timestamp();
   final changes = CategoriesCompanion(
     name: Value(name),
     icon: Value(icon),
@@ -35,7 +36,7 @@ Future<void> saveCategory(
 
 // Moves every item of the category to "Other" (user choice), then deletes it. Deleted items move too, as an undo can bring them back.
 Future<void> deleteCategory(AppDatabase database, String categoryId) async {
-  final now = Value(DateTime.now().millisecondsSinceEpoch);
+  final now = Value(timestamp());
   await database.transaction(() async {
     await (database.update(
       database.actions,

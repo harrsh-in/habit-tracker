@@ -39,7 +39,7 @@ Future<void> saveAction(
     unit: Value(unit),
     recurrenceRule: Value(recurrence.toRule()),
     status: activeStatus,
-    updatedAt: DateTime.now().millisecondsSinceEpoch,
+    updatedAt: timestamp(),
   );
   if (actionId == null) {
     await database.into(database.actions).insert(row);

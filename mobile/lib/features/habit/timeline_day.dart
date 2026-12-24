@@ -8,6 +8,8 @@ import 'package:nudge/features/habit/status_shield.dart';
 
 const _marked = {ItemStatus.done, ItemStatus.failed, ItemStatus.skipped};
 
+const _axisDotSize = 6.0;
+
 // One day of the timeline: a shield when the day has a result, then a dot on the axis and the day number, outlined on today.
 class TimelineDay extends StatelessWidget {
   const TimelineDay({
@@ -35,7 +37,7 @@ class TimelineDay extends StatelessWidget {
           },
         ),
         SizedBox(
-          height: 6,
+          height: _axisDotSize,
           child: Stack(
             alignment: Alignment.center,
             children: [
@@ -45,7 +47,7 @@ class TimelineDay extends StatelessWidget {
                   shape: BoxShape.circle,
                   color: colors.border,
                 ),
-                child: const SizedBox.square(dimension: 6),
+                child: const SizedBox.square(dimension: _axisDotSize),
               ),
             ],
           ),

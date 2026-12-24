@@ -27,7 +27,7 @@ List<Widget> habitFigures(AppColors colors, LogSpan span) {
     return [
       CardFigure(
         icon: scoreIcon,
-        name: 'Times completed',
+        name: timesCompletedLabel,
         value: '${log.doneBetween(span.first, span.next)}',
       ),
     ];
@@ -44,7 +44,7 @@ List<Widget> habitFigures(AppColors colors, LogSpan span) {
     if (score != null)
       CardFigure(
         icon: scoreIcon,
-        name: 'Habit score',
+        name: habitScoreLabel,
         value: '${score.percent}%',
         color: scoreColor(colors, score.percent),
       ),

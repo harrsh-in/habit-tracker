@@ -26,7 +26,7 @@ class ScoreCard extends StatelessWidget {
     final score = isHabit ? habitScore(span.steps) : null;
     return SectionPanel(
       icon: isHabit ? Icons.emoji_events_outlined : Icons.pie_chart_outline,
-      title: isHabit ? 'Habit score' : 'Results',
+      title: isHabit ? habitScoreLabel : 'Results',
       child: Column(
         spacing: space16,
         children: [
@@ -48,7 +48,7 @@ class ScoreCard extends StatelessWidget {
           Text(
             [
               score == null
-                  ? 'Times completed'
+                  ? timesCompletedLabel
                   : '${score.done} of ${stepLabel(log, score.total)} done.',
               if (score != null && span.hasMissedDay)
                 'Past days left pending count as failed.',

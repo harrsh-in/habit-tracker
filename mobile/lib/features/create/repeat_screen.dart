@@ -2,15 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
-import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/option_row.dart';
 import 'package:nudge/core/widgets/reveal.dart';
-import 'package:nudge/features/create/day_chips.dart';
-import 'package:nudge/features/create/input_row.dart';
 import 'package:nudge/features/create/month_dates_dialog.dart';
-import 'package:nudge/features/create/weekday_row.dart';
+import 'package:nudge/features/create/repeat_details.dart';
 import 'package:nudge/features/create/year_date_sheet.dart';
 
 class RepeatScreen extends StatefulWidget {
@@ -38,12 +35,6 @@ class _RepeatScreenState extends State<RepeatScreen> {
     setState(() => _rule = Recurrence(type: type));
   }
 
-  void _toggle(int day) {
-    final days = {..._rule.days};
-    if (!days.remove(day)) days.add(day);
-    setState(() => _rule = _rule.copyWith(days: days));
-  }
-
   Future<Set<int>?> _pick() {
     final days = _rule.days;
     return _rule.type == RepeatType.monthDates
@@ -58,41 +49,6 @@ class _RepeatScreenState extends State<RepeatScreen> {
       setState(() => _rule = _rule.copyWith(days: picked));
     }
   }
-
-  Widget _details() => switch (_rule.type) {
-    RepeatType.daily => const SizedBox.shrink(),
-    RepeatType.times => Column(
-      children: [
-        InputRow(
-          label: 'Days (1-${_rule.period.max})',
-          icon: Icons.tag,
-          controller: _count,
-          hint: '1',
-          numeric: true,
-          integer: true,
-          onChanged: (text) => setState(
-            () => _rule = _rule.copyWith(count: int.tryParse(text) ?? 0),
-          ),
-        ),
-        Dropdown<Period>(
-          title: 'Per',
-          icon: Icons.date_range_outlined,
-          value: _rule.period,
-          values: Period.values,
-          label: (period) => period.label,
-          onChanged: (period) =>
-              setState(() => _rule = _rule.copyWith(period: period)),
-        ),
-      ],
-    ),
-    RepeatType.weekdays => WeekdayRow(picked: _rule.days, onToggle: _toggle),
-    _ => DayChips(
-      days: _rule.sortedDays,
-      label: _rule.label,
-      onRemove: _toggle,
-      onAdd: _add,
-    ),
-  };
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -114,7 +70,15 @@ class _RepeatScreenState extends State<RepeatScreen> {
               child: type == _rule.type
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [_details(), FieldHint(_rule.error)],
+                      children: [
+                        RepeatDetails(
+                          rule: _rule,
+                          count: _count,
+                          onChanged: (rule) => setState(() => _rule = rule),
+                          onAdd: _add,
+                        ),
+                        FieldHint(_rule.error),
+                      ],
                     )
                   : null,
             ),

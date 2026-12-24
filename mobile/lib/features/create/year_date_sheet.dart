@@ -86,30 +86,32 @@ class _YearDateSheetState extends State<_YearDateSheet> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: space12),
-            child: Column(
-              children: [
-                header,
-                SizedBox(
-                  height: MonthGrid.height,
-                  child: SwipeSteps(
-                    onPrevious: _step(-1),
-                    onNext: _step(1),
-                    child: FadeOnChange(
-                      value: (month, _isPickingMonth),
-                      child: grid,
+          // Scrolls on a phone held sideways, where the days do not fit. The footer stays in view.
+          Flexible(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: space12),
+                child: Column(
+                  children: [
+                    header,
+                    SizedBox(
+                      height: MonthGrid.height,
+                      child: SwipeSteps(
+                        onPrevious: _step(-1),
+                        onNext: _step(1),
+                        child: FadeOnChange(
+                          value: (month, _isPickingMonth),
+                          child: grid,
+                        ),
+                      ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
           const SizedBox(height: space8),
-          SheetFooter(
-            startLabel: 'CLOSE',
-            onStart: () => Navigator.pop(context),
-          ),
+          const SheetFooter(),
         ],
       ),
     );

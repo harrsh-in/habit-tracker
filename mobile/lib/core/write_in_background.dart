@@ -16,6 +16,7 @@ Future<void> writeInBackground(
     await syncNotifications(database);
   } finally {
     await database.close();
+    // Also after a failure: the write can be saved although the plan is not.
+    IsolateNameServer.lookupPortByName(databaseChangedPort)?.send(null);
   }
-  IsolateNameServer.lookupPortByName(databaseChangedPort)?.send(null);
 }

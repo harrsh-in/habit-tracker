@@ -33,7 +33,7 @@ Future<void> saveEntry(
     note: note,
     amount: amount,
     target: target,
-    updatedAt: Value(DateTime.now().millisecondsSinceEpoch),
+    updatedAt: Value(timestamp()),
     deletedAt: const Value(null),
   );
   return database.transaction(() async {
@@ -73,7 +73,7 @@ Future<void> saveAmount(
 
 // Clears the result, the number and the note of [day]. The row stays as a tombstone.
 Future<void> resetEntry(AppDatabase database, String actionId, DateTime day) {
-  final now = DateTime.now().millisecondsSinceEpoch;
+  final now = timestamp();
   return database.transaction(() async {
     await (database.update(database.entries)..where(
           (entry) =>

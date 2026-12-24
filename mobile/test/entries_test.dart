@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nudge/core/database.dart';
@@ -25,6 +26,19 @@ void main() {
       expect((saved.status, saved.note), (ItemStatus.done.name, 'felt good'));
     },
   );
+
+  test('a row keeps the time of its last change, a reset too', () async {
+    for (final (time, change) in [
+      (testToday, () => saveEntry(database, 'h', testToday)),
+      (
+        testToday.add(const Duration(hours: 1)),
+        () => resetEntry(database, 'h', testToday),
+      ),
+    ]) {
+      await withClock(Clock.fixed(time), change);
+      expect((await theEntry()).updatedAt, time.millisecondsSinceEpoch);
+    }
+  });
 
   test(
     'reset clears the mark and the note, and a new mark brings it back',

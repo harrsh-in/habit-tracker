@@ -91,7 +91,10 @@ class _CategorySheetState extends ConsumerState<_CategorySheet> {
     setState(() => _saveError = null);
     try {
       await write();
-      if (mounted) Navigator.pop(context);
+      // A sheet closed during the save is already on its way out, so a pop would close the screen below.
+      if (mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+        Navigator.pop(context);
+      }
     } on Exception catch (error, stack) {
       reportError(error, stack);
       if (mounted) setState(() => _saveError = saveFailedMessage);

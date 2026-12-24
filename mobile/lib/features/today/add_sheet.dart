@@ -21,8 +21,10 @@ const _options = [
 Future<void> showAddSheet(BuildContext context) => showModalBottomSheet<void>(
   context: context,
   useRootNavigator: true,
+  isScrollControlled: true,
   builder: (sheetContext) => SafeArea(
-    child: Padding(
+    // Scrolls with large text, or on a phone held sideways.
+    child: SingleChildScrollView(
       padding: const EdgeInsets.symmetric(vertical: space12),
       child: Column(
         mainAxisSize: MainAxisSize.min,

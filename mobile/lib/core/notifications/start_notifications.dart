@@ -71,7 +71,9 @@ Future<void> _open(
   // With another alarm below, the app stays over the lock screen for it.
   if (_openAlarms == 0) await closeAlarm();
   // It rings until it is removed. A snooze takes the same id, so this comes first.
-  await FlutterLocalNotificationsPlugin().cancel(id: notification.id);
+  await FlutterLocalNotificationsPlugin().cancel(
+    id: notification.notificationId,
+  );
   Future<void> save() => answerNotification(
     container.read(databaseProvider),
     notification,

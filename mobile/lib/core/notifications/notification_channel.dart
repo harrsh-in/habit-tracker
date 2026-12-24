@@ -26,15 +26,15 @@ enum NotificationChannel {
   alarm('alarm_reminders', 'Alarm Reminders'),
   overview('daily_overview', 'Daily Overview');
 
-  const NotificationChannel(this.id, this.label);
+  const NotificationChannel(this.channelId, this.label);
 
-  final String id;
+  final String channelId;
   final String label;
 
   AndroidNotificationDetails details({bool canMarkDone = true}) =>
       switch (this) {
         notification => AndroidNotificationDetails(
-          id,
+          channelId,
           label,
           color: _accent,
           importance: Importance.high,
@@ -47,7 +47,7 @@ enum NotificationChannel {
           ],
         ),
         alarm => AndroidNotificationDetails(
-          id,
+          channelId,
           label,
           color: _accent,
           importance: Importance.max,
@@ -67,7 +67,7 @@ enum NotificationChannel {
           ],
         ),
         overview => AndroidNotificationDetails(
-          id,
+          channelId,
           label,
           color: _accent,
           // Empty, so the open notification shows every line of the body.
@@ -82,7 +82,7 @@ enum NotificationChannel {
       :audioAttributesUsage,
     ) = details();
     return AndroidNotificationChannel(
-      id,
+      channelId,
       label,
       importance: importance,
       sound: sound,

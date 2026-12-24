@@ -1,4 +1,3 @@
-import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
@@ -57,7 +56,7 @@ Future<void> logActivity(
           date: isoDate(day),
           status: status,
           amount: amount,
-          changedAt: clock.now().millisecondsSinceEpoch,
+          changedAt: timestamp(),
         ),
       );
   logEvent('status_changed', {

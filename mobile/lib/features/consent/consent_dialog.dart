@@ -56,7 +56,9 @@ class ConsentDialog extends StatelessWidget {
             ),
             TextButton(
               style: TextButton.styleFrom(padding: EdgeInsets.zero),
-              onPressed: withHaptic(openPrivacyPolicy),
+              onPressed: withHaptic(
+                () => openPrivacyPolicy(ScaffoldMessenger.of(context)),
+              ),
               child: const Text(privacyPolicyLabel),
             ),
           ],

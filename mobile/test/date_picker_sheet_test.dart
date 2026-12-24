@@ -5,7 +5,7 @@ import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/date_picker/month_of_year_grid.dart';
 import 'package:nudge/core/dates.dart';
 
-import 'pump_today.dart' show swipeAndSettle;
+import 'pump_today.dart' show sidewaysPhone, swipeAndSettle, useLargeText;
 
 // Years are relative to today, so the tests stay valid as the range rolls.
 final _year = today().year;
@@ -180,7 +180,10 @@ void main() {
     expect(find.byType(MonthGrid), findsOneWidget);
   });
 
-  testWidgets('CLOSE returns nothing', (tester) async {
+  testWidgets('CLOSE returns nothing, also on a phone held sideways', (
+    tester,
+  ) async {
+    useLargeText(tester, size: sidewaysPhone);
     DateTime? picked = DateTime(2000);
     await _open(tester, (date) => picked = date);
     await _tap(tester, find.text('CLOSE'));

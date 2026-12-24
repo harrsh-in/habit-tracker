@@ -173,6 +173,24 @@ void main() {
     expect(skipped, findsNothing);
   });
 
+  testWidgets('the sheet of a past day fits a phone held sideways', (
+    tester,
+  ) async {
+    await pumpToday(tester, routed: true);
+    await addItem(tester, target: 5);
+    await tester.tap(find.text('Plans'));
+    await loadDatabase(tester);
+    useLargeText(tester, size: sidewaysPhone);
+    await tester.pumpAndSettle();
+    final day = _in(HabitCard, find.byType(DateTile)).at(today().day - 1);
+    await tester.ensureVisible(day);
+    await tester.pumpAndSettle();
+    await tapAndSettle(tester, day);
+    await tester.ensureVisible(find.text('Reset entry'));
+    await tapAndLoad(tester, find.text('Reset entry'));
+    expect(_panel, findsNothing);
+  });
+
   testWidgets('Statistics shows the total, the average and a bar per day', (
     tester,
   ) async {

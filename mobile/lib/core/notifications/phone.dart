@@ -6,7 +6,7 @@ const phoneChannel = MethodChannel('nudge/phone');
 
 // Opens the Android page with the sound, vibration and more of [channel].
 Future<void> openChannelSettings(NotificationChannel channel) =>
-    phoneChannel.invokeMethod('openChannelSettings', channel.id);
+    phoneChannel.invokeMethod('openChannelSettings', channel.channelId);
 
 // Whether the user refused notifications once, so Android still shows its question one more time.
 Future<bool> canAskAgain() async =>

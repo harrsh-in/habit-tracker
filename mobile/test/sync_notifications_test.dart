@@ -68,6 +68,19 @@ void main() {
     expect(fakePhone.planned.first.time, DateTime(2099, 12, 22, 10));
   });
 
+  test(
+    'without exact alarms every reminder is planned a bit loosely',
+    () async {
+      // Planned before the user turned them off. Android has dropped these, but the plugin still lists them.
+      await sync();
+      fakePhone
+        ..canPlanExact = false
+        ..calls.clear();
+      await sync();
+      expect(fakePhone.argumentsOf('zonedSchedule'), hasLength(plannedDays));
+    },
+  );
+
   test('a result removes the planned reminder of that day', () async {
     await sync();
     await markDone();
@@ -77,10 +90,10 @@ void main() {
   });
 
   test('a result removes a shown reminder, but never the overview', () async {
-    final reminderId = AppNotification.idOf('h', _day);
+    final reminderId = AppNotification.notificationIdOf('h', _day);
     fakePhone.shown.addAll({
-      reminderId: NotificationChannel.alarm.id,
-      1: NotificationChannel.overview.id,
+      reminderId: NotificationChannel.alarm.channelId,
+      1: NotificationChannel.overview.channelId,
     });
     await sync();
     expect(fakePhone.shown, contains(reminderId));
@@ -103,8 +116,11 @@ void main() {
               startDate: Value(start),
             ),
           );
-      fakePhone.shown[AppNotification.idOf('h', DateTime.parse(start))] =
-          NotificationChannel.alarm.id;
+      fakePhone.shown[AppNotification.notificationIdOf(
+            'h',
+            DateTime.parse(start),
+          )] =
+          NotificationChannel.alarm.channelId;
       await sync();
       expect(fakePhone.shown, shown, reason: start);
     }
@@ -221,6 +237,30 @@ void main() {
     expect(fakePhone.argumentsOf('show'), isEmpty);
   });
 
+  test(
+    'the open app hears of a saved button also when planning fails',
+    () async {
+      await sync();
+      final port = ReceivePort();
+      addTearDown(port.close);
+      IsolateNameServer.registerPortWithName(
+        port.sendPort,
+        databaseChangedPort,
+      );
+      addTearDown(
+        () => IsolateNameServer.removePortNameMapping(databaseChangedPort),
+      );
+      await expectLater(
+        writeInBackground(
+          database,
+          () => database.customStatement('DROP TABLE entries'),
+        ),
+        throwsException,
+      );
+      await port.first.timeout(const Duration(seconds: 1));
+    },
+  );
+
   test('a button that cannot save shows a quiet notification', () async {
     await sync();
     final alarm = fakePhone.planned.first;
@@ -245,11 +285,11 @@ void main() {
         fakePhone.argumentsOf('show').single! as Map<Object?, Object?>;
     expect(
       (shown['id'], shown['title'], shown['body'], shown['payload']),
-      (alarm.id, saveFailedMessage, alarm.title, alarm.toPayload()),
+      (alarm.notificationId, saveFailedMessage, alarm.title, alarm.toPayload()),
     );
     expect(
       (shown['platformSpecifics']! as Map<Object?, Object?>)['channelId'],
-      NotificationChannel.notification.id,
+      NotificationChannel.notification.channelId,
     );
   });
 }

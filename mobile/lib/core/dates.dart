@@ -38,6 +38,9 @@ final calendarEnd = DateTime(today().year + _yearsAhead, 12, 31);
 // Reads `clock`, not `DateTime.now()`, so tests can move time past midnight. Screens that stay open watch `todayProvider` instead.
 DateTime today() => DateUtils.dateOnly(clock.now());
 
+// This moment as the database stores it: milliseconds since 1970.
+int timestamp() => clock.now().millisecondsSinceEpoch;
+
 DateTime clampDate(DateTime date, DateTime first, DateTime last) =>
     date.isBefore(first)
     ? first

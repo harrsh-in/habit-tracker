@@ -34,7 +34,9 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
               mainAxisAlignment: MainAxisAlignment.center,
               spacing: space4,
               children: [
-                const Text('Advanced options', style: rowStyle),
+                const Flexible(
+                  child: Text('Advanced options', style: rowStyle),
+                ),
                 AnimatedRotation(
                   turns: _isOpen ? 0.5 : 0,
                   duration: slideDuration,

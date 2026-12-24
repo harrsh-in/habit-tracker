@@ -27,7 +27,7 @@ Future<void> syncNotifications(AppDatabase database) async {
       now,
       overviewTime: await readOverviewTime(),
     ))
-      notification.id: notification,
+      notification.notificationId: notification,
   };
   // What may be on screen or snoozed: the reminders of yesterday and today that are not answered yet.
   final openIds = {
@@ -35,13 +35,17 @@ Future<void> syncNotifications(AppDatabase database) async {
       if (![null, Reminder.none].contains(log.item.reminderValue?.reminder))
         for (final openDay in [DateUtils.addDaysToDate(day, -1), day])
           if (log.isOpenOn(openDay))
-            AppNotification.idOf(log.item.actionId, openDay),
+            AppNotification.notificationIdOf(log.item.actionId, openDay),
   };
 
   final plugin = FlutterLocalNotificationsPlugin();
+  // Android drops the planned ones when exact alarms are turned off, but the plugin still lists them. So all are planned again.
+  final canTrustList = await canPlanExact();
   for (final request in await plugin.pendingNotificationRequests()) {
     if (planned[request.id] case final wanted?) {
-      if (wanted.toPayload() == request.payload) planned.remove(request.id);
+      if (canTrustList && wanted.toPayload() == request.payload) {
+        planned.remove(request.id);
+      }
       continue;
     }
     final pending = AppNotification.fromPayload(request.payload ?? '');
@@ -54,7 +58,7 @@ Future<void> syncNotifications(AppDatabase database) async {
   for (final shown in await plugin.getActiveNotifications()) {
     final shownId = shown.id;
     if (shownId != null &&
-        shown.channelId != NotificationChannel.overview.id &&
+        shown.channelId != NotificationChannel.overview.channelId &&
         !openIds.contains(shownId)) {
       await plugin.cancel(id: shownId);
     }

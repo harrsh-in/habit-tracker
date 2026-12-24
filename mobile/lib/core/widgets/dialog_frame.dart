@@ -5,12 +5,14 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 
+const defaultCancelLabel = 'Cancel';
+
 class DialogFrame extends StatelessWidget {
   const DialogFrame({
     required this.title,
     required this.child,
     this.actions = true,
-    this.cancelLabel = 'Cancel',
+    this.cancelLabel = defaultCancelLabel,
     this.confirmLabel = 'Confirm',
     this.confirmColor,
     this.onConfirm,

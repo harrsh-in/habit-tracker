@@ -38,6 +38,8 @@ class FakePhone {
   String? blockedChannel;
   // False when Android refuses to plan one more.
   bool canPlan = true;
+  // False when the user turned exact alarms off, which only Android 12 allows.
+  bool canPlanExact = true;
 
   List<AppNotification> get planned => [
     for (final request in _planned.values)
@@ -51,7 +53,7 @@ class FakePhone {
 
   // Android tells the open app that [notification] was tapped.
   Future<void> tap(AppNotification notification) =>
-      open(notification.id, notification.toPayload());
+      open(notification.notificationId, notification.toPayload());
 
   // The same with any [payload], as another app can send it.
   Future<void> open(int notificationId, String payload) =>
@@ -80,6 +82,12 @@ class FakePhone {
       case 'zonedSchedule':
         if (!canPlan) throw PlatformException(code: 'refused');
         final request = call.arguments as Map<Object?, Object?>;
+        final details = request['platformSpecifics']! as Map<Object?, Object?>;
+        if (!canPlanExact &&
+            details['scheduleMode'] !=
+                AndroidScheduleMode.inexactAllowWhileIdle.name) {
+          throw PlatformException(code: 'exact_alarms_not_permitted');
+        }
         _planned[request['id']! as int] = request;
       case 'cancel':
         final notificationId = (call.arguments as Map<Object?, Object?>)['id'];
@@ -98,7 +106,7 @@ class FakePhone {
           'notificationLaunchedApp': notification != null,
           if (notification != null)
             'notificationResponse': _response(
-              notification.id,
+              notification.notificationId,
               notification.toPayload(),
             ),
         };
@@ -110,17 +118,19 @@ class FakePhone {
         return isAllowed;
       case 'areNotificationsEnabled':
         return isAllowed;
+      case 'canScheduleExactNotifications':
+        return canPlanExact;
       case 'canAskAgain':
         return refusals == 1;
       case 'getNotificationChannels':
         return [
           for (final channel in NotificationChannel.values)
             {
-              'id': channel.id,
+              'id': channel.channelId,
               'name': channel.label,
               'showBadge': true,
               'importance':
-                  (channel.id == blockedChannel
+                  (channel.channelId == blockedChannel
                           ? Importance.none
                           : Importance.high)
                       .value,

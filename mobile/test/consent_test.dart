@@ -155,6 +155,10 @@ void main() {
           'https://harrsh-in.github.io/nudge/privacy-policy.html',
       ]);
 
+      browser.canOpen = false;
+      await tapAndSettle(tester, find.text('Privacy policy'));
+      expect(find.textContaining('No browser found.'), findsOneWidget);
+
       for (final consent in [Consent.denied, Consent.granted]) {
         await tapAndSettle(tester, toggle);
         expect(container.read(consentProvider), consent);

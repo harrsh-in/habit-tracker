@@ -1,12 +1,17 @@
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:nudge/core/notifications/android_notifications.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:timezone/timezone.dart';
 
+// False only on Android 12, when the user turned "Alarms & reminders" off for the app. The plugin then refuses every exact time.
+Future<bool> canPlanExact() async =>
+    await androidNotifications?.canScheduleExactNotifications() ?? true;
+
 // Hands [notification] to Android, in place of an earlier one with the same id.
-Future<void> scheduleNotification(AppNotification notification) =>
+Future<void> scheduleNotification(AppNotification notification) async =>
     FlutterLocalNotificationsPlugin().zonedSchedule(
-      id: notification.id,
+      id: notification.notificationId,
       title: notification.title,
       body: notification.body,
       payload: notification.toPayload(),
@@ -17,8 +22,11 @@ Future<void> scheduleNotification(AppNotification notification) =>
           canMarkDone: notification.canMarkDone,
         ),
       ),
-      // Android can hold other exact alarms back for some minutes while the phone sleeps, but never an alarm clock.
-      androidScheduleMode: notification.channel == NotificationChannel.alarm
+      androidScheduleMode: !await canPlanExact()
+          // Some minutes late is better than no reminder.
+          ? AndroidScheduleMode.inexactAllowWhileIdle
+          // Android can hold other exact alarms back for some minutes while the phone sleeps, but never an alarm clock.
+          : notification.channel == NotificationChannel.alarm
           ? AndroidScheduleMode.alarmClock
           : AndroidScheduleMode.exactAllowWhileIdle,
     );

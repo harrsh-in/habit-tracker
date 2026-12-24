@@ -7,7 +7,6 @@ import 'package:nudge/core/notifications/answer_notification.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/show_save_failed.dart';
 import 'package:nudge/core/usage_data/collection.dart';
-import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/core/write_in_background.dart';
 
@@ -17,7 +16,7 @@ import 'package:nudge/core/write_in_background.dart';
 Future<void> answerInBackground(NotificationResponse response) async {
   WidgetsFlutterBinding.ensureInitialized();
   DartPluginRegistrant.ensureInitialized();
-  await startUsageData(await readConsent());
+  await startUsageData();
   await answerResponse(AppDatabase(), response);
 }
 // coverage:ignore-end
