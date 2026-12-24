@@ -19,6 +19,7 @@ Decided by the user, or forced by Android. Code: `mobile/lib/core/notifications/
 ## Constraints
 
 - Exact times use `USE_EXACT_ALARM`, which Google Play allows for alarm and calendar apps after a declaration.
+- On Android 12 the user can turn exact alarms off for the app. Reminders are then planned without an exact time, so they can come some minutes late, but they do come.
 - Only the next 30 days, at most 200 notifications, are planned, as some Samsung phones refuse more than 500. Opening the app or using a button plans further.
 - A notification button runs in another Flutter engine. It opens the database a second time (hence `busy_timeout`) and tells the open app to read again.
 - Times in a notification are always 12-hour, as that engine does not know the setting of the phone.
