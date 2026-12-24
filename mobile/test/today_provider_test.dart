@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/now_provider.dart';
 import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/features/today/selected_date.dart';
 
@@ -32,4 +33,25 @@ void main() {
     );
     container.dispose();
   });
+
+  // When summer time ends, one hour comes twice, and a time made from its hour and minute can be an hour off. A clock in UTC is off in the same way on a computer in any other time zone.
+  test(
+    'the minute is read once, also when a local time would be off',
+    () async {
+      TestWidgetsFlutterBinding.ensureInitialized();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      var reads = 0;
+      final counted = Clock(() {
+        reads++;
+        return DateTime.utc(2026, 11, 1, 6, 30, 20);
+      });
+      await withClock(counted, () async {
+        container.listen(nowProvider, (_, _) {});
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      });
+      expect(reads, 1);
+      expect(container.read(nowProvider), DateTime.utc(2026, 11, 1, 6, 30));
+    },
+  );
 }
