@@ -5,8 +5,8 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 ## Style
 
 - Minimal and delicate: neutral surfaces, thin hairlines, outlined Material icons, system font at default weight, no shadows, no ripple.
-- Violet accent, only for what is selected and the main action.
-- Every color has a meaning. Selection also has a fill, an outline or a shape.
+- Dusk indigo palette: neutral surfaces and text for about 90% of the screen. The indigo accent is only for what is selected, progress bars and the main action. Text on the accent is white in light and dark in dark, never white in dark. The dark theme is a lifted dusk blue with bright accents, never near black: the user found darker shades dull. The accent must stay clearly bluer than the muted text, or a selected tab looks like the others.
+- Every color has a meaning. Skipped is muted teal, as a blue grey looks like the accent. Selection also has a fill, an outline or a shape.
 - Contrast comes before an exact shade: text 4.5:1, disabled text included, outlines 3:1, in both themes.
 - Forms use our own rows, dropdowns and chips. The time picker is the only Material one.
 - One date picker for the whole app, always in the order year, month, day.
@@ -33,7 +33,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - Pending is a grey clock on Today and amber on every other screen.
 - On Today, items with a result or a met goal go to the bottom, so what is left stays on top.
 - The time of an item on Today turns amber within 30 minutes of it and red after that, only today and only while it is pending.
-- A category is always a dark icon on a solid tile of its color.
+- A category is always an icon on a solid tile of its color: a white icon on a dark color, a dark icon on a light color. This holds for custom colors too.
 - The create form is a full screen. Rarely used fields are under "Advanced options".
 - Leaving a form with changes asks first.
 - A number changes in one place only: the dialog behind the number.
