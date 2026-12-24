@@ -4,6 +4,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
@@ -36,6 +37,12 @@ void main() {
     );
     await loadDatabase(tester);
   }
+
+  // The message that says where the switch is shows only after a no.
+  void expectMessage(Consent consent) => expect(
+    find.textContaining('"$usageDataLabel" in Settings > Privacy'),
+    consent == Consent.denied ? findsOneWidget : findsNothing,
+  );
 
   Future<void> ask(WidgetTester tester) async {
     unawaited(askConsent(container));
@@ -73,24 +80,27 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(consentProvider), consent);
       expect(await readConsent(), consent);
+      expectMessage(consent);
 
       await ask(tester);
       expect(find.byType(ConsentDialog), findsNothing);
     });
   }
 
-  testWidgets('both answers look the same', (tester) async {
+  testWidgets('No thanks is a button as big as Allow, with an outline', (
+    tester,
+  ) async {
     await start(tester);
     await ask(tester);
 
     final [no, yes] = [
       for (final label in ['No thanks', 'Allow'])
-        find.widgetWithText(TextButton, label),
+        find.widgetWithText(FilledButton, label),
     ];
     expect(tester.getSize(no), tester.getSize(yes));
-    Color? color(Finder button) =>
-        tester.widget<TextButton>(button).style?.foregroundColor?.resolve({});
-    expect(color(no), color(yes));
+    final style = tester.widget<FilledButton>(no).style;
+    expect(style?.foregroundColor?.resolve({}), AppColors.light.text);
+    expect(style?.side?.resolve({})?.color, AppColors.light.border);
   });
 
   testWidgets('it does not cover an alarm', (tester) async {
@@ -138,7 +148,7 @@ void main() {
       await tapAndSettle(tester, find.text('Allow'));
 
       await tapAndSettle(tester, find.text('Settings'));
-      final toggle = find.text('Share usage & crash data');
+      final toggle = find.text(usageDataLabel);
       await tapAndSettle(tester, find.text('Privacy policy'));
       expect(browser.opened, [
         for (var taps = 0; taps < 2; taps++)
@@ -149,6 +159,7 @@ void main() {
         await tapAndSettle(tester, toggle);
         expect(container.read(consentProvider), consent);
         expect(await readConsent(), consent);
+        expectMessage(consent);
       }
     },
   );

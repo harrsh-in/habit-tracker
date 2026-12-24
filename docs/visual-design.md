@@ -123,12 +123,12 @@ In `core/widgets/` unless a path is given.
 
 ### Dialogs and sheets
 
-- **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in the accent, split by a hairline. Delete and Discard are red. In the question for usage data both answers have the accent, as neither may be pushed.
+- **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in the accent, split by a hairline. Delete and Discard are red. The question for usage data has its own buttons in their place.
 - **Bottom sheet:** `surface`, drag handle, top corners 20.
 - **Sheet row** (`sheet_row.dart`): icon and label, with an optional small caption above.
 - **Sheet footer** (`sheet_footer.dart`): one or two full-width text buttons, such as CLOSE and TODAY.
 - **Sheet header** (`entry_sheet_header.dart`): item title, date chip and category tile.
-- **Snackbar:** floating, `elevated`, one at a time. Closes on its own after 4 seconds, also with Undo.
+- **Snackbar:** floating, `elevated`, one at a time. Closes on its own after 4 seconds, also with Undo. The one after a no to usage data stays for 8.
 
 ### Items and days
 
@@ -245,7 +245,8 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 - A dialog on the first open, after the one of Android for notifications: "Help improve Nudge - Habit Tracker?".
 - What is sent as four rows with an icon, what is never sent, that Settings can change it, and a link to the policy.
-- "No thanks" and "Allow" have the same size and color. Back or a tap outside is a no.
+- "Allow" is a filled button in the accent. Under it, "No thanks" is an outlined button of the same size in `text`. Back or a tap outside is a no.
+- After a no, a snackbar says that sharing is off and where the switch is. The switch in Settings shows the same one when it is turned off.
 
 ### Categories
 

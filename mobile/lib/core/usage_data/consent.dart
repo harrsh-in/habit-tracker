@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 // The version of docs/privacy-policy.md the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.
 const policyVersion = 1;
 
+const usageDataLabel = 'Share usage & crash data';
+
 // Holds the answer, the version of the policy and the time of the answer. One value, so they always belong together (GDPR asks for a proof of the consent).
 const _key = 'usage_data_answer';
 

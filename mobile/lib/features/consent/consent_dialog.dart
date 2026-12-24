@@ -6,6 +6,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/privacy_policy.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/features/consent/consent_answers.dart';
 
 const _collected = [
   (Icons.bar_chart, 'Screens you open and features you use'),
@@ -17,7 +18,7 @@ const _collected = [
   ),
 ];
 
-// Asks for the usage data. Both answers look the same, so neither is pushed (GDPR). Returns true for "Allow".
+// Asks for the usage data. Returns true for "Allow".
 class ConsentDialog extends StatelessWidget {
   const ConsentDialog({super.key});
 
@@ -26,10 +27,7 @@ class ConsentDialog extends StatelessWidget {
     final colors = context.colors;
     return DialogFrame(
       title: 'Help improve $appName?',
-      cancelLabel: 'No thanks',
-      cancelColor: colors.highlight,
-      confirmLabel: 'Allow',
-      onConfirm: () => Navigator.pop(context, true),
+      footer: const ConsentAnswers(),
       child: Padding(
         padding: const EdgeInsets.all(sidePadding),
         child: Column(

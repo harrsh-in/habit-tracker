@@ -12,9 +12,9 @@ class DialogFrame extends StatelessWidget {
     this.actions = true,
     this.cancelLabel = 'Cancel',
     this.confirmLabel = 'Confirm',
-    this.cancelColor,
     this.confirmColor,
     this.onConfirm,
+    this.footer,
     super.key,
   });
 
@@ -23,11 +23,11 @@ class DialogFrame extends StatelessWidget {
   final bool actions;
   final String cancelLabel;
   final String confirmLabel;
-  // Defaults to the muted color.
-  final Color? cancelColor;
   // Defaults to the highlight color.
   final Color? confirmColor;
   final VoidCallback? onConfirm;
+  // Takes the place of the two text actions.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,10 @@ class DialogFrame extends StatelessWidget {
           ),
           const Hairline(),
           Flexible(child: SingleChildScrollView(child: child)),
-          if (actions) ...[
+          if (footer case final footer?) ...[
+            const Hairline(),
+            footer,
+          ] else if (actions) ...[
             const Hairline(),
             IntrinsicHeight(
               child: Row(
@@ -60,7 +63,7 @@ class DialogFrame extends StatelessWidget {
                   Expanded(
                     child: _Action(
                       label: cancelLabel,
-                      color: cancelColor ?? colors.muted,
+                      color: colors.muted,
                       onPressed: () => Navigator.pop(context),
                     ),
                   ),

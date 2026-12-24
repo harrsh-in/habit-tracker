@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/notifications/overview_time.dart';
 import 'package:nudge/core/notifications/snooze_minutes.dart';
 import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/features/settings/channel_row.dart';
 import 'package:nudge/features/settings/settings_screen.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -153,7 +154,7 @@ void main() {
         await tapAndSettle(tester, find.text('Snooze'));
         await tapAndSettle(tester, find.text('30 minutes'));
       },
-      () => tapAndSettle(tester, find.text('Share usage & crash data')),
+      () => tapAndSettle(tester, find.text(usageDataLabel)),
     ]) {
       await choose();
       expect(find.text(saveFailedMessage), findsOneWidget);

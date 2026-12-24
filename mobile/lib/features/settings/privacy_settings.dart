@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/privacy_policy.dart';
-import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/save_consent.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/features/settings/switch_row.dart';
 
@@ -17,14 +17,13 @@ class PrivacySettings extends ConsumerWidget {
     return Column(
       children: [
         SwitchRow(
-          label: 'Share usage & crash data',
+          label: usageDataLabel,
           icon: Icons.bar_chart,
           value: isGranted,
-          onTap: () => saveOrTell(
+          onTap: () => saveConsent(
             ScaffoldMessenger.of(context),
-            () => widgetRef
-                .read(consentProvider.notifier)
-                .setConsent(isGranted: !isGranted),
+            widgetRef.read(consentProvider.notifier),
+            isGranted: !isGranted,
           ),
         ),
         FieldRow(
