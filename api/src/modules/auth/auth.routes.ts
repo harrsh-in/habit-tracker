@@ -5,6 +5,9 @@ import { fromNodeHeaders } from 'better-auth/node';
 
 import { clientIpHeader } from './auth';
 
+// Far more than any form of the app sends.
+const maxBodyBytes = 10_000;
+
 export const authRoutes: FastifyPluginCallback<{ auth: Auth }> = (
   fastify,
   { auth },
@@ -23,6 +26,7 @@ export const authRoutes: FastifyPluginCallback<{ auth: Auth }> = (
   fastify.route<{ Body: string | undefined }>({
     method: ['GET', 'POST'],
     url: '/api/auth/*',
+    bodyLimit: maxBodyBytes,
     handler: async (request, reply) => {
       const headers = fromNodeHeaders(request.headers);
       headers.set(clientIpHeader, request.ip);

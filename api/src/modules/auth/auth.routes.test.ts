@@ -304,6 +304,14 @@ describe('auth routes', () => {
     ).toEqual([]);
   });
 
+  it('refuses a body larger than any form of the app', async () => {
+    const response = await post('/sign-up/email', {
+      ...newUser,
+      name: 'A'.repeat(20_000),
+    });
+    expect(response.statusCode).toBe(413);
+  });
+
   it.each([
     '/sign-up/email',
     '/sign-in/email',
