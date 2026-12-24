@@ -28,7 +28,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -storetype JKS -keysize 2048 -validity 10000 -alias upload
 ```
 
-- [ ] Save the file and its password in a password manager. Never put them in git.
+- [x] Save the file and its password in a password manager. Never put them in git.
 - [x] Create `android/key.properties`. Git already ignores it. Use the full path of the key, not `~`:
 
 ```properties
