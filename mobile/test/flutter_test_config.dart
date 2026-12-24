@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -14,7 +15,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     fakePhone = FakePhone();
     fakeFirebase = FakeFirebase();
     PackageInfo.setMockInitialValues(
-      appName: 'Nudge',
+      appName: appName,
       packageName: 'com.harrsh.nudge',
       version: '1.2.3',
       buildNumber: '4',

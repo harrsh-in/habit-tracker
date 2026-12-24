@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -15,7 +16,7 @@ Future<void> sendFeedback(
   final message = Uri(
     scheme: 'mailto',
     path: _address,
-    query: 'subject=${Uri.encodeComponent('Nudge $version feedback')}',
+    query: 'subject=${Uri.encodeComponent('$appName $version feedback')}',
   );
   try {
     if (await launchUrl(message)) return;

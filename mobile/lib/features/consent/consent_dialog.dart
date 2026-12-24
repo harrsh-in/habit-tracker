@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/privacy_policy.dart';
@@ -24,7 +25,7 @@ class ConsentDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return DialogFrame(
-      title: 'Help improve Nudge?',
+      title: 'Help improve $appName?',
       cancelLabel: 'No thanks',
       cancelColor: colors.highlight,
       confirmLabel: 'Allow',

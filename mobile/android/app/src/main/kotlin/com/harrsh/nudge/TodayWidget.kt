@@ -108,7 +108,10 @@ private fun TodayContent(list: JSONObject?) {
     ) {
         if (items.length() == 0) {
             Box(GlanceModifier.fillMaxSize(), Alignment.Center) {
-                Text(if (list == null) "Open Nudge to see your day." else "Nothing on this day.", style = style(15, muted))
+                Text(
+                    if (list == null) LocalContext.current.getString(R.string.widget_no_list) else "Nothing on this day.",
+                    style = style(15, muted),
+                )
             }
         } else {
             LazyColumn(GlanceModifier.fillMaxSize()) {

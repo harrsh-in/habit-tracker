@@ -21,7 +21,7 @@
         tools:node="remove" />
     <!-- No backup and no device transfer: the database key never leaves this phone, so a copy elsewhere could not be opened. -->
     <application
-        android:label="Nudge"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:allowBackup="false"

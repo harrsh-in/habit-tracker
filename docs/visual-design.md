@@ -243,7 +243,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Question for usage data
 
-- A dialog on the first open, after the one of Android for notifications: "Help improve Nudge?".
+- A dialog on the first open, after the one of Android for notifications: "Help improve Nudge - Habit Tracker?".
 - What is sent as four rows with an icon, what is never sent, that Settings can change it, and a link to the policy.
 - "No thanks" and "Allow" have the same size and color. Back or a tap outside is a no.
 
@@ -271,7 +271,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - "Today" with the progress line, then the same items in the same order as the Today screen, in a list that scrolls. A row has the title, then the time, the number, the goal or the due date, and the status disc.
 - A tap on the disc marks the item done, and a done one pending again. For a numeric item it opens the app. A tap anywhere else opens the app.
 - It follows the light or dark theme of the phone, not the one chosen in Settings. Code: `TodayWidget.kt`, with the data from `core/home_widget/`.
-- With no list for today: "Open Nudge to see your day."
+- With no list for today: "Open Nudge - Habit Tracker to see your day."
 
 ## 7. States
 

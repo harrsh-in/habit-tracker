@@ -23,7 +23,7 @@ void main() {
 
     await tapAndSettle(tester, find.text('Send feedback'));
     expect(browser.opened, [
-      'mailto:dev@harrsh.com?subject=Nudge%201.2.3%20feedback',
+      'mailto:dev@harrsh.com?subject=Nudge%20-%20Habit%20Tracker%201.2.3%20feedback',
     ]);
     expect(find.byType(SnackBar), findsNothing);
 

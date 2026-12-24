@@ -1,5 +1,5 @@
 <!-- The arrow says "again", the check says "done". The coordinates are the ones of the 108 x 108 Android canvas, and the viewBox is the part of it that a phone shows. The same paths are in mobile/android/app/src/main/res/drawable/ic_launcher_foreground.xml. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72" role="img" aria-label="Nudge">
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="18 18 72 72" role="img" aria-label="Nudge - Habit Tracker">
   <rect x="18" y="18" width="72" height="72" fill="#6D28D9"/>
   <g fill="none" stroke="#FAFAFA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
     <path d="M75.25,48.3A22,22 0 1 1 59.7,32.75"/>

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/app_theme.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/home_widget/answer_home_widget.dart';
@@ -49,7 +50,7 @@ class NudgeApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
     return MaterialApp.router(
-      title: 'Nudge',
+      title: appName,
       theme: appTheme(Brightness.light),
       darkTheme: appTheme(Brightness.dark),
       themeMode: widgetRef.watch(themeModeProvider),

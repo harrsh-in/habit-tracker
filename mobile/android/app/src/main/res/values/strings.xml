@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The same as in lib/core/app_name.dart. -->
+    <string name="app_name">Nudge - Habit Tracker</string>
+    <string name="widget_no_list">Open Nudge - Habit Tracker to see your day.</string>
     <string name="widget_description">See what is left today, and mark it done</string>
 </resources>

@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/app_theme.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/entries.dart';
@@ -119,7 +120,7 @@ void main() {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Nudge', style: TextStyle(fontSize: 72)),
+                  Text(appName, style: TextStyle(fontSize: 52)),
                   Text(
                     'Your daily routine planner',
                     style: TextStyle(fontSize: 34),
