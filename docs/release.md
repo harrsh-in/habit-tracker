@@ -222,7 +222,7 @@ firebase crashlytics:symbols:upload --app=<app id> build/app/outputs/symbols
 - [ ] Upload the bundle to Internal testing and add the release notes.
 - [ ] Install it from Google Play on a real phone. From the second release on, install it over the older version and check that all data is still there.
 - [ ] Repeat the phone test.
-- [ ] Move the same release to Production. Start with a small part of the users, then raise it.
+- [ ] Move the same release to Production. The first release goes to all users at once, as Google Play allows no partial rollout for it. From the second release on, start with a small part of the users, then raise it.
 - [ ] Tag the commit the bundle was built from: `git tag v1.0.0 <commit> && git push origin v1.0.0`.
 - [ ] Write that commit and the date in `docs/play-store/release-notes/<version>.md`.
 
@@ -265,6 +265,7 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Exact alarm, Google](https://support.google.com/googleplay/android-developer/answer/16558241)
 - [Permission forms, Google](https://support.google.com/googleplay/android-developer/answer/9214102)
 - [Target API level, Google](https://support.google.com/googleplay/android-developer/answer/11926878)
+- [Roll out a release, Google](https://support.google.com/googleplay/android-developer/answer/9859348)
 - [Closed test for new accounts, Google](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [Store listing assets, Google](https://support.google.com/googleplay/android-developer/answer/9866151)
 - [Data safety, Google](https://support.google.com/googleplay/android-developer/answer/10787469)
