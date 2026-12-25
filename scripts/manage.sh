@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Interactive menu for project tasks: Docker (local Postgres and Redis), migrations, studio, reset.
+# Interactive menu for project tasks: Docker (local Postgres and Redis), migrations, studio, reset, deploy.
 # Runs one task, then exits. All Docker commands live here. Destructive steps ask first.
 # Secrets come from the Infisical environment "prod", the only one for now. Override with INFISICAL_ENV.
 set -u
@@ -15,10 +15,27 @@ confirm() {
   [[ "$answer" == [yY] ]]
 }
 
-# Runs docker compose on docker-compose.local.yml with the Postgres and Redis variables from Infisical.
+compose_file=docker-compose.local.yml
+
+# Runs docker compose with the variables from Infisical.
 compose() {
   infisical run --env="$INFISICAL_ENV" --silent --log-level=warn -- \
-    docker compose -f docker-compose.local.yml "$@"
+    docker compose -f "$compose_file" "$@"
+}
+
+# Builds and starts everything on the server, over SSH. Stops at the first step that fails, so without a backup and the migrations the old version keeps running.
+deploy() {
+  local server
+  read -r -p "SSH name of the server: " server
+  [ -n "$server" ] || { echo "Cancelled."; return 0; }
+  confirm "This backs up the database on '$server', applies the migrations and starts the code of this folder, with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
+  compose_file=docker-compose.yml
+  export DOCKER_HOST="ssh://$server"
+  compose build &&
+    compose up -d --wait postgres redis &&
+    compose run --rm backup backup &&
+    compose run --rm api node dist/apply-migrations.js &&
+    compose up -d --wait --remove-orphans
 }
 
 # The name must be typed, so a reset cannot be confirmed by habit.
@@ -59,6 +76,7 @@ options=(
   "Open Drizzle Studio"
   "Reset database (drop all, then apply)"
   "Drop all tables"
+  "Deploy to the server"
   "Quit"
 )
 
@@ -74,6 +92,7 @@ select option in "${options[@]}"; do
     "Open Drizzle Studio") pnpm run db:studio ;;
     "Reset database (drop all, then apply)") reset_database ;;
     "Drop all tables") drop_schema ;;
+    "Deploy to the server") deploy ;;
     "Quit") ;;
     *) echo "Pick a number from the list."; continue ;;
   esac

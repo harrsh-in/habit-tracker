@@ -9,7 +9,7 @@
 - Commits go on `master` directly, with no branch, and never include temporary files.
 - One README, at the root.
 - Docs and memories hold only the current state, with no history. Only the release notes keep one file per version.
-- The only CI/CD is the workflow that publishes the privacy policy. It runs only when the policy changes.
+- A deploy is started by hand from `scripts/manage.sh`. The only CI/CD is the workflow for the old privacy policy page on GitHub.
 
 ## Names
 
@@ -31,7 +31,7 @@
 - Version 1 has no home screen widget (user decision, so the release does not wait for it). All of it is on the branch `feat/home-widget`. To bring it back: merge `master` into that branch, then revert there the commit that removed the widget from `master`.
 - The `home_widget` package stays only to run Dart for a new time zone with the app closed, which plans the reminders again.
 - Android backup and transfer to a new phone are off, as the key never leaves the phone. Without an account, history is lost on a new phone or after a reinstall.
-- Schema version 1 is one fresh schema with its indexes and foreign keys. It is fixed once the app is released, and each later change is a new version with a migration. An older development build needs its app data cleared.
+- Schema version 1 is one fresh schema with its indexes and foreign keys. Version 1.0.0 is only with testers of the closed test, whose data may be lost (user choice), so the schema can still change until the next release. After it, each change is a new version with a migration. An older development build needs its app data cleared.
 - Logic for streak, score and counts starts from `HabitLog`, with no database or widgets in it.
 - 100% line coverage of `mobile/lib`, checked by `scripts/check.sh`. Code that never runs in a test is marked with `coverage:ignore`.
 - `integration_test/` runs on a connected phone only, never on a simulator or emulator on this computer (user rule). `app_test.dart` adds a habit to its database on every run.
@@ -46,7 +46,15 @@
 - The answer is kept on the phone with its time and the version of the policy, as proof of the consent.
 - The app is for people aged 16 and older, the highest age of consent in the European Union.
 - `google-services.json` is not in git, as the repository is public. Without it the app builds and collects nothing.
-- The privacy policy is `docs/privacy-policy.md`, published on GitHub Pages without the other docs.
+- The privacy policy is `web/public/privacy.html`, at `https://nudge.harrsh.com/privacy`. The old copy `docs/privacy-policy.md` and its page on GitHub stay unchanged until the next release, as version 1.0.0 links to it (user choice).
+
+## Web and server
+
+- `https://nudge.harrsh.com` has the start page, the privacy policy and how to delete an account. Plain HTML served from the same server as the API, with no React or other framework (user choice). No JavaScript, no cookies and nothing from other sites, as the privacy policy says so.
+- The user deletes the account in the app, at once. Without the app only an email to the contact address is possible, which is done by hand and takes longer (user choice). There is no form for it.
+- The server is at Hostinger in India. Everything on it runs from `api/docker-compose.yml`. The Cloudflare proxy is in front, not a tunnel (user choice). Caddy has port 443 of the server for both addresses, and refuses everybody but Cloudflare (Authenticated Origin Pulls).
+- A deploy builds on the server over SSH from this computer, so no code and no Infisical login has to be there.
+- Backups go to Cloudflare R2 (user choice), encrypted with restic, and are deleted after 30 days, as the privacy policy says.
 
 ## API
 
@@ -54,9 +62,9 @@
 - better-auth with email and password. The email must be verified before the first sign-in (user choice).
 - A password has 8 to 128 characters with a small letter, a capital letter, a number and one of the symbols ! @ # $ % & * - _ . (common ones only, as a long list confuses). Other characters are allowed, but do not count as a symbol. The user wants these rules, although NIST SP 800-63B-4 and OWASP advise against them and ask for length (15 without a second factor) and a check for leaked passwords. The strength bar gives its top level only for 15 or more characters. One pattern for login, sign-up, reset and change, the same in the app and the API (user choice). A test of the app compares the two.
 - A new password is checked against Have I Been Pwned on sign-up, reset and change, not on login. If it does not answer, 3 tries within 10 seconds, then the password is accepted with `accounts.is_password_checked` false. A leaked password is only a warning: the user can choose another one, which is the highlighted button, or use it anyway (header `x-accept-leaked-password`). That choice is not stored. The strength bar does not change for a leaked password: it shows only the rules and the length. No automatic check later for now (user choice).
-- Verification and password reset use a 6-digit code typed in the app, not a link, because there is no website (user choice).
+- Verification and password reset use a 6-digit code typed in the app, not a link (user choice).
 - Emails go out through Resend (user choice).
-- Every public page with a form and every API path that works without a session is behind Cloudflare Turnstile (user choice). `/live` is the exception, as an uptime service calls it. The Android app gets its token from the page `GET /turnstile` in a WebView.
+- Every public page with a form and every API path that works without a session is behind Cloudflare Turnstile (user choice). `/live` and `/health` are the exceptions, as an uptime service calls them. The Android app gets its token from the page `GET /turnstile` in a WebView.
 - Better Auth paths that the app does not use are closed.
 - Postgres and Redis never get a port on the server. They are reached from inside it only (user choice).
 - Sign-up says when an email is already registered (user choice), so the user goes to login instead of waiting for a code. Password reset does not say whether an email is known.

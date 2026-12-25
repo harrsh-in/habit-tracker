@@ -1,0 +1,27 @@
+{
+	admin off
+	auto_https off
+}
+
+# The certificate that Cloudflare trusts. Only Cloudflare has the key for the other direction, so nobody can go around it straight to this server.
+(cloudflare) {
+	tls /run/secrets/origin_certificate /run/secrets/origin_key {
+		client_auth {
+			mode require_and_verify
+			trust_pool file /run/secrets/origin_pull_ca
+		}
+	}
+}
+
+https://api-nudge.harrsh.com {
+	import cloudflare
+	reverse_proxy api:8000 {
+		# Only the address Cloudflare saw. A client can write anything into X-Forwarded-For.
+		header_up X-Forwarded-For {header.CF-Connecting-IP}
+	}
+}
+
+https://nudge.harrsh.com {
+	import cloudflare
+	reverse_proxy web:80
+}

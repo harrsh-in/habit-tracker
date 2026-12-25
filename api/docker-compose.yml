@@ -1,3 +1,6 @@
+# Everything that runs on the server. Deploy it with `bash scripts/manage.sh`.
+name: nudge
+
 x-logging: &default-logging
   driver: json-file
   options:
@@ -14,7 +17,7 @@ services:
   # Each service reads only its own variables from the temporary Infisical env file via compose interpolation.
   postgres:
     <<: *hardening
-    image: postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
+    image: &postgres-image postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8
     container_name: nudge-postgres
     restart: unless-stopped
     environment:
@@ -70,10 +73,138 @@ services:
       timeout: 5s
       retries: 10
 
+  api:
+    <<: *hardening
+    build: .
+    image: nudge-api
+    container_name: nudge-api
+    restart: unless-stopped
+    # A name without a value comes from Infisical, or keeps the default of src/config.ts.
+    environment:
+      - NODE_ENV=production
+      - HOST=0.0.0.0
+      - LOG_LEVEL
+      - DATABASE_URL=${DATABASE_URL:?}
+      - DATABASE_POOL_MAX
+      - DATABASE_STATEMENT_TIMEOUT_MS
+      - REDIS_URL=${REDIS_URL:?}
+      - REDIS_STARTUP_RETRY_WINDOW_MS
+      - BETTER_AUTH_URL=${BETTER_AUTH_URL:?}
+      - BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:?}
+      - RESEND_API_KEY=${RESEND_API_KEY:?}
+      - EMAIL_FROM=${EMAIL_FROM:?}
+      - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:?}
+      - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:?}
+    networks:
+      - data
+      - edge
+    logging: *default-logging
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 1.0
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8000/live']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The pages of https://nudge.harrsh.com.
+  web:
+    <<: *hardening
+    build:
+      context: ../web
+      args: &caddy-image
+        CADDY_IMAGE: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    image: nudge-web
+    container_name: nudge-web
+    restart: unless-stopped
+    # Caddy does not start without it, as its program file asks for it.
+    cap_add:
+      - NET_BIND_SERVICE
+    networks:
+      - edge
+    logging: *default-logging
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.25
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1/']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # The only way in, and the only service with a port. It answers nobody but Cloudflare.
+  proxy:
+    <<: *hardening
+    build:
+      context: proxy
+      args: *caddy-image
+    image: nudge-proxy
+    container_name: nudge-proxy
+    restart: unless-stopped
+    cap_add:
+      - NET_BIND_SERVICE
+    ports:
+      - '443:443'
+    secrets:
+      - origin_certificate
+      - origin_key
+      - origin_pull_ca
+    networks:
+      - edge
+    logging: *default-logging
+    mem_limit: 128m
+    memswap_limit: 128m
+    cpus: 0.5
+    healthcheck:
+      test: ['CMD', 'nc', '-z', '127.0.0.1', '443']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # One backup at the start and then one each day.
+  backup:
+    <<: *hardening
+    build:
+      context: backup
+      args:
+        POSTGRES_IMAGE: *postgres-image
+    image: nudge-backup
+    container_name: nudge-backup
+    restart: unless-stopped
+    environment:
+      - PGHOST=postgres
+      - PGUSER=${POSTGRES_USER:?}
+      - PGPASSWORD=${POSTGRES_PASSWORD:?}
+      - PGDATABASE=${POSTGRES_DB:?}
+      - RESTIC_REPOSITORY=${RESTIC_REPOSITORY:?}
+      - RESTIC_PASSWORD=${RESTIC_PASSWORD:?}
+      - RESTIC_CACHE_DIR=/tmp/restic
+      - AWS_ACCESS_KEY_ID=${BACKUP_ACCESS_KEY_ID:?}
+      - AWS_SECRET_ACCESS_KEY=${BACKUP_SECRET_ACCESS_KEY:?}
+    networks:
+      - data
+      - edge
+    logging: *default-logging
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: 0.5
+
 networks:
   data:
     name: nudge-data
     internal: true
+  # Has internet, which the proxy, the backup and the services the API calls need.
+  edge:
+    name: nudge-edge
+
+secrets:
+  origin_certificate:
+    environment: ORIGIN_CERTIFICATE
+  origin_key:
+    environment: ORIGIN_KEY
+  origin_pull_ca:
+    environment: ORIGIN_PULL_CA
 
 volumes:
   postgres-data:
