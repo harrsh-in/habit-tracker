@@ -47,7 +47,7 @@ class SyncApi {
     final response = await sendRequest(
       () => _client.post(
         apiUrl.resolve('/sync/push'),
-        headers: {'content-type': 'application/json', ...account.headers},
+        headers: {...jsonHeader, ...account.headers},
         body: jsonEncode(rows.toServer()),
       ),
     );

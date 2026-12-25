@@ -146,7 +146,7 @@ class AuthApi {
     () => _client.post(
       apiUrl.resolve('/api/auth$path'),
       headers: {
-        'content-type': 'application/json',
+        ...jsonHeader,
         'x-captcha-response': ?check,
         if (acceptsLeak) 'x-accept-leaked-password': 'true',
         ...?account?.headers,
