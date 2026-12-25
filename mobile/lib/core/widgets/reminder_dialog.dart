@@ -87,7 +87,7 @@ class _TimeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Tappable(
     onTap: onTap,
-    child: Text(time.format(context), style: const TextStyle(fontSize: 36)),
+    child: Text(time.format(context), style: timeStyle),
   );
 }
 

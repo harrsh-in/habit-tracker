@@ -63,7 +63,7 @@ ThemeData appTheme(Brightness brightness) {
       backgroundColor: colors.background,
       toolbarHeight: 52,
       titleSpacing: 0,
-      titleTextStyle: TextStyle(fontSize: 17, color: colors.text),
+      titleTextStyle: appBarTitleStyle.copyWith(color: colors.text),
       iconTheme: const IconThemeData(size: mediumIconSize),
     ),
     inputDecorationTheme: InputDecorationThemeData(

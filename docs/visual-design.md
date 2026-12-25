@@ -69,9 +69,11 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 | Style | Size (sp) | Use |
 | --- | --- | --- |
 | `displayStyle` | 48 | Alarm time, time picker, middle of the score ring |
+| `timeStyle` | 36 | Time in the reminder dialog |
 | `pageTitleStyle` | 28, medium | Heading of an account page |
 | `titleStyle` | 22 | Screen titles, title field, numbers in a sheet |
 | `headingStyle` | 18 | Item title in a sheet or card, month titles, day in the date strip |
+| `appBarTitleStyle` | 17 | App bar title |
 | `dialogTitleStyle` | 16 | Dialog titles, options of the add sheet |
 | `rowStyle` | 15 | Rows, values, buttons, tabs |
 | `labelStyle` | 14 | Text buttons, small labels |
@@ -80,7 +82,6 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 | `captionStyle` | 12 | Weekday names, chart labels |
 | `tinyStyle` | 11 | Bottom bar labels, text counter |
 
-- App bar title is 17, the time in the reminder dialog is 36.
 - Text grows with the phone setting, up to 200%. The alarm screen always uses 150% and never scrolls.
 
 ## 4. Spacing, shape, icons, touch
