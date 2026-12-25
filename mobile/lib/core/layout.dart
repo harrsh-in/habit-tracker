@@ -12,8 +12,6 @@ const hairlineWidth = 0.5;
 const tapTargetSize = 48.0;
 // The fields and the code tiles of the account pages.
 const accountFieldHeight = 60.0;
-// The button of the account pages. As high as the widget of Turnstile, which it takes the place of.
-const submitHeight = 65.0;
 const dotSize = 10.0;
 // A category tile in a list or an app bar.
 const smallTileSize = 32.0;
@@ -34,18 +32,14 @@ const smallIconSize = 18.0;
 const mediumIconSize = 20.0;
 const largeIconSize = 24.0;
 
-// Corner of small shapes: the title tag of a detail panel, the AM and PM buttons of the time picker.
-const smallRadius = 8.0;
-const tinyRadius = 4.0;
-const mediumRadius = 12.0;
-// Corner of pills and chips: the days of the date strip, the picked days of a repeat rule.
-const pillRadius = 16.0;
-// Corner of large surfaces: bottom sheets, dialogs, the cards of the Plans screen.
-const largeRadius = 20.0;
+// The only corner of the app (user choice). Flutter makes it smaller on a shape that is too small for it.
+const _corner = Radius.circular(16);
+const corners = BorderRadius.all(_corner);
+// For what stands on an edge: bottom sheets, the bars of the charts.
+const topCorners = BorderRadius.vertical(top: _corner);
 
 // The bars of the statistics charts.
 const barWidth = 14.0;
-const barRadius = BorderRadius.vertical(top: Radius.circular(tinyRadius));
 
 // Motion (docs/visual-design.md section 8): [fadeDuration] for a color or icon that changes in place, [slideDuration] for anything that moves, grows or is replaced.
 const fadeDuration = Duration(milliseconds: 150);

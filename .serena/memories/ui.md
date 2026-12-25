@@ -14,6 +14,8 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - A row never cuts its text. A value that does not fit beside its label goes under it, a very long email at normal text size too (user choice). Rows that fit stay on one line.
 - One date picker for the whole app, always in the order year, month, day.
 - Icons come from the Material set. Never draw one. Only the app icon is drawn: a white repeat arrow with a check on the blue accent, "do it again, and done". Its message must be simple to understand at once.
+- One corner for the whole app, the same on buttons, fields, cards, dialogs and chips (user rule). Circles stay circles. A new shape takes the shared corner, never its own number.
+- The button of an account page has the size of every other main button (user choice).
 - Motion is light: things fade or slide, nothing plays on its own.
 - Every tap and every swipe that takes a step vibrates lightly, always the same way. A switch in Settings turns it off (on by default). The Material time picker vibrates on its own, and Flutter has no option to stop it.
 - A swipe sideways does what the arrows do: over a month or year title everywhere, and over the date picker, the yearly date, Calendar and Statistics. On Plans a swipe below the title changes the tab. Rows on Today keep swipe to delete and edit, so a swipe there never changes the day.

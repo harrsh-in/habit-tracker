@@ -19,7 +19,6 @@ class DateTile extends StatelessWidget {
     this.outline,
     this.textColor,
     this.margin = const EdgeInsets.all(space4),
-    this.radius = mediumRadius,
   });
 
   final Widget child;
@@ -34,7 +33,6 @@ class DateTile extends StatelessWidget {
   final Color? outline;
   final Color? textColor;
   final EdgeInsets margin;
-  final double radius;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +48,7 @@ class DateTile extends StatelessWidget {
             duration: fadeDuration,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
+              borderRadius: corners,
               color: selected
                   ? colors.highlight
                   : fill ?? (filled ? colors.subtle : null),

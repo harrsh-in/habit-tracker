@@ -33,7 +33,7 @@ class PasswordBar extends StatelessWidget {
                   height: space6,
                   decoration: BoxDecoration(
                     color: part <= level.index ? color : colors.subtle,
-                    borderRadius: BorderRadius.circular(tinyRadius),
+                    borderRadius: corners,
                   ),
                 ),
               ),

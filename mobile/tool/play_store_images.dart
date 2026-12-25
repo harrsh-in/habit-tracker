@@ -173,7 +173,7 @@ void main() {
                     height: 540,
                     child: FittedBox(
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(largeRadius),
+                        borderRadius: corners,
                         child: SizedBox.fromSize(
                           size: screen,
                           child: MediaQuery(

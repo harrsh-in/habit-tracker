@@ -15,7 +15,7 @@ TimePickerThemeData timePickerTheme(AppColors colors) {
   return TimePickerThemeData(
     backgroundColor: colors.surface,
     elevation: 0,
-    shape: dialogShape(colors, 16),
+    shape: dialogShape(colors),
     helpTextStyle: captionStyle.copyWith(color: colors.text),
     dialBackgroundColor: colors.subtle,
     dialHandColor: colors.highlight,
@@ -25,7 +25,7 @@ TimePickerThemeData timePickerTheme(AppColors colors) {
     hourMinuteTextStyle: displayStyle,
     hourMinuteTextColor: selectedColor(colors.onHighlight, colors.text),
     hourMinuteShape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(mediumRadius),
+      borderRadius: corners,
       side: hairline,
     ),
     timeSelectorSeparatorColor: WidgetStatePropertyAll(colors.text),
@@ -33,9 +33,18 @@ TimePickerThemeData timePickerTheme(AppColors colors) {
     dayPeriodColor: selectedColor(colors.highlight, Colors.transparent),
     dayPeriodTextColor: selectedColor(colors.onHighlight, colors.muted),
     dayPeriodBorderSide: hairline,
-    dayPeriodShape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(smallRadius),
-    ),
+    dayPeriodShape: const RoundedRectangleBorder(borderRadius: corners),
     entryModeIconColor: colors.text,
+    // The fields of the keyboard mode.
+    inputDecorationTheme: InputDecorationThemeData(
+      border: const OutlineInputBorder(borderRadius: corners),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: corners,
+        borderSide: hairline,
+      ),
+      contentPadding: EdgeInsets.zero,
+      filled: true,
+      hintStyle: displayStyle.copyWith(color: colors.muted),
+    ),
   );
 }

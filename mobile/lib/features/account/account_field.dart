@@ -69,11 +69,11 @@ class _AccountFieldState extends State<AccountField> {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(mediumRadius),
+              borderRadius: corners,
             ),
             // In front, as a border behind would move the text when it gets wider.
             foregroundDecoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(mediumRadius),
+              borderRadius: corners,
               border: Border.all(
                 color: widget.problem != null
                     ? colors.failed

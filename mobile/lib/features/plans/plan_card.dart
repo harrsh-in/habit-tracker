@@ -33,10 +33,7 @@ class PlanCard extends ConsumerWidget {
       null => null,
     };
     return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(largeRadius),
-      ),
+      decoration: BoxDecoration(color: colors.surface, borderRadius: corners),
       child: Column(
         children: [
           Padding(

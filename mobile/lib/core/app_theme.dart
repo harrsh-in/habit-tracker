@@ -19,15 +19,13 @@ ThemeData appTheme(Brightness brightness) {
       elevation: 0,
       showDragHandle: true,
       dragHandleColor: colors.border,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(largeRadius)),
-      ),
+      shape: const RoundedRectangleBorder(borderRadius: topCorners),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: colors.surface,
       surfaceTintColor: Colors.transparent,
       elevation: 0,
-      shape: dialogShape(colors, largeRadius),
+      shape: dialogShape(colors),
     ),
     // Not fromSeed: it would add its own tints. Every accent role is the highlight; containers are neutral.
     colorScheme: ColorScheme(
@@ -77,7 +75,7 @@ ThemeData appTheme(Brightness brightness) {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(44),
-        shape: const StadiumBorder(),
+        shape: const RoundedRectangleBorder(borderRadius: corners),
         elevation: 0,
         textStyle: rowStyle,
         disabledBackgroundColor: colors.subtle,
@@ -132,9 +130,12 @@ ThemeData appTheme(Brightness brightness) {
       behavior: SnackBarBehavior.floating,
       backgroundColor: colors.surface,
       elevation: 0,
-      shape: dialogShape(colors, mediumRadius),
+      shape: dialogShape(colors),
       contentTextStyle: rowStyle.copyWith(color: colors.text),
       actionTextColor: colors.text,
+    ),
+    tooltipTheme: TooltipThemeData(
+      decoration: BoxDecoration(color: colors.text, borderRadius: corners),
     ),
     timePickerTheme: timePickerTheme(colors),
   );

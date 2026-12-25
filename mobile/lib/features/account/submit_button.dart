@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/reveal.dart';
 import 'package:nudge/features/account/request_error.dart';
@@ -45,11 +44,6 @@ class SubmitButton extends StatelessWidget {
               ? TurnstileBox(onToken: onToken)
               : FilledButton(
                   style: FilledButton.styleFrom(
-                    minimumSize: const Size.fromHeight(submitHeight),
-                    textStyle: dialogTitleStyle,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(mediumRadius),
-                    ),
                     // Still the same button while it waits.
                     disabledBackgroundColor: colors.highlight,
                   ),

@@ -89,7 +89,7 @@ class AmountPanel extends ConsumerWidget {
                           minHeight: space6,
                           color: colors.highlight,
                           backgroundColor: colors.highlightSoft,
-                          borderRadius: BorderRadius.circular(tinyRadius),
+                          borderRadius: corners,
                         ),
                       ),
                     ),

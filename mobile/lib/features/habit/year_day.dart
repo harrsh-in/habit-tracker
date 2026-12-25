@@ -26,7 +26,7 @@ class YearDay extends StatelessWidget {
               ? style?.fill
               : style?.solid ?? colors.subtle,
           border: style == null ? null : Border.all(color: style.solid),
-          borderRadius: BorderRadius.circular(space2),
+          borderRadius: corners,
         ),
         child: switch (status) {
           ItemStatus.failed || ItemStatus.skipped => FittedBox(

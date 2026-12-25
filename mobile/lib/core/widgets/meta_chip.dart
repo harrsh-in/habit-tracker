@@ -19,7 +19,7 @@ class MetaChip extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: fill ?? (color == null ? colors.subtle : colors.soft(tint)),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: corners,
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(

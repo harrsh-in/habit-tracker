@@ -60,7 +60,7 @@ class StatusCell extends StatelessWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(mediumRadius),
+                      borderRadius: corners,
                       color: selected ? style.fill : null,
                     ),
                     child: Text(label, style: labelStyle.copyWith(color: tint)),

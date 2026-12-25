@@ -41,7 +41,7 @@ class CodeField extends StatelessWidget {
                           color: index < digits.length
                               ? colors.highlightSoft
                               : colors.surface,
-                          borderRadius: BorderRadius.circular(mediumRadius),
+                          borderRadius: corners,
                           border: Border.all(
                             color: problem != null
                                 ? colors.failed

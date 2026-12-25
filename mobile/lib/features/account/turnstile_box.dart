@@ -11,6 +11,9 @@ import 'package:nudge/features/account/account_link.dart';
 import 'package:nudge/features/account/request_error.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+// The height of the widget of Turnstile.
+const _height = 65.0;
+
 // The security check, as the Turnstile page of the API, because Turnstile runs only in a web page. It gives one token. A new box makes a new check.
 class TurnstileBox extends StatefulWidget {
   const TurnstileBox({required this.onToken, super.key});
@@ -107,10 +110,10 @@ class _TurnstileBoxState extends State<TurnstileBox> {
           ],
         )
       : Container(
-          height: submitHeight,
+          height: _height,
           decoration: BoxDecoration(
             color: context.colors.surface,
-            borderRadius: BorderRadius.circular(mediumRadius),
+            borderRadius: corners,
           ),
           child: Stack(
             children: [

@@ -69,9 +69,6 @@ class AlarmScreen extends StatelessWidget {
                     backgroundColor: context.colors.failedSolid,
                     foregroundColor: context.colors.onHighlight,
                     textStyle: titleStyle,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(largeRadius),
-                    ),
                   ),
                   onPressed: withHaptic(() => Navigator.pop(context)),
                   child: const Text(stopLabel),

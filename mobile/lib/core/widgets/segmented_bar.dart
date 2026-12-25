@@ -29,7 +29,6 @@ class SegmentedBar<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final radius = BorderRadius.circular(mediumRadius);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : slideDuration;
@@ -38,7 +37,7 @@ class SegmentedBar<T> extends StatelessWidget {
       height: tapTargetSize,
       decoration: BoxDecoration(
         color: colors.highlightSoft,
-        borderRadius: radius,
+        borderRadius: corners,
       ),
       child: Stack(
         children: [
@@ -52,7 +51,7 @@ class SegmentedBar<T> extends StatelessWidget {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: colors.highlight,
-                  borderRadius: radius,
+                  borderRadius: corners,
                 ),
               ),
             ),

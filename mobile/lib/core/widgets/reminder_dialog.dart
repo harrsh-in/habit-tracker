@@ -101,7 +101,7 @@ class _TypeCells extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(mediumRadius),
+      borderRadius: corners,
       child: Row(
         children: [
           for (final reminder in Reminder.values)

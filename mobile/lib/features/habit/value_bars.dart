@@ -71,7 +71,7 @@ class ValueBars extends StatelessWidget {
                     toY: bar.value,
                     color: colors.doneSolid,
                     width: barWidth,
-                    borderRadius: barRadius,
+                    borderRadius: topCorners,
                   ),
                 ],
               ),

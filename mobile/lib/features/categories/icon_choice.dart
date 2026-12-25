@@ -32,7 +32,7 @@ class IconChoice extends StatelessWidget {
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: selected ? color : colors.subtle,
-            borderRadius: BorderRadius.circular(mediumRadius),
+            borderRadius: corners,
           ),
           child: Icon(
             categoryIcon(name),

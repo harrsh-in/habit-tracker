@@ -18,7 +18,7 @@ class RequestError extends StatelessWidget {
         padding: const EdgeInsets.all(space14),
         decoration: BoxDecoration(
           color: colors.failedSoft,
-          borderRadius: BorderRadius.circular(mediumRadius),
+          borderRadius: corners,
         ),
         child: Row(
           spacing: space12,

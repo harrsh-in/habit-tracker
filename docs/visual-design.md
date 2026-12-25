@@ -89,7 +89,8 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 - **Side padding:** 16. Cards of Plans and Categories start 8 from the edge.
 - **Spacing scale:** 2, 4, 6, 8, 12, 14, 16, 20, 24.
 - **Rows:** 52 high, more when the text needs a second line, icon 22, 16 between icon and text. Hints and chips under a row start at 52.
-- **Corners:** 4 for bars, 8 for small tags, 12 for tiles, cells and the segmented bar, 16 for pills and picked-day chips, 20 for sheets, dialogs and Plans cards.
+- **Corners:** 16 for everything (`corners`, and `topCorners` for what stands on an edge). A shape too small for it, such as a chip, a bar, a category tile of 32 or a day of the year grid, gets fully round ends. The status discs, the add button and Snooze are circles.
+- **Main button:** 44 high, as wide as the page, text in `rowStyle`. The same on every screen, account pages too. Only Stop of an alarm is larger.
 - **Elevation:** none. Shade and hairlines separate surfaces.
 - **Touch:** `tapTargetSize` is 48. Rows, day tiles, icon buttons and the add button are at least that high. Picked-day chips are smaller.
 - **No ripple** on any tap. Custom tap areas use `Tappable` (`core/widgets/tappable.dart`).
@@ -117,7 +118,7 @@ In `core/widgets/` unless a path is given.
 
 - **Field row** (`field_row.dart`): icon, label, value on the right, hairline below. A value that does not fit beside its label goes under it, and a long text wraps. Nothing is cut. An empty value shows "Not set" in `muted`. An optional cross clears it.
 - **Input row** (`features/create/input_row.dart`): a field row with a text field on the right.
-- **Account field** (`features/account/account_field.dart`): 60 high, outlined, corner 12, with a label that moves up inside it. The outline is in the accent while it has the focus, and red with the reason under it after a try to send. `password_field.dart` adds a button that shows the password.
+- **Account field** (`features/account/account_field.dart`): 60 high, outlined, with a label that moves up inside it. The outline is in the accent while it has the focus, and red with the reason under it after a try to send. `password_field.dart` adds a button that shows the password.
 - **Dropdown** (`dropdown.dart`): a field row that opens a dialog with a radio list. A choice closes it. Used for every single choice in a form.
 - **Option row** (`option_row.dart`): radio circle and label.
 - **Field hint** (`field_hint.dart`): one line that says why something is disabled or wrong. Grows in under the row or above the button.
@@ -128,7 +129,7 @@ In `core/widgets/` unless a path is given.
 ### Dialogs and sheets
 
 - **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in `text`, split by a hairline. Delete and Discard are red. The question for usage data has its own buttons in their place.
-- **Bottom sheet:** `surface`, drag handle, top corners 20. Scrolls when it does not fit, such as on a phone held sideways. A footer stays in view.
+- **Bottom sheet:** `surface`, drag handle, rounded top corners. Scrolls when it does not fit, such as on a phone held sideways. A footer stays in view.
 - **Sheet row** (`sheet_row.dart`): icon and label, with an optional small caption above.
 - **Sheet footer** (`sheet_footer.dart`): CLOSE, and an optional second full-width text button such as TODAY.
 - **Sheet header** (`entry_sheet_header.dart`): item title, date chip and category tile.
@@ -258,7 +259,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - A new password from a data leak is only a warning: a dialog with the filled button "Choose another", and "Use it anyway" as quiet text under it.
 - A refusal of the server is a red box above the button. While the server answers, the button shows a turning circle, and back waits.
 - The code from the email is six tiles (`code_field.dart`). The last digit sends it, except when a new password is still to be typed.
-- Security check: the widget of Turnstile is in the place of the button, as wide and as high as it. Once it is passed, the button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with "Try again".
+- Security check: the widget of Turnstile is in the place of the button, as wide as it but 65 high, as Cloudflare sets it. Once it is passed, the lower button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with "Try again".
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
 - A login on a phone with data asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
 - Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.

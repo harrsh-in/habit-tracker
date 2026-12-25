@@ -38,7 +38,7 @@ class ColorSlider extends StatelessWidget {
                 height: space12,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(colors: track),
-                  borderRadius: BorderRadius.circular(space6),
+                  borderRadius: corners,
                 ),
               ),
               SliderTheme(

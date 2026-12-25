@@ -59,7 +59,6 @@ class DateStrip extends ConsumerWidget {
               dayBuilder: (day) => DateTile(
                 selected: day == selected,
                 today: day == now,
-                radius: pillRadius,
                 margin: const EdgeInsets.symmetric(
                   horizontal: space4,
                   vertical: space6,

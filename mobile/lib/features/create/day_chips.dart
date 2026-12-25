@@ -111,10 +111,7 @@ class _Chip extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: space12, vertical: 7),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(pillRadius),
-        ),
+        decoration: BoxDecoration(color: color, borderRadius: corners),
         child: child,
       ),
     ),
