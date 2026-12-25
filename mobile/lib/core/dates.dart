@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
-import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
+import 'package:material_ui/material_ui.dart'
+    show DateUtils, DefaultMaterialLocalizations, TimeOfDay;
 
 const weekdayNames = [
   'Monday',
@@ -72,6 +73,10 @@ TimeOfDay timeFromDb(String time) => TimeOfDay(
   hour: int.parse(time.substring(0, 2)),
   minute: int.parse(time.substring(3)),
 );
+
+// "7:00 AM": the time in a notification. Always like this, as a notification button plans outside the app, where the 24-hour setting of the phone is not known.
+String notificationTime(TimeOfDay time) =>
+    const DefaultMaterialLocalizations().formatTimeOfDay(time);
 
 // "Dec 24".
 String monthDay(int month, int day) =>

@@ -1,5 +1,5 @@
-import 'package:material_ui/material_ui.dart'
-    show DateUtils, DefaultMaterialLocalizations, TimeOfDay;
+import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
+import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
@@ -63,8 +63,7 @@ Iterable<AppNotification> _planDay(
       day: day,
       time: _at(day, value.time),
       title: log.item.title,
-      // Always like "7:00 AM": a notification button plans outside the app, where the 24-hour setting of the phone is not known.
-      body: const DefaultMaterialLocalizations().formatTimeOfDay(value.time),
+      body: notificationTime(value.time),
       actionId: log.item.actionId,
       canMarkDone: log.item.target == null,
     );

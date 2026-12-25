@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 
@@ -57,7 +58,7 @@ class AppNotification {
     day: day,
     time: time,
     title: title,
-    body: body,
+    body: notificationTime(TimeOfDay.fromDateTime(time)),
     actionId: actionId,
     canMarkDone: canMarkDone,
     isSnoozed: true,

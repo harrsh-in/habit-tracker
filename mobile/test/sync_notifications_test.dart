@@ -159,6 +159,7 @@ void main() {
       (notification) => notification.isSnoozed,
     );
     expect(snoozed.time, ringing.add(const Duration(minutes: 15)));
+    expect((alarm.body, snoozed.body), ('9:00 AM', '9:15 AM'));
     expect(snoozed.day, _day);
 
     await markDone();
