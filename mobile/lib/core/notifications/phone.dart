@@ -12,5 +12,9 @@ Future<void> openChannelSettings(NotificationChannel channel) =>
 Future<bool> canAskAgain() async =>
     await phoneChannel.invokeMethod<bool>('canAskAgain') ?? false;
 
-// The alarm is answered, so the app goes back behind the lock screen.
-Future<void> closeAlarm() => phoneChannel.invokeMethod('closeAlarm');
+// What only AlarmActivity.kt can do.
+const alarmChannel = MethodChannel('nudge/alarm');
+
+// Does the same as the button [label] of the ringing notification, and closes the alarm screen.
+Future<void> pressAlarmButton(String label) =>
+    alarmChannel.invokeMethod('press', label);

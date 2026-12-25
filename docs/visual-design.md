@@ -280,14 +280,14 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Alarm
 
-- Time and title on top, a round Snooze with its length, a wide red Stop at the foot. Only the two buttons react to a tap.
+- Time and title on top, a round Snooze with its length, a wide red Stop near the foot, with a space of 7% of the screen height under it. Only the two buttons react to a tap.
 - Snooze is in the accent and Stop in the solid red.
-- Opens over the lock screen.
+- Opens over the lock screen, apart from the app and not in the list of recent apps. An answer leads back to the lock screen or to what was open. Back is the same as Stop.
 
 ### Notifications
 
 - Reminder: title and time, with Mark done and Snooze. A numeric item has only Snooze.
-- Alarm: title and time, with Snooze and Stop.
+- Alarm: title and time, with Snooze and Stop. A tap opens the alarm screen and it goes on ringing.
 - Daily overview: "Today: 6 items" with a line for each item, or "Nothing planned today."
 - The app icon is white on the accent. Times are in the 12-hour format.
 

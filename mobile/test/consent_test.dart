@@ -5,11 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
-import 'package:nudge/core/notifications/app_notification.dart';
-import 'package:nudge/core/notifications/notification_channel.dart';
-import 'package:nudge/core/router.dart';
 import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/features/consent/ask_consent.dart';
 import 'package:nudge/features/consent/consent_dialog.dart';
@@ -18,7 +14,6 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 import 'close_database.dart';
 import 'fake_browser.dart';
-import 'habit_fixtures.dart';
 import 'pump_today.dart'
     show loadDatabase, tapAndSettle, useLargeText, useTallScreen;
 
@@ -101,30 +96,6 @@ void main() {
     final style = tester.widget<FilledButton>(no).style;
     expect(style?.foregroundColor?.resolve({}), AppColors.light.text);
     expect(style?.side?.resolve({})?.color, AppColors.light.border);
-  });
-
-  testWidgets('it does not cover an alarm', (tester) async {
-    await start(tester);
-    unawaited(
-      container
-          .read(routerProvider)
-          .pushNamed(
-            AppRoute.alarm.name,
-            extra: AppNotification(
-              channel: NotificationChannel.alarm,
-              day: testToday,
-              time: testToday,
-              title: 'Read',
-              body: '',
-              actionId: 'h',
-            ),
-          ),
-    );
-    await tester.pumpAndSettle();
-    await ask(tester);
-
-    expect(find.byType(ConsentDialog), findsNothing);
-    expect(container.read(consentProvider), Consent.notAsked);
   });
 
   testWidgets('it fits a small phone with large text', (tester) async {

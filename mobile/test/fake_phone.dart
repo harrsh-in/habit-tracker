@@ -23,6 +23,7 @@ class FakePhone {
       ..setMockMethodCallHandler(_plugin, _answer)
       ..setMockMethodCallHandler(_storage, _answerStorage)
       ..setMockMethodCallHandler(phoneChannel, _answer)
+      ..setMockMethodCallHandler(alarmChannel, _answer)
       ..setMockMethodCallHandler(SystemChannels.platform, _answer)
       ..setMockMethodCallHandler(const MethodChannel('home_widget'), _answer)
       ..setMockMethodCallHandler(
@@ -35,8 +36,6 @@ class FakePhone {
   final _planned = <int, Map<Object?, Object?>>{};
   // Id to channel id.
   final shown = <int, String>{};
-  // The notification that opened the app.
-  AppNotification? launch;
   // The permission, and what the user answers when asked for it.
   bool isAllowed = true;
   bool allowsWhenAsked = true;
@@ -69,31 +68,6 @@ class FakePhone {
             internetChannel.codec.encodeSuccessEnvelope(isOnline),
             null,
           );
-
-  // Android tells the open app that [notification] was tapped.
-  Future<void> tap(AppNotification notification) =>
-      open(notification.notificationId, notification.toPayload());
-
-  // The same with any [payload], as another app can send it.
-  Future<void> open(int notificationId, String payload) =>
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .handlePlatformMessage(
-            _plugin.name,
-            _plugin.codec.encodeMethodCall(
-              MethodCall(
-                'didReceiveNotificationResponse',
-                _response(notificationId, payload),
-              ),
-            ),
-            null,
-          );
-
-  static Map<String, Object?> _response(int notificationId, String payload) => {
-    'notificationId': notificationId,
-    'payload': payload,
-    'notificationResponseType':
-        NotificationResponseType.selectedNotification.index,
-  };
 
   Future<String?> _answerStorage(MethodCall call) async {
     final request = call.arguments as Map<Object?, Object?>;
@@ -129,16 +103,6 @@ class FakePhone {
           for (final MapEntry(:key, :value) in shown.entries)
             {'id': key, 'channelId': value},
         ];
-      case 'getNotificationAppLaunchDetails':
-        final notification = launch;
-        return {
-          'notificationLaunchedApp': notification != null,
-          if (notification != null)
-            'notificationResponse': _response(
-              notification.notificationId,
-              notification.toPayload(),
-            ),
-        };
       case 'requestNotificationsPermission':
         if (!isAllowed && refusals < 2) {
           isAllowed = allowsWhenAsked;

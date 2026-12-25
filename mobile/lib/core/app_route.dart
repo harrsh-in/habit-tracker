@@ -12,8 +12,7 @@ enum AppRoute {
   changeEmail('/change-email'),
   create('/new'),
   habit('/habit/:actionId'),
-  edit('/edit'),
-  alarm('/alarm');
+  edit('/edit');
 
   const AppRoute(this.path);
 

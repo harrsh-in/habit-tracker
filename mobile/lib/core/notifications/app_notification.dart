@@ -63,7 +63,6 @@ class AppNotification {
     isSnoozed: true,
   );
 
-  // MainActivity.kt looks for the channel in this text.
   String toPayload() => jsonEncode({
     'channel': channel.name,
     'day': isoDate(day),

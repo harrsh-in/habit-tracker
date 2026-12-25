@@ -244,7 +244,9 @@ An app installed from this computer has another signature than the one from Goog
 | Press back on the question for usage data, close and open the app | It does not ask again, and the switch in Settings > Privacy is off |
 | Turn the switch on, close and open the app | The switch is still on |
 | Add a habit with a time and an alarm 2 minutes ahead, then lock the phone | The alarm opens over the lock screen and rings |
-| Press Snooze, then Stop on the next ring | It rings again after the snooze, then stops |
+| Press Snooze, then Stop on the next ring | It rings again after the snooze, then stops. Each time the lock screen is back, and the app is not open |
+| Let an alarm ring while another app is open, tap it, press Stop | It rings until Stop, then the other app is back |
+| Set two alarms for the same minute, lock the phone, press Stop on each | The second one shows after the first is stopped |
 | Set a notification reminder, press "Mark done" on it with the app closed | The habit is Done on Today |
 | Restart the phone with a reminder ahead | The reminder still comes |
 | Set a reminder a few minutes ahead of the time in another time zone, close the app, change the phone to that time zone | The reminder comes at its time there |

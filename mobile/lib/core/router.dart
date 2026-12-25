@@ -8,7 +8,6 @@ import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/haptics.dart';
-import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/offline_footer.dart';
@@ -19,7 +18,6 @@ import 'package:nudge/features/account/forgot_password_screen.dart';
 import 'package:nudge/features/account/log_in_screen.dart';
 import 'package:nudge/features/account/sign_up_screen.dart';
 import 'package:nudge/features/account/verify_email_screen.dart';
-import 'package:nudge/features/alarm/alarm_screen.dart';
 import 'package:nudge/features/categories/categories_screen.dart';
 import 'package:nudge/features/create/action_form.dart';
 import 'package:nudge/features/create/create_screen.dart';
@@ -115,12 +113,6 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         AppRoute.changeEmail,
         (context, state) => ChangeEmailScreen(state.extra as Account),
         redirect: _needsExtra<Account>,
-      ),
-      _route(
-        AppRoute.alarm,
-        (context, state) =>
-            AlarmScreen(notification: state.extra as AppNotification),
-        redirect: _needsExtra<AppNotification>,
       ),
       StatefulShellRoute.indexedStack(
         // No tab has a text field, so the tabs ignore the keyboard. Otherwise they leave a blank space while it closes after the edit screen.

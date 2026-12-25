@@ -60,6 +60,8 @@ enum NotificationChannel {
           additionalFlags: Int32List.fromList([_insistentFlag]),
           timeoutAfter: alarmTimeout.inMilliseconds,
           fullScreenIntent: true,
+          // A tap opens the alarm screen, and it goes on ringing until a button is pressed.
+          autoCancel: false,
           // No Mark done: when it rings, the item is usually not done yet (user choice). Any button removes the notification, so Stop needs no code of its own.
           actions: const [
             _snooze,

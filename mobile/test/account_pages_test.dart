@@ -6,8 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
-import 'package:nudge/core/notifications/app_notification.dart';
-import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/features/account/code_field.dart';
@@ -15,14 +13,12 @@ import 'package:nudge/features/account/forgot_password_screen.dart';
 import 'package:nudge/features/account/log_in_screen.dart';
 import 'package:nudge/features/account/sign_up_screen.dart';
 import 'package:nudge/features/account/verify_email_screen.dart';
-import 'package:nudge/features/alarm/alarm_screen.dart';
 import 'package:nudge/features/settings/settings_screen.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'fake_browser.dart';
 import 'fake_phone.dart';
 import 'fake_server.dart';
-import 'habit_fixtures.dart';
 import 'pump_account.dart';
 import 'pump_today.dart' show sidewaysPhone, tapAndSettle, useLargeText;
 
@@ -285,38 +281,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(AuthFailure.offline.message), findsOneWidget);
     expect(find.text('Log in'), findsNWidgets(2));
-  });
-
-  testWidgets('a login never closes an alarm that opened over it', (
-    tester,
-  ) async {
-    final container = await pumpAccount(tester);
-    await openLogIn(tester);
-    final answer = Completer<void>();
-    fakeServer
-      ..delay = answer.future
-      ..answers[_logInPath] = loggedInAnswer;
-    await submitAndWait(tester);
-    unawaited(
-      container
-          .read(routerProvider)
-          .pushNamed(
-            AppRoute.alarm.name,
-            extra: AppNotification(
-              channel: NotificationChannel.alarm,
-              day: testToday,
-              time: testToday,
-              title: 'Read',
-              body: '',
-              actionId: 'h',
-            ),
-          ),
-    );
-    await tester.pump(const Duration(seconds: 1));
-    answer.complete();
-    await tester.pumpAndSettle();
-    expect(find.byType(AlarmScreen), findsOneWidget);
-    expect(container.read(accountProvider).value?.email, testEmail);
   });
 
   testWidgets('a login the phone cannot keep says so', (tester) async {

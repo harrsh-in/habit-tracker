@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/app_theme.dart';
 import 'package:nudge/core/haptics.dart';
+import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/plan_in_new_time_zone.dart';
 import 'package:nudge/core/notifications/start_notifications.dart';
 import 'package:nudge/core/router.dart';
@@ -13,6 +14,7 @@ import 'package:nudge/core/sync/sync_triggers.dart';
 import 'package:nudge/core/theme_mode.dart';
 import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
+import 'package:nudge/features/alarm/alarm_app.dart';
 import 'package:nudge/features/consent/ask_consent.dart';
 
 Future<void> main() async {
@@ -33,6 +35,23 @@ Future<void> main() async {
     UncontrolledProviderScope(container: container, child: const NudgeApp()),
   );
   unawaited(_start(container));
+}
+
+// AlarmActivity.kt starts this in place of `main`, with the payload of the notification.
+@pragma('vm:entry-point')
+Future<void> alarmMain(List<String> arguments) async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final (savedMode, _) = await (readThemeMode(), loadHaptics()).wait;
+  runApp(
+    ProviderScope(
+      overrides: [
+        themeModeProvider.overrideWith(() => ThemeModeNotifier(savedMode)),
+      ],
+      child: AlarmApp(
+        notification: AppNotification.fromPayload(arguments.single),
+      ),
+    ),
+  );
 }
 
 // The question about usage data comes after the one about notifications, never together with it (user choice).
