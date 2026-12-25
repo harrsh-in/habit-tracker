@@ -1,6 +1,6 @@
 # Nudge
 
-Two folders: `api/` and `mobile/`. Each has its own tooling.
+Three folders: `api/`, `mobile/` and `web/`.
 
 - Product rules: `mem:product`
 - Look and behaviour of the app: `mem:ui`
@@ -13,6 +13,7 @@ Two folders: `api/` and `mobile/`. Each has its own tooling.
 
 - `mobile/`: Flutter Android app, offline first. The only part users have so far.
 - `api/`: Fastify, PostgreSQL, Redis, Drizzle, better-auth. Has accounts and sync. The app calls it only on the account pages, and in `mobile/lib/core/sync/` for a logged-in user.
+- `web/`: the pages of `https://nudge.harrsh.com`, plain HTML and CSS.
 
 ## Scripts
 
@@ -21,4 +22,4 @@ Two folders: `api/` and `mobile/`. Each has its own tooling.
 - `scripts/seed.sh`: clears all data of the app on the connected phone, settings included, and adds test data (`mobile/tool/seed.dart`). It installs a temporary seed build, because only the app can read the database key.
 - `scripts/e2e.sh`: tests login and sync on the connected phone against the API and databases on this computer (`mobile/integration_test/sync_test.dart`). It removes the app and its data from the phone, and puts the normal build back.
 - `scripts/local-api.sh`: not a command. `dev.sh`, `seed.sh` and `e2e.sh` load it, so their app uses the API on this computer.
-- `scripts/manage.sh`: menu for Docker, migrations and reset of the API. All Docker commands are there.
+- `scripts/manage.sh`: menu for Docker, migrations and reset of the API, and the deploy to the server. All Docker commands are there.

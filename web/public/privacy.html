@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1f6feb">
+    <meta name="description" content="What the Android app Nudge - Habit Tracker keeps on your phone, what an account keeps on our server, and what is sent only if you allow it.">
+    <title>Privacy policy | Nudge - Habit Tracker</title>
+    <link rel="canonical" href="https://nudge.harrsh.com/privacy">
+    <link rel="icon" href="/icon.svg">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40">Nudge</a>
+      <h1>Privacy policy</h1>
+      <p>Version 2, 25 December 2026</p>
+    </header>
+    <main class="text">
+      <p>This policy is for the Android app Nudge - Habit Tracker (<code>com.harrsh.nudge</code>) and this website. Both are made by Harsh Patel, who is responsible for the data described here.</p>
+      <p>Contact: <a href="mailto:dev@harrsh.com">dev@harrsh.com</a></p>
+
+      <h2>Short version</h2>
+      <ul>
+        <li>Without an account, your habits, tasks, notes, categories and results stay on your phone.</li>
+        <li>With an account, our server keeps a copy of them, so that you have them on another phone too.</li>
+        <li>The app sends usage data only if you tap "Allow". Before that, and after "No thanks", it sends nothing.</li>
+        <li>You can change your answer at any time in Settings &gt; Privacy &gt; Share usage &amp; crash data.</li>
+        <li>An account is optional. If you make one, our server also keeps your name, email and password. The password is kept only in a form that cannot be read back.</li>
+        <li>Deleting your account erases it from our server for good. It is not hidden or kept as "deleted". Backups are deleted 30 days later.</li>
+        <li>There are no ads and no ad tracking. Your data is not sold.</li>
+      </ul>
+
+      <h2>What stays on your phone</h2>
+      <p>Your habits, tasks, notes and categories, and every result you mark. Without an account there is no copy of them anywhere else, and uninstalling the app deletes them. With an account, our server has a copy too, as described below.</p>
+      <p>It is kept in an encrypted database. To show reminders and the daily overview on time, the app also keeps the titles and times of planned items outside that database. This copy is not encrypted by the app, but it is in the private storage of the app, which Android does not let other apps read.</p>
+
+      <h2>If you make an account</h2>
+      <p>The app works the same without one. With one, our server keeps:</p>
+      <table>
+        <thead>
+          <tr><th>What</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Your name and email</td>
+            <td>To know the account, and to send you codes</td>
+          </tr>
+          <tr>
+            <td>Your habits, tasks, notes and categories, every result you mark with its time, and what you deleted from them, marked as deleted</td>
+            <td>To have the same data on each phone you log in on, and to bring it back on a new phone</td>
+          </tr>
+          <tr>
+            <td>Your password, only as a hash, which cannot be turned back into the password, and whether it was checked for data leaks</td>
+            <td>To check it when you log in, and to keep the account safe</td>
+          </tr>
+          <tr>
+            <td>For each login: a random token, its start and end, the IP address, and the name of the software that connected</td>
+            <td>To keep you logged in, and to stop misuse</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The app sends a change to our server shortly after you make it, over an encrypted connection. It is not end-to-end encrypted, so our server can read it.</p>
+      <p>What you write in a habit or a note is up to you. It can say something about your health or your beliefs, for example. Do not make an account if you do not want such data on our server.</p>
+      <p>When you log in, the app asks whether the data that is already on the phone is added to the account or deleted from the phone. A new account gets it without a question. When you log out, the app deletes your habits, tasks, notes and categories from the phone, and the account keeps them. When a login ends in another way, such as after a password reset, they stay on the phone.</p>
+      <p>The app keeps your name, your email and the token in the encrypted storage of your phone (the Android Keystore).</p>
+      <p>These companies help to run it:</p>
+      <ul>
+        <li>Hostinger rents us the server, which is in India. Everything in the table above is stored there.</li>
+        <li>Resend sends the emails with the codes. It gets your email address and the text of the email.</li>
+        <li>Cloudflare carries everything that goes between the app and our server, and protects the server from attacks. It gets your IP address. The connection is encrypted from the app to Cloudflare, and again from there to our server.</li>
+        <li>Cloudflare Turnstile checks that no bot uses the forms. It runs when you open a page to log in, sign up, reset your password, enter a code or change your email. It gets your IP address and technical data about your phone. See <a href="https://www.cloudflare.com/turnstile-privacy-policy/">Cloudflare's privacy policy for Turnstile</a>.</li>
+        <li>Have I Been Pwned tells our server whether a new password is known from a data leak. It gets only the first 5 characters of a hash of the password, from which nobody can work out the password. It gets nothing about you or your phone. See <a href="https://haveibeenpwned.com/Privacy">its privacy policy</a>.</li>
+      </ul>
+      <p>The legal basis is the contract with you, as an account cannot work without this data (Article 6(1)(b) of the GDPR). For the IP address and the check against bots it is our interest in keeping the server safe (Article 6(1)(f)).</p>
+      <p>Our server keeps your habits, tasks, notes, categories and results for as long as you have the account, also the ones you deleted, so that your other phones delete them too. Deleting the account erases all of it.</p>
+      <p>Each day we make an encrypted backup of what the server keeps, to bring it back if the server breaks. It is stored at Cloudflare, which cannot read it, and deleted after 30 days.</p>
+      <p>A login ends when you log out, or on its own when it was not used for 30 days. A code works for 5 minutes.</p>
+
+      <h3>How to delete your account</h3>
+      <p>Open Settings &gt; Account details &gt; Delete account and enter your password. You do not have to give a reason. If you no longer have the app, you can ask by email, which takes longer: see <a href="/delete-account">Delete your account</a>.</p>
+      <ul>
+        <li>This is a hard delete. Your name, email, password hash, all logins, and the copy of your habits, tasks, notes and categories are erased from our database at once. Nothing stays there marked as deleted.</li>
+        <li>Backups hold the data for up to 30 more days. Then they are deleted too.</li>
+        <li>It cannot be undone, and nobody can bring the account back. You can make a new one with the same email.</li>
+        <li>What is on your phones stays there, until you delete it or uninstall the app.</li>
+        <li>Uninstalling the app does not delete the account. Delete it first.</li>
+      </ul>
+
+      <h2>What is sent if you allow it</h2>
+      <p>The app uses three services of Google Firebase. They are off until you allow them.</p>
+      <table>
+        <thead>
+          <tr><th>Service</th><th>What it gets</th><th>Why</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Google Analytics for Firebase</td>
+            <td>Screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the tab or month you moved to, that an account was made, used, or deleted, changes of the theme, snooze length and overview time, and that you opened this policy</td>
+            <td>To see which parts of the app are used</td>
+          </tr>
+          <tr>
+            <td>Firebase Crashlytics</td>
+            <td>Where in the code the app failed, the type of the error, and the state of the phone at that time</td>
+            <td>To find and fix problems</td>
+          </tr>
+          <tr>
+            <td>Firebase Performance Monitoring</td>
+            <td>Start time of the app, use of memory and processor</td>
+            <td>To keep the app fast</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Together with this, the services get:</p>
+      <ul>
+        <li>Phone model, Android version, app version, language and where the app was installed from.</li>
+        <li>Your IP address, from which Google works out your country or region.</li>
+        <li>Random IDs made for this install of the app. They do not hold your name or email address, and the app does not use the advertising ID of your phone.</li>
+      </ul>
+      <p>Never sent to Google: titles, notes, units, numbers you enter, and names of categories.</p>
+
+      <h2>Legal basis of the usage data</h2>
+      <p>Your consent (Article 6(1)(a) of the GDPR). It also covers the random IDs that the services keep on your phone. You do not have to give it, and the app works the same without it. You can take it back at any time, which does not change what was lawful before. Your answer, its time and the version of this policy are kept on your phone.</p>
+
+      <h2>Who gets the usage data</h2>
+      <p>Google, which runs Firebase and Google Analytics and works on the data for the maker of the app (as a data processor). Nobody else gets it. Google can store it on servers outside your country, also outside the European Union, for example in the United States. Google LLC is certified under the EU-U.S. Data Privacy Framework, its UK extension and the Swiss-U.S. framework. See <a href="https://firebase.google.com/support/privacy">Privacy and security in Firebase</a> and <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</p>
+
+      <h2>How long the usage data is kept</h2>
+      <ul>
+        <li>Crashlytics: 90 days.</li>
+        <li>Performance Monitoring: 30 days for events with an IP address, 60 days for the rest.</li>
+        <li>Analytics: up to 14 months.</li>
+      </ul>
+
+      <h2>How to stop the usage data</h2>
+      <ul>
+        <li>Turn off Settings &gt; Privacy &gt; Share usage &amp; crash data. Usage data stops at once. The crash service turns off fully the next time the app starts.</li>
+        <li>Uninstalling the app also removes the random IDs from your phone.</li>
+      </ul>
+
+      <h2>This website</h2>
+      <p>It has no forms, no scripts and no analytics, and we set no cookies. Cloudflare delivers it and gets your IP address for that, which is our interest in a website that is safe and works (Article 6(1)(f) of the GDPR).</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask to see, correct or delete your data, to limit its use, or to get a copy. Write to the contact above. The usage data has no name on it, so it can be impossible to find which part is yours. In the European Union you can also complain to the data protection authority of your country.</p>
+      <p>No decision about you is made by a computer from this data, and no profile of you is made.</p>
+
+      <h2>Children</h2>
+      <p>The app is for people aged 16 and older. If you are younger, tap "No thanks" and do not make an account, or ask a parent to decide.</p>
+
+      <h2>Changes</h2>
+      <p>A new version of this policy appears on this page with a new date. If it covers something new, the app stops sending data and asks you again.</p>
+    </main>
+    <footer>
+      <a href="/privacy">Privacy policy</a>
+      <a href="/delete-account">Delete your account</a>
+      <a href="mailto:dev@harrsh.com">Contact</a>
+      <a href="https://github.com/harrsh-in/nudge">Source code</a>
+    </footer>
+  </body>
+</html>

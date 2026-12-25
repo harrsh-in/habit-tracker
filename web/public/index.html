@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#1f6feb">
+    <meta name="description" content="Nudge is an Android app for habits, recurring tasks and single tasks, with alarms and streaks. It works without an account and without internet.">
+    <title>Nudge - Habit Tracker</title>
+    <link rel="canonical" href="https://nudge.harrsh.com/">
+    <link rel="icon" href="/icon.svg">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <svg class="icons">
+      <!-- Material icons, the same as in the app. -->
+      <symbol id="pending" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></symbol>
+      <symbol id="done" viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></symbol>
+      <symbol id="health" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-1.99.9-1.99 2L3 19c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 11h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/></symbol>
+      <symbol id="study" viewBox="0 0 24 24"><path d="M5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82zM12 3 1 9l11 6 9-4.91V17h2V9L12 3z"/></symbol>
+      <symbol id="nutrition" viewBox="0 0 24 24"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></symbol>
+      <symbol id="home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></symbol>
+    </svg>
+    <header class="hero">
+      <div>
+        <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40">Nudge</a>
+        <h1>Your whole day in one list</h1>
+        <p>Nudge is an Android app for the habits you are building, the chores that come back and the tasks you do once. Mark what you did, and see what is left.</p>
+      </div>
+      <!-- Works like the list in the app, with CSS only: a tap marks an item, and what is done moves down. -->
+      <section class="today" aria-label="Example of a day in the app">
+        <h2>Today</h2>
+        <ul>
+          <li>
+            <label>
+              <svg class="tile health" aria-hidden="true"><use href="#health"/></svg>
+              <span>Gym <small>Habit</small> <small class="soon">6:00 PM</small></span>
+              <input type="checkbox">
+              <svg class="mark" aria-hidden="true"><use class="pending" href="#pending"/><use class="done" href="#done"/></svg>
+            </label>
+          </li>
+          <li>
+            <label>
+              <svg class="tile study" aria-hidden="true"><use href="#study"/></svg>
+              <span>Read 10 pages <small>Habit</small> <small>9:30 PM</small></span>
+              <input type="checkbox">
+              <svg class="mark" aria-hidden="true"><use class="pending" href="#pending"/><use class="done" href="#done"/></svg>
+            </label>
+          </li>
+          <li>
+            <label>
+              <svg class="tile nutrition" aria-hidden="true"><use href="#nutrition"/></svg>
+              <span>Buy vegetables <small>Task</small></span>
+              <input type="checkbox">
+              <svg class="mark" aria-hidden="true"><use class="pending" href="#pending"/><use class="done" href="#done"/></svg>
+            </label>
+          </li>
+          <li>
+            <label>
+              <svg class="tile home" aria-hidden="true"><use href="#home"/></svg>
+              <span>Water the plants <small>Recurring task</small> <small>8:00 AM</small></span>
+              <input type="checkbox" checked>
+              <svg class="mark" aria-hidden="true"><use class="pending" href="#pending"/><use class="done" href="#done"/></svg>
+            </label>
+          </li>
+        </ul>
+        <p class="count"></p>
+      </section>
+    </header>
+    <main>
+      <dl>
+        <div>
+          <dt>Repeat it your way</dt>
+          <dd>Every day, some days of the week, dates of the month or year, or a goal such as 3 days per week.</dd>
+        </div>
+        <div>
+          <dt>Track numbers</dt>
+          <dd>Set a target with your own unit: 8 glasses, 5 km, 20 pages. The day is done when you reach it.</dd>
+        </div>
+        <div>
+          <dt>Be reminded</dt>
+          <dd>Choose a notification, or an alarm that rings over the lock screen. Snooze it for 5 to 30 minutes.</dd>
+        </div>
+        <div>
+          <dt>Look back</dt>
+          <dd>A streak and a score for every habit, a calendar with the result of each day, and notes for any day.</dd>
+        </div>
+        <div>
+          <dt>Keep it to yourself</dt>
+          <dd>It works without an account and without internet, and what you write stays on your phone. With an account, you have it on each of your phones. There are no ads.</dd>
+        </div>
+      </dl>
+    </main>
+    <footer>
+      <a href="/privacy">Privacy policy</a>
+      <a href="/delete-account">Delete your account</a>
+      <a href="mailto:dev@harrsh.com">Contact</a>
+      <a href="https://github.com/harrsh-in/nudge">Source code</a>
+    </footer>
+  </body>
+</html>

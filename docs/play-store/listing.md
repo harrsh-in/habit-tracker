@@ -71,7 +71,7 @@ Good to know: without an account, uninstalling the app deletes its data, as ther
 | ----------------- | ------------------------------------------------------- |
 | App category      | Productivity                                            |
 | Contact email     | `dev@harrsh.com`, the same as in the privacy policy     |
-| Privacy policy    | <https://harrsh-in.github.io/nudge/privacy-policy.html> |
+| Privacy policy    | <https://nudge.harrsh.com/privacy>                      |
 | App icon          | `icon.png`                                              |
 | Feature graphic   | `feature-graphic.jpg`                                   |
 | Phone screenshots | `screenshots/`, in the order of their numbers           |

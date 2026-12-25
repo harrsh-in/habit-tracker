@@ -4,8 +4,8 @@ import 'package:nudge/core/usage_data/collection.dart';
 
 const privacyPolicyLabel = 'Privacy policy';
 
-// Made by GitHub Pages from docs/privacy-policy.md.
-final _address = Uri.https('harrsh-in.github.io', '/nudge/privacy-policy.html');
+// The page web/public/privacy.html.
+final _address = Uri.https('nudge.harrsh.com', '/privacy');
 
 Future<void> openPrivacyPolicy(ScaffoldMessengerState messenger) {
   logEvent('privacy_policy_opened');

@@ -3,7 +3,7 @@ import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/open_link.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 
-// The same as in docs/privacy-policy.md.
+// The same as in web/public/privacy.html.
 const _address = 'dev@harrsh.com';
 
 // Opens the email app with a new message. The subject holds the [version], as an answer often depends on it.

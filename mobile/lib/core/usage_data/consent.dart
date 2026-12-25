@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// The version of docs/privacy-policy.md the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.
+// The version of web/public/privacy.html the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.
 const policyVersion = 2;
 
 const usageDataLabel = 'Share usage & crash data';

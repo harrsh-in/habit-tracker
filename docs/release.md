@@ -19,7 +19,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ### App icon
 
-- [x] Replace the default Flutter icon. The source is `docs/app-icon.svg`. Android 8 and newer use `drawable/ic_launcher_foreground.xml`, older ones use `ic_launcher.png` in each `mipmap-*` folder, all in `android/app/src/main/res/`.
+- [x] Replace the default Flutter icon. The source is `web/public/icon.svg`. Android 8 and newer use `drawable/ic_launcher_foreground.xml`, older ones use `ic_launcher.png` in each `mipmap-*` folder, all in `android/app/src/main/res/`.
 
 ### Upload key
 
@@ -109,17 +109,18 @@ adb logcat -s FA FA-SVC
 
 ### Privacy policy
 
-GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `master` that changes it (`.github/workflows/privacy-policy.yml`). No other file is published. The root <https://harrsh-in.github.io/nudge/> opens the policy too. After a change of the workflow only, start it by hand: `gh workflow run privacy-policy.yml`, with an account that can write to the repository.
+The policy is `web/public/privacy.html`. A deploy of the server publishes it ([api-release.md](api-release.md)).
 
-- [ ] Send a test mail to the contact address in `docs/privacy-policy.md`. It must reach you.
+- [ ] Send a test mail to the contact address in the policy. It must reach you.
 - [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
-- [x] On GitHub: Settings > Pages > Build and deployment > Source: "GitHub Actions".
-- [ ] Open <https://harrsh-in.github.io/nudge/privacy-policy.html>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
+- [ ] Open <https://nudge.harrsh.com/privacy>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
+- The page on GitHub (`docs/privacy-policy.md`, <https://harrsh-in.github.io/nudge/privacy-policy.html>) stays until the next release, as version 1.0.0 links to it (user choice). Do not change its text.
+- [ ] After the next release: delete `docs/privacy-policy.md` and `.github/workflows/privacy-policy.yml`, and on GitHub: Settings > Pages > Unpublish site.
 
 ### Play Console
 
 - [ ] Create the app: name "Nudge - Habit Tracker", type App.
-- [ ] Privacy policy: add the link `https://harrsh-in.github.io/nudge/privacy-policy.html`.
+- [ ] Privacy policy: add the link `https://nudge.harrsh.com/privacy`.
 - [ ] Fill every form on the App content page (Monitor and improve > App content):
 
 | Form | Answer |
@@ -132,7 +133,7 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | App access | Everything works without a login. An account is optional: give Google the email and password of a test account |
 | Target audience | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
 
-- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and on a web page, which is still to be made ([api-release.md](api-release.md)):
+- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
 
 | Data type            | Why                                               |
 | -------------------- | ------------------------------------------------- |
@@ -155,6 +156,7 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | Phone screenshots | 2 to 8, each side 320 to 3840 px. Use 4 or more at 1080 x 1920 or larger. Ready in `docs/play-store/screenshots/`, 6 at 2160 x 3840 |
 | Short description | Up to 80 characters. All texts are ready in `docs/play-store/listing.md` |
 
+- [ ] Before the next release, tell the testers of 1.0.0 to uninstall it first. The tables changed with no migration, so an update over it does not work. Their data is lost, which is fine (user choice).
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
 
 ### Texts for the permission forms
@@ -183,7 +185,7 @@ The exact alarm form can also ask for a video, as Google's general permission fo
 - [ ] All work is committed on `master`, and `git status` is clean.
 - [ ] Raise `version` in `pubspec.yaml`. The number after `+` must be higher than in every earlier upload.
 - [ ] Did a table change? Follow "Database (Drift)" in `mobile/CLAUDE.md`. A released schema version never changes.
-- [ ] Does the app collect something new? Change `docs/privacy-policy.md`, the consent dialog and the Data safety form, and raise the version in the policy and `policyVersion` in `lib/core/usage_data/consent.dart` to the same number. The push publishes the policy. Check the page before the upload.
+- [ ] Does the app collect something new? Change `web/public/privacy.html`, the consent dialog and the Data safety form, and raise the version in the policy and `policyVersion` in `lib/core/usage_data/consent.dart` to the same number. Deploy the server, and check the page before the upload.
 - [ ] `dart pub outdated`: look for packages with security fixes.
 - [ ] Write the release notes in a new file, `docs/play-store/release-notes/<version>.md`, with the same layout as the one before. Take the commit from the file of the last published version and look at what changed since. Say only what is new for the user. The first release has no earlier commit.
 
@@ -287,5 +289,4 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Article 13](https://gdpr-info.eu/art-13-gdpr/) and [Article 8](https://gdpr-info.eu/art-8-gdpr/) of the GDPR
 - [Retention in Firebase](https://firebase.google.com/support/privacy) and [in Google Analytics](https://support.google.com/analytics/answer/7667196)
 - [Dart symbols in Crashlytics](https://firebase.google.com/docs/crashlytics/flutter/get-deobfuscated-reports)
-- [Publish with GitHub Actions, GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
 - [Play App Signing, Google](https://support.google.com/googleplay/android-developer/answer/9842756)
