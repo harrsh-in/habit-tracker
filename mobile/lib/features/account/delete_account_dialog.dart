@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/layout.dart';

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/notifications/app_notification.dart';

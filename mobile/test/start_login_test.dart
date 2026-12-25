@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/log_in_screen.dart';

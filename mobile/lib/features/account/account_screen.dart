@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/is_on_top.dart';

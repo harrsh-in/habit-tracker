@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
