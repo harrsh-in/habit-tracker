@@ -32,7 +32,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - The time of a change comes from `timestamp()` (`core/dates.dart`), never `DateTime.now()`, so tests can move time.
 - Never count down to a `DateTime` built from local parts. When summer time ends, it can be an hour off. Subtract what has passed instead (`core/now_provider.dart`).
 - Ask before a loss with `showConfirmDialog` (`core/widgets/confirm_dialog.dart`). Open another app with `openLink` (`core/open_link.dart`), which says so when no app takes the link.
-- `third_party/flutter_local_notifications` is a copy of the plugin with one change, marked `Nudge:`. Never edit or format anything else there. How to update it is in `pubspec.yaml`.
+- `third_party/flutter_local_notifications` is a copy of the plugin with a few changes, each marked `Nudge:`. Never edit or format anything else there. How to update it is in `pubspec.yaml`.
 - Plan a notification only with `scheduleNotification`. It falls back to inexact times when Android 12 refuses exact ones.
 - Dispose every controller, focus node and subscription in `dispose`.
 - No secrets in code. Sensitive values go in `flutter_secure_storage` only, never plain storage. Keep `resetOnError: false`: the plugin default erases the database key after a Keystore error.

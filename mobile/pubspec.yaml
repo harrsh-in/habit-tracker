@@ -19,7 +19,7 @@ dependencies:
   clock: ^1.1.3
   flutter_secure_storage: ^11.2.0
   sqlite3: ^3.9.3
-  # Our copy of version 23.2.0, as the original cannot open a separate screen for an alarm. The one changed place has a comment that starts with "Nudge:". For an update, copy lib/, android/, pubspec.yaml and LICENSE of the new version and make that change again.
+  # Our copy of version 23.2.0, as the original cannot open a separate screen for an alarm. Each changed place has a comment that starts with "Nudge:": the alarm screen, and Java 25 in android/build.gradle.kts. For an update, copy lib/, android/, pubspec.yaml and LICENSE of the new version and make those changes again.
   flutter_local_notifications:
     path: third_party/flutter_local_notifications
   timezone: ^0.11.2
