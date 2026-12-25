@@ -45,7 +45,7 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 | Token | Light: text, solid, soft | Dark: text, solid, soft | Use |
 | --- | --- | --- | --- |
 | `done` | `#0A7434`, `#149A44`, `#CDF4D8` | `#41DE7E`, `#2CC768`, `#0F5230` | Done, running streak |
-| `failed` | `#C8141E`, `#DC2626`, `#FFDFDE` | `#FF6B66`, `#F04A46`, `#641322` | Failed, delete, Discard, errors, Stop of an alarm, priority P1, time that is past |
+| `failed` | `#C8141E`, `#DC2626`, `#FFDFDE` | `#FF8F8A`, `#F04A46`, `#641322` | Failed, delete, Discard, errors, Stop of an alarm, priority P1, time that is past |
 | `pending` | `#855200`, `#C27700`, `#FFE8A6` | `#FFC233`, `#FFC233`, `#573D00` | Pending, time that is near, priority P3 |
 | `skipped` | `#6A2BC4`, `#7C3AED`, `#EBDFFF` | `#C3A1FF`, `#A488FA`, `#4A2A8C` | Skipped |
 | `orange` | `#AB4000`, `#FFE2D1` | `#FF9647`, `#6B2F07` | Priority P2, low score. No solid shade |

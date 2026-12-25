@@ -64,7 +64,7 @@ class AppColors extends ThemeExtension<AppColors> {
     done: Color(0xFF41DE7E),
     doneSolid: Color(0xFF2CC768),
     doneSoft: Color(0xFF0F5230),
-    failed: Color(0xFFFF6B66),
+    failed: Color(0xFFFF8F8A),
     failedSolid: Color(0xFFF04A46),
     failedSoft: Color(0xFF641322),
     pending: Color(0xFFFFC233),
