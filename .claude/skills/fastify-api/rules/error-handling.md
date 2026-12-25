@@ -15,5 +15,5 @@ title: Error Handling
 - Status code must match meaning: 400 bad input, 401 not signed in, 403 not allowed, 404 missing, 409 conflict, 429 too many, 5xx server fault.
 - Validation errors from `parseInput` become `VALIDATION_ERROR` with 400.
 - A scoped `setErrorHandler` inside a plugin overrides the parent for that scope only. Use it sparingly.
-- Handle database errors in one place (`lib/database-errors.ts`), not per route.
+- Handle database errors in one place, not per route.
 - `onError` hook is for logging side effects only. It cannot change the response.
