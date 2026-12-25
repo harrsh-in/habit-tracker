@@ -30,6 +30,8 @@ export function buildApp({
     requestTimeout: 30_000,
     // The wait for Redis at the start has its own limit, REDIS_STARTUP_RETRY_WINDOW_MS.
     pluginTimeout: 0,
+    // The proxy (proxy/Caddyfile) reaches the API from a private address of Docker. It passes on the address of the client, which counts for the rate limits.
+    trustProxy: 'uniquelocal',
     forceCloseConnections: 'idle',
   });
 

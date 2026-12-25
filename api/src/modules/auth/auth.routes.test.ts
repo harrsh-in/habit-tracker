@@ -384,4 +384,30 @@ describe('auth routes', () => {
 
     expect(limited).toHaveLength(1);
   });
+
+  it('counts each client behind the proxy on its own', async () => {
+    // The proxy adds the real address at the end, after what the client claims.
+    const signInFrom = async (address: string, claimed: string) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/auth/sign-in/email',
+        payload: { email, password },
+        headers: {
+          ...passedCheck,
+          'x-forwarded-for': `${claimed}, ${address}`,
+        },
+        remoteAddress: '172.18.0.2',
+      });
+    const responses = await Promise.all(
+      ['1.1.1.1', '2.2.2.2', '3.3.3.3', '4.4.4.4'].map(async (claimed) =>
+        signInFrom('203.0.113.1', claimed),
+      ),
+    );
+    const other = await signInFrom('203.0.113.2', '1.1.1.1');
+
+    expect(
+      responses.filter(({ statusCode }) => statusCode === 429),
+    ).toHaveLength(1);
+    expect(other.statusCode).not.toBe(429);
+  });
 });
