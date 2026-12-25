@@ -95,6 +95,9 @@ services:
       - EMAIL_FROM=${EMAIL_FROM:?}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:?}
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:?}
+    # For nginx on the server only (nginx/nudge.conf). Without 127.0.0.1 Docker opens the port to everybody, past the firewall.
+    ports:
+      - '127.0.0.1:8010:8000'
     networks:
       - data
       - edge
@@ -113,7 +116,7 @@ services:
     <<: *hardening
     build:
       context: ../web
-      args: &caddy-image
+      args:
         CADDY_IMAGE: caddy:2-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     image: nudge-web
     container_name: nudge-web
@@ -121,6 +124,8 @@ services:
     # Caddy does not start without it, as its program file asks for it.
     cap_add:
       - NET_BIND_SERVICE
+    ports:
+      - '127.0.0.1:8011:80'
     networks:
       - edge
     logging: *default-logging
@@ -129,35 +134,6 @@ services:
     cpus: 0.25
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1/']
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  # The only way in, and the only service with a port. It answers nobody but Cloudflare.
-  proxy:
-    <<: *hardening
-    build:
-      context: proxy
-      args: *caddy-image
-    image: nudge-proxy
-    container_name: nudge-proxy
-    restart: unless-stopped
-    cap_add:
-      - NET_BIND_SERVICE
-    ports:
-      - '443:443'
-    secrets:
-      - origin_certificate
-      - origin_key
-      - origin_pull_ca
-    networks:
-      - edge
-    logging: *default-logging
-    mem_limit: 128m
-    memswap_limit: 128m
-    cpus: 0.5
-    healthcheck:
-      test: ['CMD', 'nc', '-z', '127.0.0.1', '443']
       interval: 5s
       timeout: 5s
       retries: 10
@@ -194,17 +170,9 @@ networks:
   data:
     name: nudge-data
     internal: true
-  # Has internet, which the proxy, the backup and the services the API calls need.
+  # Has internet, which the ports, the backup and the services the API calls need.
   edge:
     name: nudge-edge
-
-secrets:
-  origin_certificate:
-    environment: ORIGIN_CERTIFICATE
-  origin_key:
-    environment: ORIGIN_KEY
-  origin_pull_ca:
-    environment: ORIGIN_PULL_CA
 
 volumes:
   postgres-data:

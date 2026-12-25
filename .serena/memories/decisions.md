@@ -52,7 +52,7 @@
 
 - `https://nudge.harrsh.com` has the start page, the privacy policy and how to delete an account. Plain HTML served from the same server as the API, with no React or other framework (user choice). No JavaScript, no cookies and nothing from other sites, as the privacy policy says so.
 - The user deletes the account in the app, at once. Without the app only an email to the contact address is possible, which is done by hand and takes longer (user choice). There is no form for it.
-- The server is at Hostinger in India. Everything on it runs from `api/docker-compose.yml`. The Cloudflare proxy is in front, not a tunnel (user choice). Caddy has port 443 of the server for both addresses, and refuses everybody but Cloudflare (Authenticated Origin Pulls).
+- The server is at Hostinger in India. Other sites run on it too, so the nginx that was already there has port 443 for all of them (user choice) and refuses everybody but Cloudflare (Authenticated Origin Pulls). The site of Nudge is `api/nginx/nudge.conf`, copied to the server by hand. Everything else runs from `api/docker-compose.yml`, with ports on `127.0.0.1` only. The Cloudflare proxy is in front, not a tunnel (user choice).
 - A deploy builds on the server over SSH from this computer, so no code and no Infisical login has to be there.
 - Backups go to Cloudflare R2 (user choice), encrypted with restic, and are deleted after 30 days, as the privacy policy says.
 

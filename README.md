@@ -16,7 +16,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 - `mobile/`: the Flutter app (`com.harrsh.nudge`). Riverpod, go_router, Drift.
 - `api/`: Fastify, PostgreSQL, Redis, Drizzle, better-auth. Accounts with sign-up, sign-in and password reset, and the sync of habits, tasks and results. The app needs it only for a user with an account.
 - `web/`: the pages of <https://nudge.harrsh.com>: start page, privacy policy and how to delete an account. Plain HTML and CSS.
-- `docs/`: [visual design](docs/visual-design.md), [app release steps](docs/release.md) and [server release steps](docs/api-release.md).
+- `docs/`: [visual design](docs/visual-design.md), [app release steps](docs/release.md), [server release steps](docs/api-release.md) and [running the server](docs/server.md).
 - `scripts/`: the commands below.
 
 ## Setup
@@ -25,7 +25,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 - API: Node 26 or newer and pnpm. Then `cd api && pnpm install`. Docker and the Infisical CLI are needed for the local Postgres and Redis and for the secrets.
 - API secrets in Infisical: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_PASSWORD`, `REDIS_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` (32 characters or more), `RESEND_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`.
 - Optional: `ALLOW_INSECURE_ORIGINS` (`true` allows an `http://` address, for local work only), `DATABASE_POOL_MAX` (10), `DATABASE_STATEMENT_TIMEOUT_MS` (30000), `REDIS_MAXMEMORY` (`192mb`, always below the 256 MB of the container), `REDIS_STARTUP_RETRY_WINDOW_MS` (30000), `LOG_LEVEL` (`info`).
-- For the server only: `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`, `ORIGIN_PULL_CA`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` ([server release steps](docs/api-release.md)).
+- For the server only: `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` ([server release steps](docs/api-release.md)).
 - Run the API: start Docker and apply the migrations with `bash scripts/manage.sh`, then `cd api && pnpm dev`. The commands for local work use the Docker services on this computer and the Turnstile test keys (`api/scripts/run-local.sh`).
 - Sign-up, sign-in and codes need a Turnstile token in the `x-captcha-response` header. For local work it is `XXXX.DUMMY.TOKEN.XXXX`. The page with the widget is <http://localhost:8000/turnstile>.
 

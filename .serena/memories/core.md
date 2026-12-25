@@ -7,7 +7,7 @@ Three folders: `api/`, `mobile/` and `web/`.
 - Reminders, alarms and overview: `mem:notifications`
 - Technical and project decisions: `mem:decisions`
 - Current screens and components: `docs/visual-design.md`
-- Release steps: `docs/release.md` for the app, `docs/api-release.md` for the server
+- Release steps: `docs/release.md` for the app, `docs/api-release.md` for the server. Daily work on the server: `docs/server.md`
 
 ## Folders
 

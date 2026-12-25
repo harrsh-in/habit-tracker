@@ -2,7 +2,7 @@
 	admin off
 }
 
-# Plain HTTP, as only the proxy (api/proxy/Caddyfile) reaches it.
+# Plain HTTP, as only nginx (api/nginx/nudge.conf) reaches it.
 :80 {
 	root /srv
 	encode
