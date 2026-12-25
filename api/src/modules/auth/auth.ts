@@ -165,7 +165,12 @@ export function createAuth({
         update: { before: markPassword },
       },
     },
-    rateLimit: { enabled: true, storage: 'secondary-storage' },
+    rateLimit: {
+      enabled: true,
+      storage: 'secondary-storage',
+      // It takes a password, but Better Auth limits only the other paths that do.
+      customRules: { '/delete-user': { window: 10, max: 3 } },
+    },
     disabledPaths: unusedPaths,
     hooks: {
       before: createAuthMiddleware(

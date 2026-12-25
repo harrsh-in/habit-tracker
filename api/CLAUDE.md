@@ -12,5 +12,6 @@ These rules apply to every task in this folder, including plan mode, planning, r
 - Use the `karpathy-guidelines` skill for every code change. Make the smallest change that fixes the problem. Add no extra features.
 - If a planned change breaks a rule, stop and tell the user. Do not continue silently.
 - Close a Better Auth path that the app does not use (`unusedPaths` in `src/modules/auth/auth.ts`). A test reads all paths and fails on a new one.
+- A Better Auth path that takes a password needs a limit in `customRules` (`src/modules/auth/auth.ts`), unless Better Auth has one for it. The default lets 100 guesses through in 10 seconds.
 - Never log values that a user typed. A Postgres error has them in `detail` (`src/lib/logger.ts`).
 - After a change, run `pnpm run check-types` and `pnpm run lint` in `api`. Report failures as they are.

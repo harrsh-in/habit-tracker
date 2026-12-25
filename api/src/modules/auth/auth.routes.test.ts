@@ -385,6 +385,18 @@ describe('auth routes', () => {
     expect(limited).toHaveLength(1);
   });
 
+  it('limits the guesses of a password when an account is deleted', async () => {
+    const token = await signUp();
+    const responses = await Promise.all(
+      Array.from({ length: 4 }, async () =>
+        post('/delete-user', { password: newPassword }, token),
+      ),
+    );
+    expect(
+      responses.filter(({ statusCode }) => statusCode === 429),
+    ).toHaveLength(1);
+  });
+
   it('counts each client behind the proxy on its own', async () => {
     // The proxy adds the real address at the end, after what the client claims.
     const signInFrom = async (address: string, claimed: string) =>
