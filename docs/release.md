@@ -4,16 +4,16 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 
 ## Facts
 
-| Thing | Value |
-| --- | --- |
-| Application id | `com.harrsh.nudge` (can never change after the first upload) |
-| Version | `version` in `mobile/pubspec.yaml`, as `name+number` (`1.0.0+1`) |
-| Android versions | 7.0 (API 24) and newer, target API 36 |
-| Bundle | `mobile/build/app/outputs/bundle/release/app-release.aab` |
-| Dart symbols | `mobile/build/app/outputs/symbols` |
-| Database schema | Version 1 (`mobile/drift_schemas/`) |
-| Internet permission | Yes, for the optional account and for PostHog. Nothing goes to PostHog before the user allows it |
-| API address | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh`, `scripts/seed.sh` and `scripts/e2e.sh` build an app for the API on this computer |
+| Thing               | Value                                                                                                                                                                 |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Application id      | `com.harrsh.nudge` (can never change after the first upload)                                                                                                          |
+| Version             | `version` in `mobile/pubspec.yaml`, as `name+number` (`1.0.0+1`)                                                                                                      |
+| Android versions    | 7.0 (API 24) and newer, target API 36                                                                                                                                 |
+| Bundle              | `mobile/build/app/outputs/bundle/release/app-release.aab`                                                                                                             |
+| Dart symbols        | `mobile/build/app/outputs/symbols`                                                                                                                                    |
+| Database schema     | Version 1 (`mobile/drift_schemas/`)                                                                                                                                   |
+| Internet permission | Yes, for the optional account and for PostHog. Nothing goes to PostHog before the user allows it                                                                      |
+| API address         | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh`, `scripts/seed.sh` and `scripts/e2e.sh` build an app for the API on this computer |
 
 ## 1. Once, before the first release
 
@@ -86,12 +86,12 @@ Usage data and crash reports go to PostHog project 418116, on servers in the Eur
 - [x] Install the [hog CLI](https://posthog.com/docs/cli) and run `hog auth login` in `mobile/`. It sends the code names of each release, so crash reports can be read.
 - [ ] Keep these settings of the project, as the privacy policy depends on them:
 
-| What | Setting |
-| --- | --- |
-| Discard client IP data | On |
-| Session replay, autocapture, web vitals, heatmaps, surveys, console logs, network performance | Off |
-| Events retention | 1 year. If the plan or the period changes, change the policy too |
-| Logs retention | 14 days, the default |
+| What                                                                                          | Setting                                                          |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Discard client IP data                                                                        | On                                                               |
+| Session replay, autocapture, web vitals, heatmaps, surveys, console logs, network performance | Off                                                              |
+| Events retention                                                                              | 1 year. If the plan or the period changes, change the policy too |
+| Logs retention                                                                                | 14 days, the default                                             |
 
 - [x] Sign the [data processing agreement](https://posthog.com/dpa), as the policy says that there is one. Signed on 25 December 2026. Keep the PDF outside the repository.
 - [ ] The agreement names the person, not an app or a PostHog organization. Ask privacy@posthog.com to confirm that it also covers the organization of this app.
@@ -113,38 +113,38 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 - [ ] Privacy policy: add the link `https://nudge.harrsh.com/privacy`.
 - [ ] Fill every form on the App content page (Monitor and improve > App content):
 
-| Form | Answer |
-| --- | --- |
-| Data safety | See the table below |
-| Advertising ID | Not used |
-| Full-screen intent | Alarm app: alarm reminders open over the lock screen |
-| Exact alarm | Reminders and alarms ring at the minute the user picks |
-| Ads | None |
-| App access | Everything works without a login. An account is optional: give Google the email and password of a test account |
-| Target audience | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
+| Form               | Answer                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Data safety        | See the table below                                                                                            |
+| Advertising ID     | Not used                                                                                                       |
+| Full-screen intent | Alarm app: alarm reminders open over the lock screen                                                           |
+| Exact alarm        | Reminders and alarms ring at the minute the user picks                                                         |
+| Ads                | None                                                                                                           |
+| App access         | Everything works without a login. An account is optional: give Google the email and password of a test account |
+| Target audience    | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country      |
 
 - [ ] Data safety. Data is collected, encrypted in transit, and not shared, as PostHog, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
 
-| Data type            | Why                                               |
-| -------------------- | ------------------------------------------------- |
-| App interactions     | PostHog: screens and features                     |
-| Crash logs           | PostHog                                           |
-| Diagnostics          | PostHog: log, start time, state of the phone      |
-| Device or other IDs  | Random ID of the install, made by PostHog         |
-| Approximate location | Country and city, worked out from the IP address  |
-| Name, email address  | The account                                       |
-| User IDs             | The ID of the account on the server               |
+| Data type                    | Why                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------- |
+| App interactions             | PostHog: screens and features                                          |
+| Crash logs                   | PostHog                                                                |
+| Diagnostics                  | PostHog: log, start time, state of the phone                           |
+| Device or other IDs          | Random ID of the install, made by PostHog                              |
+| Approximate location         | Country and city, worked out from the IP address                       |
+| Name, email address          | The account                                                            |
+| User IDs                     | The ID of the account on the server                                    |
 | Other user-generated content | Habits, tasks, notes, categories and results of a user with an account |
-| Health info          | Decide with Google's definition: a habit or a note can be about health |
+| Health info                  | Decide with Google's definition: a habit or a note can be about health |
 
 - [ ] Store listing:
 
-| Asset | Rule |
-| --- | --- |
-| App icon | PNG, 512 x 512, up to 1024 KB. Ready in `docs/play-store/icon.png` |
-| Feature graphic | PNG with no transparency or JPEG, 1024 x 500. Ready in `docs/play-store/feature-graphic.jpg` |
+| Asset             | Rule                                                                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| App icon          | PNG, 512 x 512, up to 1024 KB. Ready in `docs/play-store/icon.png`                                                                  |
+| Feature graphic   | PNG with no transparency or JPEG, 1024 x 500. Ready in `docs/play-store/feature-graphic.jpg`                                        |
 | Phone screenshots | 2 to 8, each side 320 to 3840 px. Use 4 or more at 1080 x 1920 or larger. Ready in `docs/play-store/screenshots/`, 6 at 2160 x 3840 |
-| Short description | Up to 80 characters. All texts are ready in `docs/play-store/listing.md` |
+| Short description | Up to 80 characters. All texts are ready in `docs/play-store/listing.md`                                                            |
 
 - [ ] Before the next release, tell the testers of 1.0.0 to uninstall it first. The tables changed with no migration, so an update over it does not work. Their data is lost, which is fine (user choice).
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
@@ -228,30 +228,30 @@ An app installed from this computer has another signature than the one from Goog
 
 ### Phone test
 
-| Step | Expected |
-| --- | --- |
-| Open the app for the first time | It asks for notifications, then for usage data, then shows Today |
-| Press back on the question for usage data, close and open the app | It does not ask again, and the switch in Settings > Privacy is off |
-| Turn the switch on, close and open the app | The switch is still on |
-| Add a habit with a time and an alarm 2 minutes ahead, then lock the phone | The alarm opens over the lock screen and rings |
-| Press Snooze, then Stop on the next ring | It rings again after the snooze, then stops. Each time the lock screen is back, and the app is not open |
-| Let an alarm ring while another app is open, tap it, press Stop | It rings until Stop, then the other app is back |
-| Set two alarms for the same minute, lock the phone, press Stop on each | The second one shows after the first is stopped |
-| Set a notification reminder, press "Mark done" on it with the app closed | The habit is Done on Today |
-| Restart the phone with a reminder ahead | The reminder still comes |
-| Set a reminder a few minutes ahead of the time in another time zone, close the app, change the phone to that time zone | The reminder comes at its time there |
-| Mark days in Plans, then open Statistics | Score and streak are the same on both |
-| Delete a habit, press Undo | The habit is back |
-| Change the theme, close and open the app | The theme is kept, with no flash of the other one |
-| Settings > Log in > Sign up, then enter the code from the email | Settings starts with "Account details", also after a restart of the app |
-| Change the name, the email and the password in Account details | Each is kept. The email changes only with the code sent to the new one |
-| Add a habit while logged in, then log in on a second phone | The habit is on both. A result marked on one shows on the other after it is opened again |
-| Log out | It asks first. Then Today and Plans are empty |
-| Turn the internet off, mark a habit, log out | The question says that the last changes are lost. Tap Cancel |
-| Add a habit while logged out, then log in | It asks: "Add to account" keeps the habit, "Delete from phone" removes it |
-| Use "Forgot password?" and log in with the new password | It works, and the old password does not |
-| Delete the account, then try to log in | "Wrong email or password." The habits are still there |
-| Set the largest text size in Android | No text is cut on Today, Plans and the form |
+| Step                                                                                                                   | Expected                                                                                                |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Open the app for the first time                                                                                        | It asks for notifications, then for usage data, then shows Today                                        |
+| Press back on the question for usage data, close and open the app                                                      | It does not ask again, and the switch in Settings > Privacy is off                                      |
+| Turn the switch on, close and open the app                                                                             | The switch is still on                                                                                  |
+| Add a habit with a time and an alarm 2 minutes ahead, then lock the phone                                              | The alarm opens over the lock screen and rings                                                          |
+| Press Snooze, then Stop on the next ring                                                                               | It rings again after the snooze, then stops. Each time the lock screen is back, and the app is not open |
+| Let an alarm ring while another app is open, tap it, press Stop                                                        | It rings until Stop, then the other app is back                                                         |
+| Set two alarms for the same minute, lock the phone, press Stop on each                                                 | The second one shows after the first is stopped                                                         |
+| Set a notification reminder, press "Mark done" on it with the app closed                                               | The habit is Done on Today                                                                              |
+| Restart the phone with a reminder ahead                                                                                | The reminder still comes                                                                                |
+| Set a reminder a few minutes ahead of the time in another time zone, close the app, change the phone to that time zone | The reminder comes at its time there                                                                    |
+| Mark days in Plans, then open Statistics                                                                               | Score and streak are the same on both                                                                   |
+| Delete a habit, press Undo                                                                                             | The habit is back                                                                                       |
+| Change the theme, close and open the app                                                                               | The theme is kept, with no flash of the other one                                                       |
+| Settings > Log in > Sign up, then enter the code from the email                                                        | Settings starts with "Account details", also after a restart of the app                                 |
+| Change the name, the email and the password in Account details                                                         | Each is kept. The email changes only with the code sent to the new one                                  |
+| Add a habit while logged in, then log in on a second phone                                                             | The habit is on both. A result marked on one shows on the other after it is opened again                |
+| Log out                                                                                                                | It asks first. Then Today and Plans are empty                                                           |
+| Turn the internet off, mark a habit, log out                                                                           | The question says that the last changes are lost. Tap Cancel                                            |
+| Add a habit while logged out, then log in                                                                              | It asks: "Add to account" keeps the habit, "Delete from phone" removes it                               |
+| Use "Forgot password?" and log in with the new password                                                                | It works, and the old password does not                                                                 |
+| Delete the account, then try to log in                                                                                 | "Wrong email or password." The habits are still there                                                   |
+| Set the largest text size in Android                                                                                   | No text is cut on Today, Plans and the form                                                             |
 
 ## 3. After the release
 
