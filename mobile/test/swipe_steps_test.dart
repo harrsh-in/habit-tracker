@@ -69,7 +69,7 @@ void main() {
     expect(steps, isEmpty);
     expect(offset(tester), 0);
 
-    await tester.fling(find.byKey(_content), const Offset(50, 0), 1000);
+    await tester.fling(find.byType(SwipeSteps), const Offset(50, 0), 1000);
     await tester.pumpAndSettle();
     expect(steps, ['previous']);
   });
