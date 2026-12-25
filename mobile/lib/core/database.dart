@@ -115,6 +115,18 @@ class AppDatabase extends _$AppDatabase {
   @override
   int get schemaVersion => 1;
 
+  // What the account has a copy of. Each table comes after the ones it belongs to.
+  List<TableInfo<Table, Object?>> get syncedTables => [
+    categories,
+    actions,
+    entries,
+    activities,
+  ];
+
+  // Leaves out [syncOwners], which every sync writes to, or a sync that fails would start the next one.
+  Stream<void> get dataChanges =>
+      tableUpdates(TableUpdateQuery.onAllTables(syncedTables));
+
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {

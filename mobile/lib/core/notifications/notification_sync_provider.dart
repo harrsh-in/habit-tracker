@@ -28,7 +28,7 @@ final notificationSyncProvider = Provider<void>((providerRef) {
         return syncNotifications(database);
       })
       .listen(null);
-  final changes = database.tableUpdates().listen((_) => request());
+  final changes = database.dataChanges.listen((_) => request());
   final lifecycle = AppLifecycleListener(onResume: request);
   providerRef.listen(overviewTimeProvider, (_, _) => request());
 

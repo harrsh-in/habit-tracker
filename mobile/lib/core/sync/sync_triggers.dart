@@ -23,7 +23,7 @@ final syncTriggersProvider = Provider<void>((providerRef) {
     if (!(await unsentRows(database)).isEmpty) await sync();
   }
 
-  final changes = database.tableUpdates().listen((_) {
+  final changes = database.dataChanges.listen((_) {
     changed?.cancel();
     changed = Timer(syncDelay, syncChanges);
   });

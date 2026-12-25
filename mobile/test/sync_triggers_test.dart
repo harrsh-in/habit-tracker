@@ -93,6 +93,21 @@ void main() {
     expect(find.text('Up to date'), findsOneWidget);
   });
 
+  testWidgets('a push that fails waits for the next try', (tester) async {
+    await pumpAccount(tester, isLoggedIn: true, syncs: true);
+    await wait(tester, syncDelay);
+    fakeServer.answers[_push] = refusal('INTERNAL_ERROR', 500);
+    await addHabit(tester);
+    takePaths();
+    await wait(tester, syncDelay);
+    expect(takePaths(), [_pull, _push]);
+    // The pull before it has written to the database, which is no change by the user.
+    await wait(tester, syncDelay);
+    expect(takePaths(), isEmpty);
+    await wait(tester, syncRetryDelay);
+    expect(takePaths(), [_pull, _push]);
+  });
+
   testWidgets('an answer nobody can read is a problem of the server', (
     tester,
   ) async {

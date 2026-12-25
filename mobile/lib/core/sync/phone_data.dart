@@ -30,12 +30,7 @@ Future<int> claimData(AppDatabase database, String userId) =>
       await database
           .into(database.syncOwners)
           .insert(SyncOwnersCompanion.insert(userId: userId, change: 0));
-      for (final TableInfo<Table, Object?> table in [
-        database.categories,
-        database.actions,
-        database.entries,
-        database.activities,
-      ]) {
+      for (final table in database.syncedTables) {
         await database.customUpdate(
           'UPDATE ${table.actualTableName} SET synced_at = NULL',
           updates: {table},
@@ -52,10 +47,9 @@ Future<void> forgetOwner(AppDatabase database) =>
 Future<void> eraseData(AppDatabase database) => database.transaction(() async {
   await forgetOwner(database);
   // Each before what it belongs to.
-  await database.delete(database.activities).go();
-  await database.delete(database.entries).go();
-  await database.delete(database.actions).go();
-  await database.delete(database.categories).go();
+  for (final table in database.syncedTables.reversed) {
+    await database.delete(table).go();
+  }
   await database.addDefaultCategories();
 });
 

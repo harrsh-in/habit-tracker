@@ -63,6 +63,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - `drift_schemas/` holds one snapshot for each schema version. Commit it. Never edit or replace the snapshot of a released version.
 - To change a table after release: raise `schemaVersion`, run `dart run build_runner build`, then `dart run drift_dev make-migrations`. It writes the migration steps and their tests. Use the steps in `onUpgrade`.
 - `updated_at` moves with every change, a note too, which also marks the row to be sent (`SyncColumns`). A new synced column needs the same one in `../api/src/db/schemas/sync.ts` and `../api/src/contracts/`. When a day was marked is in `activities`.
+- To run something after each change of the data, listen to `dataChanges` (`core/database.dart`), never `tableUpdates()`. A sync writes its own note each time, and would start the next sync.
 - Foreign keys are on. Save an item before its entries, in tests too (`habitDatabase` in `test/habit_fixtures.dart`).
 
 ## Release (Google Play)
