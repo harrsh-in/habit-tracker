@@ -39,6 +39,7 @@ TRACK NUMBERS TOO
 
 REMINDERS AND ALARMS
 • Choose a notification, or an alarm that opens over the lock screen
+• Stop or snooze an alarm without opening the app
 • Mark a habit as done from its notification, or snooze it for 5 to 30 minutes
 • Get an overview of the day at the time you choose
 • Reminders follow the clock of your phone when you travel
@@ -58,7 +59,7 @@ MAKE IT YOURS
 PRIVATE AND OFFLINE
 • No account needed, and it works without internet
 • Without an account, your habits, tasks and notes stay on your phone
-• With an account, they are the same on each of your phones
+• With an account, they are the same on each of your phones, and come back on a new one
 • No ads and no ad tracking
 • Usage and crash data is sent only if you allow it, and you can turn it off at any time
 

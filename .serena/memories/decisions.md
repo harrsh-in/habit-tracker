@@ -4,7 +4,7 @@
 
 - The app works fully offline and without an account. Login is optional and only in Settings (user choice). A login turns sync on.
 - The app will be published on Google Play. Android only.
-- Version 2.0.0 is not published yet, so a change before that does not raise the version (user choice).
+- Version 2.0.0 is the first release for the public. 1.0.0 was for testers only, and their data may be lost (user choice). 2.0.0 is not published yet, so a change before that does not raise the version (user choice).
 - Release notes have one file per version, `docs/play-store/release-notes/<version>.md`, with the commit it was published from. The next notes are written from the changes since that commit. Old files stay.
 - The store descriptions in `docs/play-store/listing.md` are checked against the app at every release.
 - Commits go on `master` directly, with no branch, and never include temporary files.
