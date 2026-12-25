@@ -52,6 +52,7 @@
 ## Web and server
 
 - `https://nudge.harrsh.com` has the start page, the privacy policy and how to delete an account. Plain HTML served from the same server as the API, with no React or other framework (user choice). No JavaScript, no cookies and nothing from other sites, as the privacy policy says so.
+- The web pages use the width of a wide screen (user choice): up to 1320px, with the heading on the left and its text on the right. The text grows with the screen, so a line stays at about 85 characters.
 - The user deletes the account in the app, at once. Without the app only an email to the contact address is possible, which is done by hand and takes longer (user choice). There is no form for it.
 - The server is at Hostinger in India. Other sites run on it too, so the nginx that was already there has port 443 for all of them (user choice) and refuses everybody but Cloudflare (Authenticated Origin Pulls). The site of Nudge is `api/nginx/nudge.conf`, copied to the server by hand. Everything else runs from `api/docker-compose.yml`, with ports on `127.0.0.1` only. The Cloudflare proxy is in front, not a tunnel (user choice).
 - A deploy builds on the server over SSH from this computer, so no code and no Infisical login has to be there.
