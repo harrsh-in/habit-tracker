@@ -1,5 +1,7 @@
 import type { PushBatch } from '../../contracts/sync';
 
+import { randomBytes } from 'node:crypto';
+
 import { PGlite } from '@electric-sql/pglite';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
@@ -199,6 +201,28 @@ describe('sync routes', () => {
       },
     });
     expect(await pullPage(0)).toMatchObject(everything);
+  });
+
+  it('refuses only the rows with a value that Postgres cannot store', async () => {
+    const longId = randomBytes(5000).toString('hex');
+    const response = await push({
+      categories: [
+        { ...category, categoryId: longId },
+        { ...category, icon: '\0' },
+        { ...category, name: 'A\0' },
+        category,
+      ],
+      actions: [{ ...action, categoryId: '\0' }, action],
+      actionEntries: [
+        { ...dayEntry, date: '0000-01-01' },
+        { ...dayEntry, updatedAt: '0000-01-01T00:00:00.000Z' },
+        dayEntry,
+      ],
+    });
+
+    expect(response.json()).toMatchObject({
+      rejected: { categories: [0, 1, 2], actions: [0], actionEntries: [0, 1] },
+    });
   });
 
   it('pages a long history without a gap, each action before its entries', async () => {

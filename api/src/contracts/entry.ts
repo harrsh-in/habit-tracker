@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
+import { dateSchema, momentSchema } from './dates';
 import { maxAmount, noteMaxLength, textUpTo } from './limits';
-import { momentSchema } from './moment';
 
 export const entryStatusSchema = z.enum([
   'pending',
@@ -14,7 +14,7 @@ export const entryStatusSchema = z.enum([
 export const entrySchema = z
   .object({
     actionId: z.uuidv4(),
-    date: z.iso.date(),
+    date: dateSchema,
     status: entryStatusSchema,
     note: textUpTo(noteMaxLength).nullable(),
     amount: z.number().nonnegative().max(maxAmount).nullable(),

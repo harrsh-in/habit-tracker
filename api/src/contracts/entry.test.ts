@@ -24,6 +24,7 @@ describe('entrySchema', () => {
 
   it.each([
     ['a note over 200 characters', { note: 'a'.repeat(201) }],
+    ['a note with a NUL', { note: '\0' }],
     ['a number over 1 crore', { amount: 10_000_000.01 }],
     ['a target over 1 crore', { target: 10_000_000.01 }],
     ['a number without a target', { target: null }],

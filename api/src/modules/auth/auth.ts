@@ -9,7 +9,7 @@ import { APIError, createAuthMiddleware } from 'better-auth/api';
 import { bearer, captcha, emailOTP } from 'better-auth/plugins';
 import { z } from 'zod';
 
-import { countCharacters, nameMaxLength } from '../../contracts/limits';
+import { isLongerThan, nameMaxLength } from '../../contracts/limits';
 import { isPasswordLeaked } from './leaked-password';
 import { passwordSchemas, signInPath } from './password';
 
@@ -87,7 +87,7 @@ const newEmailSchemas: Partial<Record<string, z.ZodType<string>>> = {
 // Better Auth has no limit of its own. It reports any other problem with the name itself.
 const namePaths = ['/sign-up/email', '/update-user'];
 const longNameSchema = z.object({
-  name: z.string().refine((name) => countCharacters(name) > nameMaxLength),
+  name: z.string().refine((name) => isLongerThan(name, nameMaxLength)),
 });
 
 interface AuthDependencies {

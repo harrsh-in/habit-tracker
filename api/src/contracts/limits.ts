@@ -10,11 +10,17 @@ export const maxAmount = 10_000_000;
 
 const segmenter = new Intl.Segmenter('en', { granularity: 'grapheme' });
 
-// Counts what the user sees as one character, as the app does: an emoji is one, although it has several code units.
-export const countCharacters = (text: string) =>
-  [...segmenter.segment(text)].length;
+// Counts what the user sees as one character, as the app does: an emoji is one, although it has several code units. Stops at the limit, as counting all of a text of 4 MB takes 400 MB of memory.
+export const isLongerThan = (text: string, maxLength: number) =>
+  segmenter
+    .segment(text)
+    [Symbol.iterator]()
+    .drop(maxLength)
+    .some(() => true);
 
 export const textUpTo = (maxLength: number) =>
-  z.string().refine((text) => countCharacters(text) <= maxLength, {
-    error: `Must have at most ${maxLength} characters`,
-  });
+  z
+    .string()
+    .refine((text) => !text.includes('\0') && !isLongerThan(text, maxLength), {
+      error: `Must have at most ${maxLength} characters, and no NUL, which Postgres cannot store`,
+    });
