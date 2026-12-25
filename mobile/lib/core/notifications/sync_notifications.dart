@@ -21,16 +21,18 @@ Future<void> syncNotifications(AppDatabase database) async {
   final now = clock.now();
   final day = DateUtils.dateOnly(now);
   final logs = await _readLogs(database, day);
+  final overviewTime = await readOverviewTime();
   final planned = {
     for (final notification in planNotifications(
       logs,
       now,
-      overviewTime: await readOverviewTime(),
+      overviewTime: overviewTime,
     ))
       notification.notificationId: notification,
   };
-  // What may be on screen or snoozed: the reminders of yesterday and today that are not answered yet.
+  // What may be on screen, about to show or snoozed: the overview of today, and the reminders of yesterday and today that are not answered yet.
   final openIds = {
+    if (overviewTime != null) AppNotification.notificationIdOf(null, day),
     for (final log in logs)
       if (![null, Reminder.none].contains(log.item.reminderValue?.reminder))
         for (final openDay in [DateUtils.addDaysToDate(day, -1), day])

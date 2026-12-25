@@ -127,10 +127,19 @@ void main() {
   });
 
   test('one that is due at this moment is left alone', () async {
+    await ProviderContainer.test()
+        .read(overviewTimeProvider.notifier)
+        .choose(defaultOverviewTime);
     await sync();
     await sync(now: _day.add(const Duration(hours: 9)));
 
-    expect(fakePhone.planned.first.day, _day);
+    expect(
+      {
+        for (final notification in fakePhone.planned)
+          if (notification.day == _day) notification.channel,
+      },
+      {NotificationChannel.alarm, NotificationChannel.overview},
+    );
   });
 
   test('a snooze stays until the day has a result', () async {
