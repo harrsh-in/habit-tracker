@@ -44,8 +44,8 @@ Future<void> startNotifications(ProviderContainer container) async {
   await askOnFirstOpen();
 }
 
-// Alarm screens not answered yet. Two alarms can ring at the same time.
-var _openAlarms = 0;
+// The ids of the alarm screens not answered yet. Two alarms can ring at the same time.
+final _openAlarms = <int>{};
 
 // An alarm opens its own screen. Any other notification only opens the app.
 Future<void> _open(
@@ -57,23 +57,23 @@ Future<void> _open(
     notification = AppNotification.fromPayload(response.payload ?? '');
   } on Object {
     // Another app can start this one with any text. MainActivity.kt may have taken it for an alarm, so go back behind the lock screen.
-    if (_openAlarms == 0) await closeAlarm();
+    if (_openAlarms.isEmpty) await closeAlarm();
     return;
   }
   if (notification.channel != NotificationChannel.alarm) return;
-  _openAlarms++;
+  final alarmId = notification.notificationId;
+  // Its notification stays on screen while it rings, so a second tap must not open a second screen.
+  if (!_openAlarms.add(alarmId)) return;
   final router = container.read(routerProvider);
   final answer = await router.pushNamed<String>(
     AppRoute.alarm.name,
     extra: notification,
   );
-  _openAlarms--;
+  _openAlarms.remove(alarmId);
   // With another alarm below, the app stays over the lock screen for it.
-  if (_openAlarms == 0) await closeAlarm();
+  if (_openAlarms.isEmpty) await closeAlarm();
   // It rings until it is removed. A snooze takes the same id, so this comes first.
-  await FlutterLocalNotificationsPlugin().cancel(
-    id: notification.notificationId,
-  );
+  await FlutterLocalNotificationsPlugin().cancel(id: alarmId);
   Future<void> save() => answerNotification(
     container.read(databaseProvider),
     notification,

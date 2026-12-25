@@ -160,12 +160,21 @@ void main() {
     expect(fakePhone.argumentsOf('zonedSchedule'), hasLength(1));
   });
 
-  testWidgets('of two alarms, only the last answer leaves the lock screen', (
+  testWidgets('each alarm opens once, and the last answer leaves the lock', (
     tester,
   ) async {
     await start(tester);
-    for (var alarms = 0; alarms < 2; alarms++) {
-      unawaited(fakePhone.tap(_alarm));
+    final otherAlarm = AppNotification(
+      channel: NotificationChannel.alarm,
+      day: testToday,
+      time: _alarm.time,
+      title: 'Run',
+      body: '',
+      actionId: 'other',
+    );
+    // Android keeps the notification on screen, so it can be tapped again.
+    for (final alarm in [_alarm, _alarm, otherAlarm]) {
+      unawaited(fakePhone.tap(alarm));
       await loadDatabase(tester);
     }
 
