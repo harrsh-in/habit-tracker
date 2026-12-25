@@ -52,7 +52,7 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 
 - **Status look:** icon, color and fill come from `statusStyle` (`core/status_style.dart`). On the Today list, pending is a grey clock.
 - **Priority:** P1 to P3 color the kind chip on the Today list and the value in the form. P4 is the default, shown only in the form, in the normal text color.
-- **Due time on Today:** amber from 30 minutes before to 30 minutes after, then red. Only for today, and only while the item is pending.
+- **Due time on Today:** amber from 30 minutes before to 30 minutes after, then red, on past days too. Only while the item is pending. For some days per week, month or year, only today is colored.
 - **Habit score:** green from 75%, amber from 50%, orange from 25%, red below.
 
 ### Categories

@@ -38,7 +38,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - When nothing is left today, one quiet line says "All done for today". No badges or praise beyond that.
 - Pending is a grey clock on Today and amber on every other screen.
 - On Today, items with a result or a met goal go to the bottom, so what is left stays on top.
-- The time of an item on Today turns amber within 30 minutes of it and red after that, only today and only while it is pending.
+- The time of an item on Today turns amber within 30 minutes of it and red after that, while it is pending. A missed time of a past day is red too (user choice), except for some days per period, where a single day is never missed.
 - A category is always an icon on a solid tile of its color: a white icon on a dark color, a dark icon on a light color. This holds for custom colors too.
 - The create form is a full screen. Rarely used fields are under "Advanced options".
 - Leaving a form with changes asks first.

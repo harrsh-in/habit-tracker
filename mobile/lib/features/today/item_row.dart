@@ -77,7 +77,12 @@ class ItemRow extends StatelessWidget {
                               ),
                             ),
                             if (item.reminderValue case final value?)
-                              TimeChip(value: value, day: day, status: status),
+                              TimeChip(
+                                value: value,
+                                day: day,
+                                status: status,
+                                goal: goal,
+                              ),
                             if (isLate)
                               MetaChip(
                                 dueOn(day, today()),
