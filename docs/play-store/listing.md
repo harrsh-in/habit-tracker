@@ -56,12 +56,13 @@ MAKE IT YOURS
 • Priorities from P1 to P4
 
 PRIVATE AND OFFLINE
-• Your habits, tasks and notes stay on your phone
 • No account needed, and it works without internet
+• Without an account, your habits, tasks and notes stay on your phone
+• With an account, they are the same on each of your phones
 • No ads and no ad tracking
 • Usage and crash data is sent only if you allow it, and you can turn it off at any time
 
-Good to know: uninstalling the app deletes its data, as there is no copy anywhere else.
+Good to know: without an account, uninstalling the app deletes its data, as there is no copy anywhere else.
 ```
 
 ## Other fields

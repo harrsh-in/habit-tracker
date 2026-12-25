@@ -9,7 +9,7 @@ extension ActivityTime on Activity {
   DateTime get changed => DateTime.fromMillisecondsSinceEpoch(changedAt);
 }
 
-// The changes of [day] of the item [actionId], the latest first. Ordered as they were added, so a changed phone clock does not mix them up.
+// The changes of [day] of the item [actionId], the latest first. By time, as the ones of another phone arrive later.
 SimpleSelectStatement<$ActivitiesTable, Activity> activitiesOf(
   AppDatabase database,
   String actionId,
@@ -19,7 +19,10 @@ SimpleSelectStatement<$ActivitiesTable, Activity> activitiesOf(
     (activity) =>
         activity.actionId.equals(actionId) & activity.date.equals(isoDate(day)),
   )
-  ..orderBy([(activity) => OrderingTerm.desc(activity.rowId)]);
+  ..orderBy([
+    (activity) => OrderingTerm.desc(activity.changedAt),
+    (activity) => OrderingTerm.desc(activity.rowId),
+  ]);
 
 // Logs what the entry of [day] holds now, unless its status and number are the same as last time. Call it after the write, in the same transaction: a write that comes first waits for one from a notification button, a read that comes first makes it fail.
 Future<void> logActivity(

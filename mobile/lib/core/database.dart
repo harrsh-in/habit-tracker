@@ -9,8 +9,17 @@ import 'package:nudge/core/unlock_database.dart';
 
 part 'database.g.dart';
 
+// A row waits to be sent for as long as `syncedAt` differs from `updatedAt`, so a write only has to move `updatedAt`, as it always does. `deletedAt` keeps a deleted row, so sync can carry the delete.
+mixin SyncColumns on Table {
+  // coverage:ignore-start
+  IntColumn get updatedAt => integer()();
+  IntColumn get deletedAt => integer().nullable()();
+  IntColumn get syncedAt => integer().nullable()();
+  // coverage:ignore-end
+}
+
 @DataClassName('ActionItem')
-class Actions extends Table {
+class Actions extends Table with SyncColumns {
   // These getters only describe the table to the code generator. They never run in the app, so they are left out of the coverage report.
   // coverage:ignore-start
   TextColumn get actionId => text()();
@@ -27,19 +36,17 @@ class Actions extends Table {
   TextColumn get unit => text().nullable()();
   TextColumn get recurrenceRule => text().nullable()();
   TextColumn get status => text()();
-  IntColumn get updatedAt => integer()();
-  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {actionId};
   // coverage:ignore-end
 }
 
-// One row per habit per day. `status` is an `ItemStatus` name. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`) so sync can carry it.
+// One row per habit per day. `status` is an `ItemStatus` name. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`).
 // The index is for the Today list, which reads one date of every item. The primary key covers the reads that start with an item. It is the same key as on the server, so two phones that mark the same day change one entry.
 @DataClassName('Entry')
 @TableIndex(name: 'entries_date', columns: {#date})
-class Entries extends Table {
+class Entries extends Table with SyncColumns {
   // coverage:ignore-start
   TextColumn get actionId => text().references(Actions, #actionId)();
   TextColumn get date => text()();
@@ -47,8 +54,6 @@ class Entries extends Table {
   TextColumn get note => text().nullable()();
   RealColumn get amount => real().nullable()();
   RealColumn get target => real().nullable()();
-  IntColumn get updatedAt => integer()();
-  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {actionId, date};
@@ -57,7 +62,10 @@ class Entries extends Table {
 
 // One row each time the status or the number of a day changes, with what it changed to. The row before it, or pending and 0, is what it changed from. Rows are only added.
 @DataClassName('Activity')
-@TableIndex(name: 'activities_action_id_date', columns: {#actionId, #date})
+@TableIndex(
+  name: 'activities_action_id_date_changed_at',
+  columns: {#actionId, #date, #changedAt},
+)
 class Activities extends Table {
   // coverage:ignore-start
   TextColumn get activityId => text()();
@@ -66,6 +74,8 @@ class Activities extends Table {
   TextColumn get status => textEnum<ItemStatus>()();
   RealColumn get amount => real()();
   IntColumn get changedAt => integer()();
+  // Null until it is sent.
+  IntColumn get syncedAt => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {activityId};
@@ -74,22 +84,31 @@ class Activities extends Table {
 
 // `icon` is a name from `category_icons.dart` and `color` an ARGB number. Not called `Category`, as Flutter has a class of that name.
 @DataClassName('ItemCategory')
-class Categories extends Table {
+class Categories extends Table with SyncColumns {
   // coverage:ignore-start
   TextColumn get categoryId => text()();
   TextColumn get name => text()();
   TextColumn get icon => text()();
   IntColumn get color => integer()();
   IntColumn get createdAt => integer()();
-  IntColumn get updatedAt => integer()();
-  IntColumn get deletedAt => integer().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {categoryId};
   // coverage:ignore-end
 }
 
-@DriftDatabase(tables: [Actions, Entries, Activities, Categories])
+// The account that the data on this phone was last synced with, and the last change that was read from it. One row, or none before the first sync. It stays when the server ends a login, so the same account goes on where it stopped.
+class SyncOwners extends Table {
+  // coverage:ignore-start
+  TextColumn get userId => text()();
+  IntColumn get change => integer()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {userId};
+  // coverage:ignore-end
+}
+
+@DriftDatabase(tables: [Actions, Entries, Activities, Categories, SyncOwners])
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 
@@ -100,23 +119,36 @@ class AppDatabase extends _$AppDatabase {
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (migrator) async {
       await migrator.createAll();
-      await batch(
-        (batch) => batch.insertAll(categories, [
-          for (final (index, category) in defaultCategories.indexed)
-            CategoriesCompanion.insert(
-              categoryId: category.categoryId,
-              name: category.name,
-              icon: category.icon,
-              color: category.color.toARGB32(),
-              // Its place in the list. New ones come after, as they have a real time.
-              createdAt: index,
-              updatedAt: 0,
-            ),
-        ]),
-      );
+      // The last write wins, so each write needs a later time than the one before it, also after the clock of the phone was set back.
+      for (final TableInfo<Table, Object?> table in [
+        actions,
+        entries,
+        categories,
+      ]) {
+        final name = table.actualTableName;
+        await customStatement(
+          'CREATE TRIGGER ${name}_updated_at AFTER UPDATE OF updated_at ON $name WHEN NEW.updated_at <= OLD.updated_at BEGIN UPDATE $name SET updated_at = OLD.updated_at + 1 WHERE rowid = NEW.rowid; END',
+        );
+      }
+      await addDefaultCategories();
     },
     // SQLite ignores the references between tables unless each connection turns them on.
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+
+  Future<void> addDefaultCategories() => batch(
+    (batch) => batch.insertAll(categories, [
+      for (final (index, category) in defaultCategories.indexed)
+        CategoriesCompanion.insert(
+          categoryId: category.categoryId,
+          name: category.name,
+          icon: category.icon,
+          color: category.color.toARGB32(),
+          // Its place in the list. New ones come after, as they have a real time.
+          createdAt: index,
+          updatedAt: 0,
+        ),
+    ]),
   );
 }
 

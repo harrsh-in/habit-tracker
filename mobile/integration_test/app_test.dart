@@ -6,17 +6,11 @@ import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/main.dart' as app;
 
-// Runs the real app on a phone or emulator: the encrypted database, the Keystore key and the router, none of them faked. It cannot run on the computer itself, as there is no Keystore there.
+import 'pump_until.dart';
+
+// Runs the real app on a connected phone: the encrypted database, the Keystore key and the router, none of them faked. It cannot run on the computer itself, as there is no Keystore there.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-
-  // Real database writes finish outside the frame clock, so pumpAndSettle alone can return too early.
-  Future<void> pumpUntil(WidgetTester tester, bool Function() isDone) async {
-    for (var tries = 0; tries < 100 && !isDone(); tries++) {
-      await Future<void>.delayed(const Duration(milliseconds: 100));
-      await tester.pump();
-    }
-  }
 
   testWidgets('a new habit shows on Today and can be marked done', (
     tester,

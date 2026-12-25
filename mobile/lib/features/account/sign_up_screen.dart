@@ -98,7 +98,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           onToken: onToken,
         ),
         Text(
-          'The app works without an account too, and your habits and tasks stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',
+          'With an account, a copy of your habits, tasks, notes and categories is kept on our server, also of the ones on this phone now. Without one, the app works too, and they stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',
           textAlign: TextAlign.center,
           style: hintStyle.copyWith(color: context.colors.muted),
         ),

@@ -9,6 +9,39 @@ class $CategoriesTable extends Categories
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $CategoriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAt = GeneratedColumn<int>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _categoryIdMeta = const VerificationMeta(
     'categoryId',
   );
@@ -58,37 +91,16 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncedAt,
     categoryId,
     name,
     icon,
     color,
     createdAt,
-    updatedAt,
-    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -102,6 +114,26 @@ class $CategoriesTable extends Categories
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
     if (data.containsKey('category_id')) {
       context.handle(
         _categoryIdMeta,
@@ -142,20 +174,6 @@ class $CategoriesTable extends Categories
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -165,6 +183,18 @@ class $CategoriesTable extends Categories
   ItemCategory map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ItemCategory(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at'],
+      ),
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
@@ -185,14 +215,6 @@ class $CategoriesTable extends Categories
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}deleted_at'],
-      ),
     );
   }
 
@@ -203,48 +225,56 @@ class $CategoriesTable extends Categories
 }
 
 class ItemCategory extends DataClass implements Insertable<ItemCategory> {
+  final int updatedAt;
+  final int? deletedAt;
+  final int? syncedAt;
   final String categoryId;
   final String name;
   final String icon;
   final int color;
   final int createdAt;
-  final int updatedAt;
-  final int? deletedAt;
   const ItemCategory({
+    required this.updatedAt,
+    this.deletedAt,
+    this.syncedAt,
     required this.categoryId,
     required this.name,
     required this.icon,
     required this.color,
     required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<int>(syncedAt);
+    }
     map['category_id'] = Variable<String>(categoryId);
     map['name'] = Variable<String>(name);
     map['icon'] = Variable<String>(icon);
     map['color'] = Variable<int>(color);
     map['created_at'] = Variable<int>(createdAt);
-    map['updated_at'] = Variable<int>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<int>(deletedAt);
-    }
     return map;
   }
 
   CategoriesCompanion toCompanion(bool nullToAbsent) {
     return CategoriesCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
       categoryId: Value(categoryId),
       name: Value(name),
       icon: Value(icon),
       color: Value(color),
       createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
     );
   }
 
@@ -254,48 +284,55 @@ class ItemCategory extends DataClass implements Insertable<ItemCategory> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ItemCategory(
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      syncedAt: serializer.fromJson<int?>(json['syncedAt']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
       name: serializer.fromJson<String>(json['name']),
       icon: serializer.fromJson<String>(json['icon']),
       color: serializer.fromJson<int>(json['color']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
-      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'syncedAt': serializer.toJson<int?>(syncedAt),
       'categoryId': serializer.toJson<String>(categoryId),
       'name': serializer.toJson<String>(name),
       'icon': serializer.toJson<String>(icon),
       'color': serializer.toJson<int>(color),
       'createdAt': serializer.toJson<int>(createdAt),
-      'updatedAt': serializer.toJson<int>(updatedAt),
-      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
   ItemCategory copyWith({
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    Value<int?> syncedAt = const Value.absent(),
     String? categoryId,
     String? name,
     String? icon,
     int? color,
     int? createdAt,
-    int? updatedAt,
-    Value<int?> deletedAt = const Value.absent(),
   }) => ItemCategory(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
     categoryId: categoryId ?? this.categoryId,
     name: name ?? this.name,
     icon: icon ?? this.icon,
     color: color ?? this.color,
     createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   ItemCategory copyWithCompanion(CategoriesCompanion data) {
     return ItemCategory(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
@@ -303,122 +340,130 @@ class ItemCategory extends DataClass implements Insertable<ItemCategory> {
       icon: data.icon.present ? data.icon.value : this.icon,
       color: data.color.present ? data.color.value : this.color,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('ItemCategory(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('categoryId: $categoryId, ')
           ..write('name: $name, ')
           ..write('icon: $icon, ')
           ..write('color: $color, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncedAt,
     categoryId,
     name,
     icon,
     color,
     createdAt,
-    updatedAt,
-    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ItemCategory &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncedAt == this.syncedAt &&
           other.categoryId == this.categoryId &&
           other.name == this.name &&
           other.icon == this.icon &&
           other.color == this.color &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.createdAt == this.createdAt);
 }
 
 class CategoriesCompanion extends UpdateCompanion<ItemCategory> {
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int?> syncedAt;
   final Value<String> categoryId;
   final Value<String> name;
   final Value<String> icon;
   final Value<int> color;
   final Value<int> createdAt;
-  final Value<int> updatedAt;
-  final Value<int?> deletedAt;
   final Value<int> rowid;
   const CategoriesCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     this.categoryId = const Value.absent(),
     this.name = const Value.absent(),
     this.icon = const Value.absent(),
     this.color = const Value.absent(),
     this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     required String categoryId,
     required String name,
     required String icon,
     required int color,
     required int createdAt,
-    required int updatedAt,
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : categoryId = Value(categoryId),
+  }) : updatedAt = Value(updatedAt),
+       categoryId = Value(categoryId),
        name = Value(name),
        icon = Value(icon),
        color = Value(color),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       createdAt = Value(createdAt);
   static Insertable<ItemCategory> custom({
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? syncedAt,
     Expression<String>? categoryId,
     Expression<String>? name,
     Expression<String>? icon,
     Expression<int>? color,
     Expression<int>? createdAt,
-    Expression<int>? updatedAt,
-    Expression<int>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
       if (categoryId != null) 'category_id': categoryId,
       if (name != null) 'name': name,
       if (icon != null) 'icon': icon,
       if (color != null) 'color': color,
       if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   CategoriesCompanion copyWith({
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int?>? syncedAt,
     Value<String>? categoryId,
     Value<String>? name,
     Value<String>? icon,
     Value<int>? color,
     Value<int>? createdAt,
-    Value<int>? updatedAt,
-    Value<int?>? deletedAt,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
       categoryId: categoryId ?? this.categoryId,
       name: name ?? this.name,
       icon: icon ?? this.icon,
       color: color ?? this.color,
       createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -426,6 +471,15 @@ class CategoriesCompanion extends UpdateCompanion<ItemCategory> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<int>(syncedAt.value);
+    }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
     }
@@ -441,12 +495,6 @@ class CategoriesCompanion extends UpdateCompanion<ItemCategory> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<int>(deletedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -456,13 +504,14 @@ class CategoriesCompanion extends UpdateCompanion<ItemCategory> {
   @override
   String toString() {
     return (StringBuffer('CategoriesCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('categoryId: $categoryId, ')
           ..write('name: $name, ')
           ..write('icon: $icon, ')
           ..write('color: $color, ')
           ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -474,6 +523,39 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $ActionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAt = GeneratedColumn<int>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _actionIdMeta = const VerificationMeta(
     'actionId',
   );
@@ -621,30 +703,11 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncedAt,
     actionId,
     title,
     kind,
@@ -659,8 +722,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     unit,
     recurrenceRule,
     status,
-    updatedAt,
-    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -674,6 +735,26 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
     if (data.containsKey('action_id')) {
       context.handle(
         _actionIdMeta,
@@ -774,20 +855,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     } else if (isInserting) {
       context.missing(_statusMeta);
     }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -797,6 +864,18 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
   ActionItem map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return ActionItem(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at'],
+      ),
       actionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}action_id'],
@@ -855,14 +934,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
         DriftSqlType.string,
         data['${effectivePrefix}status'],
       )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}deleted_at'],
-      ),
     );
   }
 
@@ -876,6 +947,9 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
 }
 
 class ActionItem extends DataClass implements Insertable<ActionItem> {
+  final int updatedAt;
+  final int? deletedAt;
+  final int? syncedAt;
   final String actionId;
   final String title;
   final ActionKind kind;
@@ -890,9 +964,10 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
   final String? unit;
   final String? recurrenceRule;
   final String status;
-  final int updatedAt;
-  final int? deletedAt;
   const ActionItem({
+    required this.updatedAt,
+    this.deletedAt,
+    this.syncedAt,
     required this.actionId,
     required this.title,
     required this.kind,
@@ -907,12 +982,17 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     this.unit,
     this.recurrenceRule,
     required this.status,
-    required this.updatedAt,
-    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<int>(syncedAt);
+    }
     map['action_id'] = Variable<String>(actionId);
     map['title'] = Variable<String>(title);
     {
@@ -939,15 +1019,18 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       map['recurrence_rule'] = Variable<String>(recurrenceRule);
     }
     map['status'] = Variable<String>(status);
-    map['updated_at'] = Variable<int>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<int>(deletedAt);
-    }
     return map;
   }
 
   ActionsCompanion toCompanion(bool nullToAbsent) {
     return ActionsCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
       actionId: Value(actionId),
       title: Value(title),
       kind: Value(kind),
@@ -970,10 +1053,6 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           ? const Value.absent()
           : Value(recurrenceRule),
       status: Value(status),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
     );
   }
 
@@ -983,6 +1062,9 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return ActionItem(
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      syncedAt: serializer.fromJson<int?>(json['syncedAt']),
       actionId: serializer.fromJson<String>(json['actionId']),
       title: serializer.fromJson<String>(json['title']),
       kind: $ActionsTable.$converterkind.fromJson(
@@ -999,14 +1081,15 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       unit: serializer.fromJson<String?>(json['unit']),
       recurrenceRule: serializer.fromJson<String?>(json['recurrenceRule']),
       status: serializer.fromJson<String>(json['status']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
-      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'syncedAt': serializer.toJson<int?>(syncedAt),
       'actionId': serializer.toJson<String>(actionId),
       'title': serializer.toJson<String>(title),
       'kind': serializer.toJson<String>(
@@ -1023,12 +1106,13 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       'unit': serializer.toJson<String?>(unit),
       'recurrenceRule': serializer.toJson<String?>(recurrenceRule),
       'status': serializer.toJson<String>(status),
-      'updatedAt': serializer.toJson<int>(updatedAt),
-      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
   ActionItem copyWith({
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    Value<int?> syncedAt = const Value.absent(),
     String? actionId,
     String? title,
     ActionKind? kind,
@@ -1043,9 +1127,10 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     Value<String?> unit = const Value.absent(),
     Value<String?> recurrenceRule = const Value.absent(),
     String? status,
-    int? updatedAt,
-    Value<int?> deletedAt = const Value.absent(),
   }) => ActionItem(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
     actionId: actionId ?? this.actionId,
     title: title ?? this.title,
     kind: kind ?? this.kind,
@@ -1064,11 +1149,12 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
         ? recurrenceRule.value
         : this.recurrenceRule,
     status: status ?? this.status,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   ActionItem copyWithCompanion(ActionsCompanion data) {
     return ActionItem(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
       actionId: data.actionId.present ? data.actionId.value : this.actionId,
       title: data.title.present ? data.title.value : this.title,
       kind: data.kind.present ? data.kind.value : this.kind,
@@ -1089,14 +1175,15 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           ? data.recurrenceRule.value
           : this.recurrenceRule,
       status: data.status.present ? data.status.value : this.status,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('ActionItem(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('actionId: $actionId, ')
           ..write('title: $title, ')
           ..write('kind: $kind, ')
@@ -1110,15 +1197,16 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           ..write('target: $target, ')
           ..write('unit: $unit, ')
           ..write('recurrenceRule: $recurrenceRule, ')
-          ..write('status: $status, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('status: $status')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncedAt,
     actionId,
     title,
     kind,
@@ -1133,13 +1221,14 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     unit,
     recurrenceRule,
     status,
-    updatedAt,
-    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is ActionItem &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncedAt == this.syncedAt &&
           other.actionId == this.actionId &&
           other.title == this.title &&
           other.kind == this.kind &&
@@ -1153,12 +1242,13 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           other.target == this.target &&
           other.unit == this.unit &&
           other.recurrenceRule == this.recurrenceRule &&
-          other.status == this.status &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.status == this.status);
 }
 
 class ActionsCompanion extends UpdateCompanion<ActionItem> {
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int?> syncedAt;
   final Value<String> actionId;
   final Value<String> title;
   final Value<ActionKind> kind;
@@ -1173,10 +1263,11 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
   final Value<String?> unit;
   final Value<String?> recurrenceRule;
   final Value<String> status;
-  final Value<int> updatedAt;
-  final Value<int?> deletedAt;
   final Value<int> rowid;
   const ActionsCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     this.actionId = const Value.absent(),
     this.title = const Value.absent(),
     this.kind = const Value.absent(),
@@ -1191,11 +1282,12 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     this.unit = const Value.absent(),
     this.recurrenceRule = const Value.absent(),
     this.status = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ActionsCompanion.insert({
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     required String actionId,
     required String title,
     required ActionKind kind,
@@ -1210,10 +1302,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     this.unit = const Value.absent(),
     this.recurrenceRule = const Value.absent(),
     required String status,
-    required int updatedAt,
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : actionId = Value(actionId),
+  }) : updatedAt = Value(updatedAt),
+       actionId = Value(actionId),
        title = Value(title),
        kind = Value(kind),
        startDate = Value(startDate),
@@ -1221,9 +1312,11 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
        priority = Value(priority),
        categoryId = Value(categoryId),
        valueType = Value(valueType),
-       status = Value(status),
-       updatedAt = Value(updatedAt);
+       status = Value(status);
   static Insertable<ActionItem> custom({
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? syncedAt,
     Expression<String>? actionId,
     Expression<String>? title,
     Expression<String>? kind,
@@ -1238,11 +1331,12 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     Expression<String>? unit,
     Expression<String>? recurrenceRule,
     Expression<String>? status,
-    Expression<int>? updatedAt,
-    Expression<int>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
       if (actionId != null) 'action_id': actionId,
       if (title != null) 'title': title,
       if (kind != null) 'kind': kind,
@@ -1257,13 +1351,14 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       if (unit != null) 'unit': unit,
       if (recurrenceRule != null) 'recurrence_rule': recurrenceRule,
       if (status != null) 'status': status,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   ActionsCompanion copyWith({
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int?>? syncedAt,
     Value<String>? actionId,
     Value<String>? title,
     Value<ActionKind>? kind,
@@ -1278,11 +1373,12 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     Value<String?>? unit,
     Value<String?>? recurrenceRule,
     Value<String>? status,
-    Value<int>? updatedAt,
-    Value<int?>? deletedAt,
     Value<int>? rowid,
   }) {
     return ActionsCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
       actionId: actionId ?? this.actionId,
       title: title ?? this.title,
       kind: kind ?? this.kind,
@@ -1297,8 +1393,6 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       unit: unit ?? this.unit,
       recurrenceRule: recurrenceRule ?? this.recurrenceRule,
       status: status ?? this.status,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1306,6 +1400,15 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<int>(syncedAt.value);
+    }
     if (actionId.present) {
       map['action_id'] = Variable<String>(actionId.value);
     }
@@ -1350,12 +1453,6 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     if (status.present) {
       map['status'] = Variable<String>(status.value);
     }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<int>(deletedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1365,6 +1462,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
   @override
   String toString() {
     return (StringBuffer('ActionsCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('actionId: $actionId, ')
           ..write('title: $title, ')
           ..write('kind: $kind, ')
@@ -1379,8 +1479,6 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
           ..write('unit: $unit, ')
           ..write('recurrenceRule: $recurrenceRule, ')
           ..write('status: $status, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1392,6 +1490,39 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   final GeneratedDatabase attachedDatabase;
   final String? _alias;
   $EntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
+    'deletedAt',
+  );
+  @override
+  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
+    'deleted_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAt = GeneratedColumn<int>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _actionIdMeta = const VerificationMeta(
     'actionId',
   );
@@ -1452,38 +1583,17 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     type: DriftSqlType.double,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
   @override
   List<GeneratedColumn> get $columns => [
+    updatedAt,
+    deletedAt,
+    syncedAt,
     actionId,
     date,
     status,
     note,
     amount,
     target,
-    updatedAt,
-    deletedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1497,6 +1607,26 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   }) {
     final context = VerificationContext();
     final data = instance.toColumns(true);
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('deleted_at')) {
+      context.handle(
+        _deletedAtMeta,
+        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
+      );
+    }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
     if (data.containsKey('action_id')) {
       context.handle(
         _actionIdMeta,
@@ -1537,20 +1667,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         target.isAcceptableOrUnknown(data['target']!, _targetMeta),
       );
     }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
     return context;
   }
 
@@ -1560,6 +1676,18 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   Entry map(Map<String, dynamic> data, {String? tablePrefix}) {
     final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
     return Entry(
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      deletedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}deleted_at'],
+      ),
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at'],
+      ),
       actionId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}action_id'],
@@ -1584,14 +1712,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         DriftSqlType.double,
         data['${effectivePrefix}target'],
       ),
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}deleted_at'],
-      ),
     );
   }
 
@@ -1602,27 +1722,36 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
 }
 
 class Entry extends DataClass implements Insertable<Entry> {
+  final int updatedAt;
+  final int? deletedAt;
+  final int? syncedAt;
   final String actionId;
   final String date;
   final String status;
   final String? note;
   final double? amount;
   final double? target;
-  final int updatedAt;
-  final int? deletedAt;
   const Entry({
+    required this.updatedAt,
+    this.deletedAt,
+    this.syncedAt,
     required this.actionId,
     required this.date,
     required this.status,
     this.note,
     this.amount,
     this.target,
-    required this.updatedAt,
-    this.deletedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    map['updated_at'] = Variable<int>(updatedAt);
+    if (!nullToAbsent || deletedAt != null) {
+      map['deleted_at'] = Variable<int>(deletedAt);
+    }
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<int>(syncedAt);
+    }
     map['action_id'] = Variable<String>(actionId);
     map['date'] = Variable<String>(date);
     map['status'] = Variable<String>(status);
@@ -1635,15 +1764,18 @@ class Entry extends DataClass implements Insertable<Entry> {
     if (!nullToAbsent || target != null) {
       map['target'] = Variable<double>(target);
     }
-    map['updated_at'] = Variable<int>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<int>(deletedAt);
-    }
     return map;
   }
 
   EntriesCompanion toCompanion(bool nullToAbsent) {
     return EntriesCompanion(
+      updatedAt: Value(updatedAt),
+      deletedAt: deletedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(deletedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
       actionId: Value(actionId),
       date: Value(date),
       status: Value(status),
@@ -1654,10 +1786,6 @@ class Entry extends DataClass implements Insertable<Entry> {
       target: target == null && nullToAbsent
           ? const Value.absent()
           : Value(target),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
     );
   }
 
@@ -1667,181 +1795,196 @@ class Entry extends DataClass implements Insertable<Entry> {
   }) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return Entry(
+      updatedAt: serializer.fromJson<int>(json['updatedAt']),
+      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
+      syncedAt: serializer.fromJson<int?>(json['syncedAt']),
       actionId: serializer.fromJson<String>(json['actionId']),
       date: serializer.fromJson<String>(json['date']),
       status: serializer.fromJson<String>(json['status']),
       note: serializer.fromJson<String?>(json['note']),
       amount: serializer.fromJson<double?>(json['amount']),
       target: serializer.fromJson<double?>(json['target']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
-      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
     );
   }
   @override
   Map<String, dynamic> toJson({ValueSerializer? serializer}) {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
+      'updatedAt': serializer.toJson<int>(updatedAt),
+      'deletedAt': serializer.toJson<int?>(deletedAt),
+      'syncedAt': serializer.toJson<int?>(syncedAt),
       'actionId': serializer.toJson<String>(actionId),
       'date': serializer.toJson<String>(date),
       'status': serializer.toJson<String>(status),
       'note': serializer.toJson<String?>(note),
       'amount': serializer.toJson<double?>(amount),
       'target': serializer.toJson<double?>(target),
-      'updatedAt': serializer.toJson<int>(updatedAt),
-      'deletedAt': serializer.toJson<int?>(deletedAt),
     };
   }
 
   Entry copyWith({
+    int? updatedAt,
+    Value<int?> deletedAt = const Value.absent(),
+    Value<int?> syncedAt = const Value.absent(),
     String? actionId,
     String? date,
     String? status,
     Value<String?> note = const Value.absent(),
     Value<double?> amount = const Value.absent(),
     Value<double?> target = const Value.absent(),
-    int? updatedAt,
-    Value<int?> deletedAt = const Value.absent(),
   }) => Entry(
+    updatedAt: updatedAt ?? this.updatedAt,
+    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
     actionId: actionId ?? this.actionId,
     date: date ?? this.date,
     status: status ?? this.status,
     note: note.present ? note.value : this.note,
     amount: amount.present ? amount.value : this.amount,
     target: target.present ? target.value : this.target,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
   );
   Entry copyWithCompanion(EntriesCompanion data) {
     return Entry(
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
       actionId: data.actionId.present ? data.actionId.value : this.actionId,
       date: data.date.present ? data.date.value : this.date,
       status: data.status.present ? data.status.value : this.status,
       note: data.note.present ? data.note.value : this.note,
       amount: data.amount.present ? data.amount.value : this.amount,
       target: data.target.present ? data.target.value : this.target,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
     );
   }
 
   @override
   String toString() {
     return (StringBuffer('Entry(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('actionId: $actionId, ')
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('note: $note, ')
           ..write('amount: $amount, ')
-          ..write('target: $target, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt')
+          ..write('target: $target')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode => Object.hash(
+    updatedAt,
+    deletedAt,
+    syncedAt,
     actionId,
     date,
     status,
     note,
     amount,
     target,
-    updatedAt,
-    deletedAt,
   );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is Entry &&
+          other.updatedAt == this.updatedAt &&
+          other.deletedAt == this.deletedAt &&
+          other.syncedAt == this.syncedAt &&
           other.actionId == this.actionId &&
           other.date == this.date &&
           other.status == this.status &&
           other.note == this.note &&
           other.amount == this.amount &&
-          other.target == this.target &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt);
+          other.target == this.target);
 }
 
 class EntriesCompanion extends UpdateCompanion<Entry> {
+  final Value<int> updatedAt;
+  final Value<int?> deletedAt;
+  final Value<int?> syncedAt;
   final Value<String> actionId;
   final Value<String> date;
   final Value<String> status;
   final Value<String?> note;
   final Value<double?> amount;
   final Value<double?> target;
-  final Value<int> updatedAt;
-  final Value<int?> deletedAt;
   final Value<int> rowid;
   const EntriesCompanion({
+    this.updatedAt = const Value.absent(),
+    this.deletedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     this.actionId = const Value.absent(),
     this.date = const Value.absent(),
     this.status = const Value.absent(),
     this.note = const Value.absent(),
     this.amount = const Value.absent(),
     this.target = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   EntriesCompanion.insert({
+    required int updatedAt,
+    this.deletedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     required String actionId,
     required String date,
     this.status = const Value.absent(),
     this.note = const Value.absent(),
     this.amount = const Value.absent(),
     this.target = const Value.absent(),
-    required int updatedAt,
-    this.deletedAt = const Value.absent(),
     this.rowid = const Value.absent(),
-  }) : actionId = Value(actionId),
-       date = Value(date),
-       updatedAt = Value(updatedAt);
+  }) : updatedAt = Value(updatedAt),
+       actionId = Value(actionId),
+       date = Value(date);
   static Insertable<Entry> custom({
+    Expression<int>? updatedAt,
+    Expression<int>? deletedAt,
+    Expression<int>? syncedAt,
     Expression<String>? actionId,
     Expression<String>? date,
     Expression<String>? status,
     Expression<String>? note,
     Expression<double>? amount,
     Expression<double>? target,
-    Expression<int>? updatedAt,
-    Expression<int>? deletedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (deletedAt != null) 'deleted_at': deletedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
       if (actionId != null) 'action_id': actionId,
       if (date != null) 'date': date,
       if (status != null) 'status': status,
       if (note != null) 'note': note,
       if (amount != null) 'amount': amount,
       if (target != null) 'target': target,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
 
   EntriesCompanion copyWith({
+    Value<int>? updatedAt,
+    Value<int?>? deletedAt,
+    Value<int?>? syncedAt,
     Value<String>? actionId,
     Value<String>? date,
     Value<String>? status,
     Value<String?>? note,
     Value<double?>? amount,
     Value<double?>? target,
-    Value<int>? updatedAt,
-    Value<int?>? deletedAt,
     Value<int>? rowid,
   }) {
     return EntriesCompanion(
+      updatedAt: updatedAt ?? this.updatedAt,
+      deletedAt: deletedAt ?? this.deletedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
       actionId: actionId ?? this.actionId,
       date: date ?? this.date,
       status: status ?? this.status,
       note: note ?? this.note,
       amount: amount ?? this.amount,
       target: target ?? this.target,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1849,6 +1992,15 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<int>(updatedAt.value);
+    }
+    if (deletedAt.present) {
+      map['deleted_at'] = Variable<int>(deletedAt.value);
+    }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<int>(syncedAt.value);
+    }
     if (actionId.present) {
       map['action_id'] = Variable<String>(actionId.value);
     }
@@ -1867,12 +2019,6 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     if (target.present) {
       map['target'] = Variable<double>(target.value);
     }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<int>(deletedAt.value);
-    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1882,14 +2028,15 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   @override
   String toString() {
     return (StringBuffer('EntriesCompanion(')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('deletedAt: $deletedAt, ')
+          ..write('syncedAt: $syncedAt, ')
           ..write('actionId: $actionId, ')
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('note: $note, ')
           ..write('amount: $amount, ')
           ..write('target: $target, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1965,6 +2112,17 @@ class $ActivitiesTable extends Activities
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _syncedAtMeta = const VerificationMeta(
+    'syncedAt',
+  );
+  @override
+  late final GeneratedColumn<int> syncedAt = GeneratedColumn<int>(
+    'synced_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     activityId,
@@ -1973,6 +2131,7 @@ class $ActivitiesTable extends Activities
     status,
     amount,
     changedAt,
+    syncedAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2026,6 +2185,12 @@ class $ActivitiesTable extends Activities
     } else if (isInserting) {
       context.missing(_changedAtMeta);
     }
+    if (data.containsKey('synced_at')) {
+      context.handle(
+        _syncedAtMeta,
+        syncedAt.isAcceptableOrUnknown(data['synced_at']!, _syncedAtMeta),
+      );
+    }
     return context;
   }
 
@@ -2061,6 +2226,10 @@ class $ActivitiesTable extends Activities
         DriftSqlType.int,
         data['${effectivePrefix}changed_at'],
       )!,
+      syncedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}synced_at'],
+      ),
     );
   }
 
@@ -2080,6 +2249,7 @@ class Activity extends DataClass implements Insertable<Activity> {
   final ItemStatus status;
   final double amount;
   final int changedAt;
+  final int? syncedAt;
   const Activity({
     required this.activityId,
     required this.actionId,
@@ -2087,6 +2257,7 @@ class Activity extends DataClass implements Insertable<Activity> {
     required this.status,
     required this.amount,
     required this.changedAt,
+    this.syncedAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2101,6 +2272,9 @@ class Activity extends DataClass implements Insertable<Activity> {
     }
     map['amount'] = Variable<double>(amount);
     map['changed_at'] = Variable<int>(changedAt);
+    if (!nullToAbsent || syncedAt != null) {
+      map['synced_at'] = Variable<int>(syncedAt);
+    }
     return map;
   }
 
@@ -2112,6 +2286,9 @@ class Activity extends DataClass implements Insertable<Activity> {
       status: Value(status),
       amount: Value(amount),
       changedAt: Value(changedAt),
+      syncedAt: syncedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(syncedAt),
     );
   }
 
@@ -2129,6 +2306,7 @@ class Activity extends DataClass implements Insertable<Activity> {
       ),
       amount: serializer.fromJson<double>(json['amount']),
       changedAt: serializer.fromJson<int>(json['changedAt']),
+      syncedAt: serializer.fromJson<int?>(json['syncedAt']),
     );
   }
   @override
@@ -2143,6 +2321,7 @@ class Activity extends DataClass implements Insertable<Activity> {
       ),
       'amount': serializer.toJson<double>(amount),
       'changedAt': serializer.toJson<int>(changedAt),
+      'syncedAt': serializer.toJson<int?>(syncedAt),
     };
   }
 
@@ -2153,6 +2332,7 @@ class Activity extends DataClass implements Insertable<Activity> {
     ItemStatus? status,
     double? amount,
     int? changedAt,
+    Value<int?> syncedAt = const Value.absent(),
   }) => Activity(
     activityId: activityId ?? this.activityId,
     actionId: actionId ?? this.actionId,
@@ -2160,6 +2340,7 @@ class Activity extends DataClass implements Insertable<Activity> {
     status: status ?? this.status,
     amount: amount ?? this.amount,
     changedAt: changedAt ?? this.changedAt,
+    syncedAt: syncedAt.present ? syncedAt.value : this.syncedAt,
   );
   Activity copyWithCompanion(ActivitiesCompanion data) {
     return Activity(
@@ -2171,6 +2352,7 @@ class Activity extends DataClass implements Insertable<Activity> {
       status: data.status.present ? data.status.value : this.status,
       amount: data.amount.present ? data.amount.value : this.amount,
       changedAt: data.changedAt.present ? data.changedAt.value : this.changedAt,
+      syncedAt: data.syncedAt.present ? data.syncedAt.value : this.syncedAt,
     );
   }
 
@@ -2182,14 +2364,22 @@ class Activity extends DataClass implements Insertable<Activity> {
           ..write('date: $date, ')
           ..write('status: $status, ')
           ..write('amount: $amount, ')
-          ..write('changedAt: $changedAt')
+          ..write('changedAt: $changedAt, ')
+          ..write('syncedAt: $syncedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(activityId, actionId, date, status, amount, changedAt);
+  int get hashCode => Object.hash(
+    activityId,
+    actionId,
+    date,
+    status,
+    amount,
+    changedAt,
+    syncedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -2199,7 +2389,8 @@ class Activity extends DataClass implements Insertable<Activity> {
           other.date == this.date &&
           other.status == this.status &&
           other.amount == this.amount &&
-          other.changedAt == this.changedAt);
+          other.changedAt == this.changedAt &&
+          other.syncedAt == this.syncedAt);
 }
 
 class ActivitiesCompanion extends UpdateCompanion<Activity> {
@@ -2209,6 +2400,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
   final Value<ItemStatus> status;
   final Value<double> amount;
   final Value<int> changedAt;
+  final Value<int?> syncedAt;
   final Value<int> rowid;
   const ActivitiesCompanion({
     this.activityId = const Value.absent(),
@@ -2217,6 +2409,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     this.status = const Value.absent(),
     this.amount = const Value.absent(),
     this.changedAt = const Value.absent(),
+    this.syncedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ActivitiesCompanion.insert({
@@ -2226,6 +2419,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     required ItemStatus status,
     required double amount,
     required int changedAt,
+    this.syncedAt = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : activityId = Value(activityId),
        actionId = Value(actionId),
@@ -2240,6 +2434,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     Expression<String>? status,
     Expression<double>? amount,
     Expression<int>? changedAt,
+    Expression<int>? syncedAt,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2249,6 +2444,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
       if (status != null) 'status': status,
       if (amount != null) 'amount': amount,
       if (changedAt != null) 'changed_at': changedAt,
+      if (syncedAt != null) 'synced_at': syncedAt,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2260,6 +2456,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     Value<ItemStatus>? status,
     Value<double>? amount,
     Value<int>? changedAt,
+    Value<int?>? syncedAt,
     Value<int>? rowid,
   }) {
     return ActivitiesCompanion(
@@ -2269,6 +2466,7 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
       status: status ?? this.status,
       amount: amount ?? this.amount,
       changedAt: changedAt ?? this.changedAt,
+      syncedAt: syncedAt ?? this.syncedAt,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2296,6 +2494,9 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
     if (changedAt.present) {
       map['changed_at'] = Variable<int>(changedAt.value);
     }
+    if (syncedAt.present) {
+      map['synced_at'] = Variable<int>(syncedAt.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2311,6 +2512,215 @@ class ActivitiesCompanion extends UpdateCompanion<Activity> {
           ..write('status: $status, ')
           ..write('amount: $amount, ')
           ..write('changedAt: $changedAt, ')
+          ..write('syncedAt: $syncedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SyncOwnersTable extends SyncOwners
+    with TableInfo<$SyncOwnersTable, SyncOwner> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SyncOwnersTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _changeMeta = const VerificationMeta('change');
+  @override
+  late final GeneratedColumn<int> change = GeneratedColumn<int>(
+    'change',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [userId, change];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_owners';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncOwner> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('change')) {
+      context.handle(
+        _changeMeta,
+        change.isAcceptableOrUnknown(data['change']!, _changeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_changeMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {userId};
+  @override
+  SyncOwner map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncOwner(
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      change: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}change'],
+      )!,
+    );
+  }
+
+  @override
+  $SyncOwnersTable createAlias(String alias) {
+    return $SyncOwnersTable(attachedDatabase, alias);
+  }
+}
+
+class SyncOwner extends DataClass implements Insertable<SyncOwner> {
+  final String userId;
+  final int change;
+  const SyncOwner({required this.userId, required this.change});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['user_id'] = Variable<String>(userId);
+    map['change'] = Variable<int>(change);
+    return map;
+  }
+
+  SyncOwnersCompanion toCompanion(bool nullToAbsent) {
+    return SyncOwnersCompanion(userId: Value(userId), change: Value(change));
+  }
+
+  factory SyncOwner.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncOwner(
+      userId: serializer.fromJson<String>(json['userId']),
+      change: serializer.fromJson<int>(json['change']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'userId': serializer.toJson<String>(userId),
+      'change': serializer.toJson<int>(change),
+    };
+  }
+
+  SyncOwner copyWith({String? userId, int? change}) =>
+      SyncOwner(userId: userId ?? this.userId, change: change ?? this.change);
+  SyncOwner copyWithCompanion(SyncOwnersCompanion data) {
+    return SyncOwner(
+      userId: data.userId.present ? data.userId.value : this.userId,
+      change: data.change.present ? data.change.value : this.change,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOwner(')
+          ..write('userId: $userId, ')
+          ..write('change: $change')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(userId, change);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncOwner &&
+          other.userId == this.userId &&
+          other.change == this.change);
+}
+
+class SyncOwnersCompanion extends UpdateCompanion<SyncOwner> {
+  final Value<String> userId;
+  final Value<int> change;
+  final Value<int> rowid;
+  const SyncOwnersCompanion({
+    this.userId = const Value.absent(),
+    this.change = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncOwnersCompanion.insert({
+    required String userId,
+    required int change,
+    this.rowid = const Value.absent(),
+  }) : userId = Value(userId),
+       change = Value(change);
+  static Insertable<SyncOwner> custom({
+    Expression<String>? userId,
+    Expression<int>? change,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (userId != null) 'user_id': userId,
+      if (change != null) 'change': change,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncOwnersCompanion copyWith({
+    Value<String>? userId,
+    Value<int>? change,
+    Value<int>? rowid,
+  }) {
+    return SyncOwnersCompanion(
+      userId: userId ?? this.userId,
+      change: change ?? this.change,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (change.present) {
+      map['change'] = Variable<int>(change.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOwnersCompanion(')
+          ..write('userId: $userId, ')
+          ..write('change: $change, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -2324,13 +2734,14 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ActionsTable actions = $ActionsTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
   late final $ActivitiesTable activities = $ActivitiesTable(this);
+  late final $SyncOwnersTable syncOwners = $SyncOwnersTable(this);
   late final Index entriesDate = Index(
     'entries_date',
     'CREATE INDEX entries_date ON entries (date)',
   );
-  late final Index activitiesActionIdDate = Index(
-    'activities_action_id_date',
-    'CREATE INDEX activities_action_id_date ON activities (action_id, date)',
+  late final Index activitiesActionIdDateChangedAt = Index(
+    'activities_action_id_date_changed_at',
+    'CREATE INDEX activities_action_id_date_changed_at ON activities (action_id, date, changed_at)',
   );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
@@ -2341,29 +2752,32 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     actions,
     entries,
     activities,
+    syncOwners,
     entriesDate,
-    activitiesActionIdDate,
+    activitiesActionIdDateChangedAt,
   ];
 }
 
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<int?> syncedAt,
   required String categoryId,
   required String name,
   required String icon,
   required int color,
   required int createdAt,
-  required int updatedAt,
-  Value<int?> deletedAt,
   Value<int> rowid,
 });
 typedef $$CategoriesTableUpdateCompanionBuilder = CategoriesCompanion Function({
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<int?> syncedAt,
   Value<String> categoryId,
   Value<String> name,
   Value<String> icon,
   Value<int> color,
   Value<int> createdAt,
-  Value<int> updatedAt,
-  Value<int?> deletedAt,
   Value<int> rowid,
 });
 
@@ -2401,6 +2815,21 @@ class $$CategoriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => ColumnFilters(column),
@@ -2423,16 +2852,6 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2471,6 +2890,21 @@ class $$CategoriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => ColumnOrderings(column),
@@ -2495,16 +2929,6 @@ class $$CategoriesTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
-
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -2516,6 +2940,15 @@ class $$CategoriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
   GeneratedColumn<String> get categoryId => $composableBuilder(
     column: $table.categoryId,
     builder: (column) => column,
@@ -2532,12 +2965,6 @@ class $$CategoriesTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   Expression<T> actionsRefs<T extends Object>(
     Expression<T> Function($$ActionsTableAnnotationComposer a) f,
@@ -2593,42 +3020,46 @@ class $$CategoriesTableTableManager
               $$CategoriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
                 Value<String> name = const Value.absent(),
                 Value<String> icon = const Value.absent(),
                 Value<int> color = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncedAt: syncedAt,
                 categoryId: categoryId,
                 name: name,
                 icon: icon,
                 color: color,
                 createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 required String categoryId,
                 required String name,
                 required String icon,
                 required int color,
                 required int createdAt,
-                required int updatedAt,
-                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncedAt: syncedAt,
                 categoryId: categoryId,
                 name: name,
                 icon: icon,
                 color: color,
                 createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2689,6 +3120,9 @@ typedef $$CategoriesTableProcessedTableManager =
       PrefetchHooks Function({bool actionsRefs})
     >;
 typedef $$ActionsTableCreateCompanionBuilder = ActionsCompanion Function({
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<int?> syncedAt,
   required String actionId,
   required String title,
   required ActionKind kind,
@@ -2703,11 +3137,12 @@ typedef $$ActionsTableCreateCompanionBuilder = ActionsCompanion Function({
   Value<String?> unit,
   Value<String?> recurrenceRule,
   required String status,
-  required int updatedAt,
-  Value<int?> deletedAt,
   Value<int> rowid,
 });
 typedef $$ActionsTableUpdateCompanionBuilder = ActionsCompanion Function({
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<int?> syncedAt,
   Value<String> actionId,
   Value<String> title,
   Value<ActionKind> kind,
@@ -2722,8 +3157,6 @@ typedef $$ActionsTableUpdateCompanionBuilder = ActionsCompanion Function({
   Value<String?> unit,
   Value<String?> recurrenceRule,
   Value<String> status,
-  Value<int> updatedAt,
-  Value<int?> deletedAt,
   Value<int> rowid,
 });
 
@@ -2793,6 +3226,21 @@ class $$ActionsTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get actionId => $composableBuilder(
     column: $table.actionId,
     builder: (column) => ColumnFilters(column),
@@ -2856,16 +3304,6 @@ class $$ActionsTableFilterComposer
 
   ColumnFilters<String> get status => $composableBuilder(
     column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2952,6 +3390,21 @@ class $$ActionsTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get actionId => $composableBuilder(
     column: $table.actionId,
     builder: (column) => ColumnOrderings(column),
@@ -3017,16 +3470,6 @@ class $$ActionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   $$CategoriesTableOrderingComposer get categoryId {
     final $$CategoriesTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3060,6 +3503,15 @@ class $$ActionsTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
   GeneratedColumn<String> get actionId =>
       $composableBuilder(column: $table.actionId, builder: (column) => column);
 
@@ -3102,12 +3554,6 @@ class $$ActionsTableAnnotationComposer
 
   GeneratedColumn<String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -3215,6 +3661,9 @@ class $$ActionsTableTableManager
               $$ActionsTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 Value<String> actionId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<ActionKind> kind = const Value.absent(),
@@ -3229,10 +3678,11 @@ class $$ActionsTableTableManager
                 Value<String?> unit = const Value.absent(),
                 Value<String?> recurrenceRule = const Value.absent(),
                 Value<String> status = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActionsCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncedAt: syncedAt,
                 actionId: actionId,
                 title: title,
                 kind: kind,
@@ -3247,12 +3697,13 @@ class $$ActionsTableTableManager
                 unit: unit,
                 recurrenceRule: recurrenceRule,
                 status: status,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 required String actionId,
                 required String title,
                 required ActionKind kind,
@@ -3267,10 +3718,11 @@ class $$ActionsTableTableManager
                 Value<String?> unit = const Value.absent(),
                 Value<String?> recurrenceRule = const Value.absent(),
                 required String status,
-                required int updatedAt,
-                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActionsCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncedAt: syncedAt,
                 actionId: actionId,
                 title: title,
                 kind: kind,
@@ -3285,8 +3737,6 @@ class $$ActionsTableTableManager
                 unit: unit,
                 recurrenceRule: recurrenceRule,
                 status: status,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3408,25 +3858,27 @@ typedef $$ActionsTableProcessedTableManager =
       })
     >;
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
+  required int updatedAt,
+  Value<int?> deletedAt,
+  Value<int?> syncedAt,
   required String actionId,
   required String date,
   Value<String> status,
   Value<String?> note,
   Value<double?> amount,
   Value<double?> target,
-  required int updatedAt,
-  Value<int?> deletedAt,
   Value<int> rowid,
 });
 typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
+  Value<int> updatedAt,
+  Value<int?> deletedAt,
+  Value<int?> syncedAt,
   Value<String> actionId,
   Value<String> date,
   Value<String> status,
   Value<String?> note,
   Value<double?> amount,
   Value<double?> target,
-  Value<int> updatedAt,
-  Value<int?> deletedAt,
   Value<int> rowid,
 });
 
@@ -3461,6 +3913,21 @@ class $$EntriesTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnFilters<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get date => $composableBuilder(
     column: $table.date,
     builder: (column) => ColumnFilters(column),
@@ -3483,16 +3950,6 @@ class $$EntriesTableFilterComposer
 
   ColumnFilters<double> get target => $composableBuilder(
     column: $table.target,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3529,6 +3986,21 @@ class $$EntriesTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  ColumnOrderings<int> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get deletedAt => $composableBuilder(
+    column: $table.deletedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get date => $composableBuilder(
     column: $table.date,
     builder: (column) => ColumnOrderings(column),
@@ -3551,16 +4023,6 @@ class $$EntriesTableOrderingComposer
 
   ColumnOrderings<double> get target => $composableBuilder(
     column: $table.target,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3597,6 +4059,15 @@ class $$EntriesTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
+  GeneratedColumn<int> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get deletedAt =>
+      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
+
   GeneratedColumn<String> get date =>
       $composableBuilder(column: $table.date, builder: (column) => column);
 
@@ -3611,12 +4082,6 @@ class $$EntriesTableAnnotationComposer
 
   GeneratedColumn<double> get target =>
       $composableBuilder(column: $table.target, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
 
   $$ActionsTableAnnotationComposer get actionId {
     final $$ActionsTableAnnotationComposer composer = $composerBuilder(
@@ -3670,46 +4135,50 @@ class $$EntriesTableTableManager
               $$EntriesTableAnnotationComposer($db: db, $table: table),
           updateCompanionCallback:
               ({
+                Value<int> updatedAt = const Value.absent(),
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 Value<String> actionId = const Value.absent(),
                 Value<String> date = const Value.absent(),
                 Value<String> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<double?> amount = const Value.absent(),
                 Value<double?> target = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncedAt: syncedAt,
                 actionId: actionId,
                 date: date,
                 status: status,
                 note: note,
                 amount: amount,
                 target: target,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
+                required int updatedAt,
+                Value<int?> deletedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 required String actionId,
                 required String date,
                 Value<String> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<double?> amount = const Value.absent(),
                 Value<double?> target = const Value.absent(),
-                required int updatedAt,
-                Value<int?> deletedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => EntriesCompanion.insert(
+                updatedAt: updatedAt,
+                deletedAt: deletedAt,
+                syncedAt: syncedAt,
                 actionId: actionId,
                 date: date,
                 status: status,
                 note: note,
                 amount: amount,
                 target: target,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -3784,6 +4253,7 @@ typedef $$ActivitiesTableCreateCompanionBuilder = ActivitiesCompanion Function({
   required ItemStatus status,
   required double amount,
   required int changedAt,
+  Value<int?> syncedAt,
   Value<int> rowid,
 });
 typedef $$ActivitiesTableUpdateCompanionBuilder = ActivitiesCompanion Function({
@@ -3793,6 +4263,7 @@ typedef $$ActivitiesTableUpdateCompanionBuilder = ActivitiesCompanion Function({
   Value<ItemStatus> status,
   Value<double> amount,
   Value<int> changedAt,
+  Value<int?> syncedAt,
   Value<int> rowid,
 });
 
@@ -3850,6 +4321,11 @@ class $$ActivitiesTableFilterComposer
 
   ColumnFilters<int> get changedAt => $composableBuilder(
     column: $table.changedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3911,6 +4387,11 @@ class $$ActivitiesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<int> get syncedAt => $composableBuilder(
+    column: $table.syncedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ActionsTableOrderingComposer get actionId {
     final $$ActionsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -3960,6 +4441,9 @@ class $$ActivitiesTableAnnotationComposer
 
   GeneratedColumn<int> get changedAt =>
       $composableBuilder(column: $table.changedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get syncedAt =>
+      $composableBuilder(column: $table.syncedAt, builder: (column) => column);
 
   $$ActionsTableAnnotationComposer get actionId {
     final $$ActionsTableAnnotationComposer composer = $composerBuilder(
@@ -4019,6 +4503,7 @@ class $$ActivitiesTableTableManager
                 Value<ItemStatus> status = const Value.absent(),
                 Value<double> amount = const Value.absent(),
                 Value<int> changedAt = const Value.absent(),
+                Value<int?> syncedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActivitiesCompanion(
                 activityId: activityId,
@@ -4027,6 +4512,7 @@ class $$ActivitiesTableTableManager
                 status: status,
                 amount: amount,
                 changedAt: changedAt,
+                syncedAt: syncedAt,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4037,6 +4523,7 @@ class $$ActivitiesTableTableManager
                 required ItemStatus status,
                 required double amount,
                 required int changedAt,
+                Value<int?> syncedAt = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActivitiesCompanion.insert(
                 activityId: activityId,
@@ -4045,6 +4532,7 @@ class $$ActivitiesTableTableManager
                 status: status,
                 amount: amount,
                 changedAt: changedAt,
+                syncedAt: syncedAt,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4112,6 +4600,153 @@ typedef $$ActivitiesTableProcessedTableManager =
       Activity,
       PrefetchHooks Function({bool actionId})
     >;
+typedef $$SyncOwnersTableCreateCompanionBuilder = SyncOwnersCompanion Function({
+  required String userId,
+  required int change,
+  Value<int> rowid,
+});
+typedef $$SyncOwnersTableUpdateCompanionBuilder = SyncOwnersCompanion Function({
+  Value<String> userId,
+  Value<int> change,
+  Value<int> rowid,
+});
+
+class $$SyncOwnersTableFilterComposer
+    extends Composer<_$AppDatabase, $SyncOwnersTable> {
+  $$SyncOwnersTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get change => $composableBuilder(
+    column: $table.change,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$SyncOwnersTableOrderingComposer
+    extends Composer<_$AppDatabase, $SyncOwnersTable> {
+  $$SyncOwnersTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get change => $composableBuilder(
+    column: $table.change,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$SyncOwnersTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SyncOwnersTable> {
+  $$SyncOwnersTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<int> get change =>
+      $composableBuilder(column: $table.change, builder: (column) => column);
+}
+
+class $$SyncOwnersTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SyncOwnersTable,
+          SyncOwner,
+          $$SyncOwnersTableFilterComposer,
+          $$SyncOwnersTableOrderingComposer,
+          $$SyncOwnersTableAnnotationComposer,
+          $$SyncOwnersTableCreateCompanionBuilder,
+          $$SyncOwnersTableUpdateCompanionBuilder,
+          (
+            SyncOwner,
+            BaseReferences<_$AppDatabase, $SyncOwnersTable, SyncOwner>,
+          ),
+          SyncOwner,
+          PrefetchHooks Function()
+        > {
+  $$SyncOwnersTableTableManager(_$AppDatabase db, $SyncOwnersTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SyncOwnersTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SyncOwnersTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SyncOwnersTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> userId = const Value.absent(),
+                Value<int> change = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => SyncOwnersCompanion(
+                userId: userId,
+                change: change,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String userId,
+                required int change,
+                Value<int> rowid = const Value.absent(),
+              }) => SyncOwnersCompanion.insert(
+                userId: userId,
+                change: change,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SyncOwnersTable, SyncOwner>(table),
+                  BaseReferences<_$AppDatabase, $SyncOwnersTable, SyncOwner>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$SyncOwnersTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SyncOwnersTable,
+      SyncOwner,
+      $$SyncOwnersTableFilterComposer,
+      $$SyncOwnersTableOrderingComposer,
+      $$SyncOwnersTableAnnotationComposer,
+      $$SyncOwnersTableCreateCompanionBuilder,
+      $$SyncOwnersTableUpdateCompanionBuilder,
+      (SyncOwner, BaseReferences<_$AppDatabase, $SyncOwnersTable, SyncOwner>),
+      SyncOwner,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4124,4 +4759,6 @@ class $AppDatabaseManager {
       $$EntriesTableTableManager(_db, _db.entries);
   $$ActivitiesTableTableManager get activities =>
       $$ActivitiesTableTableManager(_db, _db.activities);
+  $$SyncOwnersTableTableManager get syncOwners =>
+      $$SyncOwnersTableTableManager(_db, _db.syncOwners);
 }

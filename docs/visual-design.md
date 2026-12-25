@@ -9,7 +9,7 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 - **Never color alone.** A status has an icon or a shape, a priority has a text, a selection has a fill or an outline.
 - **Delicate.** System font, default weight, 0.5dp hairlines, outlined icons.
 - **Plain record.** Numbers and facts only. No points, badges or praise.
-- **Instant.** Every read and write is local, except on the account pages. No spinners, except in their button.
+- **Instant.** Every read and write is local. Sync runs behind it, and only the account pages and a logout wait for the server. No spinners, except in the button of an account page.
 
 ## 2. Color
 
@@ -240,13 +240,13 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Settings
 
-- ACCOUNT, the first entry: "Log in", or "Account details" once logged in.
+- ACCOUNT, the first entry: "Log in", or "Account details" and Sync once logged in. Sync says "Up to date", "Syncing" or, in red, "Not synced" with the reason under it. A tap syncs now.
 - GENERAL: Categories, and Haptic feedback with a switch.
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
 - PRIVACY: "Share usage & crash data" with a switch, and Privacy policy, which opens the browser.
 - ABOUT: Send feedback, which opens an email with the version in its subject, and the version.
-- Log out is the last row, only when logged in.
+- Log out is the last row, only when logged in. It sends what is left, then asks, as it deletes the data from the phone. The question says so when some changes could not be sent.
 
 ### Account pages
 
@@ -260,6 +260,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - The code from the email is six tiles (`code_field.dart`). The last digit sends it, except when a new password is still to be typed.
 - Security check: the widget of Turnstile is in the place of the button, as wide and as high as it. Once it is passed, the button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with "Try again".
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
+- A login on a phone with data asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
 - Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.
 
 ### Question for usage data

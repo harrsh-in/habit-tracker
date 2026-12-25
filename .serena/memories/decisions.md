@@ -2,7 +2,7 @@
 
 ## Project
 
-- The app works fully offline and without an account. Login is optional and only in Settings (user choice). Sync comes next.
+- The app works fully offline and without an account. Login is optional and only in Settings (user choice). A login turns sync on.
 - The app will be published on Google Play. Android only.
 - Release notes have one file per version, `docs/play-store/release-notes/<version>.md`, with the commit it was published from. The next notes are written from the changes since that commit. Old files stay.
 - The store descriptions in `docs/play-store/listing.md` are checked against the app at every release.
@@ -26,15 +26,15 @@
 - Riverpod for state, go_router for routing, Drift for the database, fl_chart for charts.
 - Internet is known by Android's own check in our Kotlin code, not by `connectivity_plus`, which misses a Wi-Fi with no internet behind it (user choice).
 - Moments (`created_at`, `updated_at`, `deleted_at`, `changed_at`) are stored as UTC, in milliseconds since 1970, so they stay the same after sync. Dates and times of day (`date`, `start_date`, `scheduled_time`) are stored as plain local values with no time zone, never as UTC.
-- Rows are ready for sync: UUIDv4, `updated_at`, and `deleted_at` as a tombstone. A reset keeps the row as a tombstone.
+- Rows have a UUIDv4, `updated_at`, `deleted_at` as a tombstone, and `synced_at`. A row waits to be sent while `synced_at` differs from `updated_at`. A reset keeps the row as a tombstone.
 - The database file is encrypted (SQLite3MultipleCiphers). The random key is in the Android Keystore.
 - Version 1 has no home screen widget (user decision, so the release does not wait for it). All of it is on the branch `feat/home-widget`. To bring it back: merge `master` into that branch, then revert there the commit that removed the widget from `master`.
 - The `home_widget` package stays only to run Dart for a new time zone with the app closed, which plans the reminders again.
-- Android backup and transfer to a new phone are off, as the key never leaves the phone. History is lost on a new phone or after a reinstall until sync exists.
+- Android backup and transfer to a new phone are off, as the key never leaves the phone. Without an account, history is lost on a new phone or after a reinstall.
 - Schema version 1 is one fresh schema with its indexes and foreign keys. It is fixed once the app is released, and each later change is a new version with a migration. An older development build needs its app data cleared.
 - Logic for streak, score and counts starts from `HabitLog`, with no database or widgets in it.
 - 100% line coverage of `mobile/lib`, checked by `scripts/check.sh`. Code that never runs in a test is marked with `coverage:ignore`.
-- `integration_test/` runs on a connected phone only, and adds a habit to its database on every run.
+- `integration_test/` runs on a connected phone only, never on a simulator or emulator on this computer (user rule). `app_test.dart` adds a habit to its database on every run.
 
 ## Usage data
 
@@ -66,13 +66,21 @@
 - Deleting an account is a hard delete, for the GDPR and Google Play (user choice): the rows of the user, password and sessions are erased, never soft deleted. The app, the sign-up page and the privacy policy must say so clearly. It asks for the password.
 - A new email needs only a code sent to the new address. No code from the old one (user choice).
 - A build with no flag, such as the bundle for Google Play, uses the public address. The scripts that run the app from the command line use `http://localhost:8000` (user choice).
-- Logging out always works on the phone, also offline. The server is told if it can be reached.
+- Logging out always works on the phone, also offline, where it can lose changes that were not synced yet. The server is told if it can be reached.
 - Docker images are the latest version of Postgres and Redis, pinned by digest.
 - TypeScript stays below 6.1 while typescript-eslint does not support newer, and ioredis on 5 while the Better Auth Redis package asks for it.
 - Migrations are in `api/drizzle/`, found from the working directory, so run API commands inside `api/`.
 - Secrets come from Infisical, path `/`. The only environment is `prod`, with the host names of the server. `api/scripts/run-local.sh` points local commands to the Docker services on this computer.
-- Sync, when it is built: `POST /sync/push` with changes in batches, `GET /sync/pull?since=<timestamp>`. The last write wins by `updated_at`, the time of the phone. `since` is compared with `synced_at`, the time of the server, as a phone that was offline sends old times.
-- A push must lock the row of the user first. Two pushes at the same time could otherwise let a pull miss rows.
+- Sync has two endpoints only, `POST /sync/push` and `GET /sync/pull?after=<change>`, with at most 500 rows each, repeated until all is sent (user choice). The screens read only the database of the phone, so endpoints per table would have no caller.
+- The last write wins by `updated_at`, the time of the phone.
+- A logout erases all habits, tasks, results and categories from the phone, after a clear question, so the next login starts clean (user choice). It syncs first, and says so when some changes could not be sent.
+- A login asks what to do with data that is on the phone: add it to the account, or delete it from the phone (user choice). A new account is empty, so the data is added with no question.
+- When the server ends a login, nothing is erased. The phone remembers which account its data belongs to, so the same account goes on with no question.
+- `change` is the number of the push, counted per user. Not a time, as a push that waited for another one would save a time older than one a phone has already read.
+- A push saves the good rows and reports the places of the bad ones in `rejected`. The app must not send those again and again.
+- The app must pull before it pushes. If the push then gets the number right after the last pull, no other phone wrote in between, and the app can skip pulling its own rows.
+- A trigger in the database of the app gives each edit an `updated_at` higher than the one before it. Otherwise a phone with a slow clock loses its edit on the server but keeps it on the phone.
+- Habits and notes of a logged-in user are on the server, and can be health data. The privacy policy says so. Whether an explicit consent is needed is open.
 - The tables of the app have a copy on the server (`api/src/db/schemas/sync.ts`) with the same column names. Every key starts with `user_id`, as the app makes the ids and the default categories have the same ids for all users.
 - `entries` is `action_entries` on the server. Its key is the item and the date in both, with no id, as two phones can mark the same day offline.
 - The limits of texts and numbers are the same in the app (`mobile/lib/core/limits.dart`) and the API (`api/src/contracts/limits.ts`), and a test of the app compares the two (user choice). The database has none: the app counts what the user sees as one character, Postgres does not. So the sync endpoint must check every row with its schema in `api/src/contracts/`.

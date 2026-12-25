@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/database.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
@@ -43,12 +45,16 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
   Future<void> _delete() {
     final notifier = ref.read(accountProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final database = ref.read(databaseProvider);
     return send((api) async {
       await api.deleteAccount(widget.account, password: _password.text);
       logEvent('account_deleted');
       // Before the account is gone from the phone, as the page below then closes itself.
       close();
-      if (await saveOrTell(messenger, notifier.clear)) {
+      if (await saveOrTell(messenger, () async {
+        await notifier.clear();
+        await forgetOwner(database);
+      })) {
         tell(messenger, 'Account erased from our server');
       }
     });
@@ -75,7 +81,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
           spacing: space12,
           children: [
             const Text(
-              'This erases your account from our server for good: your name, email, password and all logins. The account is removed, not hidden, and nobody can bring it back.',
+              'This erases your account from our server for good: your name, email, password, all logins, and the copy of your habits, tasks and notes. The account is removed, not hidden, and nobody can bring it back.',
               style: rowStyle,
             ),
             const Text(

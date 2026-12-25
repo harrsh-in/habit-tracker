@@ -46,7 +46,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - A snackbar with an action needs `persist: false`. Flutter keeps it on screen until it is closed by hand otherwise.
 - What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
 - Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
-- `integration_test/` runs the real app with the Keystore, so only on a phone or emulator: `flutter test integration_test -d <device>`. The gate does not run it.
+- `integration_test/` runs the real app with the Keystore, so only on a connected phone, never on an emulator on this computer (user rule): `flutter test integration_test/app_test.dart -d <device>`, and `bash ../scripts/e2e.sh` for login and sync. The gate does not run them. Run `e2e.sh` after a change of login or sync.
 - Spacing, radii, icon sizes and tap targets come from `lib/core/layout.dart` (`space4`, `mediumRadius`, `smallIconSize`, `tapTargetSize`). Add a value there before a second use.
 
 ## State and routing (Riverpod, go_router)
@@ -59,10 +59,10 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 
 ## Database (Drift)
 
-- Tables, indexes and the migration are in `core/database.dart`. Name an index after its table and columns (`activities_action_id_date`).
+- Tables, indexes and the migration are in `core/database.dart`. Name an index after its table and columns (`activities_action_id_date_changed_at`).
 - `drift_schemas/` holds one snapshot for each schema version. Commit it. Never edit or replace the snapshot of a released version.
 - To change a table after release: raise `schemaVersion`, run `dart run build_runner build`, then `dart run drift_dev make-migrations`. It writes the migration steps and their tests. Use the steps in `onUpgrade`.
-- `updated_at` moves with every change, a note too. When a day was marked is in `activities`.
+- `updated_at` moves with every change, a note too, which also marks the row to be sent (`SyncColumns`). A new synced column needs the same one in `../api/src/db/schemas/sync.ts` and `../api/src/contracts/`. When a day was marked is in `activities`.
 - Foreign keys are on. Save an item before its entries, in tests too (`habitDatabase` in `test/habit_fixtures.dart`).
 
 ## Release (Google Play)

@@ -1,6 +1,6 @@
 # Privacy policy of Nudge - Habit Tracker
 
-Version 1, 24 December 2026
+Version 2, 25 December 2026
 
 This policy is for the Android app Nudge - Habit Tracker (`com.harrsh.nudge`). The app is made by Harsh Patel, who is responsible for the data described here.
 
@@ -8,16 +8,17 @@ Contact: [dev@harrsh.com](mailto:dev@harrsh.com)
 
 ## Short version
 
-- Your habits, tasks, notes, categories and results stay on your phone.
+- Without an account, your habits, tasks, notes, categories and results stay on your phone.
+- With an account, our server keeps a copy of them, so that you have them on another phone too.
 - The app sends usage data only if you tap "Allow". Before that, and after "No thanks", it sends nothing.
 - You can change your answer at any time in Settings > Privacy > Share usage & crash data.
-- An account is optional. If you make one, our server keeps your name, email and password. The password is kept only in a form that cannot be read back.
+- An account is optional. If you make one, our server also keeps your name, email and password. The password is kept only in a form that cannot be read back.
 - Deleting your account erases it from our server for good. It is not hidden or kept as "deleted".
 - There are no ads and no ad tracking. Your data is not sold.
 
 ## What stays on your phone
 
-Your habits, tasks, notes and categories, and every result you mark, also when you have an account. The app has no copy of them anywhere else. Uninstalling the app deletes them.
+Your habits, tasks, notes and categories, and every result you mark. Without an account there is no copy of them anywhere else, and uninstalling the app deletes them. With an account, our server has a copy too, as described below.
 
 It is kept in an encrypted database. To show reminders and the daily overview on time, the app also keeps the titles and times of planned items outside that database. This copy is not encrypted by the app, but it is in the private storage of the app, which Android does not let other apps read.
 
@@ -28,8 +29,15 @@ The app works the same without one. With one, our server keeps:
 | What | Why |
 | --- | --- |
 | Your name and email | To know the account, and to send you codes |
+| Your habits, tasks, notes and categories, every result you mark with its time, and what you deleted from them, marked as deleted | To have the same data on each phone you log in on, and to bring it back on a new phone |
 | Your password, only as a hash, which cannot be turned back into the password, and whether it was checked for data leaks | To check it when you log in, and to keep the account safe |
 | For each login: a random token, its start and end, the IP address, and the name of the software that connected | To keep you logged in, and to stop misuse |
+
+The app sends a change to our server shortly after you make it, over an encrypted connection. It is not end-to-end encrypted, so our server can read it.
+
+What you write in a habit or a note is up to you. It can say something about your health or your beliefs, for example. Do not make an account if you do not want such data on our server.
+
+When you log in, the app asks whether the data that is already on the phone is added to the account or deleted from the phone. A new account gets it without a question. When you log out, the app deletes your habits, tasks, notes and categories from the phone, and the account keeps them. When a login ends in another way, such as after a password reset, they stay on the phone.
 
 The app keeps your name, your email and the token in the encrypted storage of your phone (the Android Keystore).
 
@@ -41,15 +49,17 @@ These companies help to run it:
 
 The legal basis is the contract with you, as an account cannot work without this data (Article 6(1)(b) of the GDPR). For the IP address and the check against bots it is our interest in keeping the server safe (Article 6(1)(f)).
 
+Our server keeps your habits, tasks, notes, categories and results for as long as you have the account, also the ones you deleted, so that your other phones delete them too. Deleting the account erases all of it.
+
 A login ends when you log out, or on its own when it was not used for 30 days. A code works for 5 minutes.
 
 ### How to delete your account
 
 Open Settings > Account details > Delete account and enter your password. You do not have to give a reason. If you no longer have the app, write from the email address of the account to the contact above.
 
-- This is a hard delete. Your name, email, password hash and all logins are erased from our database at once. Nothing stays there marked as deleted.
+- This is a hard delete. Your name, email, password hash, all logins, and the copy of your habits, tasks, notes and categories are erased from our database at once. Nothing stays there marked as deleted.
 - It cannot be undone, and nobody can bring the account back. You can make a new one with the same email.
-- Your habits and tasks stay on your phone, as they were never on our server.
+- What is on your phones stays there, until you delete it or uninstall the app.
 - Uninstalling the app does not delete the account. Delete it first.
 
 ## What is sent if you allow it
@@ -68,7 +78,7 @@ Together with this, the services get:
 - Your IP address, from which Google works out your country or region.
 - Random IDs made for this install of the app. They do not hold your name or email address, and the app does not use the advertising ID of your phone.
 
-Never sent: titles, notes, units, numbers you enter, and names of categories.
+Never sent to Google: titles, notes, units, numbers you enter, and names of categories.
 
 ## Legal basis of the usage data
 

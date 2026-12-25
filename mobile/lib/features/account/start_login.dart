@@ -1,0 +1,33 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/auth_api.dart';
+import 'package:nudge/core/database.dart';
+import 'package:nudge/core/sync/phone_data.dart';
+import 'package:nudge/features/account/ask_phone_data.dart';
+
+// Keeps the login of [account] on this phone, after the question about the data that is here. The data of the same account goes on with no question, and so does data of nobody when the account [isNew], as that one is empty. Returns false when the user closes the question, which ends the login.
+Future<bool> startLogin(
+  BuildContext context,
+  WidgetRef widgetRef,
+  Account account, {
+  bool isNew = false,
+}) async {
+  final database = widgetRef.read(databaseProvider);
+  final api = widgetRef.read(authApiProvider);
+  final notifier = widgetRef.read(accountProvider.notifier);
+  final owner = await dataOwner(database);
+  final canAsk = owner == null ? !isNew : owner != account.userId;
+  if (canAsk && await hasOwnData(database)) {
+    final choice = context.mounted
+        ? await askPhoneData(context, account.email)
+        : null;
+    if (choice == null) {
+      api.logOut(account).ignore();
+      return false;
+    }
+    if (choice == PhoneData.delete) await eraseData(database);
+  }
+  await notifier.save(account);
+  return true;
+}

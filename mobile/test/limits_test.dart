@@ -20,4 +20,11 @@ void main() {
       'maxAmount': maxAmount,
     });
   });
+
+  test('the app sends no more rows than the API takes', () {
+    expect(
+      File('../api/src/contracts/sync.ts').readAsStringSync(),
+      contains('export const maxRows = $maxPushRows;'),
+    );
+  });
 }

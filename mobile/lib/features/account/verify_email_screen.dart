@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/account_page.dart';
@@ -8,6 +7,7 @@ import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
+import 'package:nudge/features/account/start_login.dart';
 import 'package:nudge/features/account/submit_button.dart';
 
 // The last step of a sign-up. The right code logs in.
@@ -32,14 +32,14 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
   }
 
   Future<void> _verify() => sendChecked((api, check) async {
-    final notifier = ref.read(accountProvider.notifier);
-    await notifier.save(
-      await api.verifyEmail(
-        email: widget.email,
-        code: _code.text,
-        check: check,
-      ),
+    final account = await api.verifyEmail(
+      email: widget.email,
+      code: _code.text,
+      check: check,
     );
+    if (!mounted || !await startLogin(context, ref, account, isNew: true)) {
+      return;
+    }
     logEvent('email_verified');
     closeToSettings();
   });

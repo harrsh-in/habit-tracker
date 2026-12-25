@@ -2,6 +2,9 @@ import 'dart:convert';
 
 import 'package:http/http.dart';
 import 'package:http/testing.dart';
+import 'package:nudge/core/account/account.dart';
+
+import 'fake_sync.dart';
 
 const testName = 'Asha';
 const testEmail = 'asha@example.com';
@@ -9,10 +12,17 @@ const testPassword = 'First-password-1';
 const testToken = 'signed.token';
 const testBearer = 'Bearer $testToken';
 
+final testAccount = Account.fromJson(const {
+  'id': 'user-1',
+  'name': testName,
+  'email': testEmail,
+  'token': testToken,
+});
+
 // The answer to a login or a verified email.
 final loggedInAnswer = Response(
   jsonEncode({
-    'user': {'name': testName, 'email': testEmail},
+    'user': {'id': testAccount.userId, 'name': testName, 'email': testEmail},
   }),
   200,
   headers: {'set-auth-token': testToken},
@@ -21,11 +31,14 @@ final loggedInAnswer = Response(
 Response refusal(String code, [int status = 400]) =>
     Response(jsonEncode({'code': code}), status);
 
-// Stands in for the account paths of the API.
+// Stands in for the API.
 class FakeServer {
   final requests = <Request>[];
   // The answer of each path, without `/api/auth`. Any other path works and says nothing.
   final answers = <String, Response>{};
+  final sync = FakeSync();
+  // Runs once, before the next push is answered.
+  Future<void> Function()? beforePush;
   // Holds every answer back until it is done.
   Future<void> delay = Future.value();
   bool isReachable = true;
@@ -36,10 +49,18 @@ class FakeServer {
     requests.add(request);
     await delay;
     if (!isReachable) throw ClientException('No route to host');
+    if (request.url.path == '/sync/push') {
+      final run = beforePush;
+      beforePush = null;
+      await run?.call();
+    }
     if (refusesLeaked && !_acceptsLeak(request)) {
       return refusal('PASSWORD_COMPROMISED');
     }
-    return answers[_pathOf(request)] ?? Response('{}', 200);
+    return answers[_pathOf(request)] ??
+        (request.url.path.startsWith('/sync/')
+            ? sync.answer(request)
+            : Response('{}', 200));
   });
 
   // Path and body of each request.

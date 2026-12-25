@@ -6,9 +6,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../mobile"
 
-app_id=com.harrsh.nudge
 source ../scripts/local-api.sh
-built_apk=build/app/outputs/flutter-apk/app-release.apk
 apks="$(mktemp -d)"
 trap 'rm -rf "$apks"' EXIT
 
@@ -16,12 +14,8 @@ trap 'rm -rf "$apks"' EXIT
 reach_local_api
 
 # Both builds are ready before the data on the phone is touched.
-build() {
-  flutter build apk --release --target-platform android-arm64 "$api_define" -t "$1"
-  cp "$built_apk" "$2"
-}
-build tool/seed.dart "$apks/seed.apk"
-build lib/main.dart "$apks/app.apk"
+build_app tool/seed.dart "$apks/seed.apk"
+build_app lib/main.dart "$apks/app.apk"
 
 open_app() {
   "$adb" shell am start -W -n "$app_id/.MainActivity" >/dev/null

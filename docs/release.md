@@ -13,7 +13,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 | Dart symbols | `mobile/build/app/outputs/symbols` |
 | Database schema | Version 1 (`mobile/drift_schemas/`) |
 | Internet permission | Yes, for the optional account and for Firebase. Nothing goes to Firebase before the user allows it |
-| API address | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh` and `scripts/seed.sh` build an app for the API on this computer |
+| API address | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh`, `scripts/seed.sh` and `scripts/e2e.sh` build an app for the API on this computer |
 
 ## 1. Once, before the first release
 
@@ -132,7 +132,7 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | App access | Everything works without a login. An account is optional: give Google the email and password of a test account |
 | Target audience | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
 
-- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, and Account management for the name, the email and the user ID. Users can ask to delete their data: in the app, and on a web page, which is still to be made ([api-release.md](api-release.md)):
+- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and on a web page, which is still to be made ([api-release.md](api-release.md)):
 
 | Data type            | Why                                               |
 | -------------------- | ------------------------------------------------- |
@@ -143,6 +143,8 @@ GitHub Actions publishes `docs/privacy-policy.md` on its own after a push to `ma
 | Approximate location | Country or region, worked out from the IP address |
 | Name, email address  | The account                                       |
 | User IDs             | The ID of the account on the server               |
+| Other user-generated content | Habits, tasks, notes, categories and results of a user with an account |
+| Health info          | Decide with Google's definition: a habit or a note can be about health |
 
 - [ ] Store listing:
 
@@ -196,6 +198,7 @@ git diff <commit> -- lib
 ### Check
 
 - [ ] From the root: `bash scripts/check.sh`. Every step must pass.
+- [ ] From the root, with a phone connected and the API running (`cd api && pnpm dev`): `bash scripts/e2e.sh`. It removes the app and its data from that phone.
 - [ ] From the root, with a phone connected: `bash scripts/dev.sh`, then the phone test below.
 
 ### Build
@@ -248,7 +251,11 @@ An app installed from this computer has another signature than the one from Goog
 | Change the theme, close and open the app | The theme is kept, with no flash of the other one |
 | Settings > Log in > Sign up, then enter the code from the email | Settings starts with "Account details", also after a restart of the app |
 | Change the name, the email and the password in Account details | Each is kept. The email changes only with the code sent to the new one |
-| Log out, then use "Forgot password?" and log in with the new password | It works, and the old password does not |
+| Add a habit while logged in, then log in on a second phone | The habit is on both. A result marked on one shows on the other after it is opened again |
+| Log out | It asks first. Then Today and Plans are empty |
+| Turn the internet off, mark a habit, log out | The question says that the last changes are lost. Tap Cancel |
+| Add a habit while logged out, then log in | It asks: "Add to account" keeps the habit, "Delete from phone" removes it |
+| Use "Forgot password?" and log in with the new password | It works, and the old password does not |
 | Delete the account, then try to log in | "Wrong email or password." The habits are still there |
 | Set the largest text size in Android | No text is cut on Today, Plans and the form |
 

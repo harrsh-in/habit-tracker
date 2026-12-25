@@ -4,7 +4,7 @@ import 'package:nudge/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // The version of docs/privacy-policy.md the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.
-const policyVersion = 1;
+const policyVersion = 2;
 
 const usageDataLabel = 'Share usage & crash data';
 

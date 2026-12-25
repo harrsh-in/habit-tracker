@@ -17,7 +17,10 @@ void main() {
           ..where((entry) => entry.date.equals('2026-12-22')),
         'entries_date',
       ),
-      (activitiesOf(database, 'h', testToday), 'activities_action_id_date'),
+      (
+        activitiesOf(database, 'h', testToday),
+        'activities_action_id_date_changed_at',
+      ),
     ]) {
       final context = query.constructQuery();
       final plan = await database

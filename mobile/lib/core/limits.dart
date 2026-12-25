@@ -15,6 +15,14 @@ const codeLength = 6;
 // The server has this long to answer. It can take 10 seconds to check a new password for leaks.
 const requestTimeout = Duration(seconds: 20);
 
+// Rows in one push, the same as `maxRows` in api/src/contracts/sync.ts.
+const maxPushRows = 500;
+
+// A change is sent this long after the last one, so quick taps go together.
+const syncDelay = Duration(seconds: 2);
+// A sync that did not work is tried again after this, while the app is open.
+const syncRetryDelay = Duration(minutes: 1);
+
 // A passed security check counts for 5 minutes on the server. A new one is made shortly before that.
 const checkLifetime = Duration(minutes: 4, seconds: 30);
 

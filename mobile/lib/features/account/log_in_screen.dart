@@ -12,6 +12,7 @@ import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
+import 'package:nudge/features/account/start_login.dart';
 import 'package:nudge/features/account/submit_button.dart';
 
 class LogInScreen extends ConsumerStatefulWidget {
@@ -36,20 +37,19 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
   String get _typedEmail => _email.text.trim();
 
   Future<void> _logIn() => sendChecked((api, check) async {
-    final notifier = ref.read(accountProvider.notifier);
+    final Account account;
     try {
-      await notifier.save(
-        await api.logIn(
-          email: _typedEmail,
-          password: _password.text,
-          check: check,
-        ),
+      account = await api.logIn(
+        email: _typedEmail,
+        password: _password.text,
+        check: check,
       );
     } on AuthFailure catch (failure) {
       if (failure != AuthFailure.emailNotVerified) rethrow;
       // The server has sent a new code by now.
       return openVerifyEmail(_typedEmail);
     }
+    if (!mounted || !await startLogin(context, ref, account)) return;
     logEvent('logged_in');
     closeToSettings();
   });

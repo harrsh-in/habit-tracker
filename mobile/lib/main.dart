@@ -9,6 +9,7 @@ import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/notifications/plan_in_new_time_zone.dart';
 import 'package:nudge/core/notifications/start_notifications.dart';
 import 'package:nudge/core/router.dart';
+import 'package:nudge/core/sync/sync_triggers.dart';
 import 'package:nudge/core/theme_mode.dart';
 import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
@@ -36,6 +37,7 @@ Future<void> main() async {
 
 // The question about usage data comes after the one about notifications, never together with it (user choice).
 Future<void> _start(ProviderContainer container) async {
+  container.listen(syncTriggersProvider, (_, _) {});
   await (
     startUsageData(),
     startNotifications(container),

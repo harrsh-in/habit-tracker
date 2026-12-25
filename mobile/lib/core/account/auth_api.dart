@@ -4,16 +4,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_failure.dart';
+import 'package:nudge/core/account/send_request.dart';
 import 'package:nudge/core/api_url.dart';
-import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/http_client.dart';
 
 const _tokenHeader = 'set-auth-token';
 
-final authApiProvider = Provider((providerRef) {
-  final client = Client();
-  providerRef.onDispose(client.close);
-  return AuthApi(client);
-});
+final authApiProvider = Provider(
+  (providerRef) => AuthApi(providerRef.watch(httpClientProvider)),
+);
 
 // The account paths of the API. Each call throws an [AuthFailure] when it does not work. A `check` is the token of the security check, which every path without a login needs and which works once. With `acceptsLeak` the server takes a password that is known from a data leak.
 class AuthApi {
@@ -143,27 +142,18 @@ class AuthApi {
     String? check,
     Account? account,
     bool acceptsLeak = false,
-  }) async {
-    final Response response;
-    try {
-      response = await _client
-          .post(
-            apiUrl.resolve('/api/auth$path'),
-            headers: {
-              'content-type': 'application/json',
-              'x-captcha-response': ?check,
-              if (acceptsLeak) 'x-accept-leaked-password': 'true',
-              if (account != null) 'authorization': 'Bearer ${account.token}',
-            },
-            body: jsonEncode(body),
-          )
-          .timeout(requestTimeout);
-    } on Exception {
-      throw AuthFailure.offline;
-    }
-    if (response.statusCode != 200) throw AuthFailure.of(response);
-    return response;
-  }
+  }) => sendRequest(
+    () => _client.post(
+      apiUrl.resolve('/api/auth$path'),
+      headers: {
+        'content-type': 'application/json',
+        'x-captcha-response': ?check,
+        if (acceptsLeak) 'x-accept-leaked-password': 'true',
+        ...?account?.headers,
+      },
+      body: jsonEncode(body),
+    ),
+  );
 
   Account _account(Response response) =>
       switch ((jsonDecode(response.body), response.headers[_tokenHeader])) {

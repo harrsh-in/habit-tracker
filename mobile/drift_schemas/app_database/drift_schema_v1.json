@@ -16,6 +16,36 @@
         "was_declared_in_moor": false,
         "columns": [
           {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "deleted_at",
+            "getter_name": "deletedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "synced_at",
+            "getter_name": "syncedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "category_id",
             "getter_name": "categoryId",
             "moor_type": "string",
@@ -64,26 +94,6 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
-          },
-          {
-            "name": "updated_at",
-            "getter_name": "updatedAt",
-            "moor_type": "int",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "deleted_at",
-            "getter_name": "deletedAt",
-            "moor_type": "int",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -104,6 +114,36 @@
         "name": "actions",
         "was_declared_in_moor": false,
         "columns": [
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "deleted_at",
+            "getter_name": "deletedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "synced_at",
+            "getter_name": "syncedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
           {
             "name": "action_id",
             "getter_name": "actionId",
@@ -263,26 +303,6 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
-          },
-          {
-            "name": "updated_at",
-            "getter_name": "updatedAt",
-            "moor_type": "int",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "deleted_at",
-            "getter_name": "deletedAt",
-            "moor_type": "int",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -303,6 +323,36 @@
         "name": "entries",
         "was_declared_in_moor": false,
         "columns": [
+          {
+            "name": "updated_at",
+            "getter_name": "updatedAt",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "deleted_at",
+            "getter_name": "deletedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "synced_at",
+            "getter_name": "syncedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
           {
             "name": "action_id",
             "getter_name": "actionId",
@@ -373,26 +423,6 @@
             "name": "target",
             "getter_name": "target",
             "moor_type": "double",
-            "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "updated_at",
-            "getter_name": "updatedAt",
-            "moor_type": "int",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "deleted_at",
-            "getter_name": "deletedAt",
-            "moor_type": "int",
             "nullable": true,
             "customConstraints": null,
             "default_dart": null,
@@ -498,6 +528,16 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "synced_at",
+            "getter_name": "syncedAt",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -510,6 +550,43 @@
     },
     {
       "id": 4,
+      "references": [],
+      "type": "table",
+      "data": {
+        "name": "sync_owners",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "user_id",
+            "getter_name": "userId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "change",
+            "getter_name": "change",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "user_id"
+        ]
+      }
+    },
+    {
+      "id": 5,
       "references": [
         2
       ],
@@ -528,14 +605,14 @@
       }
     },
     {
-      "id": 5,
+      "id": 6,
       "references": [
         3
       ],
       "type": "index",
       "data": {
         "on": 3,
-        "name": "activities_action_id_date",
+        "name": "activities_action_id_date_changed_at",
         "sql": null,
         "unique": false,
         "columns": [
@@ -545,6 +622,10 @@
           },
           {
             "column": "date",
+            "order_by": null
+          },
+          {
+            "column": "changed_at",
             "order_by": null
           }
         ]
@@ -557,7 +638,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"categories\" (\"category_id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"icon\" TEXT NOT NULL, \"color\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL, \"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, PRIMARY KEY (\"category_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"categories\" (\"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, \"synced_at\" INTEGER NULL, \"category_id\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"icon\" TEXT NOT NULL, \"color\" INTEGER NOT NULL, \"created_at\" INTEGER NOT NULL, PRIMARY KEY (\"category_id\"));"
         }
       ]
     },
@@ -566,7 +647,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"actions\" (\"action_id\" TEXT NOT NULL, \"title\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"start_date\" TEXT NOT NULL, \"end_date\" TEXT NULL, \"scheduled_time\" TEXT NULL, \"reminder\" TEXT NOT NULL, \"priority\" INTEGER NOT NULL, \"category_id\" TEXT NOT NULL REFERENCES categories (category_id), \"value_type\" TEXT NOT NULL, \"target\" REAL NULL, \"unit\" TEXT NULL, \"recurrence_rule\" TEXT NULL, \"status\" TEXT NOT NULL, \"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, PRIMARY KEY (\"action_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"actions\" (\"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, \"synced_at\" INTEGER NULL, \"action_id\" TEXT NOT NULL, \"title\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"start_date\" TEXT NOT NULL, \"end_date\" TEXT NULL, \"scheduled_time\" TEXT NULL, \"reminder\" TEXT NOT NULL, \"priority\" INTEGER NOT NULL, \"category_id\" TEXT NOT NULL REFERENCES categories (category_id), \"value_type\" TEXT NOT NULL, \"target\" REAL NULL, \"unit\" TEXT NULL, \"recurrence_rule\" TEXT NULL, \"status\" TEXT NOT NULL, PRIMARY KEY (\"action_id\"));"
         }
       ]
     },
@@ -575,7 +656,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"entries\" (\"action_id\" TEXT NOT NULL REFERENCES actions (action_id), \"date\" TEXT NOT NULL, \"status\" TEXT NOT NULL DEFAULT 'pending', \"note\" TEXT NULL, \"amount\" REAL NULL, \"target\" REAL NULL, \"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, PRIMARY KEY (\"action_id\", \"date\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"entries\" (\"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, \"synced_at\" INTEGER NULL, \"action_id\" TEXT NOT NULL REFERENCES actions (action_id), \"date\" TEXT NOT NULL, \"status\" TEXT NOT NULL DEFAULT 'pending', \"note\" TEXT NULL, \"amount\" REAL NULL, \"target\" REAL NULL, PRIMARY KEY (\"action_id\", \"date\"));"
         }
       ]
     },
@@ -584,7 +665,16 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"activities\" (\"activity_id\" TEXT NOT NULL, \"action_id\" TEXT NOT NULL REFERENCES actions (action_id), \"date\" TEXT NOT NULL, \"status\" TEXT NOT NULL, \"amount\" REAL NOT NULL, \"changed_at\" INTEGER NOT NULL, PRIMARY KEY (\"activity_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"activities\" (\"activity_id\" TEXT NOT NULL, \"action_id\" TEXT NOT NULL REFERENCES actions (action_id), \"date\" TEXT NOT NULL, \"status\" TEXT NOT NULL, \"amount\" REAL NOT NULL, \"changed_at\" INTEGER NOT NULL, \"synced_at\" INTEGER NULL, PRIMARY KEY (\"activity_id\"));"
+        }
+      ]
+    },
+    {
+      "name": "sync_owners",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"sync_owners\" (\"user_id\" TEXT NOT NULL, \"change\" INTEGER NOT NULL, PRIMARY KEY (\"user_id\"));"
         }
       ]
     },
@@ -598,11 +688,11 @@
       ]
     },
     {
-      "name": "activities_action_id_date",
+      "name": "activities_action_id_date_changed_at",
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE INDEX activities_action_id_date ON activities (action_id, date)"
+          "sql": "CREATE INDEX activities_action_id_date_changed_at ON activities (action_id, date, changed_at)"
         }
       ]
     }

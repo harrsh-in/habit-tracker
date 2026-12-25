@@ -5,7 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_performance/firebase_performance.dart';
 
-// The only file that sends anything to Firebase. Never pass a text the user typed or a category: the consent prompt and docs/privacy-policy.md promise that they stay on the phone.
+// The only file that sends anything to Firebase. Never pass a text the user typed or a category: the consent prompt and docs/privacy-policy.md promise that Firebase never gets them.
 
 // True only while the user agrees and Firebase runs. Nothing is sent otherwise.
 var _isCollecting = false;
