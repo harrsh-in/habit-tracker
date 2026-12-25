@@ -92,13 +92,14 @@ Every path that works without a session needs a Turnstile token in the `x-captch
 - [ ] Daily backup of Postgres, kept on another server and encrypted. Redis needs no backup.
 - [ ] Restore one backup into an empty database. A backup that was never restored does not count.
 - [ ] A deleted account must be gone for good (GDPR). Delete backups after a fixed time, and name that time in `docs/privacy-policy.md`, which says nothing about backups yet. After a restore, delete again the accounts that were deleted since the backup.
+- [ ] After a restore, run `UPDATE sync_counters SET change = change + 1000000;` before the API starts. The restored numbers are lower than the ones the phones have already read, so without this the phones miss new changes.
 
 ### Abuse
 
 Already in place: Turnstile, rate limits per address, 3 tries per code, codes that end after 5 minutes, hashed passwords and codes, signed tokens, and a check of the `Origin` header for browsers.
 
-- [ ] Add `@fastify/rate-limit` for the routes outside `/api/auth`, before the first of them, such as sync. The current limits cover only `/api/auth`.
-- [ ] Every route outside `/api/auth` that reads or writes user data checks the session, and uses only the user id from that session.
+- [x] The sync routes have their own limit, 120 requests a minute for each user, counted in the memory of one API process.
+- [x] Every route outside `/api/auth` that reads or writes user data checks the session, and uses only the user id from that session.
 
 ### Watch
 
@@ -110,9 +111,10 @@ Already in place: Turnstile, rate limits per address, 3 tries per code, codes th
 
 - [x] Turnstile in the app. It does not run in a native app, so the app opens `GET /turnstile` in a WebView. The page sends `{"isReady"}`, then `{"token"}` or `{"error"}` as JSON to a JavaScript channel named `TurnstileChannel`.
 - [ ] Try the check on a phone with the real server and the real widget, in light and dark. Local work uses the test keys, which always pass.
-- [x] `docs/privacy-policy.md` names what the server keeps, Resend and Cloudflare, and the hard delete of an account.
+- [x] `docs/privacy-policy.md` names what the server keeps, habits and notes included, Resend and Cloudflare, and the hard delete of an account.
 - [ ] Add to the policy, once they are decided: the host of the server and its country, and how long logs and backups are kept.
-- [ ] Data safety form in Play Console: add name, email address and user IDs.
+- [ ] Habits and notes can be health data (Article 9 of the GDPR), which can need an explicit consent before the first sync. Ask a lawyer.
+- [ ] Data safety form in Play Console: add name, email address, user IDs, and the habits and notes ([release.md](release.md)).
 - [ ] App access form in Play Console: make a test account with a verified email for Google ([release.md](release.md)).
 - [x] A button in the app that deletes the account: Settings > Account details > Delete account. The server erases the rows of the user, the password and the sessions. It keeps no soft-deleted copy.
 - [ ] A web page where a user can ask to delete the account without the app, and its link in the Data safety form. Google Play requires both ways.
@@ -131,6 +133,7 @@ Already in place: Turnstile, rate limits per address, 3 tries per code, codes th
 | --------------------------------------------------------- | --------------------------------------------------- |
 | `GET /live`                                               | 200                                                 |
 | Open the address with `http://`                           | It moves to `https://` or is refused                |
+| `GET /sync/pull?after=0` without a login                  | 401, `UNAUTHORIZED`                                 |
 | Sign up without a Turnstile token                         | 400, `MISSING_RESPONSE`                             |
 | Sign up with a new email                                  | 200, and the code arrives                           |
 | Verify with the code                                      | 200, with the `set-auth-token` header               |

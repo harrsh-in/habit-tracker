@@ -1,5 +1,5 @@
 import type { ApiEnv } from '../config';
-import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
 import type { FastifyBaseLogger } from 'fastify';
 
 import { drizzle } from 'drizzle-orm/node-postgres';
@@ -9,8 +9,16 @@ import * as schemas from './schemas';
 
 export { isSchemaCurrent } from './migrations';
 
+// Any Postgres driver, as the tests use another one.
+export type Database = PgDatabase<PgQueryResultHKT, typeof schemas>;
+
+export const databaseOptions = {
+  schema: schemas,
+  casing: 'snake_case',
+} as const;
+
 interface DatabaseClient {
-  database: NodePgDatabase<typeof schemas>;
+  database: Database;
   pool: Pool;
 }
 
@@ -34,8 +42,7 @@ export function createDatabase(
   });
   const database = drizzle({
     client: pool,
-    schema: schemas,
-    casing: 'snake_case',
+    ...databaseOptions,
     logger: {
       // The parameters hold emails, tokens and password hashes, so they are never logged.
       logQuery: (query) => {

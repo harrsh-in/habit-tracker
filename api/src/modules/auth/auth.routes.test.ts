@@ -262,6 +262,16 @@ describe('auth routes', () => {
     expect((await signIn(password)).statusCode).toBe(401);
   });
 
+  it('ends the logins of the other phones when the account is deleted', async () => {
+    const token = await signUp();
+    const otherLogin = await signIn(password);
+    const otherToken = String(otherLogin.headers['set-auth-token']);
+    expect(await getSession(otherToken)).not.toBeNull();
+
+    await post('/delete-user', { password }, token);
+    expect(await getSession(otherToken)).toBeNull();
+  });
+
   it('refuses a token without a valid signature', async () => {
     const token = await signUp();
     expect(await getSession(token.split('.')[0] ?? '')).toBeNull();

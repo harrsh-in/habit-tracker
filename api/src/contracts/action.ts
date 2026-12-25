@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { maxAmount, textUpTo, titleMaxLength, unitMaxLength } from './limits';
+import { momentSchema } from './moment';
 
 // The names are the ones the app stores. The database makes its enums from these lists.
 export const actionKindSchema = z.enum(['habit', 'recurring', 'oneOff']);
@@ -16,7 +17,7 @@ const recurrenceRuleSchema = z.object({
   period: z.enum(['week', 'month', 'year']).optional(),
 });
 
-// A row of the `actions` table as the app sends it. The server adds `userId` from the session and `syncedAt`. The checks between fields are the ones of the table.
+// A row of the `actions` table as the app sends it. The server adds `userId` from the session and `change`. The checks between fields are the ones of the table.
 export const actionSchema = z
   .object({
     actionId: z.uuidv4(),
@@ -34,8 +35,8 @@ export const actionSchema = z
     valueType: actionValueTypeSchema,
     target: z.number().positive().max(maxAmount).nullable(),
     unit: textUpTo(unitMaxLength).min(1).nullable(),
-    updatedAt: z.iso.datetime(),
-    deletedAt: z.iso.datetime().nullable(),
+    updatedAt: momentSchema,
+    deletedAt: momentSchema.nullable(),
   })
   .refine(
     ({ startDate, endDate }) => endDate === null || endDate >= startDate,

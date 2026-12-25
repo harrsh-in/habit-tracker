@@ -1,8 +1,10 @@
+import type { Database } from '../db';
 import type { Email } from '../lib/email';
 import type { Auth } from '../modules/auth/auth';
 import type { FastifyInstance } from 'fastify';
 
 import { memoryAdapter } from 'better-auth/adapters/memory';
+import { drizzle } from 'drizzle-orm/pglite';
 
 import { buildApp } from '../app';
 import { createLogger } from '../lib/logger';
@@ -37,7 +39,8 @@ interface TestApp {
   authTables: Record<string, unknown[]>;
 }
 
-export function buildTestApp(): TestApp {
+// The default database has no connection, so only a test that reaches it has to make one.
+export function buildTestApp(database: Database = drizzle.mock()): TestApp {
   const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
   const emails: Email[] = [];
   const authTables = { user: [], session: [], account: [] };
@@ -57,7 +60,12 @@ export function buildTestApp(): TestApp {
   });
 
   return {
-    app: buildApp({ auth, turnstileSiteKey: 'turnstile-site-key', logger }),
+    app: buildApp({
+      auth,
+      database,
+      turnstileSiteKey: 'turnstile-site-key',
+      logger,
+    }),
     auth,
     emails,
     authTables,

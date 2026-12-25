@@ -20,11 +20,13 @@
     "format:check": "prettier --check .",
     "migration:generate": "infisical run --env=${INFISICAL_ENV:-prod} -- drizzle-kit generate",
     "migration:apply": "infisical run --env=${INFISICAL_ENV:-prod} -- bash scripts/run-local.sh tsx scripts/apply-migrations.ts",
+    "test-account": "infisical run --env=${INFISICAL_ENV:-prod} -- bash scripts/run-local.sh tsx scripts/test-account.ts",
     "db:studio": "infisical run --env=${INFISICAL_ENV:-prod} -- bash scripts/run-local.sh drizzle-kit studio",
     "db:drop": "infisical run --env=${INFISICAL_ENV:-prod} -- bash scripts/run-local.sh tsx scripts/drop-schema.ts"
   },
   "dependencies": {
     "@better-auth/redis-storage": "^1.7.31",
+    "@fastify/rate-limit": "^11.3.1",
     "better-auth": "^1.7.31",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
@@ -35,6 +37,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "@eslint/markdown": "^9.1.0",
     "@ianvs/prettier-plugin-sort-imports": "^4.7.1",

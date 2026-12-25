@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { maxAmount, noteMaxLength, textUpTo } from './limits';
+import { momentSchema } from './moment';
 
 export const entryStatusSchema = z.enum([
   'pending',
@@ -9,7 +10,7 @@ export const entryStatusSchema = z.enum([
   'skipped',
 ]);
 
-// A row of the `action_entries` table as the app sends it. The server adds `userId` from the session and `syncedAt`.
+// A row of the `action_entries` table as the app sends it. The server adds `userId` from the session and `change`.
 export const entrySchema = z
   .object({
     actionId: z.uuidv4(),
@@ -18,8 +19,8 @@ export const entrySchema = z
     note: textUpTo(noteMaxLength).nullable(),
     amount: z.number().nonnegative().max(maxAmount).nullable(),
     target: z.number().positive().max(maxAmount).nullable(),
-    updatedAt: z.iso.datetime(),
-    deletedAt: z.iso.datetime().nullable(),
+    updatedAt: momentSchema,
+    deletedAt: momentSchema.nullable(),
   })
   .refine(({ amount, target }) => (amount === null) === (target === null), {
     path: ['target'],

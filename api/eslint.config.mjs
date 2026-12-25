@@ -11,7 +11,7 @@ export default [
   }),
   {
     // Better Auth fixes this column name.
-    files: ['src/db/schemas/auth.ts'],
+    files: ['src/db/schemas/auth.ts', 'scripts/test-account.ts'],
     rules: { 'nudge/boolean-names': ['error', { allow: ['emailVerified'] }] },
   },
   {
@@ -19,6 +19,13 @@ export default [
     files: ['src/config.ts'],
     rules: {
       'nudge/boolean-names': ['error', { allow: ['ALLOW_INSECURE_ORIGINS'] }],
+    },
+  },
+  {
+    // Drizzle leaves out the columns that are false here.
+    files: ['src/modules/sync/pull.service.ts'],
+    rules: {
+      'nudge/boolean-names': ['error', { allow: ['userId', 'change'] }],
     },
   },
   {

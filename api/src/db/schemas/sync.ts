@@ -31,17 +31,14 @@ import { users } from './auth';
 // Milliseconds, as the app stores them, so a time that goes to the app and back stays equal.
 const moment = () => timestamp({ withTimezone: true, precision: 3 });
 
-// When the server last saved the row. A pull reads by this and not by `updatedAt`: a phone that was offline sends old times, which the other phones would miss.
-const syncedAt = moment()
-  .notNull()
-  .defaultNow()
-  .$onUpdate(() => sql`now()`);
+// The number of the push that last saved the row. A pull reads by this and not by a time: a phone that was offline sends old times, and a push that waited for another one would save an older time than a phone has already read.
+const change = bigint({ mode: 'number' }).notNull();
 
 // `updatedAt` is the time on the phone, and the last one wins. A deleted row stays with `deletedAt`, so the other phones learn about it.
 const syncColumns = {
   updatedAt: moment().notNull(),
   deletedAt: moment(),
-  syncedAt,
+  change,
 };
 
 const ownerId = () =>
@@ -60,6 +57,12 @@ export const actionValueType = pgEnum(
   actionValueTypeSchema.enum,
 );
 export const entryStatus = pgEnum('entry_status', entryStatusSchema.enum);
+
+// The number of the last push of each user. A push raises it first, which also makes the next push of that user wait.
+export const syncCounters = pgTable('sync_counters', {
+  userId: ownerId().primaryKey(),
+  change,
+});
 
 export const categories = pgTable(
   'categories',
@@ -141,7 +144,7 @@ export const actionEntries = pgTable(
       columns: [table.userId, table.actionId],
       foreignColumns: [actions.userId, actions.actionId],
     }).onDelete('cascade'),
-    index().on(table.userId, table.syncedAt),
+    index().on(table.userId, table.change),
     check('action_entries_amount_check', sql`${table.amount} >= 0`),
     check(
       'action_entries_target_check',
@@ -161,7 +164,7 @@ export const activities = pgTable(
     status: entryStatus().notNull(),
     amount: doublePrecision().notNull(),
     changedAt: moment().notNull(),
-    syncedAt,
+    change,
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.activityId] }),
@@ -170,7 +173,7 @@ export const activities = pgTable(
       foreignColumns: [actions.userId, actions.actionId],
     }).onDelete('cascade'),
     index().on(table.userId, table.actionId),
-    index().on(table.userId, table.syncedAt),
+    index().on(table.userId, table.change),
     check('activities_amount_check', sql`${table.amount} >= 0`),
   ],
 );

@@ -23,10 +23,12 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Turnstile: every path without a session needs a token (`publicPaths` in `src/modules/auth/auth.ts`). `GET /turnstile` serves the page the app opens to get it. Tests replace Cloudflare with a fake `fetch`.
 - Redis: codes, rate limits and a copy of the sessions.
 - Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
-- Sync endpoints (from the PRD): `POST /sync/push`, `GET /sync/pull?since=<timestamp>`. Last write wins by `updated_at`.
+- Sync in `src/modules/sync/`: `POST /sync/push` and `GET /sync/pull?after=<change>`, at most 500 rows each. Last write wins by `updated_at`. `change` is the number of the push, counted per user.
+- Errors: throw `AppError` (`src/lib/errors.ts`). Every error is `{code, message}`, the shape of Better Auth.
+- Signed-in routes: call `requireUser` (`src/modules/auth/require-user.ts`) in the plugin, then read `request.userId`.
 - Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`.
-- Tests: vitest, files next to the code (`*.test.ts`).
-- Not built yet: error helper, response envelope, database plugin, guard for signed-in routes. Add them when a task needs them.
+- Tests: vitest, files next to the code (`*.test.ts`). SQL runs on PGlite, a Postgres inside the test process (`src/modules/sync/sync.routes.test.ts`).
+- Not built: response envelope, database plugin. Add them when a task needs them.
 
 ## Rules
 

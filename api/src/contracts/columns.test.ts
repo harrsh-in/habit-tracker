@@ -15,7 +15,7 @@ it.each([
 ])(
   'the contract of %s has its columns, without the ones the server sets',
   (_name, schema, table) => {
-    expect([...Object.keys(schema.shape), 'userId', 'syncedAt'].sort()).toEqual(
+    expect([...Object.keys(schema.shape), 'userId', 'change'].sort()).toEqual(
       Object.keys(getTableColumns(table)).sort(),
     );
   },

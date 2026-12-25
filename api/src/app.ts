@@ -1,3 +1,4 @@
+import type { Database } from './db';
 import type { Auth } from './modules/auth/auth';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 
@@ -5,17 +6,21 @@ import { randomUUID } from 'node:crypto';
 
 import Fastify from 'fastify';
 
+import { handleError } from './lib/errors';
 import { authRoutes } from './modules/auth/auth.routes';
+import { syncRoutes } from './modules/sync/sync.routes';
 import { turnstileRoutes } from './modules/turnstile/turnstile.routes';
 
 interface AppDependencies {
   auth: Auth;
+  database: Database;
   turnstileSiteKey: string;
   logger: FastifyBaseLogger;
 }
 
 export function buildApp({
   auth,
+  database,
   turnstileSiteKey,
   logger,
 }: AppDependencies): FastifyInstance {
@@ -28,9 +33,11 @@ export function buildApp({
     forceCloseConnections: 'idle',
   });
 
+  app.setErrorHandler(handleError);
   app.get('/live', () => ({ status: 'ok' }));
   app.register(authRoutes, { auth });
   app.register(turnstileRoutes, { siteKey: turnstileSiteKey });
+  app.register(syncRoutes, { prefix: '/sync', auth, database });
 
   return app;
 }

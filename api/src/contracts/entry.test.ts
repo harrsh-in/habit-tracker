@@ -16,7 +16,10 @@ const dayEntry = {
 
 describe('entrySchema', () => {
   it('accepts the largest values of the app', () => {
-    expect(entrySchema.parse(dayEntry)).toEqual(dayEntry);
+    expect(entrySchema.parse(dayEntry)).toEqual({
+      ...dayEntry,
+      updatedAt: new Date(dayEntry.updatedAt),
+    });
   });
 
   it.each([

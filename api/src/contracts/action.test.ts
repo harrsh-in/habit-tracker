@@ -23,7 +23,10 @@ const action = {
 
 describe('actionSchema', () => {
   it('accepts what the app stores', () => {
-    expect(actionSchema.parse(action)).toEqual(action);
+    expect(actionSchema.parse(action)).toEqual({
+      ...action,
+      updatedAt: new Date(action.updatedAt),
+    });
   });
 
   it.each([
