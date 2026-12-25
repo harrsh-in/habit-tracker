@@ -45,7 +45,7 @@ class FieldRow extends StatelessWidget {
         null => null,
       },
       child: Container(
-        height: rowHeight,
+        constraints: const BoxConstraints(minHeight: rowHeight),
         padding: EdgeInsets.only(left: inset, right: canClear ? 0 : inset),
         decoration: BoxDecoration(border: Border(bottom: hairlineSide(colors))),
         child: Row(
@@ -56,33 +56,32 @@ class FieldRow extends StatelessWidget {
                 children: [
                   if (icon != null)
                     Icon(icon, size: rowIconSize, color: colors.text),
-                  if (trailing case final trailingWidget?) ...[
-                    Expanded(
-                      child: Text(
-                        label,
-                        overflow: TextOverflow.ellipsis,
-                        style: rowStyle,
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: space4),
+                      // A value that does not fit beside the label goes under it, so large text is never cut.
+                      child: Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        spacing: rowGap,
+                        children: [
+                          Text(label, style: rowStyle),
+                          if (trailing == null)
+                            FadeOnChange(
+                              value: value,
+                              child: Text(
+                                value ?? notSetLabel,
+                                style: rowStyle.copyWith(
+                                  color: value == null
+                                      ? colors.muted
+                                      : valueColor ?? colors.text,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
-                    trailingWidget,
-                  ] else ...[
-                    Text(label, style: rowStyle),
-                    Expanded(
-                      child: FadeOnChange(
-                        value: value,
-                        child: Text(
-                          value ?? notSetLabel,
-                          textAlign: TextAlign.end,
-                          overflow: TextOverflow.ellipsis,
-                          style: rowStyle.copyWith(
-                            color: value == null
-                                ? colors.muted
-                                : valueColor ?? colors.text,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
+                  ?trailing,
                 ],
               ),
             ),
@@ -95,7 +94,7 @@ class FieldRow extends StatelessWidget {
                   // The gap before the cross and the side padding after it take taps too.
                   child: Container(
                     width: tapTargetSize,
-                    height: rowHeight,
+                    height: tapTargetSize,
                     alignment: Alignment.centerRight,
                     padding: EdgeInsets.only(right: inset),
                     child: Icon(Icons.close, size: 16, color: colors.text),

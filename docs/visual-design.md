@@ -88,7 +88,7 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 - Values are in `core/layout.dart`. Row metrics are in `core/row_metrics.dart`.
 - **Side padding:** 16. Cards of Plans and Categories start 8 from the edge.
 - **Spacing scale:** 2, 4, 6, 8, 12, 14, 16, 20, 24.
-- **Rows:** 52 high, icon 22, 16 between icon and text. Hints and chips under a row start at 52.
+- **Rows:** 52 high, more when the text needs a second line, icon 22, 16 between icon and text. Hints and chips under a row start at 52.
 - **Corners:** 4 for bars, 8 for small tags, 12 for tiles, cells and the segmented bar, 16 for pills and picked-day chips, 20 for sheets, dialogs and Plans cards.
 - **Elevation:** none. Shade and hairlines separate surfaces.
 - **Touch:** `tapTargetSize` is 48. Rows, day tiles, icon buttons and the add button are at least that high. Picked-day chips are smaller.
@@ -115,7 +115,7 @@ In `core/widgets/` unless a path is given.
 
 ### Rows and forms
 
-- **Field row** (`field_row.dart`): icon, label, value on the right, hairline below. An empty value shows "Not set" in `muted`. An optional cross clears it.
+- **Field row** (`field_row.dart`): icon, label, value on the right, hairline below. A value that does not fit beside its label goes under it, and a long text wraps. Nothing is cut. An empty value shows "Not set" in `muted`. An optional cross clears it.
 - **Input row** (`features/create/input_row.dart`): a field row with a text field on the right.
 - **Account field** (`features/account/account_field.dart`): 60 high, outlined, corner 12, with a label that moves up inside it. The outline is in the accent while it has the focus, and red with the reason under it after a try to send. `password_field.dart` adds a button that shows the password.
 - **Dropdown** (`dropdown.dart`): a field row that opens a dialog with a radio list. A choice closes it. Used for every single choice in a form.

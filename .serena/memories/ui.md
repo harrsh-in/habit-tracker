@@ -11,6 +11,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - Every color has a meaning. The colors are lively but not too much. The four statuses must be easy to tell apart in both themes: Done is a proper green and Failed a proper red (user rule), Pending is amber, Skipped is violet, as blue is the accent. Shapes with no text use a brighter shade than text, as they need only 3:1. Selection also has a fill, an outline or a shape.
 - Contrast comes before an exact shade: text 4.5:1, disabled text included, outlines 3:1, in both themes.
 - Forms use our own rows, dropdowns and chips. The time picker is the only Material one.
+- A row never cuts its text. A value that does not fit beside its label goes under it, a very long email at normal text size too (user choice). Rows that fit stay on one line.
 - One date picker for the whole app, always in the order year, month, day.
 - Icons come from the Material set. Never draw one. Only the app icon is drawn: a white repeat arrow with a check on the blue accent, "do it again, and done". Its message must be simple to understand at once.
 - Motion is light: things fade or slide, nothing plays on its own.
