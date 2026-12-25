@@ -17,17 +17,9 @@ import 'package:nudge/features/settings/privacy_settings.dart';
 import 'package:nudge/features/settings/switch_row.dart';
 
 const _modes = [
-  SegmentedBarItem(
-    value: ThemeMode.dark,
-    label: 'Dark',
-    icon: Icons.dark_mode_outlined,
-  ),
-  SegmentedBarItem(
-    value: ThemeMode.light,
-    label: 'Light',
-    icon: Icons.light_mode_outlined,
-  ),
-  SegmentedBarItem(
+  (value: ThemeMode.dark, label: 'Dark', icon: Icons.dark_mode_outlined),
+  (value: ThemeMode.light, label: 'Light', icon: Icons.light_mode_outlined),
+  (
     value: ThemeMode.system,
     label: 'System',
     icon: Icons.desktop_windows_outlined,

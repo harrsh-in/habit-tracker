@@ -30,7 +30,7 @@ class PeriodBar extends StatelessWidget {
           child: SegmentedBar<Period>(
             items: [
               for (final option in [Period.month, Period.year])
-                SegmentedBarItem(value: option, label: option.label),
+                (value: option, label: option.label, icon: null),
             ],
             selected: span.period,
             onSelected: onPeriod,

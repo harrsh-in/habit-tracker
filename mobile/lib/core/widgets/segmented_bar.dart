@@ -4,14 +4,8 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
-class SegmentedBarItem<T> {
-  const SegmentedBarItem({required this.value, required this.label, this.icon});
-
-  final T value;
-  final String label;
-  // Optional: a segment can be text only.
-  final IconData? icon;
-}
+// Without an [icon] a segment is text only.
+typedef SegmentedBarItem<T> = ({T value, String label, IconData? icon});
 
 // Equal-width segments with one shared indicator that slides to the selected one. Material's SegmentedButton is not used: its selected fill does not slide.
 class SegmentedBar<T> extends StatelessWidget {
