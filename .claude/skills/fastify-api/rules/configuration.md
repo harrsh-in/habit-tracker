@@ -22,7 +22,7 @@ title: Configuration, Startup and Shutdown
 
 - Use `onReady` to check the database before accepting traffic. Fail startup if a check fails.
 - Run migrations as a separate step (`pnpm migration:apply`), not inside request handling.
-- `/live`: must stay cheap. It checks neither Postgres nor Redis.
+- `/live`: must stay cheap. It checks neither Postgres nor Redis. `/health` checks both.
 
 ## Shutdown
 

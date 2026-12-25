@@ -63,6 +63,7 @@ export function buildTestApp(database: Database = drizzle.mock()): TestApp {
     app: buildApp({
       auth,
       database,
+      pingRedis: async () => Promise.resolve(),
       turnstileSiteKey: 'turnstile-site-key',
       logger,
     }),

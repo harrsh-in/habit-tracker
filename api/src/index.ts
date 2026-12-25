@@ -29,6 +29,7 @@ const auth = createAuth({
 const app = buildApp({
   auth,
   database,
+  pingRedis: async () => redis.ping(),
   turnstileSiteKey: env.TURNSTILE_SITE_KEY,
   logger,
 });
