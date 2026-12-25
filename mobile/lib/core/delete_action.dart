@@ -46,7 +46,7 @@ Future<bool> confirmDeleteAction(
   Future<bool> setDeleted({required bool isDeleted}) =>
       saveOrTell(messenger, () async {
         await _setDeleted(database, item.actionId, isDeleted: isDeleted);
-        logEvent(isDeleted ? 'item_deleted' : 'item_restored', {
+        logEvent(isDeleted ? UsageEvent.itemDeleted : UsageEvent.itemRestored, {
           'kind': item.kind.name,
         });
       });

@@ -1,15 +1,16 @@
+import com.posthog.android.PostHogCliExecTask
 import java.util.Properties
 
 plugins {
     id("com.android.application")
+    id("com.posthog.android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
 
-// The settings of the Firebase project. The file is not in git, so a computer without it builds an app without Firebase, which collects nothing.
-if (file("google-services.json").exists()) {
-    apply(plugin = "com.google.gms.google-services")
-    apply(plugin = "com.google.firebase.crashlytics")
+// Uploads the code names of a bundle for Google Play with the hog CLI, so PostHog can show Kotlin crashes with real names. A failed upload stops the build, so other builds skip it and need no login.
+tasks.withType<PostHogCliExecTask>().configureEach {
+    enabled = gradle.startParameter.taskNames.any { it.contains("bundle", ignoreCase = true) }
 }
 
 // The upload key of Google Play. The file is not in git, so a computer without it signs with the debug key.

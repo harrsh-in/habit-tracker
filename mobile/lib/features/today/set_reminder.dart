@@ -19,5 +19,5 @@ Future<void> setReminder(
       updatedAt: Value(timestamp()),
     ),
   );
-  logEvent('reminder_changed', {'reminder': value.reminder.name});
+  logEvent(UsageEvent.reminderChanged, {'reminder': value.reminder.name});
 }

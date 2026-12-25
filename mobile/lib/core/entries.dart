@@ -46,7 +46,7 @@ Future<void> saveEntry(
           onConflict: DoUpdate((_) => changes),
         );
     await logActivity(database, actionId, day);
-    if (note.present) logEvent('note_changed');
+    if (note.present) logEvent(UsageEvent.noteChanged);
   });
 }
 

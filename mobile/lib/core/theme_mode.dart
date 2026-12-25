@@ -27,7 +27,7 @@ class ThemeModeNotifier extends Notifier<ThemeMode> {
   Future<void> select(ThemeMode mode) async {
     await SharedPreferencesAsync().setString(_key, mode.name);
     state = mode;
-    logEvent('theme_changed', {'theme': mode.name});
+    logEvent(UsageEvent.themeChanged, {'theme': mode.name});
   }
 }
 

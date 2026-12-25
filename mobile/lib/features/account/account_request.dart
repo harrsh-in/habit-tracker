@@ -117,9 +117,10 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
         error != AuthFailure.leakedPassword.message) {
       return;
     }
-    if (_isOnTop && await confirmLeakedPassword(context) && mounted) {
-      onLeakAccepted();
-    }
+    if (!_isOnTop) return;
+    final isKept = await confirmLeakedPassword(context);
+    logEvent(UsageEvent.leakedPasswordAnswered, {'is_kept': isKept});
+    if (isKept && mounted) onLeakAccepted();
   }
 
   // Every step before the login is done with, so all of its pages close.

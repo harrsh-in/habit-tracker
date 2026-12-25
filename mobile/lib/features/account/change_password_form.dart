@@ -49,7 +49,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
         ),
       );
       savePassword();
-      logEvent('password_changed');
+      logEvent(UsageEvent.passwordChanged);
       tell(messenger, 'Password changed. Other phones are logged out.');
       if (!mounted) return;
       for (final field in _fields) {

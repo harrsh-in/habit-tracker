@@ -49,7 +49,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
     final database = ref.read(databaseProvider);
     return send((api) async {
       await api.deleteAccount(widget.account, password: _password.text);
-      logEvent('account_deleted');
+      logEvent(UsageEvent.accountDeleted);
       // Before the account is gone from the phone, as the page below then closes itself.
       close();
       if (await saveOrTell(messenger, () async {

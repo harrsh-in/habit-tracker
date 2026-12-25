@@ -5,6 +5,7 @@ import 'package:nudge/core/database.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/entry_sheet_header.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/load_error.dart';
@@ -15,12 +16,15 @@ Future<void> showActivitySheet(
   BuildContext context,
   ActionItem item,
   DateTime day,
-) => showModalBottomSheet<void>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (_) => _ActivitySheet(item: item, day: day),
-);
+) {
+  logEvent(UsageEvent.activitySheetOpened, {'kind': item.kind.name});
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (_) => _ActivitySheet(item: item, day: day),
+  );
+}
 
 // Every change of the status or the number of an item on one day, as a timeline with the latest on top.
 class _ActivitySheet extends ConsumerWidget {

@@ -16,7 +16,7 @@ Future<void> answerNotification(
 ) async {
   final actionId = notification.actionId;
   if (actionId == null) return;
-  logEvent('notification_answered', {
+  logEvent(UsageEvent.notificationAnswered, {
     'channel': notification.channel.name,
     'answer': answer ?? 'none',
   });

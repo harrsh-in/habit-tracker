@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/reveal.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
@@ -27,7 +28,10 @@ class _AdvancedOptionsState extends State<AdvancedOptions> {
         expanded: _isOpen,
         button: true,
         child: Tappable(
-          onTap: () => setState(() => _isOpen = !_isOpen),
+          onTap: () {
+            setState(() => _isOpen = !_isOpen);
+            if (_isOpen) logEvent(UsageEvent.advancedOptionsOpened);
+          },
           child: SizedBox(
             height: rowHeight,
             child: Row(

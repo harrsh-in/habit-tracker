@@ -29,14 +29,24 @@ class SyncNotifier extends Notifier<SyncStatus> {
     bool isCurrent() => ref.read(accountProvider).value?.token == account.token;
     state = (syncedToken: null, problem: null);
     String? problem;
+    final sinceStart = Stopwatch()..start();
     try {
-      await syncData(
+      final (:received, :sent) = await syncData(
         ref.read(databaseProvider),
         ref.read(syncApiProvider),
         account,
         isCurrent: isCurrent,
       );
+      logLine('Sync finished', {
+        'received_count': received,
+        'sent_count': sent,
+        'milliseconds': sinceStart.elapsedMilliseconds,
+      });
     } on AuthFailure catch (failure) {
+      logLine('Sync failed', {
+        'reason': failure.name,
+        'milliseconds': sinceStart.elapsedMilliseconds,
+      }, isProblem: true);
       problem = failure.message;
       if (failure == AuthFailure.loggedOut && isCurrent()) {
         await ref.read(accountProvider.notifier).clear();

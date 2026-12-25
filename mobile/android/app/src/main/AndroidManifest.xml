@@ -1,5 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Reminders at the exact minute. Android 13 and newer give USE_EXACT_ALARM without asking; Google Play allows it only for apps such as alarms and calendars and wants a declaration. Android 12 has only the other one. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-permission
@@ -13,16 +12,6 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- The line that says there is no internet. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- Firebase Analytics adds these for ads. The app has no ads and no ad tracking. -->
-    <uses-permission
-        android:name="com.google.android.gms.permission.AD_ID"
-        tools:node="remove" />
-    <uses-permission
-        android:name="android.permission.ACCESS_ADSERVICES_AD_ID"
-        tools:node="remove" />
-    <uses-permission
-        android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION"
-        tools:node="remove" />
     <!-- No backup and no device transfer: the database key never leaves this phone, so a copy elsewhere could not be opened. -->
     <application
         android:label="@string/app_name"
@@ -97,22 +86,9 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED"/>
             </intent-filter>
         </receiver>
-        <!-- Firebase collects nothing until the user agrees. lib/core/usage_data/collection.dart turns it on. -->
+        <!-- PostHog starts from lib/core/usage_data/collection.dart, only after the user agrees, so it must not start by itself. -->
         <meta-data
-            android:name="firebase_analytics_collection_enabled"
-            android:value="false" />
-        <meta-data
-            android:name="firebase_crashlytics_collection_enabled"
-            android:value="false" />
-        <meta-data
-            android:name="firebase_performance_collection_enabled"
-            android:value="false" />
-        <!-- No ad tracking, also after the user agrees. -->
-        <meta-data
-            android:name="google_analytics_adid_collection_enabled"
-            android:value="false" />
-        <meta-data
-            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:name="com.posthog.posthog.AUTO_INIT"
             android:value="false" />
         <!-- Don't delete the meta-data below. This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

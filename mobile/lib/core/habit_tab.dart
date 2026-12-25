@@ -13,7 +13,7 @@ enum HabitTab {
   final String label;
   final IconData icon;
 
-  void logOpened() => logEvent('habit_tab_opened', {'tab': name});
+  void logOpened() => logEvent(UsageEvent.habitTabOpened, {'tab': name});
 
   // An unknown or missing name opens the calendar.
   static HabitTab parse(String? name) =>

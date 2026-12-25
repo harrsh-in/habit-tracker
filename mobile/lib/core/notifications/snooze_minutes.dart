@@ -18,7 +18,7 @@ class SnoozeMinutesNotifier extends AsyncNotifier<int> {
   Future<void> choose(int minutes) async {
     await SharedPreferencesAsync().setInt(_key, minutes);
     state = AsyncData(minutes);
-    logEvent('snooze_changed', {'minutes': minutes});
+    logEvent(UsageEvent.snoozeChanged, {'minutes': minutes});
   }
 }
 

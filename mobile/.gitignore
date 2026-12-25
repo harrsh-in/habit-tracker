@@ -35,7 +35,6 @@ migrate_working_dir/
 
 # Symbolication related
 app.*.symbols
-/.crashlytics/
 
 # Obfuscation related
 app.*.map.json
@@ -50,3 +49,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# The PostHog token (.env.example)
+.env

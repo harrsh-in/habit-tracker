@@ -47,7 +47,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           check: check,
           acceptsLeak: acceptsLeak,
         );
-        logEvent('signed_up');
+        logEvent(UsageEvent.signedUp);
         openVerifyEmail(_typedEmail, replacesPage: true);
       }, onLeakAccepted: () => _signUp(acceptsLeak: true));
 

@@ -59,7 +59,7 @@ class _LogOutRowState extends ConsumerState<LogOutRow> {
     // First the login, or a sync would bring the data back.
     await ref.read(accountProvider.notifier).clear();
     await eraseData(database);
-    logEvent('logged_out');
+    logEvent(UsageEvent.loggedOut);
     // Works offline too. The server then ends the login on its own after 30 days.
     api.logOut(account).ignore();
   }

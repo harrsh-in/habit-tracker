@@ -41,7 +41,7 @@ class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog>
     return send((api) async {
       await api.changeName(widget.account, name);
       await notifier.save(widget.account.copyWith(name: name));
-      logEvent('name_changed');
+      logEvent(UsageEvent.nameChanged);
       close();
     });
   }

@@ -50,7 +50,7 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
       return openVerifyEmail(_typedEmail);
     }
     if (!mounted || !await startLogin(context, ref, account)) return;
-    logEvent('logged_in');
+    logEvent(UsageEvent.loggedIn);
     closeToSettings();
   });
 

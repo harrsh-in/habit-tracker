@@ -57,7 +57,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           check: check,
           acceptsLeak: acceptsLeak,
         );
-        logEvent('password_reset');
+        logEvent(UsageEvent.passwordReset);
         if (!mounted) return;
         tell(
           ScaffoldMessenger.of(context),

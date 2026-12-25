@@ -12,6 +12,7 @@ import 'package:nudge/core/widgets/date_tile.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/month_row.dart';
 import 'package:nudge/core/widgets/period_header.dart';
+import 'package:nudge/features/today/log_day.dart';
 import 'package:nudge/features/today/selected_date.dart';
 
 const _cellWidth = 56.0;
@@ -63,7 +64,10 @@ class DateStrip extends ConsumerWidget {
                   horizontal: space4,
                   vertical: space6,
                 ),
-                onTap: () => notifier.select(day),
+                onTap: () {
+                  logDay(day, source: 'strip');
+                  notifier.select(day);
+                },
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   spacing: space4,

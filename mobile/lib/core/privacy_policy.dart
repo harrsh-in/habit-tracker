@@ -8,7 +8,7 @@ const privacyPolicyLabel = 'Privacy policy';
 final _address = Uri.https('nudge.harrsh.com', '/privacy');
 
 Future<void> openPrivacyPolicy(ScaffoldMessengerState messenger) {
-  logEvent('privacy_policy_opened');
+  logEvent(UsageEvent.privacyPolicyOpened);
   return openLink(
     messenger,
     _address,

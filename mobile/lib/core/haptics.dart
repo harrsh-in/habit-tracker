@@ -39,7 +39,7 @@ class HapticsNotifier extends Notifier<bool> {
     state = _isOn = isOn;
     // The tap itself came while it was off, so this one shows what was turned on.
     haptic();
-    logEvent('haptics_changed', {'is_on': '$isOn'});
+    logEvent(UsageEvent.hapticsChanged, {'is_on': isOn});
   }
 }
 

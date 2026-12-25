@@ -268,7 +268,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 ### Question for usage data
 
 - A dialog on the first open, after the one of Android for notifications: "Help improve Nudge - Habit Tracker?".
-- What is sent as four rows with an icon, what is never sent, that Settings can change it, and a link to the policy.
+- What is sent as three rows with an icon, what is never sent, that Settings can change it, and a link to the policy.
 - "Allow" is a filled button in the accent. Under it, "No thanks" is an outlined button of the same size in `text`. Back or a tap outside is a no.
 - After a no, a snackbar says that sharing is off and where the switch is. The switch in Settings shows the same one when it is turned off.
 

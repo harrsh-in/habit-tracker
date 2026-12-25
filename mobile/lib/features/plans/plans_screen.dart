@@ -3,6 +3,7 @@ import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/tab_pages.dart';
 import 'package:nudge/features/plans/items_view.dart';
 import 'package:nudge/features/plans/repeating_tab.dart';
@@ -10,9 +11,18 @@ import 'package:nudge/features/plans/sort_tasks.dart';
 import 'package:nudge/features/plans/task_card.dart';
 
 const _tabs = [
-  (label: 'Habits', page: RepeatingTab(ActionKind.habit)),
-  (label: 'Recurring tasks', page: RepeatingTab(ActionKind.recurring)),
   (
+    kind: ActionKind.habit,
+    label: 'Habits',
+    page: RepeatingTab(ActionKind.habit),
+  ),
+  (
+    kind: ActionKind.recurring,
+    label: 'Recurring tasks',
+    page: RepeatingTab(ActionKind.recurring),
+  ),
+  (
+    kind: ActionKind.oneOff,
     label: 'Single tasks',
     page: ItemsView(
       kind: ActionKind.oneOff,
@@ -25,6 +35,9 @@ const _tabs = [
 // Every item of the app, one tab for each kind.
 class PlansScreen extends StatelessWidget {
   const PlansScreen({super.key});
+
+  void _logTab(int index) =>
+      logEvent(UsageEvent.plansTabOpened, {'kind': _tabs[index].kind.name});
 
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -46,7 +59,10 @@ class PlansScreen extends StatelessWidget {
             ),
           ),
           TabBar(
-            onTap: (_) => haptic(),
+            onTap: (index) {
+              haptic();
+              _logTab(index);
+            },
             labelPadding: const EdgeInsets.symmetric(horizontal: space4),
             tabs: [
               for (final tab in _tabs)
@@ -62,7 +78,7 @@ class PlansScreen extends StatelessWidget {
           Expanded(
             child: TabPages([
               for (final tab in _tabs) tab.page,
-            ], canSwipe: true),
+            ], onSwipe: _logTab),
           ),
         ],
       ),

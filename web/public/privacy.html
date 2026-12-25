@@ -15,7 +15,7 @@
       <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40">Nudge</a>
       <h1>Privacy policy</h1>
       <div>
-        <p>Version 2, 25 December 2026</p>
+        <p>Version 3, 26 December 2026</p>
         <p>This policy is for the Android app Nudge - Habit Tracker (<code>com.harrsh.nudge</code>) and this website. Both are made by Harsh Patel, who is responsible for the data described here.</p>
         <p>Contact: <a href="mailto:dev@harrsh.com">dev@harrsh.com</a></p>
       </div>
@@ -103,61 +103,57 @@
       <section>
         <h2>What is sent if you allow it</h2>
         <div>
-          <p>The app uses three services of Google Firebase. They are off until you allow them.</p>
+          <p>The app uses one service for this, PostHog. It does not run until you allow it.</p>
           <table>
             <thead>
-              <tr><th>Service</th><th>What it gets</th><th>Why</th></tr>
+              <tr><th>What it gets</th><th>Details</th><th>Why</th></tr>
             </thead>
             <tbody>
               <tr>
-                <td>Google Analytics for Firebase</td>
-                <td>Screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the tab or month you moved to, that an account was made, used, or deleted, changes of the theme, snooze length and overview time, and that you opened this policy</td>
+                <td>Usage</td>
+                <td>That the app was installed, updated, opened or left, screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the sheet, tab or month you opened, whether the day you chose is past, today or ahead, that an account was made, used, or deleted, what you chose when the app asked about the data on the phone or a leaked password, changes of the theme, vibration, snooze length and overview time, your answer about notifications, and that you opened this policy. At each start also how many habits and tasks you have, how many of them have a reminder or a number, whether you are logged in and allow notifications, your theme, vibration, snooze length and whether the overview is on, and how long the app took to start</td>
                 <td>To see which parts of the app are used</td>
               </tr>
               <tr>
-                <td>Firebase Crashlytics</td>
-                <td>Where in the code the app failed, the type of the error, and the state of the phone at that time</td>
+                <td>Crash reports</td>
+                <td>Where in the code the app failed, the type of the error, and the state of the phone at that time. The app removes the text of its own errors first, as it could hold something you typed</td>
                 <td>To find and fix problems</td>
               </tr>
               <tr>
-                <td>Firebase Performance Monitoring</td>
-                <td>Start time of the app, use of memory and processor</td>
-                <td>To keep the app fast</td>
+                <td>Log</td>
+                <td>What the app did on its own: each request to our server with its address, result and duration, how many rows a sync moved, how many reminders were planned, that the security check did not load, and why something failed, for example "no internet" or "wrong password". Never what you typed</td>
+                <td>To follow a problem that is not a crash</td>
               </tr>
             </tbody>
           </table>
-          <p>Together with this, the services get:</p>
+          <p>Together with this, PostHog gets:</p>
           <ul>
-            <li>Phone model, Android version, app version, language and where the app was installed from.</li>
-            <li>Your IP address, from which Google works out your country or region.</li>
-            <li>Random IDs made for this install of the app. They do not hold your name or email address, and the app does not use the advertising ID of your phone.</li>
+            <li>Phone maker and model, screen size, Android version, app version, language, time zone, mobile network operator, type of connection and where the app was installed from.</li>
+            <li>Your approximate location, such as country, region, city, postal code and the coordinates of that area, which PostHog works out from your IP address. It does not keep the IP address with this data. The app never uses GPS.</li>
+            <li>A random ID made for this install of the app, and one for each visit. They do not hold your name or email address and are not linked to your account. The app does not use the advertising ID of your phone.</li>
           </ul>
-          <p>Never sent to Google: titles, notes, units, numbers you enter, and names of categories.</p>
+          <p>Never sent to PostHog: titles, notes, units, numbers you enter, names of categories, your name, your email, and pictures of your screen.</p>
         </div>
       </section>
 
       <section>
         <h2>Legal basis of the usage data</h2>
         <div>
-          <p>Your consent (Article 6(1)(a) of the GDPR). It also covers the random IDs that the services keep on your phone. You do not have to give it, and the app works the same without it. You can take it back at any time, which does not change what was lawful before. Your answer, its time and the version of this policy are kept on your phone.</p>
+          <p>Your consent (Article 6(1)(a) of the GDPR). It also covers the random IDs that PostHog keeps on your phone. You do not have to give it, and the app works the same without it. You can take it back at any time, which does not change what was lawful before. Your answer, its time and the version of this policy are kept on your phone.</p>
         </div>
       </section>
 
       <section>
         <h2>Who gets the usage data</h2>
         <div>
-          <p>Google, which runs Firebase and Google Analytics and works on the data for the maker of the app (as a data processor). Nobody else gets it. Google can store it on servers outside your country, also outside the European Union, for example in the United States. Google LLC is certified under the EU-U.S. Data Privacy Framework, its UK extension and the Swiss-U.S. framework. See <a href="https://firebase.google.com/support/privacy">Privacy and security in Firebase</a> and <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</p>
+          <p>PostHog Inc., a company in the United States, which works on the data for the maker of the app (as a data processor) under a data processing agreement. The data is stored in Germany. PostHog and <a href="https://posthog.com/subprocessors">the companies that work for it</a> can also use it outside the European Union, for example in the United States. The EU-U.S. Data Privacy Framework and the standard contractual clauses of the European Union cover this. See <a href="https://posthog.com/privacy">PostHog's privacy policy</a>. We read the data in India.</p>
         </div>
       </section>
 
       <section>
         <h2>How long the usage data is kept</h2>
         <div>
-          <ul>
-            <li>Crashlytics: 90 days.</li>
-            <li>Performance Monitoring: 30 days for events with an IP address, 60 days for the rest.</li>
-            <li>Analytics: up to 14 months.</li>
-          </ul>
+          <p>Usage and crash reports are kept for 12 months, the log for 14 days. After that, PostHog deletes them.</p>
         </div>
       </section>
 
@@ -165,7 +161,7 @@
         <h2>How to stop the usage data</h2>
         <div>
           <ul>
-            <li>Turn off Settings &gt; Privacy &gt; Share usage &amp; crash data. Usage data stops at once. The crash service turns off fully the next time the app starts.</li>
+            <li>Turn off Settings &gt; Privacy &gt; Share usage &amp; crash data. The app sends what is still waiting, if anything, and then stops. The random ID is replaced.</li>
             <li>Uninstalling the app also removes the random IDs from your phone.</li>
           </ul>
         </div>

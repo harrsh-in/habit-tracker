@@ -13,11 +13,13 @@ import 'package:nudge/core/router.dart';
 import 'package:nudge/core/sync/sync_triggers.dart';
 import 'package:nudge/core/theme_mode.dart';
 import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/log_app_state.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/features/alarm/alarm_app.dart';
 import 'package:nudge/features/consent/ask_consent.dart';
 
 Future<void> main() async {
+  final sinceStart = Stopwatch()..start();
   WidgetsFlutterBinding.ensureInitialized();
   // Read before the first frame, so the app never flashes the wrong theme.
   final (savedMode, consent, _) = await (
@@ -34,7 +36,7 @@ Future<void> main() async {
   runApp(
     UncontrolledProviderScope(container: container, child: const NudgeApp()),
   );
-  unawaited(_start(container));
+  unawaited(_start(container, sinceStart));
 }
 
 // AlarmActivity.kt starts this in place of `main`, with the payload of the notification.
@@ -55,7 +57,10 @@ Future<void> alarmMain(List<String> arguments) async {
 }
 
 // The question about usage data comes after the one about notifications, never together with it (user choice).
-Future<void> _start(ProviderContainer container) async {
+Future<void> _start(ProviderContainer container, Stopwatch sinceStart) async {
+  final startTime = WidgetsBinding.instance.endOfFrame.then(
+    (_) => sinceStart.elapsed,
+  );
   container.listen(syncTriggersProvider, (_, _) {});
   await (
     startUsageData(),
@@ -63,6 +68,7 @@ Future<void> _start(ProviderContainer container) async {
     HomeWidget.registerInteractivityCallback(planInNewTimeZone),
   ).wait;
   await askConsent(container);
+  await logAppState(container, startTime: await startTime);
 }
 
 class NudgeApp extends ConsumerWidget {

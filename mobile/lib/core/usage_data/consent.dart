@@ -4,7 +4,7 @@ import 'package:nudge/core/usage_data/collection.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // The version of web/public/privacy.html the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.
-const policyVersion = 2;
+const policyVersion = 3;
 
 const usageDataLabel = 'Share usage & crash data';
 
@@ -36,8 +36,6 @@ class ConsentNotifier extends Notifier<Consent> {
   Consent build() => _saved;
 
   Future<void> setConsent({required bool isGranted}) async {
-    // First of all, so a crash from before the consent is never sent.
-    if (isGranted && state != Consent.granted) await deleteUnsentReports();
     final consent = isGranted ? Consent.granted : Consent.denied;
     await SharedPreferencesAsync().setStringList(_key, [
       consent.name,
@@ -46,6 +44,7 @@ class ConsentNotifier extends Notifier<Consent> {
     ]);
     state = consent;
     await setCollecting(isOn: isGranted);
+    if (isGranted) logEvent(UsageEvent.usageSharingEnabled);
   }
 }
 

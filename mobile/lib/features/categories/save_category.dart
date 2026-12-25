@@ -31,7 +31,9 @@ Future<void> saveCategory(
               ),
             )
       : _update(database, categoryId, changes));
-  logEvent(categoryId == null ? 'category_created' : 'category_edited');
+  logEvent(
+    categoryId == null ? UsageEvent.categoryCreated : UsageEvent.categoryEdited,
+  );
 }
 
 // Moves every item of the category to "Other" (user choice), then deletes it. Deleted items move too, as an undo can bring them back.
@@ -52,7 +54,7 @@ Future<void> deleteCategory(AppDatabase database, String categoryId) async {
       CategoriesCompanion(updatedAt: now, deletedAt: now),
     );
   });
-  logEvent('category_deleted');
+  logEvent(UsageEvent.categoryDeleted);
 }
 
 Future<void> _update(

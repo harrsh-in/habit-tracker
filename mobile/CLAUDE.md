@@ -39,7 +39,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - Every write from a screen, settings included, goes through `saveOrTell` (`core/save_or_tell.dart`), so a failed save is never silent. The create form shows the same message above Save.
 - `MainActivity` is exported, so another app can send it anything. A route that needs `extra` has the `_needsExtra` redirect, and an unknown address goes to Today. The payload of a notification is read only in `AlarmActivity`, which is not exported. Deep links stay off in the manifest until the app has links.
 - Addresses live only in `AppRoute` (`core/app_route.dart`). Open a screen by name (`pushNamed`), or with `openItem` and `openCreate`. Never write an address by hand in `lib/`.
-- Only `core/usage_data/collection.dart` sends to Firebase, and only after consent. A call to Firebase ends with `.ignore()`, or a failed one counts as a crash. Log a new feature with `logEvent`, but never pass a text the user typed, a category or an id. A new kind of data also goes in the consent dialog and `../web/public/privacy.html`, and raises `policyVersion` (`core/usage_data/consent.dart`), so everyone is asked again.
+- Only `core/usage_data/collection.dart` sends to PostHog, and only after consent. A call to PostHog ends with `.ignore()`, or a failed one counts as a crash. Log what the user does with `logEvent`, with a name from `UsageEvent`, and what the app does on its own with `logLine`. Property names are fixed `snake_case`, a yes or no is a `bool`. Never pass a text the user typed, a category or an id. A new kind of data also goes in the consent dialog and `../web/public/privacy.html`, and raises `policyVersion` (`core/usage_data/consent.dart`), so everyone is asked again.
 - A screen whose data cannot be read shows `LoadError` and keeps its back button.
 - Theme: light, dark and system (default), chosen in Settings. Never force one mode. Colors, text sizes and sizes come from `lib/core/` (see the root `CLAUDE.md`).
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
@@ -70,5 +70,21 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 ## Release (Google Play)
 
 - Follow `../docs/release.md`. It has the signing, the build command and the phone test.
-- Keys, `android/key.properties` and `android/app/google-services.json` never go in git.
+- Keys, `android/key.properties` and `.env` never go in git.
 - Android only. There is no `ios/` folder.
+
+<!-- posthog:setup:start -->
+## PostHog
+
+This folder sends data to PostHog project 418116 on https://eu.posthog.com, set in `posthog.json`. Start PostHog tasks with these commands:
+
+- Adding tracking for a new feature: `hog skills read instrument-product-analytics`
+- Feature flags and experiments: `hog skills read instrument-feature-flags`, `hog skills read instrument-experiments`
+- Debugging errors (error tracking): `hog skills read instrument-error-tracking`
+- Logs, metrics, and tracing (APM): `hog skills read instrument-logs`, `hog skills read instrument-metrics`, `hog skills read instrument-tracing`
+- Querying data from other tools (data warehouse): `hog skills read instrument-data-warehouse`
+- Tracking how agents use an MCP server (MCP analytics): `hog skills read instrument-mcp-analytics`
+- Checking metrics or answering product questions: pass the HogQL on stdin, as in `hog query run - < query.sql` (see `hog skills search query data` for how to write HogQL)
+- Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
+- Anything else: `hog skills search <keywords>`
+<!-- posthog:setup:end -->

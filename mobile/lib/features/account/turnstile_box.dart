@@ -7,6 +7,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/account_link.dart';
 import 'package:nudge/features/account/request_error.dart';
 import 'package:webview_flutter/webview_flutter.dart';
@@ -43,10 +44,10 @@ class _TurnstileBoxState extends State<TurnstileBox> {
             : NavigationDecision.navigate,
         // Cloudflare tries addresses that may fail, so only the page itself counts.
         onHttpError: (error) {
-          if (error.request?.uri == _page) _fail();
+          if (error.request?.uri == _page) _fail('http_error');
         },
         onWebResourceError: (error) {
-          if (error.isForMainFrame ?? false) _fail();
+          if (error.isForMainFrame ?? false) _fail('page_error');
         },
       ),
     );
@@ -71,11 +72,13 @@ class _TurnstileBoxState extends State<TurnstileBox> {
     _page = page;
     _controller.loadRequest(page);
     _loadTimer?.cancel();
-    _loadTimer = Timer(requestTimeout, _fail);
+    _loadTimer = Timer(requestTimeout, () => _fail('timeout'));
   }
 
-  void _fail() {
-    if (mounted) setState(() => _hasFailed = true);
+  void _fail(String reason) {
+    if (!mounted || _hasFailed) return;
+    logLine('Security check failed', {'reason': reason}, isProblem: true);
+    setState(() => _hasFailed = true);
   }
 
   void _receive(JavaScriptMessage message) {
@@ -86,7 +89,7 @@ class _TurnstileBoxState extends State<TurnstileBox> {
       case {'isReady': true}:
         _loadTimer?.cancel();
       default:
-        _fail();
+        _fail('check_error');
     }
   }
 

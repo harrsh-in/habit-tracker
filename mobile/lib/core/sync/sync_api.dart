@@ -5,7 +5,6 @@ import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/account/send_request.dart';
-import 'package:nudge/core/api_url.dart';
 import 'package:nudge/core/http_client.dart';
 import 'package:nudge/core/sync/sync_rows.dart';
 
@@ -24,10 +23,8 @@ class SyncApi {
   // What changed in the account after [change].
   Future<SyncPage> pull(Account account, {required int after}) async {
     final response = await sendRequest(
-      () => _client.get(
-        apiUrl.resolve('/sync/pull?after=$after'),
-        headers: account.headers,
-      ),
+      '/sync/pull?after=$after',
+      (url) => _client.get(url, headers: account.headers),
     );
     return switch (jsonDecode(response.body)) {
       final Map<String, dynamic> json => (
@@ -45,8 +42,9 @@ class SyncApi {
     SyncRows rows,
   ) async {
     final response = await sendRequest(
-      () => _client.post(
-        apiUrl.resolve('/sync/push'),
+      '/sync/push',
+      (url) => _client.post(
+        url,
         headers: {...jsonHeader, ...account.headers},
         body: jsonEncode(rows.toServer()),
       ),

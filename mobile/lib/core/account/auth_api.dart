@@ -5,7 +5,6 @@ import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/account/send_request.dart';
-import 'package:nudge/core/api_url.dart';
 import 'package:nudge/core/http_client.dart';
 
 const _tokenHeader = 'set-auth-token';
@@ -143,8 +142,9 @@ class AuthApi {
     Account? account,
     bool acceptsLeak = false,
   }) => sendRequest(
-    () => _client.post(
-      apiUrl.resolve('/api/auth$path'),
+    '/api/auth$path',
+    (url) => _client.post(
+      url,
       headers: {
         ...jsonHeader,
         'x-captcha-response': ?check,

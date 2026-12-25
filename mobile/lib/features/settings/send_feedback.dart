@@ -8,7 +8,7 @@ const _address = 'dev@harrsh.com';
 
 // Opens the email app with a new message. The subject holds the [version], as an answer often depends on it.
 Future<void> sendFeedback(ScaffoldMessengerState messenger, String version) {
-  logEvent('feedback_opened');
+  logEvent(UsageEvent.feedbackOpened);
   return openLink(
     messenger,
     Uri(

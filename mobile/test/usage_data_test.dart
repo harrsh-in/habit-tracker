@@ -16,37 +16,25 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/log_app_state.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/features/categories/save_category.dart';
 import 'package:nudge/features/create/save_action.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'fake_firebase.dart';
+import 'fake_posthog.dart';
+import 'habit_fixtures.dart';
 
-const _on = ['analytics true', 'crashlytics true', 'performance true'];
-const _off = ['analytics false', 'crashlytics false', 'performance false'];
-
-void _sendAll() {
-  logEvent('test');
-  showScreen('screen ${fakeFirebase.hashCode}');
-  reportError(StateError('test'), null);
-}
-
-// Starts Firebase with [consent] saved by an earlier run.
-Future<void> _start(Consent consent) async {
-  if (consent != Consent.notAsked) {
-    final lastRun = ProviderContainer();
-    await lastRun
-        .read(consentProvider.notifier)
-        .setConsent(isGranted: consent == Consent.granted);
-    lastRun.dispose();
-  }
-  await startUsageData();
-}
+const _on = ['setup'];
+const _off = ['reset', 'close'];
 
 void main() {
+  late FakePostHog postHog;
   late FlutterExceptionHandler? showError;
-  setUp(() => showError = FlutterError.onError);
+  setUp(() {
+    postHog = FakePostHog();
+    showError = FlutterError.onError;
+  });
   tearDown(() {
     FlutterError.onError = showError;
     PlatformDispatcher.instance.onError = null;
@@ -58,71 +46,94 @@ void main() {
     return container;
   }
 
+  // Starts PostHog with [consent] saved by an earlier run.
+  Future<void> start(Consent consent) async {
+    if (consent != Consent.notAsked) {
+      final token = postHogToken;
+      postHogToken = '';
+      await makeContainer()
+          .read(consentProvider.notifier)
+          .setConsent(isGranted: consent == Consent.granted);
+      postHogToken = token;
+    }
+    await startUsageData();
+  }
+
+  Future<void> sendAll() {
+    logEvent(UsageEvent.feedbackOpened);
+    showScreen('screen ${postHog.hashCode}');
+    reportError(StateError('test'), null);
+    return pumpEventQueue();
+  }
+
+  List<String> sent() => [for (final (name, _) in postHog.events) name];
+
   for (final consent in [Consent.notAsked, Consent.denied]) {
     test('nothing is sent while the consent is ${consent.name}', () async {
-      await _start(consent);
-      _sendAll();
+      await start(consent);
+      await sendAll();
 
-      expect(fakeFirebase.switches, _off);
-      expect(fakeFirebase.events, isEmpty);
-      expect(fakeFirebase.errors, isEmpty);
+      expect(postHog.switches, isEmpty);
+      expect(postHog.events, isEmpty);
     });
   }
 
-  test('a saved yes turns everything on at the start', () async {
-    await _start(Consent.granted);
-    _sendAll();
+  test('a saved yes starts PostHog in the European Union', () async {
+    await start(Consent.granted);
+    await sendAll();
 
-    // No delete: these crashes are from after the consent.
-    expect(fakeFirebase.switches, _on);
-    expect(fakeFirebase.events, isNotEmpty);
-    expect(fakeFirebase.errors, hasLength(1));
+    expect(postHog.switches, _on);
+    expect(postHog.settings?['host'], 'https://eu.i.posthog.com');
+    expect(
+      sent(),
+      unorderedEquals(['feedback_opened', r'$screen', r'$exception']),
+    );
   });
 
-  test('an answer given while Firebase starts counts', () async {
+  test('an answer given while PostHog starts counts', () async {
     final slowStart = Completer<void>();
-    fakeFirebase.start = slowStart.future;
-    final started = _start(Consent.granted);
+    postHog.start = slowStart.future;
+    final started = start(Consent.granted);
     await pumpEventQueue();
-    await makeContainer()
+    final answered = makeContainer()
         .read(consentProvider.notifier)
         .setConsent(isGranted: false);
+    await pumpEventQueue();
     slowStart.complete();
-    await started;
-    _sendAll();
-    expect(fakeFirebase.switches, _off);
-    expect(fakeFirebase.events, isEmpty);
+    await (started, answered).wait;
+    await sendAll();
+    expect(postHog.switches, [..._on, ..._off]);
+    expect(postHog.events, isEmpty);
   });
 
   test('usage data that cannot be sent is not an error of the app', () async {
-    await _start(Consent.granted);
-    fakeFirebase.canSend = false;
+    await start(Consent.granted);
+    postHog.canSend = false;
     // An error nobody catches would fail this test.
-    _sendAll();
-    await pumpEventQueue();
-    expect(fakeFirebase.errors, isEmpty);
+    await sendAll();
+    expect(postHog.events, isEmpty);
   });
 
-  test('a yes deletes old crashes first, and a no stops at once', () async {
-    await _start(Consent.notAsked);
+  test('a yes sends the open screen, and a no stops at once', () async {
+    await start(Consent.notAsked);
     showScreen('today');
-    fakeFirebase.switches.clear();
     final consent = makeContainer().read(consentProvider.notifier);
 
     await consent.setConsent(isGranted: true);
-    expect(fakeFirebase.switches, ['delete reports', ..._on]);
-    final (name, parameters) = fakeFirebase.events.single;
-    expect(name, 'screen_view');
-    expect(parameters, {'screen_name': 'today'});
+    await pumpEventQueue();
+    expect(postHog.switches, _on);
+    expect(sent(), [r'$screen', 'usage_sharing_enabled']);
+    for (final (_, properties) in postHog.events) {
+      expect(properties, {r'$screen_name': 'today'});
+    }
     expect(await readConsent(), Consent.granted);
 
-    fakeFirebase.switches.clear();
-    fakeFirebase.events.clear();
+    postHog.switches.clear();
+    postHog.events.clear();
     await consent.setConsent(isGranted: false);
-    _sendAll();
-    expect(fakeFirebase.switches, _off);
-    expect(fakeFirebase.events, isEmpty);
-    expect(fakeFirebase.errors, isEmpty);
+    await sendAll();
+    expect(postHog.switches, _off);
+    expect(postHog.events, isEmpty);
     expect(await readConsent(), Consent.denied);
   });
 
@@ -150,47 +161,80 @@ void main() {
   );
 
   test(
-    'without google-services.json the answer is kept and nothing is sent',
+    'without the PostHog token the answer is kept and nothing is sent',
     () async {
-      fakeFirebase.hasSettings = false;
-      await _start(Consent.notAsked);
-      await makeContainer()
-          .read(consentProvider.notifier)
-          .setConsent(isGranted: true);
-      _sendAll();
+      postHogToken = '';
+      await start(Consent.granted);
+      await sendAll();
 
       expect(await readConsent(), Consent.granted);
-      expect(fakeFirebase.switches, isEmpty);
-      expect(fakeFirebase.events, isEmpty);
+      expect(postHog.switches, isEmpty);
+      expect(postHog.events, isEmpty);
     },
   );
 
-  test(
-    'errors nobody caught are sent, an exception without its text',
-    () async {
-      final shown = <Object>[];
-      FlutterError.onError = (details) => shown.add(details.exception);
-      await _start(Consent.granted);
+  test('errors nobody caught are sent without their text', () async {
+    final shown = <Object>[];
+    FlutterError.onError = (details) => shown.add(details.exception);
+    await start(Consent.granted);
 
-      const exception = FormatException('Secret');
-      FlutterError.reportError(const FlutterErrorDetails(exception: exception));
-      final isHandled = PlatformDispatcher.instance.onError?.call(
-        StateError('No element'),
-        StackTrace.current,
-      );
+    const exception = FormatException('Secret');
+    FlutterError.reportError(const FlutterErrorDetails(exception: exception));
+    final isHandled = PlatformDispatcher.instance.onError?.call(
+      StateError('Secret'),
+      StackTrace.current,
+    );
 
-      expect(shown, [exception]);
-      expect(isHandled, isFalse);
-      expect(fakeFirebase.errors, [
-        (text: 'FormatException', isFatal: true),
-        (text: 'Bad state: No element', isFatal: true),
-      ]);
-    },
-  );
+    expect(shown, [exception]);
+    expect(isHandled, isFalse);
+    await pumpEventQueue();
+    expect(sent(), [r'$exception', r'$exception']);
+    final reports = '${postHog.events}';
+    expect(reports, contains('FormatException'));
+    expect(reports, contains('StateError'));
+    expect(reports, isNot(contains('Secret')));
+  });
+
+  test('each start logs how the app is set up, only after a yes', () async {
+    final database = await habitDatabase();
+    addTearDown(database.close);
+    final container = ProviderContainer(
+      overrides: [databaseProvider.overrideWithValue(database)],
+    );
+    addTearDown(container.dispose);
+    Future<void> log() async {
+      await logAppState(container, startTime: const Duration(seconds: 1));
+      await pumpEventQueue();
+    }
+
+    await log();
+    expect(postHog.events, isEmpty);
+
+    await start(Consent.granted);
+    await log();
+    final (name, properties) = postHog.events.last;
+    expect(name, 'app_state');
+    expect(properties, {
+      'habit_count': 1,
+      'recurring_task_count': 0,
+      'task_count': 0,
+      'numeric_count': 0,
+      'notification_count': 0,
+      'alarm_count': 0,
+      'is_logged_in': false,
+      'has_notification_access': true,
+      'has_overview': true,
+      'has_haptics': true,
+      'snooze_minutes': 10,
+      'theme': 'system',
+      'start_milliseconds': 1000,
+    });
+  });
 
   test('events never hold a text of the user or a category', () async {
-    await _start(Consent.granted);
-    fakeFirebase.events.clear();
+    await start(Consent.granted);
+    await pumpEventQueue();
+    postHog.events.clear();
     final database = AppDatabase(NativeDatabase.memory());
     addTearDown(database.close);
 
@@ -220,12 +264,15 @@ void main() {
       note: const Value('Secret'),
     );
 
-    expect(
-      [for (final (name, _) in fakeFirebase.events) name],
-      ['category_created', 'item_created', 'status_changed', 'note_changed'],
-    );
+    await pumpEventQueue();
+    expect(sent(), [
+      'category_created',
+      'item_created',
+      'status_changed',
+      'note_changed',
+    ]);
     for (final text in ['Secret', 'health', item.actionId]) {
-      expect('${fakeFirebase.events}', isNot(contains(text)));
+      expect('${postHog.events}', isNot(contains(text)));
     }
   });
 }

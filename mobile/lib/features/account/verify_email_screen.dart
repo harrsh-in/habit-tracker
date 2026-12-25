@@ -40,7 +40,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     if (!mounted || !await startLogin(context, ref, account, isNew: true)) {
       return;
     }
-    logEvent('email_verified');
+    logEvent(UsageEvent.emailVerified);
     closeToSettings();
   });
 

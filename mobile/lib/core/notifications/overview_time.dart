@@ -25,7 +25,7 @@ class OverviewTimeNotifier extends AsyncNotifier<TimeOfDay?> {
     final saved = time == null ? _off : timeToDb(time);
     await SharedPreferencesAsync().setString(_key, saved);
     state = AsyncData(time);
-    logEvent('overview_changed', {'time': saved});
+    logEvent(UsageEvent.overviewChanged, {'time': saved});
   }
 }
 

@@ -12,11 +12,10 @@ typedef SyncRows = ({
 });
 
 extension SyncRowsJson on SyncRows {
-  bool get isEmpty =>
-      categories.isEmpty &&
-      actions.isEmpty &&
-      entries.isEmpty &&
-      activities.isEmpty;
+  int get length =>
+      categories.length + actions.length + entries.length + activities.length;
+
+  bool get isEmpty => length == 0;
 
   Map<String, Object?> toServer() => {
     'categories': [...categories.map(_toServer)],

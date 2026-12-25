@@ -62,9 +62,13 @@ Future<void> logActivity(
           changedAt: timestamp(),
         ),
       );
-  logEvent('status_changed', {
+  final item = await (database.select(
+    database.actions,
+  )..where((action) => action.actionId.equals(actionId))).getSingle();
+  logEvent(UsageEvent.statusChanged, {
     'status': status.name,
-    'has_target': '${entry?.target != null}',
-    'is_late': '${day.isBefore(today())}',
+    'kind': item.kind.name,
+    'has_target': item.target != null,
+    'is_late': day.isBefore(today()),
   });
 }

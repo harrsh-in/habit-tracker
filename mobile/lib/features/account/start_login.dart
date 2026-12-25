@@ -5,6 +5,7 @@ import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/sync/phone_data.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/ask_phone_data.dart';
 
 // Keeps the login of [account] on this phone, after the question about the data that is here. The data of the same account goes on with no question, and so does data of nobody when the account [isNew], as that one is empty. Returns false when the user closes the question, which ends the login.
@@ -23,6 +24,9 @@ Future<bool> startLogin(
     final choice = context.mounted
         ? await askPhoneData(context, account.email)
         : null;
+    logEvent(UsageEvent.phoneDataAnswered, {
+      'choice': choice?.name ?? 'closed',
+    });
     if (choice == null) {
       api.logOut(account).ignore();
       return false;

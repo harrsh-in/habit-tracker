@@ -51,13 +51,14 @@ Future<void> saveAction(
       if (target != null) await _judgeToday(database, actionId, target);
     });
   }
-  logEvent(actionId == null ? 'item_created' : 'item_edited', {
+  logEvent(actionId == null ? UsageEvent.itemCreated : UsageEvent.itemEdited, {
     'kind': kind.name,
     'repeat': recurrence.type.name,
     'reminder': row.reminder.value,
     'value_type': row.valueType.value,
     'priority': priority,
-    'has_end': '${end != null}',
+    'has_end': end != null,
+    'has_time': reminder != null,
   });
 }
 

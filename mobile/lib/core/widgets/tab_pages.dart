@@ -2,21 +2,26 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/swipe_steps.dart';
 
-// The page of the open tab of the [DefaultTabController] above. All pages stay built, so what the user typed or scrolled survives a visit to another tab. Riverpod pauses the listeners under a disabled [TickerMode], so a hidden page is not rebuilt for each change, only once when it is opened. With [canSwipe] a swipe opens the tab next to it, for pages where a swipe has no other meaning.
+// The page of the open tab of the [DefaultTabController] above. All pages stay built, so what the user typed or scrolled survives a visit to another tab. Riverpod pauses the listeners under a disabled [TickerMode], so a hidden page is not rebuilt for each change, only once when it is opened. With [onSwipe] a swipe opens the tab next to it, for pages where a swipe has no other meaning. It gets the index of that tab.
 class TabPages extends StatelessWidget {
-  const TabPages(this.pages, {this.canSwipe = false, super.key});
+  const TabPages(this.pages, {this.onSwipe, super.key});
 
   final List<Widget> pages;
-  final bool canSwipe;
+  final ValueChanged<int>? onSwipe;
 
   @override
   Widget build(BuildContext context) {
     final controller = DefaultTabController.of(context);
     VoidCallback? step(int by) {
       final index = controller.index + by;
-      return canSwipe && index >= 0 && index < pages.length
-          ? () => controller.animateTo(index)
-          : null;
+      if (index < 0 || index >= pages.length) return null;
+      return switch (onSwipe) {
+        final onSwipe? => () {
+          onSwipe(index);
+          controller.animateTo(index);
+        },
+        null => null,
+      };
     }
 
     return ListenableBuilder(

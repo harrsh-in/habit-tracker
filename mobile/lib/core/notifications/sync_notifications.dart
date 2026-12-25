@@ -15,9 +15,11 @@ import 'package:nudge/core/notifications/overview_time.dart';
 import 'package:nudge/core/notifications/plan_notifications.dart';
 import 'package:nudge/core/notifications/schedule_notification.dart';
 import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 
 // Makes the notifications on the phone match the database: plans the missing ones and removes the ones that no longer apply. Only the difference is sent, as Android handles them one by one.
 Future<void> syncNotifications(AppDatabase database) async {
+  final sinceStart = Stopwatch()..start();
   final now = clock.now();
   final day = DateUtils.dateOnly(now);
   final logs = await _readLogs(database, day);
@@ -30,6 +32,7 @@ Future<void> syncNotifications(AppDatabase database) async {
     ))
       notification.notificationId: notification,
   };
+  final plannedCount = planned.length;
   // What may be on screen, about to show or snoozed: the overview of today, and the reminders of yesterday and today that are not answered yet.
   final openIds = {
     if (overviewTime != null) AppNotification.notificationIdOf(null, day),
@@ -71,6 +74,12 @@ Future<void> syncNotifications(AppDatabase database) async {
       await scheduleNotification(notification);
     }
   }
+  logLine('Reminders planned', {
+    'count': plannedCount,
+    'new_count': planned.length,
+    'is_exact': canTrustList,
+    'milliseconds': sinceStart.elapsedMilliseconds,
+  });
 }
 
 Future<List<HabitLog>> _readLogs(AppDatabase database, DateTime day) async {

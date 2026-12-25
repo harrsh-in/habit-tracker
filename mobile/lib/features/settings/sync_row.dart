@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 
@@ -28,7 +29,10 @@ class SyncRow extends ConsumerWidget {
               ? 'Up to date'
               : syncingLabel,
           valueColor: hasFailed ? context.colors.failed : null,
-          onTap: widgetRef.read(syncProvider.notifier).sync,
+          onTap: () {
+            logEvent(UsageEvent.syncRequested);
+            widgetRef.read(syncProvider.notifier).sync();
+          },
         ),
         FieldHint(problem),
       ],

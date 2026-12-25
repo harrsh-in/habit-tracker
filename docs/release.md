@@ -12,7 +12,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 | Bundle | `mobile/build/app/outputs/bundle/release/app-release.aab` |
 | Dart symbols | `mobile/build/app/outputs/symbols` |
 | Database schema | Version 1 (`mobile/drift_schemas/`) |
-| Internet permission | Yes, for the optional account and for Firebase. Nothing goes to Firebase before the user allows it |
+| Internet permission | Yes, for the optional account and for PostHog. Nothing goes to PostHog before the user allows it |
 | API address | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh`, `scripts/seed.sh` and `scripts/e2e.sh` build an app for the API on this computer |
 
 ## 1. Once, before the first release
@@ -78,34 +78,24 @@ In place of the whole `buildTypes` block:
 
 - Google signs the final app with its own key (Play App Signing). If the upload key is lost, ask for a reset in Play Console.
 
-### Firebase
+### PostHog
 
-A build without `google-services.json` works, but collects nothing.
+Usage data and crash reports go to PostHog project 418116, on servers in the European Union. The address is fixed in `lib/core/usage_data/collection.dart`. A build without the project token works, but sends nothing. A debug build never sends anything.
 
-- [x] In the [Firebase console](https://console.firebase.google.com), make a project with Google Analytics on, and add an Android app with the package name `com.harrsh.nudge`.
-- [x] Download `google-services.json` to `android/app/`. Git ignores it, as this repository is public. Another computer needs its own copy.
-- [ ] Open Crashlytics and Performance in the console once.
-- [ ] Performance shows data. "Add SDK" stays until the app has run with consent, normally up to 10 minutes. The SDK is already in the app, so do not follow that button.
-- [ ] Google Analytics, in the property of the project:
+- [ ] Copy `.env.example` to `.env` and fill in the project token from [Settings > Project](https://eu.posthog.com/settings/project). Git ignores the file. Another computer needs its own copy.
+- [x] Install the [hog CLI](https://posthog.com/docs/cli) and run `hog auth login` in `mobile/`. It sends the code names of each release, so crash reports can be read.
+- [ ] Keep these settings of the project, as the privacy policy depends on them:
 
-| What | Where | Setting |
-| --- | --- | --- |
-| Google signals | [Admin > Data collection](https://analytics.google.com/analytics/web/#/?pagename=admin-data-collection) | Off |
-| Google Ads | [Admin > Product links > Google Ads links](https://analytics.google.com/analytics/web/#/?pagename=admin-integrations-google-ads) | No link |
-| Data retention | [Admin](https://analytics.google.com/analytics/web/#/?pagename=admin) > Data Settings > Data Retention | 14 months or less, as the policy says "up to 14 months" |
-| Data terms | [Admin](https://analytics.google.com/analytics/web/#/?pagename=admin) > Account details > Data Processing Amendment | Accepted. New accounts accept it automatically |
+| What | Setting |
+| --- | --- |
+| Discard client IP data | On |
+| Session replay, autocapture, web vitals, heatmaps, surveys, console logs, network performance | Off |
+| Events retention | 1 year. If the plan or the period changes, change the policy too |
+| Logs retention | 14 days, the default |
 
-- [ ] Firebase console > Settings: accept the data processing terms if it shows any.
-- [x] Install the Firebase CLI and run `firebase login`. It sends the Dart symbols of each release.
-- [x] Check that nothing is sent before consent. Repeat it after an update of the Firebase packages. Install a build with `google-services.json` on a phone without the app, run the commands below, open the app and do not answer the question. The log must not show "Logging event". Then tap Allow and open a few screens: now it must show it.
-
-```bash
-adb shell setprop log.tag.FA VERBOSE
-adb shell setprop log.tag.FA-SVC VERBOSE
-adb logcat -s FA FA-SVC
-```
-
-- [ ] Look for the data in the Firebase console. It can take hours to show.
+- [x] Sign the [data processing agreement](https://posthog.com/dpa), as the policy says that there is one. Signed on 25 December 2026. Keep the PDF outside the repository.
+- [ ] The agreement names the person, not an app or a PostHog organization. Ask privacy@posthog.com to confirm that it also covers the organization of this app.
+- [ ] Check that nothing is sent before consent. Repeat it after an update of `posthog_flutter`. Install a release build with the token on a phone without the app, open it and do not answer the question. Activity in PostHog must stay empty. Then tap Allow and open a few screens: now it must show them, which can take a few minutes.
 
 ### Privacy policy
 
@@ -114,7 +104,7 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 - [ ] Send a test mail to the contact address in the policy. It must reach you.
 - [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
 - [ ] Open <https://nudge.harrsh.com/privacy>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
-- The page on GitHub (`docs/privacy-policy.md`, <https://harrsh-in.github.io/nudge/privacy-policy.html>) stays until the next release, as version 1.0.0 links to it (user choice). Do not change its text.
+- The page on GitHub (`docs/privacy-policy.md`, <https://harrsh-in.github.io/nudge/privacy-policy.html>) only points to the policy, as version 1.0.0 links to it. Deploy the server before you push a change of it.
 - [ ] After the next release: delete `docs/privacy-policy.md` and `.github/workflows/privacy-policy.yml`, and on GitHub: Settings > Pages > Unpublish site.
 
 ### Play Console
@@ -133,15 +123,15 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 | App access | Everything works without a login. An account is optional: give Google the email and password of a test account |
 | Target audience | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
 
-- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as Google, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
+- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as PostHog, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
 
 | Data type            | Why                                               |
 | -------------------- | ------------------------------------------------- |
-| App interactions     | Google Analytics: screens and features            |
-| Crash logs           | Crashlytics                                       |
-| Diagnostics          | Crashlytics and Performance Monitoring            |
-| Device or other IDs  | Random IDs of the install, made by Firebase       |
-| Approximate location | Country or region, worked out from the IP address |
+| App interactions     | PostHog: screens and features                     |
+| Crash logs           | PostHog                                           |
+| Diagnostics          | PostHog: log, start time, state of the phone      |
+| Device or other IDs  | Random ID of the install, made by PostHog         |
+| Approximate location | Country and city, worked out from the IP address  |
 | Name, email address  | The account                                       |
 | User IDs             | The ID of the account on the server               |
 | Other user-generated content | Habits, tasks, notes, categories and results of a user with an account |
@@ -205,10 +195,10 @@ git diff <commit> -- lib
 
 ### Build
 
-- [ ] Build the bundle:
+- [ ] Build the bundle. It also sends the Kotlin code names to PostHog, and stops if `hog` is not logged in:
 
 ```bash
-flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols
+flutter build appbundle --release --obfuscate --split-debug-info=build/app/outputs/symbols --dart-define-from-file=.env
 ```
 
 - [ ] Check who signed it. The owner must be your key, not `CN=Android Debug`:
@@ -217,10 +207,10 @@ flutter build appbundle --release --obfuscate --split-debug-info=build/app/outpu
 keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab
 ```
 
-- [ ] Send the Dart symbols to Crashlytics, so its reports can be read. The app id is `mobilesdk_app_id` in `google-services.json`:
+- [ ] Send the Dart symbols to PostHog, so its crash reports can be read:
 
 ```bash
-firebase crashlytics:symbols:upload --app=<app id> build/app/outputs/symbols
+hog error-tracking upload build/app/outputs/symbols
 ```
 
 - [ ] Copy `build/app/outputs/symbols` to a safe place, in a folder named after the version. The next build overwrites it, and a crash report cannot be read without it.
@@ -265,7 +255,7 @@ An app installed from this computer has another signature than the one from Goog
 
 ## 3. After the release
 
-- [ ] Look at Crashlytics in the Firebase console. It has only users who allowed it.
+- [ ] Look at Error tracking in PostHog. It has only users who allowed it.
 - [ ] Look at crashes and "not responding" reports in Play Console > Android vitals for the first days.
 - [ ] Read an obfuscated Dart crash with the saved symbols of that version:
 
@@ -287,8 +277,7 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Closed test for new accounts, Google](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [Store listing assets, Google](https://support.google.com/googleplay/android-developer/answer/9866151)
 - [Data safety, Google](https://support.google.com/googleplay/android-developer/answer/10787469)
-- [Data collected by Firebase](https://firebase.google.com/docs/android/play-data-disclosure)
 - [Article 13](https://gdpr-info.eu/art-13-gdpr/) and [Article 8](https://gdpr-info.eu/art-8-gdpr/) of the GDPR
-- [Retention in Firebase](https://firebase.google.com/support/privacy) and [in Google Analytics](https://support.google.com/analytics/answer/7667196)
-- [Dart symbols in Crashlytics](https://firebase.google.com/docs/crashlytics/flutter/get-deobfuscated-reports)
+- [GDPR](https://posthog.com/docs/privacy/gdpr-compliance) and [events retention](https://posthog.com/docs/data/events-retention) in PostHog
+- [Dart symbols](https://posthog.com/docs/error-tracking/installation/flutter) and [Kotlin code names](https://posthog.com/docs/error-tracking/upload-mappings/android) in PostHog
 - [Play App Signing, Google](https://support.google.com/googleplay/android-developer/answer/9842756)

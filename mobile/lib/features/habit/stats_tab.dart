@@ -7,6 +7,7 @@ import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/period_steps.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/core/widgets/swipe_steps.dart';
@@ -64,7 +65,10 @@ class _StatsTabState extends ConsumerState<StatsTab> {
       children: [
         PeriodBar(
           span: span,
-          onPeriod: (period) => setState(() => _period = period),
+          onPeriod: (period) {
+            logEvent(UsageEvent.statsPeriodChanged, {'period': period.name});
+            setState(() => _period = period);
+          },
           onDay: _showDay,
         ),
         SwipeSteps(

@@ -59,7 +59,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
       check: check,
     );
     await notifier.save(widget.account.copyWith(email: _typedEmail));
-    logEvent('email_changed');
+    logEvent(UsageEvent.emailChanged);
     close();
   });
 

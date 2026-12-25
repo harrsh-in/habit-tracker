@@ -9,12 +9,14 @@ import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/features/consent/consent_answers.dart';
 
 const _collected = [
-  (Icons.bar_chart, 'Screens you open and features you use'),
-  (Icons.bug_report_outlined, 'Crash and error reports'),
-  (Icons.speed_outlined, 'Speed of the app, such as its start time'),
+  (
+    Icons.bar_chart,
+    'Screens and features you use, and how many items you have',
+  ),
+  (Icons.bug_report_outlined, 'Crash reports and a log of what the app does'),
   (
     Icons.phone_android_outlined,
-    'Phone model, Android version, country and a random ID of this install',
+    'Phone model, Android version, country, city and a random ID of this install',
   ),
 ];
 
@@ -35,7 +37,7 @@ class ConsentDialog extends StatelessWidget {
           spacing: space12,
           children: [
             const Text(
-              'If you allow it, the app sends this to Google Firebase, to find problems and improve the app:',
+              'If you allow it, the app sends this to PostHog, stored in the European Union, to find problems and improve the app:',
               style: rowStyle,
             ),
             for (final (icon, text) in _collected)

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/item_status.dart';
@@ -14,6 +15,8 @@ import 'package:nudge/core/open_item.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/today_provider.dart';
+import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/usage_data/relative_time.dart';
 import 'package:nudge/core/widgets/amount_panel.dart';
 import 'package:nudge/core/widgets/entry_sheet_header.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
@@ -36,12 +39,18 @@ Future<void> showEntrySheet(
   BuildContext context,
   ActionItem item,
   DateTime day,
-) => showModalBottomSheet<void>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  builder: (_) => EntrySheet(item: item, day: day),
-);
+) {
+  logEvent(UsageEvent.entrySheetOpened, {
+    'kind': item.kind.name,
+    'time': relativeTime(day, today()),
+  });
+  return showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    builder: (_) => EntrySheet(item: item, day: day),
+  );
+}
 
 // The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or the activity of the day. A one-off task is only Pending or Done, with no Skip (user choice). A numeric item has its number in place of the status, and Reset (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
 class EntrySheet extends ConsumerWidget {

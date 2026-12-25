@@ -217,9 +217,9 @@ class _ActionFormState extends ConsumerState<ActionForm> {
         if (didPop) {
           // A save closes the form too, while it is still saving.
           if (item == null && !_isSaving) {
-            logEvent('form_abandoned', {
+            logEvent(UsageEvent.formAbandoned, {
               'kind': _kind.name,
-              'has_changes': '${_snapshot != _initial}',
+              'has_changes': _snapshot != _initial,
             });
           }
           return;
