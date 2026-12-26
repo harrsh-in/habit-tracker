@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/date_picker/date_picker_sheet.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/date_picker/month_of_year_grid.dart';
+import 'package:nudge/core/date_picker/year_grid.dart';
 import 'package:nudge/core/dates.dart';
 
 import 'pump_today.dart'
-    show sidewaysPhone, swipeAndSettle, tapAndSettle, useLargeText;
+    show inside, sidewaysPhone, swipeAndSettle, tapAndSettle, useLargeText;
 
 // Years are relative to today, so the tests stay valid as the range rolls.
 final _year = today().year;
@@ -121,6 +122,20 @@ void main() {
       find.widgetWithIcon(IconButton, Icons.chevron_right),
     );
     expect(next.onPressed, isNull);
+  });
+
+  testWidgets('the years open within their list, near the end too', (
+    tester,
+  ) async {
+    await _open(tester, (_) {}, lastDate: DateTime(_year + 1, 6, 20));
+    await tester.tap(find.text('${_year + 1}'));
+    await tester.pump();
+
+    final years = tester
+        .state<ScrollableState>(inside(YearGrid, find.byType(Scrollable)))
+        .position;
+    expect(years.outOfRange, isFalse);
+    expect(inside(YearGrid, find.text('${_year + 1}')), findsOneWidget);
   });
 
   testWidgets('tapping the month opens the months of the same year', (

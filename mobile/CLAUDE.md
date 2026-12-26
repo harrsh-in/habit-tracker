@@ -100,6 +100,7 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 - `third_party/flutter_local_notifications` is a copy of the plugin with a few changes, each marked `Nudge:`. Never edit or format anything else there. How to update it is in `pubspec.yaml`.
 - Plan a notification only with `scheduleNotification`. It falls back to inexact times when Android 12 refuses exact ones.
 - Dispose every controller, focus node and subscription in `dispose`.
+- Keep an `initialScrollOffset` within the length of its list. Past the end, the list opens on blank space and springs back.
 - No secrets in code. Sensitive values go in `flutter_secure_storage` only, never plain storage. Keep `resetOnError: false`: the plugin default erases the database key after a Keystore error.
 - Every write from a screen, settings included, goes through `saveOrTell` (`core/save_or_tell.dart`), so a failed save is never silent. The create form shows the same message above Save.
 - `MainActivity` is exported, so another app can send it anything. A route that needs `extra` has the `_needsExtra` redirect, and an unknown address goes to Today. The payload of a notification is read only in `AlarmActivity`, which is not exported. Deep links stay off in the manifest until the app has links.

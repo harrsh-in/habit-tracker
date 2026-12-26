@@ -1,13 +1,14 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/date_tile.dart';
 
 const _columns = 4;
 
-// Every year from [firstYear] to [lastYear], built only when scrolled into view. Opens with [year] two rows from the top.
+// Every year from [firstYear] to [lastYear], built only when scrolled into view. Opens with [year] two rows from the top, or as near as the ends of the list allow.
 class YearGrid extends StatefulWidget {
   const YearGrid({
     super.key,
@@ -30,9 +31,15 @@ class _YearGridState extends State<YearGrid> {
   late final _controller = ScrollController(
     initialScrollOffset: max(
       0,
-      ((widget.year - widget.firstYear) ~/ _columns - 2) * dateTileRow,
+      min(
+        ((widget.year - widget.firstYear) ~/ _columns - 2) * dateTileRow,
+        // The end of the list, as the years are as tall as the days.
+        (_yearCount / _columns).ceil() * dateTileRow - MonthGrid.height,
+      ),
     ),
   );
+
+  int get _yearCount => widget.lastYear - widget.firstYear + 1;
 
   @override
   void dispose() {
@@ -48,7 +55,7 @@ class _YearGridState extends State<YearGrid> {
       crossAxisCount: _columns,
       mainAxisExtent: dateTileRow,
     ),
-    itemCount: widget.lastYear - widget.firstYear + 1,
+    itemCount: _yearCount,
     itemBuilder: (context, yearIndex) {
       final year = widget.firstYear + yearIndex;
       return DateTile(
