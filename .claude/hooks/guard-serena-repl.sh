@@ -18,6 +18,13 @@ if [[ "$code" =~ $secret ]]; then
   exit 2
 fi
 
+# Secret files are ignored by git, so a search that reads ignored files can show them.
+ignored='skip_ignored_files[[:space:]]*=[[:space:]]*False'
+if [[ "$code" =~ $ignored ]]; then
+  echo 'Blocked: skip_ignored_files=False can show secret files. Read an ignored file that is not a secret with Read.' >&2
+  exit 2
+fi
+
 # The mode of s.edit.replace_content and s.edit.replace_in_files. The search of s.fs takes no mode, so it stays allowed.
 if [[ "$code" =~ [\"\']regex[\"\'] ]]; then
   echo 'Regex mode is disabled in this repo. Use mode "literal" in s.edit.replace_content and s.edit.replace_in_files.' >&2

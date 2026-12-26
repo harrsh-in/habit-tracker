@@ -33,6 +33,10 @@
       "Read(**/*.jks)",
       "Read(**/*.keystore)",
       "Read(**/*.pem)",
+      "Bash(*.deploy.env*)",
+      "Bash(*key.properties*)",
+      "Bash(*.jks*)",
+      "Bash(*.keystore*)",
       "Bash(*infisical export*)",
       "Bash(*infisical secrets*)"
     ],
@@ -47,7 +51,8 @@
       "Bash(rtk ssh *)",
       "Bash(*adb uninstall*)",
       "Bash(*pm clear*)",
-      "Bash(*docker volume rm*)"
+      "Bash(*docker volume rm*)",
+      "Bash(*compose*down*-v*)"
     ]
   },
   "hooks": {
