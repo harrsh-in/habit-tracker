@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/account/auth_failure.dart';
+import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/api_url.dart';
 
 import 'fake_server.dart';
@@ -32,8 +33,10 @@ void main() {
     final server = FakeServer()
       ..answers['/sign-in/email'] = Response('{"user":{}}', 200);
     expect(
-      AuthApi(server.client)
-          .logIn(email: testEmail, password: testPassword, check: 'passed'),
+      AuthApi(
+        server.client,
+        const PlayIntegrity(0),
+      ).logIn(email: testEmail, password: testPassword, check: 'passed'),
       throwsA(AuthFailure.server),
     );
   });

@@ -1,5 +1,6 @@
 import type { ApiEnv } from '../../config';
 import type { SendEmail } from '../../lib/email';
+import type { CheckIntegrity } from '../integrity/integrity-check';
 import type { BetterAuthOptions, SecondaryStorage } from 'better-auth';
 import type { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import type { FastifyBaseLogger } from 'fastify';
@@ -22,6 +23,10 @@ const weakPasswordError = {
 const leakedPasswordError = {
   code: 'PASSWORD_COMPROMISED',
   message: 'Password was found in a data leak',
+};
+const untrustedAppError = {
+  code: 'INTEGRITY_FAILED',
+  message: 'The app could not be verified',
 };
 const longNameError = {
   code: 'NAME_TOO_LONG',
@@ -98,6 +103,7 @@ interface AuthDependencies {
     'BETTER_AUTH_SECRET' | 'BETTER_AUTH_URL' | 'TURNSTILE_SECRET_KEY'
   >;
   sendEmail: SendEmail;
+  checkIntegrity: CheckIntegrity;
   logger: FastifyBaseLogger;
 }
 
@@ -114,6 +120,7 @@ export function createAuth({
   database,
   secondaryStorage,
   sendEmail,
+  checkIntegrity,
   logger,
 }: AuthDependencies) {
   // Requests whose new password was checked for leaks. The hook runs when that password is saved.
@@ -137,6 +144,22 @@ export function createAuth({
       },
     };
     return change;
+  };
+
+  // Refuses a request without a login that does not come from the real app. Calls of the server itself have no request.
+  const refuseUntrustedApp = async (
+    path: string,
+    headers: Headers | undefined,
+    request: Request | undefined,
+  ) => {
+    const isGuarded =
+      request !== undefined &&
+      publicPaths.some((publicPath) =>
+        path.startsWith(publicPath.slice(0, -1)),
+      );
+    if (isGuarded && !(await checkIntegrity(path, headers))) {
+      throw APIError.from('FORBIDDEN', untrustedAppError);
+    }
   };
 
   const options = {
@@ -208,6 +231,9 @@ export function createAuth({
           ],
           async (token) => context.internalAdapter.findSession(token),
         );
+
+        // After Turnstile and the rate limit, so bots cannot use up the daily quota of Google.
+        await refuseUntrustedApp(path, headers, request);
 
         const password = passwordSchemas[path]?.safeParse(body);
         if (password?.success === false) {

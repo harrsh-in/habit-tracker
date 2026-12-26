@@ -123,7 +123,7 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 | App access         | Everything works without a login. An account is optional: give Google the email and password of a test account |
 | Target audience    | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country      |
 
-- [ ] Data safety. Data is collected, encrypted in transit, and not shared, as PostHog, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
+- [ ] Data safety. Also check what [Play Integrity](https://developer.android.com/google/play/integrity/terms) says it collects, and add it. Data is collected, encrypted in transit, and not shared, as PostHog, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
 
 | Data type                    | Why                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------- |
@@ -148,6 +148,16 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 
 - [ ] Before the next release, tell the testers of 1.0.0 to uninstall it first. The tables changed with no migration, so an update over it does not work. Their data is lost, which is fine (user choice).
 - [ ] A personal developer account made after 13 November 2023 needs a closed test first: 12 testers or more, for 14 days in a row.
+
+### Play Integrity
+
+It proves that a sign-up, login or code request comes from the app from Google Play. It is off until these steps are done.
+
+- [x] Play Console: link a Google Cloud project and turn on the Play Integrity API ([setup](https://developer.android.com/google/play/integrity/setup)).
+- [x] Put the number of that project in `playCloudProjectProvider` (`mobile/lib/core/account/play_integrity.dart`). It is not a secret.
+- [ ] Set up the server: [api-release.md](api-release.md#play-integrity).
+
+Google allows 10,000 checks a day. Ask for more in Play Console before the app needs it.
 
 ### Texts for the permission forms
 

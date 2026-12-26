@@ -18,6 +18,20 @@ describe('parseEnv', () => {
     expect(() => parseEnv(source)).toThrow('Must start with https://');
   });
 
+  it.each([undefined, 'not json', '{}'])(
+    'needs a service account key to check Play Integrity, not %s',
+    (key) => {
+      expect(() =>
+        parseEnv({
+          ...source,
+          ALLOW_INSECURE_ORIGINS: 'true',
+          PLAY_INTEGRITY_MODE: 'log',
+          PLAY_INTEGRITY_SERVICE_ACCOUNT: key,
+        }),
+      ).toThrow('PLAY_INTEGRITY_SERVICE_ACCOUNT');
+    },
+  );
+
   it('allows it for local work', () => {
     const env = parseEnv({ ...source, ALLOW_INSECURE_ORIGINS: 'true' });
     expect(env.BETTER_AUTH_URL).toBe(source.BETTER_AUTH_URL);

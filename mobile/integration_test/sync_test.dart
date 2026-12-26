@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart' hide Column, Table;
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/account/auth_failure.dart';
+import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
@@ -43,8 +44,10 @@ class _OtherPhone {
   _OtherPhone(this._account);
 
   static Future<_OtherPhone> logIn() async => _OtherPhone(
-    await AuthApi(_client)
-        .logIn(email: _email, password: _password, check: _check),
+    await AuthApi(
+      _client,
+      const PlayIntegrity(0),
+    ).logIn(email: _email, password: _password, check: _check),
   );
 
   static final _client = Client();

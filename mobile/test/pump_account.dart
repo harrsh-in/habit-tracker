@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/http_client.dart';
@@ -49,6 +50,8 @@ Future<ProviderContainer> pumpAccount(
   accountDatabase = widgetDatabase(tester);
   final container = databaseContainer(accountDatabase, [
     httpClientProvider.overrideWithValue(fakeServer.client),
+    // No Google Play on the computer.
+    playCloudProjectProvider.overrideWithValue(0),
     if (!locks) isFirstDownloadProvider.overrideWithValue(false),
   ]);
   if (syncs) container.listen(syncTriggersProvider, (_, _) {});

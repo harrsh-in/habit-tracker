@@ -1,5 +1,18 @@
 import { z } from 'zod';
 
+// The JSON key of a service account. The text of a broken one stays out of the error, as it is a secret.
+const serviceAccountSchema = z
+  .string()
+  .transform((text, context): unknown => {
+    try {
+      return JSON.parse(text);
+    } catch {
+      context.addIssue('Is not JSON.');
+      return z.NEVER;
+    }
+  })
+  .pipe(z.looseObject({ client_email: z.string(), private_key: z.string() }));
+
 const envSchema = z
   .object({
     NODE_ENV: z
@@ -33,7 +46,19 @@ const envSchema = z
     TURNSTILE_SECRET_KEY: z.string().min(1),
     // Written into the HTML of the Turnstile page, so nothing else may be in it.
     TURNSTILE_SITE_KEY: z.string().regex(/^[\w-]+$/u),
+    // "off" until the Google Cloud project is set up. "log" only writes down what "enforce" would refuse.
+    PLAY_INTEGRITY_MODE: z.enum(['off', 'log', 'enforce']).default('off'),
+    // Of the Google Cloud project that Play Console is linked to.
+    PLAY_INTEGRITY_SERVICE_ACCOUNT: serviceAccountSchema.optional(),
   })
+  .refine(
+    (env) =>
+      env.PLAY_INTEGRITY_MODE === 'off' || env.PLAY_INTEGRITY_SERVICE_ACCOUNT,
+    {
+      path: ['PLAY_INTEGRITY_SERVICE_ACCOUNT'],
+      error: 'Needed unless PLAY_INTEGRITY_MODE is off.',
+    },
+  )
   .refine(
     (env) =>
       env.ALLOW_INSECURE_ORIGINS || env.BETTER_AUTH_URL.startsWith('https://'),

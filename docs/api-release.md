@@ -120,6 +120,18 @@ A new server also needs `authenticated_origin_pull_ca.pem` in `/etc/ssl/cloudfla
 - [ ] Ask a lawyer if habits and notes need an explicit consent before the first sync. They can be health data (Article 9 of the GDPR).
 - [ ] Play Console: fill the Data safety form and give Google a test account ([release.md](release.md#play-console)).
 
+## Play Integrity
+
+The server can refuse a sign-up, login or code request that does not come from the app from Google Play. The app side is in [release.md](release.md#play-integrity).
+
+1. In the linked Google Cloud project, make a service account and a JSON key for it.
+2. In Infisical `prod`, put the whole JSON into `PLAY_INTEGRITY_SERVICE_ACCOUNT`. Never put it in git.
+3. Set `PLAY_INTEGRITY_MODE` in `prod` to `log` and deploy. Nothing is refused yet.
+4. Log in with the app from a Play internal testing release. The log must have no "Integrity check failed" for it, and no "Integrity check was skipped".
+5. Set `PLAY_INTEGRITY_MODE` to `enforce` and deploy. Versions of the app without the check can then no longer log in.
+
+While Google cannot be asked, or the daily quota is used up, requests pass.
+
 ## Full test
 
 Do it after the first deploy, and after a change to sign-in, nginx or the network.

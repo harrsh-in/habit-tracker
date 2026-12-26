@@ -1,6 +1,7 @@
 import type { Database } from '../db';
 import type { Email } from '../lib/email';
 import type { Auth } from '../modules/auth/auth';
+import type { CheckIntegrity } from '../modules/integrity/integrity-check';
 import type { FastifyInstance } from 'fastify';
 
 import { memoryAdapter } from 'better-auth/adapters/memory';
@@ -19,8 +20,11 @@ interface TestApp {
   authTables: Record<string, unknown[]>;
 }
 
-// The default database has no connection, so only a test that reaches it has to make one.
-export function buildTestApp(database: Database = drizzle.mock()): TestApp {
+// The default database has no connection, so only a test that reaches it has to make one. Play Integrity passes unless a test says otherwise.
+export function buildTestApp(
+  database: Database = drizzle.mock(),
+  checkIntegrity: CheckIntegrity = async () => Promise.resolve(true),
+): TestApp {
   const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
   const emails: Email[] = [];
   const authTables = { user: [], session: [], account: [] };
@@ -36,6 +40,7 @@ export function buildTestApp(database: Database = drizzle.mock()): TestApp {
       emails.push(email);
       return Promise.resolve();
     },
+    checkIntegrity,
     logger,
   });
 

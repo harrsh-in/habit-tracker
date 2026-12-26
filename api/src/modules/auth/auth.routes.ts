@@ -1,9 +1,12 @@
 import type { Auth } from './auth';
 import type { FastifyPluginCallback } from 'fastify';
 
+import { createHash } from 'node:crypto';
+
 import { fromNodeHeaders } from 'better-auth/node';
 
 import { noStore } from '../../lib/no-store';
+import { requestHashHeader } from '../integrity/integrity-check';
 import { clientIpHeader } from './auth';
 
 // Far more than any form of the app sends.
@@ -31,6 +34,13 @@ export const authRoutes: FastifyPluginCallback<{ auth: Auth }> = (
     handler: async (request, reply) => {
       const headers = fromNodeHeaders(request.headers);
       headers.set(clientIpHeader, request.ip);
+      // What the app put into its proof for Google, taken from what arrived, so a client cannot fake it.
+      headers.set(
+        requestHashHeader,
+        createHash('sha256')
+          .update(`${request.url}\n${request.body ?? ''}`)
+          .digest('hex'),
+      );
       reply.headers(noStore);
 
       return auth.handler(

@@ -5,19 +5,24 @@ import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/api_client.dart';
 import 'package:nudge/core/account/auth_failure.dart';
+import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/account/send_request.dart';
 
 const _tokenHeader = 'set-auth-token';
 
 final authApiProvider = Provider(
-  (providerRef) => AuthApi(providerRef.watch(apiClientProvider)),
+  (providerRef) => AuthApi(
+    providerRef.watch(apiClientProvider),
+    providerRef.watch(playIntegrityProvider),
+  ),
 );
 
 // The account paths of the API. Each call throws an [AuthFailure] when it does not work. A `check` is the token of the security check, which every path without a login needs and which works once. With `acceptsLeak` the server takes a password that is known from a data leak.
 class AuthApi {
-  const AuthApi(this._client);
+  const AuthApi(this._client, this._integrity);
 
   final Client _client;
+  final PlayIntegrity _integrity;
 
   // The server then sends a code to [email].
   Future<void> signUp({
@@ -141,19 +146,24 @@ class AuthApi {
     String? check,
     Account? account,
     bool acceptsLeak = false,
-  }) => sendRequest(
-    '/api/auth$path',
-    (url) => _client.post(
+  }) => sendRequest('/api/auth$path', (url) async {
+    final content = jsonEncode(body);
+    // The paths with a check are the ones where the server also wants a proof of the app.
+    final proof = check == null
+        ? null
+        : await _integrity.token('${url.path}\n$content');
+    return _client.post(
       url,
       headers: {
         ...jsonHeader,
         'x-captcha-response': ?check,
+        'x-integrity-token': ?proof,
         if (acceptsLeak) 'x-accept-leaked-password': 'true',
         ...?account?.headers,
       },
-      body: jsonEncode(body),
-    ),
-  );
+      body: content,
+    );
+  });
 
   Account _account(Response response) =>
       switch ((jsonDecode(response.body), response.headers[_tokenHeader])) {

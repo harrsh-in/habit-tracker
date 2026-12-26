@@ -33,6 +33,8 @@ try {
       // Nobody logs in here, so nothing has to be kept.
       secondaryStorage: createMemoryStorage(),
       sendEmail: async () => Promise.resolve(),
+      // Server calls are not checked.
+      checkIntegrity: async () => Promise.resolve(true),
       logger,
     });
     await auth.api.signUpEmail({ body: { name: 'Test', email, password } });

@@ -6,6 +6,8 @@ import type { Logger } from 'pino';
 import { redisStorage } from '@better-auth/redis-storage';
 
 import { createEmailSender } from '../../lib/email';
+import { createGoogleDecoder } from '../integrity/google-decoder';
+import { createIntegrityCheck } from '../integrity/integrity-check';
 import { createAuth } from './auth';
 import { postgresAdapter } from './postgres-adapter';
 
@@ -22,11 +24,20 @@ export const createServerAuth = ({
   database,
   redis,
   logger,
-}: ServerAuthDependencies) =>
-  createAuth({
+}: ServerAuthDependencies) => {
+  const account = env.PLAY_INTEGRITY_SERVICE_ACCOUNT;
+  const authLogger = logger.child({ module: 'auth' });
+
+  return createAuth({
     env,
     database: postgresAdapter(database),
     secondaryStorage: redisStorage({ client: redis, keyPrefix: 'nudge:auth:' }),
     sendEmail: createEmailSender(env),
-    logger: logger.child({ module: 'auth' }),
+    checkIntegrity: createIntegrityCheck({
+      mode: env.PLAY_INTEGRITY_MODE,
+      decodeToken: account && createGoogleDecoder(account),
+      logger: authLogger,
+    }),
+    logger: authLogger,
   });
+};

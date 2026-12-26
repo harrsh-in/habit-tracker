@@ -26,6 +26,10 @@ enum AuthFailure implements Exception {
     code: 'VERIFICATION_FAILED',
   ),
   blocked('This account is blocked.', code: 'USER_BLOCKED'),
+  untrustedApp(
+    'This app could not be verified. Install Nudge from Google Play.',
+    code: 'INTEGRITY_FAILED',
+  ),
   tooManyTries('Too many tries. Wait a minute, then try again.', status: 429),
   loggedOut('You were logged out. Log in and try again.', status: 401),
   offline('Could not reach the server. Check your internet and try again.'),

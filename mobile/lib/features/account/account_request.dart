@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/account/auth_failure.dart';
+import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/is_on_top.dart';
 import 'package:nudge/core/limits.dart';
@@ -69,6 +70,8 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
 
   void _takeToken(String token) {
     setState(() => _token = token);
+    // A request with this check also needs a proof from Google Play.
+    ref.read(playIntegrityProvider).prepare().ignore();
     _tokenTimer?.cancel();
     _tokenTimer = Timer(checkLifetime, () => setState(() => _token = null));
     final waiting = _waiting;

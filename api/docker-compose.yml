@@ -95,6 +95,8 @@ services:
       - EMAIL_FROM=${EMAIL_FROM:?}
       - TURNSTILE_SECRET_KEY=${TURNSTILE_SECRET_KEY:?}
       - TURNSTILE_SITE_KEY=${TURNSTILE_SITE_KEY:?}
+      - PLAY_INTEGRITY_MODE
+      - PLAY_INTEGRITY_SERVICE_ACCOUNT
     # For nginx on the server only (nginx/nudge.conf). Without 127.0.0.1 Docker opens the port to everybody, past the firewall.
     ports:
       - '127.0.0.1:8010:8000'

@@ -17,6 +17,8 @@ class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, "nudge/internet").setStreamHandler(internetStatus)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "nudge/integrity")
+            .setMethodCallHandler(PlayIntegrity(this))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "nudge/phone")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
