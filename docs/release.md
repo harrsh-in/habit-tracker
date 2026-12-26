@@ -12,7 +12,7 @@ Do part 1 once. Do part 2 for every release. Run commands from `mobile/` unless 
 | Bundle              | `mobile/build/app/outputs/bundle/release/app-release.aab`                                                                                                             |
 | Dart symbols        | `mobile/build/app/outputs/symbols`                                                                                                                                    |
 | Database schema     | Version 1 (`mobile/drift_schemas/`)                                                                                                                                   |
-| Internet permission | Yes, for the optional account and for PostHog. Nothing goes to PostHog before the user allows it                                                                      |
+| Internet permission | Yes, for Nudge Pro, its account and PostHog. Nothing goes to PostHog before the user allows it                                                                        |
 | API address         | `https://api-nudge.harrsh.com` in every bundle, with no flag. Only `scripts/dev.sh`, `scripts/seed.sh` and `scripts/e2e.sh` build an app for the API on this computer |
 
 ## 1. Once, before the first release
@@ -104,8 +104,7 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 - [ ] Send a test mail to the contact address in the policy. It must reach you.
 - [ ] Read the whole text. It was checked against Article 13 of the GDPR, but not by a lawyer.
 - [ ] Open <https://nudge.harrsh.com/privacy>. The app links to this address (`mobile/lib/core/privacy_policy.dart`).
-- The page on GitHub (`docs/privacy-policy.md`, <https://harrsh-in.github.io/nudge/privacy-policy.html>) only points to the policy, as version 1.0.0 links to it. Deploy the server before you push a change of it.
-- [ ] After the next release: delete `docs/privacy-policy.md` and `.github/workflows/privacy-policy.yml`, and on GitHub: Settings > Pages > Unpublish site.
+- [ ] On GitHub: Settings > Pages > Unpublish site. Version 1.0.0 links to a page there that no longer has a source.
 
 ### Play Console
 
@@ -113,17 +112,17 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 - [ ] Privacy policy: add the link `https://nudge.harrsh.com/privacy`.
 - [ ] Fill every form on the App content page (Monitor and improve > App content):
 
-| Form               | Answer                                                                                                         |
-| ------------------ | -------------------------------------------------------------------------------------------------------------- |
-| Data safety        | See the table below                                                                                            |
-| Advertising ID     | Not used                                                                                                       |
-| Full-screen intent | Alarm app: alarm reminders open over the lock screen                                                           |
-| Exact alarm        | Reminders and alarms ring at the minute the user picks                                                         |
-| Ads                | None                                                                                                           |
-| App access         | Everything works without a login. An account is optional: give Google the email and password of a test account |
-| Target audience    | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country      |
+| Form               | Answer                                                                                                    |
+| ------------------ | --------------------------------------------------------------------------------------------------------- |
+| Data safety        | See the table below                                                                                       |
+| Advertising ID     | Not used                                                                                                  |
+| Full-screen intent | Alarm app: alarm reminders open over the lock screen                                                      |
+| Exact alarm        | Reminders and alarms ring at the minute the user picks                                                    |
+| Ads                | None                                                                                                      |
+| App access         | Part of the app needs a login: give Google the reviewer account ([below](#app-access))                    |
+| Target audience    | 16 and older. The age from which a person can consent alone is 13 to 16 in the European Union, by country |
 
-- [ ] Data safety. Also check what [Play Integrity](https://developer.android.com/google/play/integrity/terms) says it collects, and add it. Data is collected, encrypted in transit, and not shared, as PostHog, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits and notes. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
+- [ ] Data safety. Also check what [Play Integrity](https://developer.android.com/google/play/integrity/terms) says it collects, and add it. Data is collected, encrypted in transit, and not shared, as PostHog, Resend and Cloudflare work on it as service providers. Every type is optional. The purpose is Analytics, Account management for the name, the email and the user ID, and App functionality for the habits, notes and purchases. Users can ask to delete their data: in the app, and at `https://nudge.harrsh.com/delete-account`, the link for this form:
 
 | Data type                    | Why                                                                    |
 | ---------------------------- | ---------------------------------------------------------------------- |
@@ -134,6 +133,7 @@ The policy is `web/public/privacy.html`. A deploy of the server publishes it ([a
 | Approximate location         | Country and city, worked out from the IP address                       |
 | Name, email address          | The account                                                            |
 | User IDs                     | The ID of the account on the server                                    |
+| Purchase history             | Nudge Pro: purchase token, plan, status and end date, on the server    |
 | Other user-generated content | Habits, tasks, notes, categories and results of a user with an account |
 | Health info                  | Decide with Google's definition: a habit or a note can be about health |
 
@@ -158,6 +158,39 @@ It proves that a sign-up, login or code request comes from the app from Google P
 - [ ] Set up the server: [api-release.md](api-release.md#play-integrity).
 
 Google allows 10,000 checks a day. Ask for more in Play Console before the app needs it.
+
+### Selling Nudge Pro
+
+Money and tax, in this order:
+
+- [ ] Choose the address first: a developer account that sells shows the legal name and the full address on Google Play.
+- [ ] Payments profile in Play Console: legal name, address and bank. The country cannot change later.
+- [ ] BillDesk verification, needed to sell outside India.
+- [ ] GST: ask a CA. Developers in India decide on a GSTIN and pay the tax, and the price includes it.
+- [ ] Join the 15% service fee tier.
+
+Products. Play Console offers them only after a bundle with the billing library is on a track, so upload one to Internal testing first (part 2):
+
+| Product ID     | Type          | Base plans          |
+| -------------- | ------------- | ------------------- |
+| `pro`          | Subscription  | `monthly`, `yearly` |
+| `pro_lifetime` | One-time item | -                   |
+
+The IDs must be exactly these (`lib/core/pro/store.dart`). Make both base plans auto-renewing, not prepaid. Add no offer, as the app shows none.
+
+| Price level | Monthly | Yearly | Lifetime | Countries                                                                                                            |
+| ----------- | ------- | ------ | -------- | -------------------------------------------------------------------------------------------------------------------- |
+| Standard    | $2.99   | $19.99 | $49.99   | All others                                                                                                           |
+| India       | ₹79     | ₹499   | ₹1299    | India, Pakistan, Bangladesh, Sri Lanka, Nepal, Indonesia, Vietnam, Philippines, Egypt, Nigeria, Kenya, in that value |
+
+- [ ] Create the products and set the prices of each country. Check which countries show their local currency.
+- [ ] Set the grace period and the account hold.
+- [ ] Set up the server and the real-time notifications: [api-release.md](api-release.md#purchases-and-their-notifications).
+
+### App access
+
+- [ ] Make the reviewer account with "Make the reviewer account" in `scripts/manage.sh`. It is verified and has Pro. Enter its email and password under "App access", with the steps: Settings > Log in.
+- A reviewer on a phone that fails Play Integrity cannot log in.
 
 ### Texts for the permission forms
 
@@ -202,6 +235,7 @@ git diff <commit> -- lib
 - [ ] From the root: `bash scripts/check.sh`. Every step must pass.
 - [ ] From the root, with a phone connected and the API running (`cd api && pnpm dev`): `bash scripts/e2e.sh`. It removes the app and its data from that phone.
 - [ ] From the root, with a phone connected: `bash scripts/dev.sh`, then the phone test below.
+- [ ] To force old apps to update later, the name before `+` in `version` must go up with each release, as only it is compared ([api-release.md](api-release.md#force-an-app-update)).
 
 ### Build
 
@@ -230,8 +264,10 @@ hog error-tracking upload build/app/outputs/symbols
 - [ ] Upload the bundle to Internal testing and add the release notes.
 - [ ] Install it from Google Play on a real phone. From the second release on, install it over the older version and check that all data is still there.
 - [ ] Repeat the phone test.
+- [ ] Do the [purchase test](#purchase-test), after the first release only when the store, the paywall or Pro changed.
 - [ ] Move the same release to Production. The first release goes to all users at once, as Google Play allows no partial rollout for it. From the second release on, start with a small part of the users, then raise it.
 - [ ] Tag the commit the bundle was built from: `git tag v1.0.0 <commit> && git push origin v1.0.0`.
+- [ ] Make the GitHub release of that tag, with what is new since the release before it, and no files.
 - [ ] Write that commit and the date in `docs/play-store/release-notes/<version>.md`.
 
 An app installed from this computer has another signature than the one from Google Play. It must be uninstalled first, and that deletes all its data for good.
@@ -253,15 +289,67 @@ An app installed from this computer has another signature than the one from Goog
 | Mark days in Plans, then open Statistics                                                                               | Score and streak are the same on both                                                                   |
 | Delete a habit, press Undo                                                                                             | The habit is back                                                                                       |
 | Change the theme, close and open the app                                                                               | The theme is kept, with no flash of the other one                                                       |
-| Settings > Log in > Sign up, then enter the code from the email                                                        | Settings starts with "Account details", also after a restart of the app                                 |
+| Settings > Log in > Sign up, pick a plan, Continue, Sign up, enter the code, pay with a test card                      | The payment sheet opens. Then Pro is on and Settings starts with "Account details", also after restart  |
 | Change the name, the email and the password in Account details                                                         | Each is kept. The email changes only with the code sent to the new one                                  |
 | Add a habit while logged in, then log in on a second phone                                                             | The habit is on both. A result marked on one shows on the other after it is opened again                |
 | Log out                                                                                                                | It asks first. Then Today and Plans are empty                                                           |
 | Turn the internet off, mark a habit, log out                                                                           | The question says that the last changes are lost. Tap Cancel                                            |
-| Add a habit while logged out, then log in                                                                              | It asks: "Add to account" keeps the habit, "Delete from phone" removes it                               |
+| Add a habit while logged out, then log in to an account with Pro                                                       | It asks: "Add to account" keeps the habit, "Delete from phone" removes it                               |
 | Use "Forgot password?" and log in with the new password                                                                | It works, and the old password does not                                                                 |
 | Delete the account, then try to log in                                                                                 | "Wrong email or password." The habits are still there                                                   |
-| Set the largest text size in Android                                                                                   | No text is cut on Today, Plans and the form                                                             |
+| Set the largest text size in Android                                                                                   | No text is cut on Today, Plans, the form, the paywall and "Keep 5 items"                                |
+| With `scripts/dev.sh` and a local API started with a higher `MIN_ANDROID_VERSION` and the gate on, return to the app   | "Update Nudge" covers it, back does not close it, "Update" opens Google Play. Gate off: it opens again  |
+
+### Purchase test
+
+It needs the products in Play Console, the server with its notifications ([api-release.md](api-release.md#purchases-and-their-notifications)) and the app from Internal testing. Add the Google accounts of the testers under Play Console > Settings > License testing, and to Internal testing.
+
+A test period is short: monthly 5 minutes, yearly 30, grace 5, account hold 10. A test purchase that the server does not acknowledge is refunded after 3 minutes.
+
+Without Pro:
+
+| Step                                                              | Expected                                                             |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Add a sixth item                                                  | The paywall, with the prices of Google Play and "Yearly" picked      |
+| Turn the internet off, open Settings > Nudge Pro                  | "Could not get the prices from Google Play." and "Try again"         |
+| Open the Calendar tab of a habit, and the Year view of Statistics | The reason and "See Nudge Pro", which opens the paywall              |
+| Sign up from the paywall, then close the payment sheet            | No Pro and no sync. The account stays, and is deleted after 48 hours |
+
+Buying:
+
+| Step                                                     | Expected                                                                       |
+| -------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Buy monthly, yearly and lifetime with "always approves"  | Pro and sync. Each order is acknowledged                                       |
+| Buy with "always declines"                               | No Pro, the account stays                                                      |
+| Buy with the slow card that approves, then that declines | "Pending" first, then Pro or nothing                                           |
+| Change monthly to yearly, and back                       | To yearly: the full price is charged at once. To monthly: charged at renewal   |
+| Buy lifetime while a subscription renews                 | "Cancel your subscription", and a line under Settings > Nudge Pro until you do |
+| Reinstall, log in, Restore purchases                     | Pro is back on the same account, and refused on another one                    |
+| Play Billing Lab: grace period, account hold, recover    | Pro, then locked, then Pro                                                     |
+| Refund in Play Console                                   | Locked when the app is next opened                                             |
+
+When Pro ends. It ends at midnight after the last paid day, so these take until the next day:
+
+| Step                                                                  | Expected                                                                            |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Have more than 5 items, then cancel in Google Play                    | A banner on Today, and "Keep 5 items" in Settings                                   |
+| Choose 5 items and save, then wait until after midnight               | Exactly those are open. The others are locked cards in Plans and are gone elsewhere |
+| Leave the app closed past midnight, with a reminder of a locked item  | It does not ring                                                                    |
+| Press a button of a notification of a locked item that is still shown | Nothing happens                                                                     |
+| Delete a kept item                                                    | One locked item opens                                                               |
+| Go offline before the end date and stay offline                       | Lifetime stays. A renewing plan gets 3 more days, then locks                        |
+| Log out                                                               | It says that Nudge Pro is needed to get the data back                               |
+| Log in on a second phone                                              | Nothing is downloaded                                                               |
+
+Stopping the renewal. Each case needs an account with a running test subscription:
+
+| Step                                            | Expected                                                                         |
+| ----------------------------------------------- | -------------------------------------------------------------------------------- |
+| Delete the account in the app                   | The question says it stops. Google Play shows it canceled, with no way to resume |
+| "Delete a user" in `scripts/manage.sh`          | The same in Google Play, and the account is gone                                 |
+| "Block a user"                                  | Google Play shows it canceled, with a way to resume                              |
+| While blocked, resume it in Google Play         | It is canceled again within minutes                                              |
+| "Unblock a user", then resume it in Google Play | It renews                                                                        |
 
 ## 3. After the release
 
@@ -275,6 +363,11 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 
 - A bad release cannot be taken back from phones. Stop the rollout, fix it, raise the version and upload again.
 
+## Known risks
+
+- A pending purchase that never reaches the server, on an account that is then deleted: the server does not acknowledge it, and Google refunds it.
+- A phone clock set back stretches Pro while offline. Accepted.
+
 ## Sources
 
 - [Sign and build, Flutter](https://docs.flutter.dev/deployment/android)
@@ -286,6 +379,8 @@ flutter symbolize -i crash.txt -d <saved folder>/app.android-arm64.symbols
 - [Roll out a release, Google](https://support.google.com/googleplay/android-developer/answer/9859348)
 - [Closed test for new accounts, Google](https://support.google.com/googleplay/android-developer/answer/14151465)
 - [Store listing assets, Google](https://support.google.com/googleplay/android-developer/answer/9866151)
+- [Play Billing setup](https://developer.android.com/google/play/billing/getting-ready) and [testing](https://developer.android.com/google/play/billing/test), Google
+- [License testing, Google](https://support.google.com/googleplay/android-developer/answer/6062777)
 - [Data safety, Google](https://support.google.com/googleplay/android-developer/answer/10787469)
 - [Article 13](https://gdpr-info.eu/art-13-gdpr/) and [Article 8](https://gdpr-info.eu/art-8-gdpr/) of the GDPR
 - [GDPR](https://posthog.com/docs/privacy/gdpr-compliance) and [events retention](https://posthog.com/docs/data/events-retention) in PostHog

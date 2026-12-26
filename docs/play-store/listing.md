@@ -46,10 +46,17 @@ REMINDERS AND ALARMS
 
 SEE HOW YOU ARE DOING
 • Current streak, best streak and score for every habit
-• Calendar with the result of each day
-• Statistics for a month or a year
+• Calendar with the result of each day (Nudge Pro)
+• Statistics for a month, or for a year with Nudge Pro
 • Totals for the numbers you track
 • Notes for any day, and a log of each time you marked it
+
+FREE AND NUDGE PRO
+• Free: up to 5 habits and tasks, with reminders, alarms, streaks, scores and monthly statistics
+• Nudge Pro: as many habits and tasks as you like, sync between your phones, the calendar and the yearly statistics
+• Nudge Pro is a monthly or yearly subscription, or one payment for a lifetime. Google Play shows the price before you pay
+• A subscription renews until you cancel it in Google Play
+• Nudge Pro needs an account
 
 MAKE IT YOURS
 • Light and dark theme, or the same as your phone
@@ -57,9 +64,9 @@ MAKE IT YOURS
 • Priorities from P1 to P4
 
 PRIVATE AND OFFLINE
-• No account needed, and it works without internet
+• No account needed for the free app, and it works without internet
 • Without an account, your habits, tasks and notes stay on your phone
-• With an account, they are the same on each of your phones, and come back on a new one
+• With Nudge Pro, they are the same on each of your phones, and come back on a new one
 • No ads and no ad tracking
 • Usage and crash data is sent only if you allow it, and you can turn it off at any time
 

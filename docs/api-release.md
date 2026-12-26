@@ -154,13 +154,32 @@ On the server:
 
 - [ ] In Infisical `prod`, put the whole JSON into `PLAY_BILLING_SERVICE_ACCOUNT`. Never put it in git.
 - [ ] Put `projects/<project>/subscriptions/<name>` into `PLAY_NOTIFICATIONS_SUBSCRIPTION`.
-- [ ] Before the deploy, give Pro to each account you want to keep (`bash scripts/manage.sh`). From an hour after the start, the server deletes every account older than 48 hours with no purchase, no granted Pro and no block.
-- [ ] Deploy, then "Send test notification" in Play Console. The log must say "A notification without a purchase came".
+- [ ] Before the first deploy with purchases, delete all data of the server once, as its one migration changed. Run this on the server, then deploy at once. **It erases every account and all synced data for good**, and phones that are logged in erase their synced data:
+
+  ```bash
+  docker exec nudge-postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE;"'
+  docker exec nudge-redis redis-cli FLUSHALL
+  ```
+
+- [ ] Deploy. From an hour after the start, the server deletes every account older than 48 hours with no purchase, no granted Pro and no block. So give Pro to each account you want to keep (`bash scripts/manage.sh`) within that time.
+- [ ] "Send test notification" in Play Console. The log must say "A notification without a purchase came".
+- [ ] "Give Pro to a user" and "Remove Pro from a user" in `scripts/manage.sh`, on an account of your own. Neither has run against the server yet.
 - [ ] A day later, the log must have no "Notifications failed".
 
 Without `PLAY_NOTIFICATIONS_SUBSCRIPTION` nothing is pulled and no account is deleted. While Pub/Sub or Google Play cannot be asked, no account is deleted either.
 
 For the review of Google Play, make the reviewer account with "Make the reviewer account" in `scripts/manage.sh`, and enter its login under "App access".
+
+## Force an app update
+
+The server can lock every app older than a version. It is off until you turn it on.
+
+1. Check that the newer version is live in Google Play for everybody. **A version that is not live locks every user out**, with no way to update.
+2. In Infisical `prod`, set `MIN_ANDROID_VERSION` to the oldest version you still take, such as `3.1.0` (the `version` of `mobile/pubspec.yaml`, without the number after `+`), and `IS_FORCE_UPDATE_ENABLED` to `true`.
+3. Run `bash scripts/manage.sh` and choose "Restart the API with new settings". A plain `docker restart` keeps the old values.
+4. <https://api-nudge.harrsh.com/app-config> must show the new values.
+
+To undo it, set `IS_FORCE_UPDATE_ENABLED` to `false` and restart the same way. A locked app opens again the next time it is opened.
 
 ## Full test
 
