@@ -33,7 +33,7 @@ void main() {
   testWidgets('without Pro nothing syncs and nothing is downloaded', (
     tester,
   ) async {
-    fakePhone.stored.remove('entitlement');
+    fakePhone.plan = null;
     final container = await pumpAccount(tester, isLoggedIn: true, locks: true);
     fakeServer.answers[planPath] = planAnswer(null);
     container.listen(syncTriggersProvider, (_, _) {});
@@ -77,7 +77,7 @@ void main() {
 
   testWidgets('a deleted account ends the login, and says so', (tester) async {
     // Such as one that was not paid in time: its data was never sent.
-    fakePhone.stored.remove('entitlement');
+    fakePhone.plan = null;
     final container = await pumpAccount(tester, isLoggedIn: true);
     await addHabit(tester);
     fakeServer.answers[planPath] = refusal('UNAUTHORIZED', 401);
@@ -105,7 +105,7 @@ void main() {
   });
 
   testWidgets('a login reads the plan before the app shows', (tester) async {
-    fakePhone.stored.remove('entitlement');
+    fakePhone.plan = null;
     await pumpAccount(tester, locks: true);
     fakeServer.answers
       ..['/sign-in/email'] = loggedInAnswer
@@ -128,7 +128,7 @@ void main() {
   testWidgets('Pro ends at midnight with the app open, and locks', (
     tester,
   ) async {
-    fakePhone.stored['entitlement'] = jsonEncode(monthlyPro(today()));
+    fakePhone.plan = monthlyPro(today());
     final container = await pumpAccount(tester);
     for (final actionId in ['a', 'b', 'c', 'd', 'e', 'f']) {
       await tester.runAsync(

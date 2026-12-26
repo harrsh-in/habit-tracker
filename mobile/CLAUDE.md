@@ -57,7 +57,7 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 | A screen over the whole app that nothing can pass | `CoverGate` |
 | A screen with its content in the middle | `CenteredPage` |
 | Version of the app, whether it is older than another, the application id | `appVersionProvider`, `isOlderVersion`, `applicationId` |
-| Tests: a saved plan (the fake phone has lifetime Pro) | `lifetimePro`, `monthlyPro` |
+| Tests: a saved plan (the fake phone has lifetime Pro) | `fakePhone.plan`, `lifetimePro`, `monthlyPro` |
 | Tests: what the server says is bought, Google Play | `planAnswer`, `planPath`, `fakePhone.store`, `playPurchase` |
 | Status of a day, target of a day, name of a status | `ItemStatus.on`, `targetOn`, `statusName`, `statusAction` |
 | Dates of an item, the reminder to plan | `ItemDates`, `activeReminder` |

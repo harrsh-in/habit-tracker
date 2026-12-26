@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
@@ -41,7 +39,7 @@ void main() {
                 .copyWith(actionId: actionId, reminder: Reminder.alarm),
           );
     }
-    fakePhone.stored.remove('entitlement');
+    fakePhone.plan = null;
   });
 
   Future<T> atNow<T>(Future<T> Function() run) =>
@@ -91,7 +89,7 @@ void main() {
         .insert(ItemLocksCompanion.insert(actionId: 'f', isLocked: false));
     expect(await apply(), {'e'});
 
-    fakePhone.stored['entitlement'] = jsonEncode(lifetimePro);
+    fakePhone.plan = lifetimePro;
     expect(await apply(), isEmpty);
     expect(await open(), [..._free, 'f']);
     final lock = await database.select(database.itemLocks).getSingle();
@@ -132,9 +130,7 @@ void main() {
   });
 
   test('after a known end date only the free items ring', () async {
-    fakePhone.stored['entitlement'] = jsonEncode(
-      monthlyPro(_day, status: 'canceled'),
-    );
+    fakePhone.plan = monthlyPro(_day, status: 'canceled');
     await atNow(() => syncNotifications(database));
 
     expect(await open(), [..._free, 'f']);

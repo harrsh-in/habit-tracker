@@ -6,6 +6,7 @@ import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:in_app_purchase_platform_interface/in_app_purchase_platform_interface.dart'
     show InAppPurchasePlatformAddition;
+import 'package:nudge/core/app_name.dart';
 
 ProductDetailsWrapper _product(
   String id, {
@@ -77,7 +78,7 @@ GooglePlayPurchaseDetails playPurchase({
 }) => GooglePlayPurchaseDetails.fromPurchase(
   PurchaseWrapper(
     orderId: 'order',
-    packageName: 'com.harrsh.nudge',
+    packageName: applicationId,
     purchaseTime: 0,
     purchaseToken: token,
     signature: '',

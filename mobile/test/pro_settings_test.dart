@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nudge/core/pro/entitlement.dart';
 import 'package:nudge/features/paywall/paywall_screen.dart';
@@ -51,11 +49,7 @@ void main() {
     ),
   ]) {
     testWidgets('the row of $name leads to the paywall', (tester) async {
-      if (plan == null) {
-        fakePhone.stored.remove('entitlement');
-      } else {
-        fakePhone.stored['entitlement'] = jsonEncode(plan);
-      }
+      fakePhone.plan = plan;
       await pumpAccount(tester);
       expect(find.text(value), findsOneWidget);
       expect(
@@ -73,7 +67,7 @@ void main() {
       'deleting an account ${isRenewing ? 'stops the' : 'has no'} subscription',
       (tester) async {
         final plan = monthlyPro(DateTime(2099), isRenewing: isRenewing);
-        fakePhone.stored['entitlement'] = jsonEncode(plan);
+        fakePhone.plan = plan;
         await pumpAccount(tester, isLoggedIn: true);
         fakeServer.answers[planPath] = planAnswer(plan);
         await tapSetting(tester, 'Account details');

@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,12 +20,10 @@ import 'test_database.dart';
 const _nothing = 'There is nothing to choose now.';
 
 // A canceled plan whose last paid day is [days] after today.
-String _endsIn(int days, {bool isRenewing = false}) => jsonEncode(
-  monthlyPro(
-    DateUtils.addDaysToDate(today(), days),
-    status: 'canceled',
-    isRenewing: isRenewing,
-  ),
+Map<String, Object?> _endsIn(int days, {bool isRenewing = false}) => monthlyPro(
+  DateUtils.addDaysToDate(today(), days),
+  status: 'canceled',
+  isRenewing: isRenewing,
 );
 
 final _bannerText = find.textContaining('Nudge Pro ends');
@@ -35,10 +31,10 @@ final _bannerText = find.textContaining('Nudge Pro ends');
 // Today with [habits] habits, named by their place.
 Future<ProviderContainer> _pumpHabits(
   WidgetTester tester, {
-  String? plan,
+  Map<String, Object?>? plan,
   int habits = 7,
 }) async {
-  fakePhone.stored['entitlement'] = plan ?? _endsIn(2);
+  fakePhone.plan = plan ?? _endsIn(2);
   useTallScreen(tester);
   final container = await pumpToday(tester, routed: true);
   for (var index = 0; index < habits; index++) {
@@ -69,7 +65,7 @@ void main() {
     ('7 days before the end', () => _endsIn(6), 6, true),
     ('on the last day', () => _endsIn(0), 6, true),
     ('for a renewing plan', () => _endsIn(0, isRenewing: true), 6, false),
-    ('for lifetime Pro', () => jsonEncode(lifetimePro), 6, false),
+    ('for lifetime Pro', () => lifetimePro, 6, false),
     ('when all items are free', () => _endsIn(0), 5, false),
   ]) {
     testWidgets('the banner $name is ${isShown ? '' : 'not '}shown', (
@@ -164,7 +160,7 @@ void main() {
     );
 
     // Once Pro has ended, the choice is what stays open.
-    fakePhone.stored.remove('entitlement');
+    fakePhone.plan = null;
     final locked = await tester.runAsync(() => applyItemLocks(testDatabase));
     expect(locked, contains(kept.first.actionId));
     expect(locked, isNot(contains(other.actionId)));

@@ -124,6 +124,11 @@ class FakePhone {
   final stored = <String, String>{'entitlement': jsonEncode(lifetimePro)};
   bool canStore = true;
 
+  // The plan kept on the phone, none for a Free user.
+  set plan(Map<String, Object?>? plan) => plan == null
+      ? stored.remove('entitlement')
+      : stored['entitlement'] = jsonEncode(plan);
+
   List<AppNotification> get planned => [
     for (final request in _planned.values)
       AppNotification.fromPayload(request['payload']! as String),

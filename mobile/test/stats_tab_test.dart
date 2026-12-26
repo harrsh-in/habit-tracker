@@ -177,9 +177,7 @@ void main() {
 
   testWidgets('fits a small phone with large text', (tester) async {
     await _openStats(tester, start: _start, status: ItemStatus.failed);
-    tester.view.physicalSize = const Size(360, 3000);
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    useLargeText(tester, size: const Size(360, 3000));
     await tester.pumpAndSettle();
     await tapAndSettle(tester, find.text('Year'));
     expect(find.byType(YearDay), findsWidgets);

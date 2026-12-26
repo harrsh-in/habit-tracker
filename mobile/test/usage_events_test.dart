@@ -286,7 +286,7 @@ void main() {
     tester,
   ) async {
     useTallScreen(tester);
-    fakePhone.stored.remove('entitlement');
+    fakePhone.plan = null;
     final container = await pumpAccount(tester, isLoggedIn: true);
     fakeServer.answers[planPath] = planAnswer(null);
     fakeServer.answers['/purchases'] = planAnswer(null);

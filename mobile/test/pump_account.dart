@@ -118,7 +118,7 @@ Future<void> fillLogIn(WidgetTester tester, {String email = testEmail}) async {
 
 // Opens the paywall from Settings, through the log in page, as a phone without Pro.
 Future<void> openPaywall(WidgetTester tester) async {
-  fakePhone.stored.remove('entitlement');
+  fakePhone.plan = null;
   // Settings has read the plan by now.
   ProviderScope.containerOf(tester.element(find.byType(NudgeApp)))
       .invalidate(entitlementProvider);

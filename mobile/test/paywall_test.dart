@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -46,11 +44,7 @@ Future<ProviderContainer> _pumpPaywall(
   Map<String, Object?>? plan,
   bool isLoggedIn = true,
 }) async {
-  if (plan == null) {
-    fakePhone.stored.remove('entitlement');
-  } else {
-    fakePhone.stored['entitlement'] = jsonEncode(plan);
-  }
+  fakePhone.plan = plan;
   final container = await pumpAccount(tester, isLoggedIn: isLoggedIn);
   fakeServer.answers[planPath] = planAnswer(plan);
   container.read(routerProvider).pushNamed(AppRoute.paywall.name).ignore();

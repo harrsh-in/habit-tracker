@@ -13,7 +13,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     fakePhone = FakePhone();
     PackageInfo.setMockInitialValues(
       appName: appName,
-      packageName: 'com.harrsh.nudge',
+      packageName: applicationId,
       version: '1.2.3',
       buildNumber: '4',
       buildSignature: '',

@@ -18,7 +18,7 @@ const _yearReason = 'The Year view needs Nudge Pro.';
 
 void main() {
   void setPro(bool isPro) {
-    if (!isPro) fakePhone.stored.remove('entitlement');
+    if (!isPro) fakePhone.plan = null;
   }
 
   // Plans with five habits and one recurring task, which is over the free limit, as it has the lowest priority.

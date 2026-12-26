@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_kind.dart';
@@ -21,7 +19,7 @@ void main() {
     bool isDone = false,
     bool isPro = false,
   }) async {
-    if (!isPro) fakePhone.stored.remove('entitlement');
+    if (!isPro) fakePhone.plan = null;
     await pumpToday(tester, routed: true);
     await addItem(tester, title: 'Bill', kind: ActionKind.oneOff);
     if (isDone) await markItem(tester, status: ItemStatus.done);
@@ -51,7 +49,7 @@ void main() {
   testWidgets('the add button and the empty list of Plans keep the limit', (
     tester,
   ) async {
-    fakePhone.stored['entitlement'] = jsonEncode(monthlyPro(DateTime(2000)));
+    fakePhone.plan = monthlyPro(DateTime(2000));
     final container = await pumpToday(tester, routed: true);
     for (var index = 0; index < 5; index++) {
       await addItem(tester, title: 'Habit $index');
