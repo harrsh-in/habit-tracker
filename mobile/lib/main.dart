@@ -9,6 +9,7 @@ import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/plan_in_new_time_zone.dart';
 import 'package:nudge/core/notifications/start_notifications.dart';
+import 'package:nudge/core/pro/store.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/sync/sync_in_background.dart';
 import 'package:nudge/core/sync/sync_triggers.dart';
@@ -65,7 +66,10 @@ Future<void> _start(ProviderContainer container, Stopwatch sinceStart) async {
   final startTime = WidgetsBinding.instance.endOfFrame.then(
     (_) => sinceStart.elapsed,
   );
-  container.listen(syncTriggersProvider, (_, _) {});
+  container
+    ..listen(syncTriggersProvider, (_, _) {})
+    // Google Play can confirm a payment at any time.
+    ..listen(storeProvider, (_, _) {});
   await (
     startUsageData(),
     startNotifications(container),

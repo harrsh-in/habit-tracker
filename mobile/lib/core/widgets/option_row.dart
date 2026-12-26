@@ -50,8 +50,18 @@ class OptionRow extends StatelessWidget {
                   child: selected ? Dot(color) : null,
                 ),
               ),
-              Expanded(child: Text(label, style: rowStyle)),
-              ?trailing,
+              Expanded(
+                // A trailing that does not fit beside the label goes under it, so large text is never cut.
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: rowGap,
+                  children: [
+                    Text(label, style: rowStyle),
+                    ?trailing,
+                  ],
+                ),
+              ),
             ],
           ),
         ),

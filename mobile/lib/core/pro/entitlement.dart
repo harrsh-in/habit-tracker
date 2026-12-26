@@ -9,10 +9,29 @@ const _key = 'entitlement';
 // With these there is access until `paidUntil`. Pending is not paid yet, and a hold, a pause or a refund locks at once.
 const _paidStatuses = {'active', 'grace', 'canceled', 'expired'};
 
+// The plans Google Play sells, each with how often it is paid. The names are the ones of the server.
+enum Plan {
+  monthly('Monthly', 'month'),
+  yearly('Yearly', 'year'),
+  // Paid once.
+  lifetime('Lifetime', null);
+
+  const Plan(this.label, this.period);
+
+  final String label;
+  final String? period;
+
+  // [price] is the one of Google Play, with its currency.
+  String priced(String price) => switch (period) {
+    final every? => '$price / $every',
+    null => '$price once',
+  };
+}
+
 // What the server says the account has bought, as kept on the phone for when it is offline.
 class Entitlement {
   Entitlement.fromJson(Map<String, Object?> json)
-    : plan = json['plan'] as String,
+    : plan = Plan.values.byName(json['plan'] as String),
       status = json['status'] as String,
       paidUntil = switch (json['paidUntil']) {
         final String time => DateTime.parse(time),
@@ -20,14 +39,14 @@ class Entitlement {
       },
       isRenewing = json['isRenewing'] as bool;
 
-  final String plan;
+  final Plan plan;
   final String status;
   final DateTime? paidUntil;
   final bool isRenewing;
 
   // The midnight that ends the access: the one after the last paid day (user choice). A renewing plan gets some days more, as an offline phone has not heard of the renewal. Null for lifetime, which never ends.
   DateTime? get endsAt {
-    if (plan == 'lifetime') return null;
+    if (plan == Plan.lifetime) return null;
     final last = paidUntil?.toLocal() ?? DateTime(0);
     return DateTime(
       last.year,
@@ -35,6 +54,9 @@ class Entitlement {
       last.day + 1 + (isRenewing ? renewalGraceDays : 0),
     );
   }
+
+  // A payment that Google has not confirmed yet.
+  bool get isPending => status == 'pending';
 
   bool hasAccessAt(DateTime time) =>
       _paidStatuses.contains(status) &&
@@ -44,7 +66,7 @@ class Entitlement {
       };
 
   Map<String, Object?> toJson() => {
-    'plan': plan,
+    'plan': plan.name,
     'status': status,
     'paidUntil': paidUntil?.toIso8601String(),
     'isRenewing': isRenewing,

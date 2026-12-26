@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/pro/store.dart';
+
+import 'fake_phone.dart';
 
 // A new, empty database. The caller closes it.
 AppDatabase memoryDatabase() => AppDatabase(NativeDatabase.memory());
@@ -21,7 +24,12 @@ ProviderContainer databaseContainer(
   List<Override> overrides = const [],
 ]) {
   final container = ProviderContainer(
-    overrides: [databaseProvider.overrideWithValue(database), ...overrides],
+    overrides: [
+      databaseProvider.overrideWithValue(database),
+      // No Google Play on the computer.
+      inAppPurchaseProvider.overrideWithValue(fakePhone.store),
+      ...overrides,
+    ],
   );
   addTearDown(container.dispose);
   return container;

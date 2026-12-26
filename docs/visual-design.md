@@ -135,7 +135,7 @@ One widget per kind. A screen never styles its own `FilledButton`, `TextButton` 
 - **Input row** (`features/create/input_row.dart`): a field row with a text field on the right.
 - **Account field** (`features/account/account_field.dart`): 60 high, outlined, with a label that moves up inside it. The outline is in the accent while it has the focus, and red with the reason under it after a try to send. `password_field.dart` adds a button that shows the password.
 - **Dropdown** (`dropdown.dart`): a field row that opens a dialog with a radio list. A choice closes it. Used for every single choice in a form.
-- **Option row** (`option_row.dart`): radio circle and label.
+- **Option row** (`option_row.dart`): radio circle and label, with an optional value on the right, which goes under the label when it does not fit.
 - **Field hint** (`field_hint.dart`): one line that says why something is disabled or wrong. Grows in under the row or above the button.
 - **Title field** (`title_field.dart`): the large name field of the item form and the category sheet.
 - **Delete row** (`delete_row.dart`): red icon and label, last in an edit form.
@@ -270,8 +270,9 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 ### Account pages
 
 - One frame for all (`features/account/account_page.dart`): back, a big heading, one line on what to do, the fields, and a wide button right under them.
-- Settings opens only Log in. From there: "Forgot your password?" under the button, and "Sign up" at the bottom.
-- Sign up leads to the page for the code, and back from it leads to Log in. The right code logs in and closes everything up to Settings.
+- Settings opens only Log in. From there: "Forgot your password?" under the button, and "Sign up" at the bottom, which leads to the paywall.
+- Sign up opens only from the paywall. Under its button: the picked plan with its price, and that the account is deleted if it is not paid within 48 hours.
+- Sign up leads to the page for the code, and back from it leads to Log in. The right code logs in and closes everything down to the paywall, where the payment follows. With Pro already, the paywall closes too.
 - Reset password asks for the email, then for the code and the new password, and ends on Log in.
 - A field shows its problem only after a tap on the button. Under a new password: a strength bar of five parts with its level, and a list of what it must contain, with a cross that turns into a green check. All rules met is "Strong", and 15 or more characters is "Very strong".
 - A new password from a data leak is only a warning: a dialog with the filled button "Choose another", and "Use it anyway" as quiet text under it.
@@ -279,8 +280,18 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - The code from the email is six tiles (`code_field.dart`). The last digit sends it, except when a new password is still to be typed.
 - Security check: the widget of Turnstile is in the place of the button, as wide as it but 65 high, as Cloudflare sets it. Once it is passed, the lower button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with a filled "Try again" (`try_again_button.dart`, the same as on the first download).
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
-- A login on a phone with data asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
+- A login to an account with Pro, on a phone with data, asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
 - Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.
+
+### Paywall
+
+- Opens when a Free user adds an item over the limit, and from "Sign up" on Log in (`features/paywall/`). No account is needed to look.
+- A close button, "Nudge Pro" as a heading, and one quiet line with what Pro gives.
+- One option row for each plan between hairlines, with the price of Google Play on the right. Yearly is picked, or the plan the user has. The yearly price is never shown as a monthly cost.
+- Under the rows, how the picked plan is paid. Then "Continue", and why it is off: a pending payment, the plan the user has, or lifetime.
+- "Restore purchases", "Manage or cancel" and "Privacy policy" as quiet buttons.
+- With no prices: "Could not get the prices from Google Play." and "Try again".
+- A refusal or a failed payment is a snackbar. Once Pro is on, the paywall closes and says so.
 
 ### First download
 

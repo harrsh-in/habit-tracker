@@ -32,6 +32,8 @@ dependencies:
   posthog_flutter: ^6.0.0
   workmanager: ^0.10.11
   crypto: ^3.0.8
+  in_app_purchase: ^3.3.2
+  in_app_purchase_android: ^0.5.5
 
 dev_dependencies:
   flutter_test:
@@ -44,6 +46,7 @@ dev_dependencies:
   shared_preferences_platform_interface: ^2.4.2
   url_launcher_platform_interface: ^2.3.2
   webview_flutter_platform_interface: ^2.15.1
+  in_app_purchase_platform_interface: ^1.4.1
 flutter:
   uses-material-design: true
 

@@ -14,8 +14,8 @@
 - A new email needs only a code sent to the new address. No code from the old one (user choice).
 - Logging out always works on the phone, also offline, where it can lose changes that were not synced yet. The server is told if it can be reached.
 - A logout erases all habits, tasks, results and categories from the phone, after a clear question, so the next login starts clean (user choice). It syncs first, and says so when some changes could not be sent.
-- A login asks what to do with data that is on the phone: add it to the account, or delete it from the phone (user choice). A new account is empty, so the data is added with no question.
-- When the server ends a login, nothing is erased, except for a blocked user (below). The phone remembers which account its data belongs to, so the same account goes on with no question.
+- Only a login to an account with Pro asks what to do with data on the phone: add it to the account, or delete it from the phone. Without Pro nothing is asked, as nothing comes from the account, and the data is added when Pro starts (user choice). A new account is empty, so no question.
+- When the server ends a login, the data synced with that account is erased from the phone, unsent changes included, so no other account gets it (user choice, it replaces keeping it). Data never sent stays, such as of an account deleted as unpaid. So a server reset or restore that ends logins erases synced data on phones.
 - An account with no purchase of any status, no granted Pro and no block is deleted 48 hours after sign-up (user choice). Never while notifications are not set up, or while Pub/Sub or Google Play cannot be asked.
 - Pro with no purchase (give, remove) and the verified reviewer account for Google Play are made from `scripts/manage.sh` (user choice).
 - Blocking a user (user choice): done from `scripts/manage.sh`. The server refuses the user at once, and the app erases the data of that account from the phone at its next contact with the server, unsent changes included. An offline phone keeps its data until then. The data on the server stays.

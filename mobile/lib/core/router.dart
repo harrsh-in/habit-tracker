@@ -22,6 +22,7 @@ import 'package:nudge/features/categories/categories_screen.dart';
 import 'package:nudge/features/create/action_form.dart';
 import 'package:nudge/features/create/create_screen.dart';
 import 'package:nudge/features/habit/habit_screen.dart';
+import 'package:nudge/features/paywall/paywall_screen.dart';
 import 'package:nudge/features/plans/plans_screen.dart';
 import 'package:nudge/features/settings/settings_screen.dart';
 import 'package:nudge/features/today/today_screen.dart';
@@ -98,7 +99,12 @@ final routerProvider = Provider<GoRouter>((providerRef) {
       }, redirect: _needsExtra<ActionItem>),
       _route(AppRoute.categories, (context, state) => const CategoriesScreen()),
       _route(AppRoute.logIn, (context, state) => const LogInScreen()),
-      _route(AppRoute.signUp, (context, state) => const SignUpScreen()),
+      _route(
+        AppRoute.signUp,
+        (context, state) => SignUpScreen(priceLine: state.extra as String),
+        redirect: _needsExtra<String>,
+      ),
+      _route(AppRoute.paywall, (context, state) => const PaywallScreen()),
       _route(
         AppRoute.verifyEmail,
         (context, state) => VerifyEmailScreen(email: state.extra as String),

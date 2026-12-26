@@ -44,8 +44,19 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
     }
     if (!mounted || !await startLogin(context, ref, account)) return;
     logEvent(UsageEvent.loggedIn);
-    closeToSettings();
+    closeToStart();
   });
+
+  // Sign up opens only from the paywall (user choice): back to the one below, else to a new one.
+  void _openPaywall() {
+    final router = GoRouter.of(context);
+    var isBelow = false;
+    Navigator.popUntil(context, (route) {
+      isBelow = route.settings.name == AppRoute.paywall.name;
+      return isBelow || route.isFirst;
+    });
+    if (!isBelow) router.pushNamed(AppRoute.paywall.name);
+  }
 
   List<String?> get _problems => [
     emailProblem(_typedEmail),
@@ -64,7 +75,7 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
       footer: PageSwitch(
         question: 'No account yet?',
         label: 'Sign up',
-        onTap: () => context.pushNamed(AppRoute.signUp.name),
+        onTap: _openPaywall,
       ),
       children: [
         AccountField.email(

@@ -9,6 +9,7 @@ enum AppRoute {
   verifyEmail('/verify-email'),
   forgotPassword('/forgot-password'),
   account('/account'),
+  paywall('/paywall'),
   changeEmail('/change-email'),
   create('/new'),
   habit('/habit/:actionId'),

@@ -34,7 +34,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
       return;
     }
     logEvent(UsageEvent.emailVerified);
-    closeToSettings();
+    closeToStart();
   });
 
   Future<void> _sendCode() => sendChecked((api, check) async {

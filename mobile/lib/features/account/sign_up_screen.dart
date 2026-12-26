@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/privacy_policy.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/hint_text.dart';
@@ -12,8 +15,12 @@ import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
 import 'package:nudge/features/account/submit_button.dart';
 
+// Opens only from the paywall (user choice).
 class SignUpScreen extends ConsumerStatefulWidget {
-  const SignUpScreen({super.key});
+  const SignUpScreen({required this.priceLine, super.key});
+
+  // The plan the user picked, with its price.
+  final String priceLine;
 
   @override
   ConsumerState<SignUpScreen> createState() => _SignUpScreenState();
@@ -59,7 +66,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
       footer: PageSwitch(
         question: 'Have an account?',
         label: 'Log in',
-        onTap: () => Navigator.maybePop(context),
+        onTap: () => context.pushReplacementNamed(AppRoute.logIn.name),
       ),
       children: [
         AccountField.name(
@@ -81,8 +88,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           onSubmitted: _submit,
         ),
         SubmitButton(label: 'Sign up', onTap: _submit, state: sendState),
+        HintText(widget.priceLine, textAlign: TextAlign.center),
         const HintText(
-          'With an account, a copy of your habits, tasks, notes and categories is kept on our server, also of the ones on this phone now. Without one, the app works too, and they stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',
+          'Pay within 48 hours of signing up, or the account is deleted.',
+          textAlign: TextAlign.center,
+        ),
+        const SizedBox(height: space12),
+        const HintText(
+          'With Nudge Pro, a copy of your habits, tasks, notes and categories is kept on our server, also of the ones on this phone now. Without it, they stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',
           textAlign: TextAlign.center,
         ),
         QuietButton(

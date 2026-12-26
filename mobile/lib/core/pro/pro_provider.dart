@@ -15,25 +15,64 @@ class EntitlementNotifier extends AsyncNotifier<Entitlement?> {
   Future<Entitlement?> build() => readEntitlement();
 
   // Asks the server what the logged-in account has, or [login], which is not saved yet. The saved answer stays when that does not work.
+  // Asks the server what the logged-in account has, or [login], which is not saved yet. The saved answer stays when that does not work.
   Future<void> refresh([Account? login]) async {
     await future;
     final account = login ?? await ref.read(accountProvider.future);
     if (account == null) return;
+    try {
+      await _ask(
+        account,
+        (api) => api.entitlement(account),
+        isNewLogin: login != null,
+      );
+    } on AuthFailure {
+      // The saved answer stays.
+    } on Object catch (error, stack) {
+      reportError(error, stack);
+    }
+  }
+
+  // Tells the server about a purchase of the logged-in account. False when nobody is logged in. Throws an [AuthFailure] when the server does not take it.
+  Future<bool> report({
+    required String productId,
+    required String purchaseToken,
+  }) async {
+    await future;
+    final account = await ref.read(accountProvider.future);
+    if (account == null) return false;
+    await _ask(
+      account,
+      (api) => api.report(
+        account,
+        productId: productId,
+        purchaseToken: purchaseToken,
+      ),
+    );
+    return true;
+  }
+
+  // Saves what the server answers [request] about [account].
+  Future<void> _ask(
+    Account account,
+    Future<Entitlement?> Function(PurchaseApi api) request, {
+    bool isNewLogin = false,
+  }) async {
     bool isCurrent() => ref.read(accountProvider).value?.token == account.token;
     try {
-      final latest = await ref.read(purchaseApiProvider).entitlement(account);
+      final latest = await request(ref.read(purchaseApiProvider));
       // A logout or another login can come while the server answers.
-      if (login != null || isCurrent()) await saveEntitlement(latest);
+      if (isNewLogin || isCurrent()) await saveEntitlement(latest);
     } on AuthFailure catch (failure) {
       // Such as for an account that was deleted, as it was not paid.
       if (failure == AuthFailure.loggedOut && isCurrent()) {
         await ref.read(syncProvider.notifier).endLogin();
       }
-    } on Object catch (error, stack) {
-      reportError(error, stack);
+      rethrow;
+    } finally {
+      // Also after a failure, as the background task can have saved a newer one.
+      state = AsyncData(await readEntitlement());
     }
-    // Also after a failure, as the background task can have saved a newer one.
-    state = AsyncData(await readEntitlement());
   }
 
   Future<void> clear() async {

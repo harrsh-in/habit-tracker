@@ -118,18 +118,22 @@ void main() {
     expect(container.read(syncProvider), AuthFailure.server.message);
   });
 
-  testWidgets('a login ended by the server says so and erases nothing', (
-    tester,
-  ) async {
-    final container = await pumpAccount(tester, isLoggedIn: true);
-    await addHabit(tester);
-    fakeServer.answers[_pull] = refusal('UNAUTHORIZED', 401);
-    await syncNow(tester, container);
-    expect(container.read(accountProvider).value, isNull);
-    expect(find.text('Log in'), findsOneWidget);
-    expect(find.text(AuthFailure.loggedOut.message), findsOneWidget);
-    expect(await countItems(tester), 1);
-  });
+  // What the account has a copy of leaves the phone, so no other account can get it (user choice).
+  for (final (isSynced, itemsLeft) in [(false, 1), (true, 0)]) {
+    testWidgets('a login ended by the server leaves $itemsLeft items', (
+      tester,
+    ) async {
+      final container = await pumpAccount(tester, isLoggedIn: true);
+      await addHabit(tester);
+      if (isSynced) await syncNow(tester, container);
+      fakeServer.answers[_pull] = refusal('UNAUTHORIZED', 401);
+      await syncNow(tester, container);
+      expect(container.read(accountProvider).value, isNull);
+      expect(find.text('Log in'), findsOneWidget);
+      expect(find.text(AuthFailure.loggedOut.message), findsOneWidget);
+      expect(await countItems(tester), itemsLeft);
+    });
+  }
 
   testWidgets('a new password during a sync goes on with the new login', (
     tester,

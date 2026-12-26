@@ -19,17 +19,37 @@ class PurchaseApi {
   final Client _client;
 
   // Null when [account] has bought nothing.
-  Future<Entitlement?> entitlement(Account account) async {
-    final response = await sendRequest(
+  Future<Entitlement?> entitlement(Account account) async => _entitlementIn(
+    await sendRequest(
       '/purchases/entitlement',
       (url) => _client.get(url, headers: account.headers),
-    );
-    return switch (jsonDecode(response.body)) {
-      {'entitlement': final Map<String, dynamic> json} => Entitlement.fromJson(
-        json,
+    ),
+  );
+
+  // Gives the purchase of [purchaseToken] to [account], and answers as [entitlement] does.
+  Future<Entitlement?> report(
+    Account account, {
+    required String productId,
+    required String purchaseToken,
+  }) async => _entitlementIn(
+    await sendRequest(
+      '/purchases',
+      (url) => _client.post(
+        url,
+        headers: {...jsonHeader, ...account.headers},
+        body: jsonEncode({
+          'productId': productId,
+          'purchaseToken': purchaseToken,
+        }),
       ),
-      {'entitlement': null} => null,
-      _ => throw AuthFailure.server,
-    };
-  }
+    ),
+  );
+
+  Entitlement? _entitlementIn(Response response) =>
+      switch (jsonDecode(response.body)) {
+        {'entitlement': final Map<String, dynamic> json} =>
+          Entitlement.fromJson(json),
+        {'entitlement': null} => null,
+        _ => throw AuthFailure.server,
+      };
 }

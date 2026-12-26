@@ -11,6 +11,8 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 import 'package:workmanager/workmanager.dart';
 
+import 'fake_store.dart';
+
 const _plugin = MethodChannel('dexterous.com/flutter/local_notifications');
 const _storage = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
 
@@ -104,6 +106,7 @@ class FakePhone {
   }
 
   final calls = <MethodCall>[];
+  final store = FakeStore();
   final _planned = <int, Map<Object?, Object?>>{};
   // Id to channel id.
   final shown = <int, String>{};

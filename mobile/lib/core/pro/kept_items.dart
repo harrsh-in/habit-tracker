@@ -5,13 +5,25 @@ import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/limits.dart';
 
-// The items a Free user cannot open: all of [items] after the first [freeItemLimit] in this order. The chosen ones come first, then the ones that are open already (all of them before the first locks), then the ones that are not finished, then the most active: the most days with a result in the last [activeDays] days, then the latest mark, then the higher priority. A finished single task never takes the place of a new item, so choosing it counts for nothing, and among finished ones the latest done stay (user choice).
-//
-// [entries] are the live ones, at least those of the last [activeDays] days and the done ones of single tasks. [lastMarks] is when each item was marked last.
 // The first of the last [activeDays] days up to [today], as the database stores it.
 String firstActiveDate(DateTime today) =>
     isoDate(DateUtils.addDaysToDate(today, 1 - activeDays));
 
+// The single tasks of [items] that are Done on their date. [entries] are the live ones, at least the done ones of single tasks.
+Set<String> finishedTasks(List<ActionItem> items, List<Entry> entries) {
+  final taskDates = {
+    for (final item in items)
+      if (item.kind == ActionKind.oneOff) item.actionId: item.startDate,
+  };
+  return {
+    for (final Entry(:actionId, :date, :status) in entries)
+      if (status == ItemStatus.done && taskDates[actionId] == date) actionId,
+  };
+}
+
+// The items a Free user cannot open: all of [items] after the first [freeItemLimit] in this order. The chosen ones come first, then the ones that are open already (all of them before the first locks), then the ones that are not finished, then the most active: the most days with a result in the last [activeDays] days, then the latest mark, then the higher priority. A finished single task never takes the place of a new item, so choosing it counts for nothing, and among finished ones the latest done stay (user choice).
+//
+// [entries] are the live ones, at least those of the last [activeDays] days and the done ones of single tasks. [lastMarks] is when each item was marked last.
 Set<String> itemsOverLimit(
   List<ActionItem> items, {
   required List<Entry> entries,
@@ -22,16 +34,9 @@ Set<String> itemsOverLimit(
 }) {
   final since = firstActiveDate(today);
   final until = isoDate(today);
-  final taskDates = {
-    for (final item in items)
-      if (item.kind == ActionKind.oneOff) item.actionId: item.startDate,
-  };
-  final finished = <String>{};
+  final finished = finishedTasks(items, entries);
   final resultDays = <String, int>{};
   for (final Entry(:actionId, :date, :status, :amount) in entries) {
-    if (status == ItemStatus.done && taskDates[actionId] == date) {
-      finished.add(actionId);
-    }
     final hasResult = status != ItemStatus.pending || amount != null;
     if (hasResult && date.compareTo(since) >= 0 && date.compareTo(until) <= 0) {
       resultDays[actionId] = (resultDays[actionId] ?? 0) + 1;

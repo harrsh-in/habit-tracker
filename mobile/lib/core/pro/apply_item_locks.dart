@@ -30,25 +30,43 @@ Future<Set<String>> applyItemLocks(AppDatabase database) async {
   return wanted;
 }
 
+// Whether a Free user has no room for one more item. A finished single task takes none (user choice).
+Future<bool> isAtFreeLimit(AppDatabase database) async {
+  final items = await _liveItems(database);
+  if (items.length < freeItemLimit) return false;
+  final done =
+      await (database.select(database.entries)..where(
+            (entry) =>
+                entry.deletedAt.isNull() &
+                entry.status.equalsValue(ItemStatus.done) &
+                entry.actionId.isIn(_taskIds(items)),
+          ))
+          .get();
+  return items.length - finishedTasks(items, done).length >= freeItemLimit;
+}
+
+Future<List<ActionItem>> _liveItems(AppDatabase database) => (database.select(
+  database.actions,
+)..where((action) => action.deletedAt.isNull())).get();
+
+Iterable<String> _taskIds(List<ActionItem> items) => [
+  for (final item in items)
+    if (item.kind == ActionKind.oneOff) item.actionId,
+];
+
 // The items that are locked for a Free user, whatever the plan is now.
 Future<Set<String>> itemsOverFreeLimit(AppDatabase database) async {
-  final items = await (database.select(
-    database.actions,
-  )..where((action) => action.deletedAt.isNull())).get();
+  final items = await _liveItems(database);
   if (items.length <= freeItemLimit) return {};
   final now = today();
   // Only what can matter, as this also runs after each change of the data.
-  final taskIds = [
-    for (final item in items)
-      if (item.kind == ActionKind.oneOff) item.actionId,
-  ];
   final entries =
       await (database.select(database.entries)..where(
             (entry) =>
                 entry.deletedAt.isNull() &
                 (entry.date.isBiggerOrEqualValue(firstActiveDate(now)) |
                     (entry.status.equalsValue(ItemStatus.done) &
-                        entry.actionId.isIn(taskIds))),
+                        entry.actionId.isIn(_taskIds(items)))),
           ))
           .get();
   final activities = database.activities;

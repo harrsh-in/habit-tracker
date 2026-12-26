@@ -20,11 +20,6 @@ import 'habit_fixtures.dart';
 import 'pump_account.dart';
 import 'pump_today.dart' show loadDatabase, resumeApp;
 
-const _plan = '/purchases/entitlement';
-
-Response _planAnswer(Map<String, Object?>? plan) =>
-    Response(jsonEncode({'entitlement': plan}), 200);
-
 void main() {
   Iterable<String> paths() => [
     for (final request in fakeServer.requests) request.url.path,
@@ -40,6 +35,7 @@ void main() {
   ) async {
     fakePhone.stored.remove('entitlement');
     final container = await pumpAccount(tester, isLoggedIn: true, locks: true);
+    fakeServer.answers[planPath] = planAnswer(null);
     container.listen(syncTriggersProvider, (_, _) {});
     await loadDatabase(tester);
     expect(fakeServer.requests, isEmpty);
@@ -47,7 +43,7 @@ void main() {
     expect(find.byType(DownloadScreen), findsNothing);
 
     // Back in front, the app hears that the account has Pro by now.
-    fakeServer.answers[_plan] = _planAnswer(lifetimePro);
+    fakeServer.answers[planPath] = planAnswer(lifetimePro);
     resumeApp(tester);
     await loadDatabase(tester);
     expect(paths(), contains('/sync/pull'));
@@ -56,7 +52,7 @@ void main() {
   testWidgets('a sync refused for Pro reads the plan again', (tester) async {
     final container = await pumpAccount(tester, isLoggedIn: true);
     fakeServer.answers['/sync/pull'] = refusal('PRO_REQUIRED', 403);
-    fakeServer.answers[_plan] = _planAnswer(null);
+    fakeServer.answers[planPath] = planAnswer(null);
     await syncNow(tester, container);
 
     expect(fakeServer.planReads, hasLength(1));
@@ -73,19 +69,23 @@ void main() {
       Response('<h1>Hello</h1>', 200),
       Response('{}', 200),
     ]) {
-      fakeServer.answers[_plan] = answer;
+      fakeServer.answers[planPath] = answer;
       await refresh(tester, container);
       expect(fakePhone.stored['entitlement'], jsonEncode(lifetimePro));
     }
   });
 
   testWidgets('a deleted account ends the login, and says so', (tester) async {
+    // Such as one that was not paid in time: its data was never sent.
+    fakePhone.stored.remove('entitlement');
     final container = await pumpAccount(tester, isLoggedIn: true);
-    fakeServer.answers[_plan] = refusal('UNAUTHORIZED', 401);
+    await addHabit(tester);
+    fakeServer.answers[planPath] = refusal('UNAUTHORIZED', 401);
     await refresh(tester, container);
 
     expect(container.read(accountProvider).value, isNull);
     expect(find.text(AuthFailure.loggedOut.message), findsOneWidget);
+    expect(await countItems(tester), 1);
   });
 
   testWidgets('an answer for another login is dropped', (tester) async {
@@ -93,7 +93,7 @@ void main() {
     final answer = Completer<void>();
     fakeServer
       ..delay = answer.future
-      ..answers[_plan] = _planAnswer(null);
+      ..answers[planPath] = planAnswer(null);
     await refresh(tester, container);
     await container
         .read(accountProvider.notifier)
@@ -109,7 +109,7 @@ void main() {
     await pumpAccount(tester, locks: true);
     fakeServer.answers
       ..['/sign-in/email'] = loggedInAnswer
-      ..[_plan] = _planAnswer(lifetimePro);
+      ..[planPath] = planAnswer(lifetimePro);
     await openLogIn(tester);
     await submit(tester);
 

@@ -4,6 +4,7 @@ import 'package:http/http.dart';
 import 'package:http/testing.dart';
 import 'package:nudge/core/account/account.dart';
 
+import 'fake_phone.dart';
 import 'fake_sync.dart';
 
 const testName = 'Asha';
@@ -36,13 +37,19 @@ Response blockedAnswer() => Response(
   403,
 );
 
+const planPath = '/purchases/entitlement';
+
+// What the server says the account has bought.
+Response planAnswer(Map<String, Object?>? plan) =>
+    Response(jsonEncode({'entitlement': plan}), 200);
+
 // Stands in for the API.
 class FakeServer {
   final requests = <Request>[];
   // The reads of the plan, apart from the rest, as the app makes them on its own.
   final planReads = <Request>[];
-  // The answer of each path, without `/api/auth`. Any other path works and says nothing.
-  final answers = <String, Response>{};
+  // The answer of each path, without `/api/auth`. Any other path works and says nothing. The account has Pro unless a test says otherwise.
+  final answers = <String, Response>{planPath: planAnswer(lifetimePro)};
   final sync = FakeSync();
   // Runs once, before the next push is answered.
   Future<void> Function()? beforePush;
@@ -53,9 +60,7 @@ class FakeServer {
   bool refusesLeaked = false;
 
   late final client = MockClient((request) async {
-    (request.url.path == '/purchases/entitlement' ? planReads : requests).add(
-      request,
-    );
+    (request.url.path == planPath ? planReads : requests).add(request);
     await delay;
     if (!isReachable) throw ClientException('No route to host');
     if (request.url.path == '/sync/push') {

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/sync/phone_data.dart';
@@ -58,6 +59,24 @@ void main() {
       await tester.ensureVisible(find.text('Delete from phone'));
       await pumpFrames(tester);
       expect(tester.takeException(), isNull);
+    });
+  }
+
+  // There is nothing to choose, as nothing comes from the account (user choice). A plan that cannot be read deletes nothing either.
+  for (final (name, answer) in [
+    ('without Pro', planAnswer(null)),
+    ('with a plan that cannot be read', Response('', 500)),
+  ]) {
+    testWidgets('a login $name asks nothing and keeps the data', (
+      tester,
+    ) async {
+      final container = await pumpAccount(tester);
+      await addHabit(tester);
+      fakeServer.answers[planPath] = answer;
+      await logIn(tester);
+      expect(find.text(_question), findsNothing);
+      expect(container.read(accountProvider).value?.email, testEmail);
+      expect(await countItems(tester), 1);
     });
   }
 

@@ -46,7 +46,12 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 | Whether Pro is on, in the app or outside it | `isProProvider`, `readPro` |
 | Items a user can open, locks of a Free user | `activeItems`, `applyItemLocks` |
 | Give up a login, so Pro goes with it | `AccountNotifier.leave` |
+| A login the server ended, so synced data goes with it | `AccountNotifier.end` |
+| Buy, restore, change the plan, what Google Play sells | `storeProvider`, `plansProvider` |
+| Google Play page of the subscription | `openSubscriptionPage` |
+| New item, with the paywall at the free limit | `openCreate` |
 | Tests: a saved plan (the fake phone has lifetime Pro) | `lifetimePro`, `monthlyPro` |
+| Tests: what the server says is bought, Google Play | `planAnswer`, `planPath`, `fakePhone.store`, `playPurchase` |
 | Status of a day, target of a day, name of a status | `ItemStatus.on`, `targetOn`, `statusName`, `statusAction` |
 | Dates of an item, the reminder to plan | `ItemDates`, `activeReminder` |
 | "1 day", "3 days" | `plural` |

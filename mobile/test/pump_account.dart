@@ -103,17 +103,29 @@ Future<void> tapSetting(WidgetTester tester, String label) async {
 // The text field over the tiles of the code.
 final codeField = inside(CodeField, find.byType(TextField));
 
-// Opens the log in page from Settings and fills it. The keyboard of a real phone is not there, so the fields get their text directly.
+// Opens the log in page from Settings and fills it.
 Future<void> openLogIn(WidgetTester tester, {String email = testEmail}) async {
   await tapSetting(tester, 'Log in');
+  await fillLogIn(tester, email: email);
+}
+
+// The keyboard of a real phone is not there, so the fields get their text directly.
+Future<void> fillLogIn(WidgetTester tester, {String email = testEmail}) async {
   await type(tester, field('Email'), email);
   await type(tester, field('Password'), testPassword);
 }
 
-// Opens the sign up page from Settings, through the log in page.
-Future<void> openSignUp(WidgetTester tester) async {
+// Opens the paywall from Settings, through the log in page, as a phone without Pro.
+Future<void> openPaywall(WidgetTester tester) async {
+  fakePhone.stored.remove('entitlement');
   await tapSetting(tester, 'Log in');
   await tapAndSettle(tester, find.textContaining('Sign up'));
+}
+
+// Opens the sign up page from the paywall.
+Future<void> openSignUp(WidgetTester tester) async {
+  await openPaywall(tester);
+  await tapAndSettle(tester, find.text('Continue'));
 }
 
 Future<void> fillSignUp(WidgetTester tester) async {

@@ -79,6 +79,14 @@ Future<void> eraseDownload(AppDatabase database, String userId) =>
       await database.addDefaultCategories();
     });
 
+// For a login of [userId] that the server ended: what was synced with it leaves the phone, so no other account can get it (user choice). What was never sent stays: all of it when the account never synced, and what was on the phone before a first download that has not ended.
+Future<void> eraseEndedLogin(AppDatabase database, String userId) async {
+  final owner = await syncOwner(database).getSingleOrNull();
+  await (owner != null && owner.userId == userId && owner.isDownloaded
+      ? eraseData(database)
+      : eraseDownload(database, userId));
+}
+
 // The next rows to send, at most [maxPushRows]. Each comes after what it belongs to, as the server refuses an entry of an item it does not know.
 Future<SyncRows> unsentRows(AppDatabase database) =>
     database.transaction(() async {

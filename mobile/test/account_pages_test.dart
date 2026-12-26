@@ -180,21 +180,6 @@ void main() {
     expect(find.textContaining('Password changed.'), findsOneWidget);
   });
 
-  testWidgets('sign-up opens from the login page and leads back to it', (
-    tester,
-  ) async {
-    await pumpAccount(tester);
-    await openSignUp(tester);
-    expect(find.byType(SignUpScreen), findsOneWidget);
-    await tester.ensureVisible(find.textContaining('Have an account?'));
-    await tester.pumpAndSettle();
-    await tapAndSettle(tester, find.textContaining('Have an account?'));
-    expect(find.byType(SignUpScreen), findsNothing);
-    expect(find.byType(LogInScreen), findsOneWidget);
-    await tapAndSettle(tester, find.byType(BackButton));
-    expect(find.byType(SettingsScreen), findsOneWidget);
-  });
-
   testWidgets('a forgotten password is changed with a code', (tester) async {
     await pumpAccount(tester);
     await openLogIn(tester, email: ' $testEmail ');

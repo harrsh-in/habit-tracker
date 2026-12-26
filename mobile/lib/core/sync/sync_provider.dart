@@ -25,7 +25,7 @@ class SyncNotifier extends Notifier<String?> {
   // For an ended login that a request outside a sync found. Settings shows why.
   Future<void> endLogin() async {
     state = AuthFailure.loggedOut.message;
-    await ref.read(accountProvider.notifier).clear();
+    await ref.read(accountProvider.notifier).end();
   }
 
   Future<void> _sync() async {
@@ -64,7 +64,7 @@ class SyncNotifier extends Notifier<String?> {
       }, isProblem: true);
       problem = failure.message;
       if (failure == AuthFailure.loggedOut && isCurrent()) {
-        await ref.read(accountProvider.notifier).clear();
+        await ref.read(accountProvider.notifier).end();
       }
       // The server knows better, so the plan of the phone is read again.
       if (failure == AuthFailure.proRequired) await entitlement.refresh();

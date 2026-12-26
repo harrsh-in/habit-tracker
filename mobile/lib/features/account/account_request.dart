@@ -11,6 +11,7 @@ import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/is_on_top.dart';
 import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/usage_data/collection.dart';
@@ -123,8 +124,8 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
       if (isLoggedIn &&
           (failure == AuthFailure.loggedOut ||
               failure == AuthFailure.blocked)) {
-        closeToSettings();
-        if (await saveOrTell(messenger, notifier.clear)) {
+        closeToStart();
+        if (await saveOrTell(messenger, notifier.end)) {
           tell(messenger, failure.message);
         }
       }
@@ -146,10 +147,17 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
   }
 
   // Every step before the login is done with, so all of its pages close.
-  void closeToSettings() {
+  // Every step before the login is done with, so all of its pages close. A paywall below them stays for a payment that is still to come.
+  void closeToStart() {
     if (!_isOnTop) return;
     _isLeaving = true;
-    Navigator.popUntil(context, (route) => route.isFirst);
+    final isPro = ref.read(isProProvider);
+    Navigator.popUntil(
+      context,
+      (route) =>
+          route.isFirst ||
+          !isPro && route.settings.name == AppRoute.paywall.name,
+    );
   }
 
   // Back leads to the log in page, also after a sign-up, as the account exists by then.
@@ -158,7 +166,9 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
     const page = AppRoute.verifyEmail;
     if (replacesPage) {
       _isLeaving = true;
-      context.pushReplacementNamed(page.name, extra: email);
+      context
+        ..pushReplacementNamed(AppRoute.logIn.name)
+        ..pushNamed(page.name, extra: email);
     } else {
       context.pushNamed(page.name, extra: email);
     }
