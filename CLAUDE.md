@@ -98,6 +98,7 @@ Never build these by hand:
 | Start of code that Android runs apart from the app | `startBackground` |
 | API: row times, amounts, owner column, no-store | `syncMoments`, `amountSchema`, `targetSchema`, `ownerId`, `noStore` |
 | API: one field of a body, rate limit, rows in a batch, Better Auth database | `bodyField`, `perMinute`, `countRows`, `postgresAdapter` |
+| API: the auth with the real services, refuse a blocked user | `createServerAuth`, `refuseBlocked` |
 | App tests: database, container, tap or type then settle | `widgetDatabase`, `memoryDatabase`, `useHabitDatabase`, `databaseContainer`, `tapAndSettle`, `type` |
 | Tests on a phone: start the app, find a part or a field | `startApp`, `appContainer`, `test/finders.dart` |
 | API tests: rows, database, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `readCode`, `countLimited` |

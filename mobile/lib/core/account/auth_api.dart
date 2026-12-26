@@ -3,14 +3,14 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/api_client.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/account/send_request.dart';
-import 'package:nudge/core/http_client.dart';
 
 const _tokenHeader = 'set-auth-token';
 
 final authApiProvider = Provider(
-  (providerRef) => AuthApi(providerRef.watch(httpClientProvider)),
+  (providerRef) => AuthApi(providerRef.watch(apiClientProvider)),
 );
 
 // The account paths of the API. Each call throws an [AuthFailure] when it does not work. A `check` is the token of the security check, which every path without a login needs and which works once. With `acceptsLeak` the server takes a password that is known from a data leak.

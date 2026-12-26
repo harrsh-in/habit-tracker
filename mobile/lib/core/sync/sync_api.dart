@@ -3,15 +3,15 @@ import 'dart:convert';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/account/api_client.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/account/send_request.dart';
-import 'package:nudge/core/http_client.dart';
 import 'package:nudge/core/sync/sync_rows.dart';
 
 typedef SyncPage = ({int change, String? before, SyncRows rows});
 
 final syncApiProvider = Provider(
-  (providerRef) => SyncApi(providerRef.watch(httpClientProvider)),
+  (providerRef) => SyncApi(providerRef.watch(apiClientProvider)),
 );
 
 // The sync paths of the API. Each call throws an [AuthFailure] when it does not work.

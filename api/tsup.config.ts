@@ -4,6 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     'apply-migrations': 'scripts/apply-migrations.ts',
+    'block-user': 'scripts/block-user.ts',
   },
   format: ['esm'],
   outDir: 'dist',

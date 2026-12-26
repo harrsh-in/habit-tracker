@@ -31,6 +31,11 @@ final loggedInAnswer = Response(
 Response refusal(String code, [int status = 400]) =>
     Response(jsonEncode({'code': code}), status);
 
+Response blockedAnswer() => Response(
+  jsonEncode({'code': 'USER_BLOCKED', 'userId': testAccount.userId}),
+  403,
+);
+
 // Stands in for the API.
 class FakeServer {
   final requests = <Request>[];

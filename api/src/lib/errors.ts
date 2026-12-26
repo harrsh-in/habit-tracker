@@ -1,5 +1,7 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 
+import { isAPIError } from 'better-auth/api';
+
 // An expected failure. Its message is safe to show to a user.
 export class AppError extends Error {
   readonly code: string;
@@ -19,7 +21,11 @@ export async function handleError(
   reply: FastifyReply,
 ): Promise<FastifyReply> {
   const { statusCode = 500, code, message } = error;
-  if (statusCode < 500) return reply.code(statusCode).send({ code, message });
+  if (statusCode < 500) {
+    // An error of Better Auth keeps its code, and more, in its body.
+    const body = isAPIError(error) ? error.body : { code, message };
+    return reply.code(statusCode).send(body);
+  }
 
   request.log.error({ error }, 'Request failed');
   return reply

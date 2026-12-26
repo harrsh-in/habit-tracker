@@ -56,6 +56,12 @@ After a real restore, before the API starts:
 1. Run `UPDATE sync_counters SET change = change + 1000000;`. Without it the phones miss new changes.
 2. Delete again the accounts that were deleted since that backup (GDPR).
 
+## Block a user
+
+On your computer, run `bash scripts/manage.sh` and choose "Block a user" or "Unblock a user".
+
+A blocked user cannot log in or use the API. Their phone logs out and erases the data of the account at its next request, unsent changes included. An offline phone keeps it until then. The data on the server stays. A request to delete the account still has to be done, by hand.
+
 ## Delete an account by hand
 
 For a user who asks by email. Answer within 30 days.

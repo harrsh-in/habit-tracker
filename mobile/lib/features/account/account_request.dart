@@ -106,6 +106,7 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
   }) async {
     final notifier = ref.read(accountProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
+    final isLoggedIn = ref.read(accountProvider).value != null;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() {
       isSending = true;
@@ -115,9 +116,11 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
       await request(ref.read(authApiProvider));
     } on AuthFailure catch (failure) {
       error = failure.message;
-      // The server has ended the login, such as after a new password on another phone.
-      if (failure == AuthFailure.loggedOut) {
-        close();
+      // The server has ended the login, such as after a new password on another phone, or has blocked the account.
+      if (isLoggedIn &&
+          (failure == AuthFailure.loggedOut ||
+              failure == AuthFailure.blocked)) {
+        closeToSettings();
         if (await saveOrTell(messenger, notifier.clear)) {
           tell(messenger, failure.message);
         }

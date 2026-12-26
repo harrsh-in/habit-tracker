@@ -22,20 +22,42 @@ compose() {
     docker compose -f "$compose_file" "$@"
 }
 
+# Points the compose commands at the server with the SSH name $1, with its secrets.
+use_server() {
+  export INFISICAL_ENV=prod
+  compose_file=docker-compose.yml
+  export DOCKER_HOST="ssh://$1"
+}
+
 # Builds and starts everything on the server, over SSH. Stops at the first step that fails, so without a backup and the migrations the old version keeps running.
 deploy() {
   local server
   read -r -p "SSH name of the server: " server
   [ -n "$server" ] || { echo "Cancelled."; return 0; }
-  export INFISICAL_ENV=prod
+  use_server "$server"
   confirm "This backs up the database on '$server', applies the migrations and starts the code of this folder, with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
-  compose_file=docker-compose.yml
-  export DOCKER_HOST="ssh://$server"
   compose build &&
     compose up -d --wait postgres redis &&
     compose run --rm backup backup &&
     compose run --rm api node dist/apply-migrations.js &&
     compose up -d --wait --remove-orphans
+}
+
+# Blocks or unblocks one account, as $1 says ("block" or "unblock").
+set_blocked() {
+  local command=$1 email server
+  read -r -p "Email of the account: " email
+  [ -n "$email" ] || { echo "Cancelled."; return 0; }
+  read -r -p "SSH name of the server (empty for this computer): " server
+  if [ "$command" = block ]; then
+    confirm "The phones of '$email' erase the data of the account, unsent changes included. Continue?" || return 0
+  fi
+  if [ -n "$server" ]; then
+    use_server "$server"
+    compose run --rm api node dist/block-user.js "$command" "$email"
+  else
+    pnpm run block-user "$command" "$email"
+  fi
 }
 
 # The name must be typed, so a reset cannot be confirmed by habit.
@@ -77,6 +99,8 @@ options=(
   "Reset database (drop all, then apply)"
   "Drop all tables"
   "Deploy to the server"
+  "Block a user"
+  "Unblock a user"
   "Quit"
 )
 
@@ -93,6 +117,8 @@ select option in "${options[@]}"; do
     "Reset database (drop all, then apply)") reset_database ;;
     "Drop all tables") drop_schema ;;
     "Deploy to the server") deploy ;;
+    "Block a user") set_blocked block ;;
+    "Unblock a user") set_blocked unblock ;;
     "Quit") ;;
     *) echo "Pick a number from the list."; continue ;;
   esac

@@ -1,13 +1,9 @@
-import { redisStorage } from '@better-auth/redis-storage';
-
 import { buildApp } from './app';
 import { parseEnv } from './config';
 import { createDatabase, isSchemaCurrent } from './db';
-import { createEmailSender } from './lib/email';
 import { createLogger } from './lib/logger';
 import { connectRedis, createRedis } from './lib/redis';
-import { createAuth } from './modules/auth/auth';
-import { postgresAdapter } from './modules/auth/postgres-adapter';
+import { createServerAuth } from './modules/auth/create-server-auth';
 
 const shutdownTimeoutMs = 10_000;
 
@@ -15,13 +11,7 @@ const env = parseEnv(process.env);
 const logger = createLogger(env);
 const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
-const auth = createAuth({
-  env,
-  database: postgresAdapter(database),
-  secondaryStorage: redisStorage({ client: redis, keyPrefix: 'nudge:auth:' }),
-  sendEmail: createEmailSender(env),
-  logger: logger.child({ module: 'auth' }),
-});
+const auth = createServerAuth({ env, database, redis, logger });
 const app = buildApp({
   auth,
   database,

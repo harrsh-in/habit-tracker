@@ -11,6 +11,7 @@ import { countLimited } from '../../test/count-limited';
 import { readCode } from '../../test/read-code';
 import { action, activity, category, dayEntry } from '../../test/rows';
 import { createTestDatabase } from '../../test/test-database';
+import { setBlocked } from '../auth/set-blocked';
 
 const nothing = {
   categories: [],
@@ -90,6 +91,14 @@ describe('sync routes', () => {
     const response = await app.inject({ method, url });
     expect(response.statusCode).toBe(401);
     expect(response.json()).toMatchObject({ code: 'UNAUTHORIZED' });
+  });
+
+  it('refuses a blocked user', async () => {
+    await setBlocked(auth, `user-${userCount}@example.com`, true);
+    for (const response of [await push(everything), await pull(0)]) {
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toMatchObject({ code: 'USER_BLOCKED' });
+    }
   });
 
   it('gives back every row as it was sent', async () => {

@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildTestApp } from '../../test/build-test-app';
 import { countLimited } from '../../test/count-limited';
 import { readCode } from '../../test/read-code';
+import { setBlocked } from './set-blocked';
 
 const email = 'asha@example.com';
 const password = 'First-password-1';
@@ -129,6 +130,66 @@ describe('auth routes', () => {
     expect(await getSession(token)).toBeNull();
     expect((await signIn(password)).statusCode).toBe(401);
     expect((await signIn(newPassword)).statusCode).toBe(200);
+  });
+
+  describe('blocked user', () => {
+    const anyUserId: unknown = expect.any(String);
+    const userBlocked = { code: 'USER_BLOCKED', userId: anyUserId };
+    const askSession = async (headers: Record<string, string>) =>
+      app.inject({ url: '/api/auth/get-session', headers });
+    const blockedSignUp = async () => {
+      const token = await signUp();
+      expect(await setBlocked(auth, email, true)).toBe(true);
+      return token;
+    };
+
+    it('is refused with the token or the cookie of an old login', async () => {
+      const token = await blockedSignUp();
+      for (const response of await Promise.all([
+        askSession({ authorization: `Bearer ${token}` }),
+        askSession({ cookie: `better-auth.session_token=${token}` }),
+      ])) {
+        expect(response.statusCode).toBe(403);
+        expect(response.json()).toMatchObject(userBlocked);
+      }
+    });
+
+    it('is still told after the login has expired', async () => {
+      const token = await signUp();
+      await setBlocked(auth, email, true);
+      vi.useFakeTimers({ now: Date.now() + 31 * 86_400_000 });
+      const response = await askSession({ authorization: `Bearer ${token}` });
+      vi.useRealTimers();
+
+      expect(response.json()).toMatchObject(userBlocked);
+    });
+
+    it('cannot log in or set a new password, and keeps the old login', async () => {
+      const token = await blockedSignUp();
+      await post('/email-otp/request-password-reset', { email });
+      const reset = await post('/email-otp/reset-password', {
+        email,
+        otp: readCode(emails),
+        password: newPassword,
+      });
+
+      expect((await signIn(password)).json()).toMatchObject(userBlocked);
+      expect(reset.json()).toMatchObject(userBlocked);
+      expect(
+        (await askSession({ authorization: `Bearer ${token}` })).json(),
+      ).toMatchObject(userBlocked);
+    });
+
+    it('goes on with the same login after an unblock', async () => {
+      const token = await blockedSignUp();
+      await setBlocked(auth, email, false);
+
+      expect(await getSession(token)).toMatchObject({ user: { email } });
+    });
+
+    it('cannot be an email nobody has', async () => {
+      expect(await setBlocked(auth, email, true)).toBe(false);
+    });
   });
 
   it('rejects a wrong code', async () => {

@@ -95,7 +95,9 @@
 - The last write wins by `updated_at`, the time of the phone.
 - A logout erases all habits, tasks, results and categories from the phone, after a clear question, so the next login starts clean (user choice). It syncs first, and says so when some changes could not be sent.
 - A login asks what to do with data that is on the phone: add it to the account, or delete it from the phone (user choice). A new account is empty, so the data is added with no question.
-- When the server ends a login, nothing is erased. The phone remembers which account its data belongs to, so the same account goes on with no question.
+- When the server ends a login, nothing is erased, except for a blocked user (below). The phone remembers which account its data belongs to, so the same account goes on with no question.
+- Blocking a user (user choice): done from `scripts/manage.sh`. The server refuses the user at once, and the app erases the data of that account from the phone at its next contact with the server, unsent changes included. An offline phone keeps its data until then. The data on the server stays.
+- Sessions stay one rolling token, with no separate refresh token (user choice).
 - `change` is the number of the push, counted per user. Not a time, as a push that waited for another one would save a time older than one a phone has already read.
 - A push saves the good rows and reports the places of the bad ones in `rejected`. The app must not send those again and again.
 - The app must pull before it pushes. If the push then gets the number right after the last pull, no other phone wrote in between, and the app can skip pulling its own rows.

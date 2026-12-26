@@ -1,5 +1,5 @@
 {
-  "id": "681edcc4-1140-4285-bc1a-95127d0cb4e0",
+  "id": "50d8838f-7fb2-498a-80ef-1f22c5cbcaca",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -270,6 +270,12 @@
         "image": {
           "name": "image",
           "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "blocked_at": {
+          "name": "blocked_at",
+          "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": false
         },

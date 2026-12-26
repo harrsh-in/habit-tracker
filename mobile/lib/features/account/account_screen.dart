@@ -20,12 +20,16 @@ class AccountScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    // Nothing is left to show after a deletion or an ended login.
-    widgetRef.listen(accountProvider, (_, saved) {
-      if (saved.value == null && isOnTop(context)) Navigator.pop(context);
-    });
     final account = widgetRef.watch(accountProvider).value;
-    if (account == null) return const SizedBox.shrink();
+    // Nothing is left to show after a deletion, an ended login or a block. `isOnTop` also builds this page again once a dialog over it has closed.
+    if (account == null) {
+      if (isOnTop(context)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (context.mounted && isOnTop(context)) Navigator.pop(context);
+        });
+      }
+      return const SizedBox.shrink();
+    }
     return AccountPage(
       title: 'Account details',
       children: [

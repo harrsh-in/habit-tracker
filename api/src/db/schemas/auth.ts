@@ -23,6 +23,8 @@ export const users = pgTable('users', {
   email: text().notNull().unique(),
   emailVerified: boolean().notNull().default(false),
   image: text(),
+  // Set by scripts/block-user.ts. A blocked user keeps the account and its data, but cannot use them.
+  blockedAt: timestamp({ withTimezone: true }),
   ...timestamps,
 });
 

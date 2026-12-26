@@ -27,8 +27,13 @@ class AccountSettings extends ConsumerWidget {
             icon: Icons.login,
             route: AppRoute.logIn,
           ),
-          // A sync can find out that the server has ended the login. Any other problem is of no use without one.
-          FieldHint(problem == AuthFailure.loggedOut.message ? problem : null),
+          // A sync can find out that the server has ended the login or blocked the account. Any other problem is of no use without one.
+          FieldHint(
+            problem == AuthFailure.loggedOut.message ||
+                    problem == AuthFailure.blocked.message
+                ? problem
+                : null,
+          ),
         ],
       );
     }

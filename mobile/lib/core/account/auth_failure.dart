@@ -25,6 +25,7 @@ enum AuthFailure implements Exception {
     'The security check failed. Try again.',
     code: 'VERIFICATION_FAILED',
   ),
+  blocked('This account is blocked.', code: 'USER_BLOCKED'),
   tooManyTries('Too many tries. Wait a minute, then try again.', status: 429),
   loggedOut('You were logged out. Log in and try again.', status: 401),
   offline('Could not reach the server. Check your internet and try again.'),

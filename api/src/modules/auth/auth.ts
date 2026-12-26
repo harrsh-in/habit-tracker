@@ -13,6 +13,7 @@ import { isLongerThan, nameMaxLength } from '../../contracts/limits';
 import { bodyField } from './body-field';
 import { isPasswordLeaked } from './leaked-password';
 import { passwordSchemas, signInPath } from './password';
+import { refuseBlocked, refuseBlockedLogin } from './refuse-blocked';
 
 const weakPasswordError = {
   code: 'WEAK_PASSWORD',
@@ -76,8 +77,9 @@ const codeSubjects: Partial<Record<string, string>> = {
 
 // The paths that take an email nobody may have yet. Better Auth reports any other problem with the body itself.
 const emailSchema = z.email().toLowerCase();
+const emailFieldSchema = bodyField('email', emailSchema);
 const newEmailSchemas: Partial<Record<string, z.ZodType<string>>> = {
-  '/sign-up/email': bodyField('email', emailSchema),
+  '/sign-up/email': emailFieldSchema,
   '/email-otp/request-email-change': bodyField('newEmail', emailSchema),
 };
 
@@ -117,7 +119,15 @@ export function createAuth({
   // Requests whose new password was checked for leaks. The hook runs when that password is saved.
   const checkedRequests = new WeakSet<Request>();
   const markPassword: SaveAccountHook = async ({ password }, context) => {
-    if (typeof password !== 'string') return Promise.resolve();
+    if (typeof password !== 'string') return;
+
+    // A blocked user cannot set a new password. That would end the old logins, and the server could no longer tell their phones.
+    const email = emailFieldSchema.safeParse(context?.body).data;
+    if (context && email !== undefined) {
+      const found =
+        await context.context.internalAdapter.findUserByEmail(email);
+      refuseBlocked(found?.user);
+    }
 
     const request = context?.request;
     const change: Awaited<ReturnType<SaveAccountHook>> = {
@@ -126,7 +136,7 @@ export function createAuth({
           request !== undefined && checkedRequests.has(request),
       },
     };
-    return Promise.resolve(change);
+    return change;
   };
 
   const options = {
@@ -147,7 +157,12 @@ export function createAuth({
       sendOnSignIn: true,
     },
     // Google Play and the GDPR require a way to delete the account. The rows are erased, never only marked as deleted (user choice).
-    user: { deleteUser: { enabled: true } },
+    user: {
+      deleteUser: { enabled: true },
+      additionalFields: {
+        blockedAt: { type: 'date', required: false, input: false },
+      },
+    },
     account: {
       additionalFields: {
         isPasswordChecked: {
@@ -162,6 +177,16 @@ export function createAuth({
         create: { before: markPassword },
         update: { before: markPassword },
       },
+      session: {
+        // Runs after the password or the code is proven, so only the owner learns that the account is blocked.
+        create: {
+          before: async ({ userId }, context) => {
+            refuseBlocked(
+              await context?.context.internalAdapter.findUserById(userId),
+            );
+          },
+        },
+      },
     },
     rateLimit: {
       enabled: true,
@@ -171,49 +196,56 @@ export function createAuth({
     },
     disabledPaths: unusedPaths,
     hooks: {
-      before: createAuthMiddleware(
-        async ({ path, body, context, headers, request }) => {
-          const password = passwordSchemas[path]?.safeParse(body);
-          if (password?.success === false) {
-            throw APIError.from('BAD_REQUEST', weakPasswordError);
-          }
+      before: createAuthMiddleware(async (endpoint) => {
+        const { path, context, headers, request } = endpoint;
+        const body: unknown = endpoint.body;
 
-          if (
-            namePaths.includes(path) &&
-            longNameSchema.safeParse(body).success
-          ) {
-            throw APIError.from('BAD_REQUEST', longNameError);
-          }
+        // Better Auth takes the token from either place.
+        await refuseBlockedLogin(
+          [
+            headers?.get('authorization')?.replace(/^bearer /iu, ''),
+            endpoint.getCookie(context.authCookies.sessionToken.name),
+          ],
+          async (token) => context.internalAdapter.findSession(token),
+        );
 
-          // Better Auth hides that an email is taken, and the user would wait for a code that never comes.
-          const email = newEmailSchemas[path]?.safeParse(body).data;
-          if (
-            email !== undefined &&
-            (await context.internalAdapter.findUserByEmail(email))
-          ) {
-            throw APIError.from(
-              'UNPROCESSABLE_ENTITY',
-              BASE_ERROR_CODES.USER_ALREADY_EXISTS,
-            );
-          }
+        const password = passwordSchemas[path]?.safeParse(body);
+        if (password?.success === false) {
+          throw APIError.from('BAD_REQUEST', weakPasswordError);
+        }
 
-          // A login is not checked, or its user could not get in to change the password.
-          if (password && request && path !== signInPath) {
-            const isLeaked = await isPasswordLeaked(password.data);
-            if (
-              isLeaked === true &&
-              headers?.get(acceptLeakHeader) !== 'true'
-            ) {
-              throw APIError.from('BAD_REQUEST', leakedPasswordError);
-            }
-            if (isLeaked === undefined) {
-              logger.warn({ path }, 'Password was not checked for leaks');
-            } else {
-              checkedRequests.add(request);
-            }
+        if (
+          namePaths.includes(path) &&
+          longNameSchema.safeParse(body).success
+        ) {
+          throw APIError.from('BAD_REQUEST', longNameError);
+        }
+
+        // Better Auth hides that an email is taken, and the user would wait for a code that never comes.
+        const email = newEmailSchemas[path]?.safeParse(body).data;
+        if (
+          email !== undefined &&
+          (await context.internalAdapter.findUserByEmail(email))
+        ) {
+          throw APIError.from(
+            'UNPROCESSABLE_ENTITY',
+            BASE_ERROR_CODES.USER_ALREADY_EXISTS,
+          );
+        }
+
+        // A login is not checked, or its user could not get in to change the password.
+        if (password && request && path !== signInPath) {
+          const isLeaked = await isPasswordLeaked(password.data);
+          if (isLeaked === true && headers?.get(acceptLeakHeader) !== 'true') {
+            throw APIError.from('BAD_REQUEST', leakedPasswordError);
           }
-        },
-      ),
+          if (isLeaked === undefined) {
+            logger.warn({ path }, 'Password was not checked for leaks');
+          } else {
+            checkedRequests.add(request);
+          }
+        }
+      }),
     },
     plugins: [
       bearer({ requireSignature: true }),
