@@ -9,7 +9,6 @@ import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
 import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/password_field.dart';
-import 'package:nudge/features/account/submit_button.dart';
 
 // Two steps on one page: the email, then the code from it with the new password.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -25,19 +24,11 @@ class ForgotPasswordScreen extends ConsumerStatefulWidget {
 
 class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
     with AccountRequest<ForgotPasswordScreen> {
-  late final _email = TextEditingController(text: widget.email);
-  final _code = TextEditingController();
-  final _password = TextEditingController();
+  late final _email = newController(widget.email);
+  late final _code = newController();
+  late final _password = newController();
   var _isCodeSent = false;
   var _isNewCodeSent = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _code.dispose();
-    _password.dispose();
-    super.dispose();
-  }
 
   String get _typedEmail => _email.text.trim();
 
@@ -95,13 +86,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
               showsRules: true,
               onSubmitted: _submit,
             ),
-            SubmitButton(
-              label: 'Change password',
-              onTap: _submit,
-              isSending: isSending,
-              error: error,
-              onToken: onToken,
-            ),
+            submitButton('Change password', _submit),
           ],
         )
       : AccountPage(
@@ -115,13 +100,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
               problem: shown(_problems).single,
               onSubmitted: _submit,
             ),
-            SubmitButton(
-              label: 'Send code',
-              onTap: _submit,
-              isSending: isSending,
-              error: error,
-              onToken: onToken,
-            ),
+            submitButton('Send code', _submit),
           ],
         );
 }

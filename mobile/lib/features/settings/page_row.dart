@@ -1,9 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/features/settings/link_row.dart';
 
 // A row that opens another screen of the app.
 class PageRow extends StatelessWidget {
@@ -19,15 +18,11 @@ class PageRow extends StatelessWidget {
   final AppRoute route;
 
   @override
-  Widget build(BuildContext context) => FieldRow(
+  Widget build(BuildContext context) => LinkRow(
     label: label,
     icon: icon,
-    inset: 0,
-    trailing: Icon(
-      Icons.chevron_right,
-      size: rowIconSize,
-      color: context.colors.muted,
-    ),
+    end: Icons.chevron_right,
+    endSize: rowIconSize,
     onTap: () => context.pushNamed(route.name),
   );
 }

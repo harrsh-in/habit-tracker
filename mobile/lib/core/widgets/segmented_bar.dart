@@ -7,18 +7,23 @@ import 'package:nudge/core/widgets/tappable.dart';
 // Without an [icon] a segment is text only.
 typedef SegmentedBarItem<T> = ({T value, String label, IconData? icon});
 
+// With the icon over the label.
+const _stackedHeight = 72.0;
+
 // Equal-width segments with one shared indicator that slides to the selected one. Material's SegmentedButton is not used: its selected fill does not slide.
 class SegmentedBar<T> extends StatelessWidget {
   const SegmentedBar({
     required this.items,
     required this.selected,
     required this.onSelected,
+    this.isStacked = false,
     super.key,
   });
 
   final List<SegmentedBarItem<T>> items;
   final T selected;
   final ValueChanged<T> onSelected;
+  final bool isStacked;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +33,7 @@ class SegmentedBar<T> extends StatelessWidget {
         : slideDuration;
     final index = items.indexWhere((item) => item.value == selected);
     return Container(
-      height: tapTargetSize,
+      height: isStacked ? _stackedHeight : tapTargetSize,
       decoration: BoxDecoration(
         color: colors.highlightSoft,
         borderRadius: corners,
@@ -58,6 +63,7 @@ class SegmentedBar<T> extends StatelessWidget {
                     item: item,
                     selected: item.value == selected,
                     duration: duration,
+                    isStacked: isStacked,
                     onTap: () => onSelected(item.value),
                   ),
                 ),
@@ -75,12 +81,14 @@ class _Segment extends StatelessWidget {
     required this.selected,
     required this.duration,
     required this.onTap,
+    required this.isStacked,
   });
 
   final SegmentedBarItem<Object?> item;
   final bool selected;
   final Duration duration;
   final VoidCallback onTap;
+  final bool isStacked;
 
   @override
   Widget build(BuildContext context) {
@@ -104,7 +112,8 @@ class _Segment extends StatelessWidget {
                   ),
                   duration: duration,
                   curve: motionCurve,
-                  builder: (_, tint, _) => Row(
+                  builder: (_, tint, _) => Flex(
+                    direction: isStacked ? Axis.vertical : Axis.horizontal,
                     mainAxisSize: MainAxisSize.min,
                     spacing: space6,
                     children: [

@@ -10,9 +10,7 @@ Future<void> showSaveFailed(AppNotification notification) =>
       title: saveFailedMessage,
       body: notification.title,
       payload: notification.toPayload(),
-      notificationDetails: NotificationDetails(
-        android: NotificationChannel.notification.details(
-          canMarkDone: notification.canMarkDone,
-        ),
+      notificationDetails: NotificationChannel.notification.notificationDetails(
+        canMarkDone: notification.canMarkDone,
       ),
     );

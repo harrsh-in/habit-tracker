@@ -6,12 +6,13 @@ import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/date_picker/month_header.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/period_steps.dart';
+import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/usage_data/log_period.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
-import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/core/widgets/status_sheet.dart';
 import 'package:nudge/core/widgets/swipe_steps.dart';
-import 'package:nudge/features/habit/habit_log_provider.dart';
-import 'package:nudge/features/habit/month_paging.dart';
+import 'package:nudge/features/habit/habit_log_view.dart';
 import 'package:nudge/features/habit/notes_card.dart';
 
 // A month of the item with each day colored by its status, then the notes of that month. A tap on a day changes its status, a swipe shows another month.
@@ -26,75 +27,81 @@ class CalendarTab extends ConsumerStatefulWidget {
   ConsumerState<CalendarTab> createState() => _CalendarTabState();
 }
 
-class _CalendarTabState extends ConsumerState<CalendarTab>
-    with MonthPaging<CalendarTab> {
-  @override
-  void initState() {
-    super.initState();
-    month = widget.month ?? month;
-  }
+class _CalendarTabState extends ConsumerState<CalendarTab> {
+  late var _month = Period.month.startOf(widget.month ?? today());
+
+  // Any day of the month to show.
+  void _show(DateTime day) =>
+      setState(() => _month = Period.month.startOf(day));
 
   // Picks a month, starting from the months or the years.
   Future<void> _pick(DateUnit view) async {
     final picked = await showDatePickerSheet(
       context,
-      initial: month,
+      initial: _month,
       unit: DateUnit.month,
       view: view,
     );
     if (picked == null || !mounted) return;
-    showMonth(DateTime(picked.year, picked.month));
+    logPeriod(Period.month, picked);
+    _show(picked);
   }
 
   @override
   Widget build(BuildContext context) {
-    final logAsync = ref.watch(habitLogProvider(widget.item));
-    if (logAsync.hasError) return const LoadError();
-    final log = logAsync.value;
-    if (log == null) return const SizedBox.shrink();
-    return ListView(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(space12, space8, space12, 0),
-          child: MonthHeader(
-            month: month,
-            onMonthTap: () => _pick(DateUnit.month),
-            onYearTap: () => _pick(DateUnit.year),
-            onPrevious: step(-1),
-            onNext: step(1),
+    final (:onPrevious, :onNext) = periodSteps(
+      period: Period.month,
+      first: _month,
+      last: calendarEnd,
+      onDay: _show,
+    );
+
+    return HabitLogView(
+      item: widget.item,
+      builder: (log) => ListView(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(space12, space8, space12, 0),
+            child: MonthHeader(
+              month: _month,
+              onMonthTap: () => _pick(DateUnit.month),
+              onYearTap: () => _pick(DateUnit.year),
+              onPrevious: onPrevious,
+              onNext: onNext,
+            ),
           ),
-        ),
-        SwipeSteps(
-          onPrevious: step(-1),
-          onNext: step(1),
-          child: Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  space12,
-                  0,
-                  space12,
-                  space16,
+          SwipeSteps(
+            onPrevious: onPrevious,
+            onNext: onNext,
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    space12,
+                    0,
+                    space12,
+                    space16,
+                  ),
+                  child: MonthGrid(
+                    month: _month,
+                    firstDate: calendarStart,
+                    lastDate: calendarEnd,
+                    statusOf: log.statusOn,
+                    // The days around the month show no status, so they take no tap.
+                    canPick: (day) =>
+                        DateUtils.isSameMonth(day, _month) && log.canMark(day),
+                    onPick: (day) => changeStatus(context, ref, log, day),
+                  ),
                 ),
-                child: MonthGrid(
-                  month: month,
-                  firstDate: calendarStart,
-                  lastDate: calendarEnd,
-                  statusOf: log.statusOn,
-                  // The days around the month show no status, so they take no tap.
-                  canPick: (day) =>
-                      DateUtils.isSameMonth(day, month) && log.canMark(day),
-                  onPick: (day) => changeStatus(context, ref, log, day),
+                FadeOnChange(
+                  value: _month,
+                  child: NotesCard(log: log, month: _month),
                 ),
-              ),
-              FadeOnChange(
-                value: month,
-                child: NotesCard(log: log, month: month),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

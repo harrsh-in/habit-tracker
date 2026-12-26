@@ -6,6 +6,7 @@ import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/row_metrics.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
 import 'package:nudge/features/today/activity_label.dart';
 import 'package:nudge/features/today/status_disc.dart';
 
@@ -31,7 +32,6 @@ class ActivityRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final muted = hintStyle.copyWith(color: colors.muted);
     final changed = activity.changed;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -41,10 +41,7 @@ class ActivityRow extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: space12),
             child: Semantics(
               header: true,
-              child: Text(
-                dateTitle(DateUtils.dateOnly(changed), today),
-                style: muted,
-              ),
+              child: HintText(dateTitle(DateUtils.dateOnly(changed), today)),
             ),
           ),
         Stack(
@@ -74,9 +71,8 @@ class ActivityRow extends StatelessWidget {
                             activityLabel(item, activity, older),
                             style: rowStyle,
                           ),
-                          Text(
+                          HintText(
                             TimeOfDay.fromDateTime(changed).format(context),
-                            style: muted,
                           ),
                         ],
                       ),

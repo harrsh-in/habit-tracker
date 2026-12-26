@@ -4,6 +4,7 @@ import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/date_tile.dart';
+import 'package:nudge/core/widgets/dot.dart';
 import 'package:nudge/features/habit/status_shield.dart';
 
 const _marked = {ItemStatus.done, ItemStatus.failed, ItemStatus.skipped};
@@ -42,13 +43,7 @@ class TimelineDay extends StatelessWidget {
             alignment: Alignment.center,
             children: [
               Divider(height: 1, color: colors.border),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: colors.border,
-                ),
-                child: const SizedBox.square(dimension: _axisDotSize),
-              ),
+              Dot(colors.border, size: _axisDotSize),
             ],
           ),
         ),

@@ -6,7 +6,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/status_style.dart';
 import 'package:nudge/core/streak.dart';
-import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
 import 'package:nudge/features/habit/habit_counts.dart';
 import 'package:nudge/features/habit/section_panel.dart';
 import 'package:nudge/features/habit/status_counts.dart';
@@ -45,7 +45,7 @@ class ScoreCard extends StatelessWidget {
               Expanded(child: StatusCounts(totals)),
             ],
           ),
-          Text(
+          HintText(
             [
               score == null
                   ? timesCompletedLabel
@@ -54,7 +54,6 @@ class ScoreCard extends StatelessWidget {
                 'Past days left pending count as failed.',
             ].join('\n'),
             textAlign: TextAlign.center,
-            style: hintStyle.copyWith(color: context.colors.muted),
           ),
         ],
       ),

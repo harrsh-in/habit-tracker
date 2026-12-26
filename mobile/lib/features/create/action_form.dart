@@ -11,20 +11,20 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/reminder.dart';
-import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/save_and_close.dart';
 import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/widgets/bottom_button_bar.dart';
 import 'package:nudge/core/widgets/delete_row.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/reminder_dialog.dart';
-import 'package:nudge/core/widgets/save_bar.dart';
+import 'package:nudge/core/widgets/title_field.dart';
 import 'package:nudge/features/create/advanced_options.dart';
 import 'package:nudge/features/create/category_field.dart';
 import 'package:nudge/features/create/discard_dialog.dart';
 import 'package:nudge/features/create/priority_field.dart';
 import 'package:nudge/features/create/repeat_screen.dart';
 import 'package:nudge/features/create/save_action.dart';
-import 'package:nudge/features/create/title_field.dart';
 import 'package:nudge/features/create/tracking_fields.dart';
 
 // The form to create an item or edit one, with its Save button. Saving or deleting closes the route it is in. Leaving with edits asks first.
@@ -49,7 +49,8 @@ class ActionForm extends ConsumerStatefulWidget {
   ConsumerState<ActionForm> createState() => _ActionFormState();
 }
 
-class _ActionFormState extends ConsumerState<ActionForm> {
+class _ActionFormState extends ConsumerState<ActionForm>
+    with SaveAndClose<ActionForm> {
   final _title = TextEditingController();
   final _target = TextEditingController();
   final _unit = TextEditingController();
@@ -61,8 +62,6 @@ class _ActionFormState extends ConsumerState<ActionForm> {
   int _priority = defaultPriority;
   var _categoryId = otherCategoryId;
   var _isNumeric = false;
-  var _isSaving = false;
-  String? _saveError;
   // The form as first shown, to tell whether the user changed anything.
   late final Object _initial;
 
@@ -161,33 +160,22 @@ class _ActionFormState extends ConsumerState<ActionForm> {
     if (picked != null && mounted) setState(() => _recurrence = picked);
   }
 
-  Future<void> _save() async {
-    if (_isSaving) return;
-    _isSaving = true;
-    setState(() => _saveError = null);
-    try {
-      await saveAction(
-        ref.read(databaseProvider),
-        actionId: widget.item?.actionId,
-        title: _title.text.trim(),
-        kind: _kind,
-        start: _start,
-        end: _end,
-        reminder: _reminder,
-        recurrence: _recurrence,
-        priority: _priority,
-        categoryId: _categoryId,
-        target: _isNumeric ? double.parse(_target.text) : null,
-        unit: _isNumeric ? _unit.text.trim() : null,
-      );
-      if (mounted) Navigator.pop(context);
-    } on Exception catch (error, stack) {
-      reportError(error, stack);
-      if (mounted) setState(() => _saveError = saveFailedMessage);
-    } finally {
-      _isSaving = false;
-    }
-  }
+  Future<void> _save() => saveAndClose(
+    () => saveAction(
+      ref.read(databaseProvider),
+      actionId: widget.item?.actionId,
+      title: _title.text.trim(),
+      kind: _kind,
+      start: _start,
+      end: _end,
+      reminder: _reminder,
+      recurrence: _recurrence,
+      priority: _priority,
+      categoryId: _categoryId,
+      target: _isNumeric ? double.parse(_target.text) : null,
+      unit: _isNumeric ? _unit.text.trim() : null,
+    ),
+  );
 
   Future<void> _delete(ActionItem item) async {
     final isDeleted = await confirmDeleteAction(
@@ -212,11 +200,11 @@ class _ActionFormState extends ConsumerState<ActionForm> {
       onTap: _pickStart,
     );
     return PopScope(
-      canPop: !_isSaving && _snapshot == _initial,
+      canPop: !isSaving && _snapshot == _initial,
       onPopInvokedWithResult: (didPop, _) async {
         if (didPop) {
           // A save closes the form too, while it is still saving.
-          if (item == null && !_isSaving) {
+          if (item == null && !isSaving) {
             logEvent(UsageEvent.formAbandoned, {
               'kind': _kind.name,
               'has_changes': _snapshot != _initial,
@@ -225,7 +213,7 @@ class _ActionFormState extends ConsumerState<ActionForm> {
           return;
         }
         // The save closes the form. A question over it would be closed in its place.
-        if (_isSaving) return;
+        if (isSaving) return;
         final isDiscarded = await confirmDiscard(context);
         if (isDiscarded && context.mounted) Navigator.pop(context);
       },
@@ -319,7 +307,11 @@ class _ActionFormState extends ConsumerState<ActionForm> {
               ),
             ),
           ),
-          SaveBar(error: _saveError, onSave: _canSave ? _save : null),
+          BottomButtonBar(
+            'Save',
+            error: saveError,
+            onPressed: _canSave ? _save : null,
+          ),
         ],
       ),
     );

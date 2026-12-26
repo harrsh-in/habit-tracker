@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/heading.dart';
 import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/offline_footer.dart';
 
@@ -50,10 +51,7 @@ class AccountPage extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Semantics(
-                          header: true,
-                          child: Text(title, style: pageTitleStyle),
-                        ),
+                        Heading(title, style: pageTitleStyle),
                         if (note case final note?)
                           Padding(
                             padding: const EdgeInsets.only(top: space8),

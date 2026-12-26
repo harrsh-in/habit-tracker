@@ -17,6 +17,9 @@ final _endZeros = RegExp(r'\.?0+$');
 String formatNumber(num value, {int decimals = 2}) =>
     value.toStringAsFixed(decimals).replaceFirst(_endZeros, '');
 
+// "1 day", "3 days".
+String plural(int count, String word) => '$count $word${count == 1 ? '' : 's'}';
+
 // "950", "10K", "1.2M": short enough to stand above a narrow bar.
 String compactNumber(num value) => switch (value) {
   // From here on, one decimal would round up to "1000K".

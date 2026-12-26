@@ -10,8 +10,7 @@ import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
-import 'package:nudge/core/widgets/dialog_frame.dart';
-import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/features/account/account_dialog.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/password_field.dart';
@@ -35,13 +34,7 @@ class _DeleteAccountDialog extends ConsumerStatefulWidget {
 
 class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
     with AccountRequest<_DeleteAccountDialog> {
-  final _password = TextEditingController();
-
-  @override
-  void dispose() {
-    _password.dispose();
-    super.dispose();
-  }
+  late final _password = newController();
 
   Future<void> _delete() {
     final notifier = ref.read(accountProvider.notifier);
@@ -65,39 +58,32 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
   Widget build(BuildContext context) {
     final problem = passwordProblem(_password.text);
     void submitPassword() => submit([problem], _delete);
-    return DialogFrame(
+    return AccountDialog(
       title: 'Delete account?',
       confirmLabel: 'Delete',
       confirmColor: context.colors.failed,
-      onConfirm: isSending ? null : submitPassword,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          sidePadding,
-          sidePadding,
-          sidePadding,
-          0,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: space12,
-          children: [
-            const Text(
-              'This erases your account from our server for good: your name, email, password, all logins, and the copy of your habits, tasks and notes. The account is removed, not hidden, and nobody can bring it back.',
-              style: rowStyle,
-            ),
-            const Text(
-              'Your habits and tasks stay on this phone.',
-              style: rowStyle,
-            ),
-            PasswordField(
-              controller: _password,
-              onChanged: (_) => edited(),
-              problem: shown([problem]).single,
-              onSubmitted: submitPassword,
-            ),
-            FieldHint(isSending ? sendingLabel : error, indent: sidePadding),
-          ],
-        ),
+      isSending: isSending,
+      error: error,
+      onSubmit: submitPassword,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: space12,
+        children: [
+          const Text(
+            'This erases your account from our server for good: your name, email, password, all logins, and the copy of your habits, tasks and notes. The account is removed, not hidden, and nobody can bring it back.',
+            style: rowStyle,
+          ),
+          const Text(
+            'Your habits and tasks stay on this phone.',
+            style: rowStyle,
+          ),
+          PasswordField(
+            controller: _password,
+            onChanged: (_) => edited(),
+            problem: shown([problem]).single,
+            onSubmitted: submitPassword,
+          ),
+        ],
       ),
     );
   }

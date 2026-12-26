@@ -10,7 +10,6 @@ import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
 import 'package:nudge/features/account/email_field.dart';
-import 'package:nudge/features/account/submit_button.dart';
 
 // Two steps on one page: the new email, then the code sent to it.
 class ChangeEmailScreen extends ConsumerStatefulWidget {
@@ -24,17 +23,10 @@ class ChangeEmailScreen extends ConsumerStatefulWidget {
 
 class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
     with AccountRequest<ChangeEmailScreen> {
-  final _email = TextEditingController();
-  final _code = TextEditingController();
+  late final _email = newController();
+  late final _code = newController();
   var _isCodeSent = false;
   var _isNewCodeSent = false;
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _code.dispose();
-    super.dispose();
-  }
 
   // As the server keeps it.
   String get _typedEmail => _email.text.trim().toLowerCase();
@@ -83,21 +75,12 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
             children: [
               CodeField(
                 controller: _code,
-                onChanged: (code) {
-                  edited();
-                  // Nothing is left to do after the last digit.
-                  if (code.length == codeLength) _submit();
-                },
+                onChanged: (_) => edited(),
+                onFilled: _submit,
                 problem: issue,
               ),
               CodeNote(isNewSent: _isNewCodeSent, onNew: _sendCode),
-              SubmitButton(
-                label: 'Change email',
-                onTap: _submit,
-                isSending: isSending,
-                error: error,
-                onToken: onToken,
-              ),
+              submitButton('Change email', _submit),
             ],
           )
         : AccountPage(
@@ -113,13 +96,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
                 label: 'New email',
                 onSubmitted: _submit,
               ),
-              SubmitButton(
-                label: 'Send code',
-                onTap: _submit,
-                isSending: isSending,
-                error: error,
-                onToken: onToken,
-              ),
+              submitButton('Send code', _submit),
             ],
           );
   }

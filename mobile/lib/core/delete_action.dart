@@ -1,14 +1,15 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/update_action.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/confirm_dialog.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
 
 // Sets or clears the tombstone, so sync can carry both the delete and the undo.
 Future<void> _setDeleted(
@@ -17,9 +18,9 @@ Future<void> _setDeleted(
   required bool isDeleted,
 }) {
   final now = timestamp();
-  return (database.update(
-    database.actions,
-  )..where((action) => action.actionId.equals(actionId))).write(
+  return updateAction(
+    database,
+    actionId,
     ActionsCompanion(
       deletedAt: Value(isDeleted ? now : null),
       updatedAt: Value(now),
@@ -34,7 +35,6 @@ Future<bool> confirmDeleteAction(
   ActionItem item,
 ) async {
   final messenger = ScaffoldMessenger.of(context);
-  final muted = context.colors.muted;
   final kind = item.kind.label;
   final isConfirmed = await showConfirmDialog(
     context,
@@ -63,10 +63,7 @@ Future<bool> confirmDeleteAction(
           spacing: space2,
           children: [
             Text('$kind deleted', style: rowStyle),
-            Text(
-              '"${item.title}" was removed from your list.',
-              style: hintStyle.copyWith(color: muted),
-            ),
+            HintText('"${item.title}" was removed from your list.'),
           ],
         ),
         action: SnackBarAction(

@@ -13,6 +13,8 @@ import 'package:nudge/core/widgets/amount_panel.dart';
 import 'package:nudge/core/widgets/entry_sheet_header.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/reset_row.dart';
+import 'package:nudge/core/widgets/sheet_body.dart';
+import 'package:nudge/core/widgets/show_app_sheet.dart';
 import 'package:nudge/core/widgets/skip_row.dart';
 import 'package:nudge/core/widgets/status_cells.dart';
 
@@ -26,11 +28,9 @@ Future<void> changeStatus(
   final actionId = log.item.actionId;
   final database = widgetRef.read(databaseProvider);
   final messenger = ScaffoldMessenger.of(context);
-  final status = await showModalBottomSheet<ItemStatus>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    builder: (_) => _StatusSheet(
+  final status = await showAppSheet<ItemStatus>(
+    context,
+    (_) => _StatusSheet(
       log: log,
       day: day,
       onReset: () => unawaited(
@@ -64,49 +64,41 @@ class _StatusSheet extends StatelessWidget {
     final entry = log.entryOn(day);
     final result = log.results[isoDate(day)];
     final target = entry?.target ?? item.target;
-    return SafeArea(
-      // Scrolls only when large text makes it taller than the screen.
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            EntrySheetHeader(item: item, day: day),
-            const Hairline(),
-            if (target == null)
-              StatusCells(
-                statuses: [
-                  ItemStatus.pending,
-                  if (!isOneOff) ItemStatus.skipped,
-                  ItemStatus.done,
-                  if (!isOneOff) ItemStatus.failed,
-                ],
-                selected: result ?? ItemStatus.pending,
-                future: false,
-                onSelect: (status) => Navigator.pop(context, status),
-              )
-            else ...[
-              AmountPanel(
-                item: item,
-                day: day,
-                entry: entry,
-                target: target,
-                onEdited: () => Navigator.pop(context),
-              ),
-              const Hairline(),
-              SkipRow(
-                selected: result == ItemStatus.skipped,
-                onTap: () => Navigator.pop(context, ItemStatus.skipped),
-              ),
-              ResetRow(
-                onTap: () {
-                  Navigator.pop(context);
-                  onReset();
-                },
-              ),
-            ],
+    return SheetBody([
+      EntrySheetHeader(item: item, day: day),
+      const Hairline(),
+      if (target == null)
+        StatusCells(
+          statuses: [
+            ItemStatus.pending,
+            if (!isOneOff) ItemStatus.skipped,
+            ItemStatus.done,
+            if (!isOneOff) ItemStatus.failed,
           ],
+          selected: result ?? ItemStatus.pending,
+          future: false,
+          onSelect: (status) => Navigator.pop(context, status),
+        )
+      else ...[
+        AmountPanel(
+          item: item,
+          day: day,
+          entry: entry,
+          target: target,
+          onEdited: () => Navigator.pop(context),
         ),
-      ),
-    );
+        const Hairline(),
+        SkipRow(
+          selected: result == ItemStatus.skipped,
+          onTap: () => Navigator.pop(context, ItemStatus.skipped),
+        ),
+        ResetRow(
+          onTap: () {
+            Navigator.pop(context);
+            onReset();
+          },
+        ),
+      ],
+    ]);
   }
 }

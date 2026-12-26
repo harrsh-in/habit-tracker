@@ -17,10 +17,8 @@ Future<void> scheduleNotification(AppNotification notification) async =>
       payload: notification.toPayload(),
       // The exact moment is already worked out, so UTC is enough and no time zone data is needed.
       scheduledDate: TZDateTime.from(notification.time, UTC),
-      notificationDetails: NotificationDetails(
-        android: notification.channel.details(
-          canMarkDone: notification.canMarkDone,
-        ),
+      notificationDetails: notification.channel.notificationDetails(
+        canMarkDone: notification.canMarkDone,
       ),
       androidScheduleMode: !await canPlanExact()
           // Some minutes late is better than no reminder.

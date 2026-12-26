@@ -1,14 +1,13 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/date_picker/month_of_year_grid.dart';
+import 'package:nudge/core/date_picker/picker_sheet_layout.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/arrow_header.dart';
-import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/sheet_footer.dart';
-import 'package:nudge/core/widgets/swipe_steps.dart';
+import 'package:nudge/core/widgets/show_app_sheet.dart';
 import 'package:nudge/features/create/month_days_grid.dart';
 
 // The date repeats every year, so no year is shown. A leap year gives February its 29 days.
@@ -16,12 +15,7 @@ const _year = 2024;
 
 // Picks a month, then a day, with the look and steps of the date sheet. Returns a [yearlyDate], or null on CLOSE.
 Future<int?> showYearDateSheet(BuildContext context) =>
-    showModalBottomSheet<int>(
-      context: context,
-      useRootNavigator: true,
-      isScrollControlled: true,
-      builder: (_) => const _YearDateSheet(),
-    );
+    showAppSheet<int>(context, (_) => const _YearDateSheet());
 
 class _YearDateSheet extends StatefulWidget {
   const _YearDateSheet();
@@ -82,38 +76,13 @@ class _YearDateSheetState extends State<_YearDateSheet> {
               onPick: (day) => Navigator.pop(context, yearlyDate(month, day)),
             ),
           );
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Scrolls on a phone held sideways, where the days do not fit. The footer stays in view.
-          Flexible(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: space12),
-                child: Column(
-                  children: [
-                    header,
-                    SizedBox(
-                      height: MonthGrid.height,
-                      child: SwipeSteps(
-                        onPrevious: _step(-1),
-                        onNext: _step(1),
-                        child: FadeOnChange(
-                          value: (month, _isPickingMonth),
-                          child: grid,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: space8),
-          const SheetFooter(),
-        ],
-      ),
+    return PickerSheetLayout(
+      header: header,
+      view: (month, _isPickingMonth),
+      grid: grid,
+      onPrevious: _step(-1),
+      onNext: _step(1),
+      footer: const SheetFooter(),
     );
   }
 }

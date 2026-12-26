@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/divided_row.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 // The foot of the entry sheet: one icon for each of [tabs].
@@ -12,28 +12,20 @@ class SheetIconBar extends StatelessWidget {
   final ValueChanged<HabitTab> onSelect;
 
   @override
-  Widget build(BuildContext context) => IntrinsicHeight(
-    child: Row(
-      children: [
-        for (final (index, tab) in tabs.indexed) ...[
-          if (index > 0) const Hairline(vertical: true),
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: tab.label,
-              child: ExcludeSemantics(
-                child: Tappable(
-                  onTap: () => onSelect(tab),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: space16),
-                    child: Icon(tab.icon, size: largeIconSize),
-                  ),
-                ),
-              ),
+  Widget build(BuildContext context) => DividedRow([
+    for (final tab in tabs)
+      Semantics(
+        button: true,
+        label: tab.label,
+        child: ExcludeSemantics(
+          child: Tappable(
+            onTap: () => onSelect(tab),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: space16),
+              child: Icon(tab.icon, size: largeIconSize),
             ),
           ),
-        ],
-      ],
-    ),
-  );
+        ),
+      ),
+  ]);
 }

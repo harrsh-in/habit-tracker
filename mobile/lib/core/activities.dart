@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
@@ -30,13 +31,9 @@ Future<void> logActivity(
   String actionId,
   DateTime day,
 ) async {
-  final entry =
-      await (database.select(database.entries)..where(
-            (entry) =>
-                entry.actionId.equals(actionId) &
-                entry.date.equals(isoDate(day)),
-          ))
-          .getSingleOrNull();
+  final entry = await (database.select(
+    database.entries,
+  )..where((entry) => isEntryOf(entry, actionId, day))).getSingleOrNull();
   final last = await (activitiesOf(
     database,
     actionId,

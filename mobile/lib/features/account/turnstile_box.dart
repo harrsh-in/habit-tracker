@@ -8,7 +8,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
-import 'package:nudge/features/account/account_link.dart';
+import 'package:nudge/core/widgets/try_again_button.dart';
 import 'package:nudge/features/account/request_error.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
@@ -105,11 +105,7 @@ class _TurnstileBoxState extends State<TurnstileBox> {
             const RequestError(
               'Could not load the security check. Check your internet and try again.',
             ),
-            AccountLink(
-              'Try again',
-              alignment: Alignment.center,
-              onTap: _tryAgain,
-            ),
+            TryAgainButton(onPressed: _tryAgain),
           ],
         )
       : Container(

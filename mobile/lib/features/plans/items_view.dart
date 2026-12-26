@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/habit_log.dart';
-import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/open_create.dart';
+import 'package:nudge/core/widgets/add_button.dart';
 import 'package:nudge/core/widgets/empty_state.dart';
 import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/features/plans/item_logs_provider.dart';
@@ -57,13 +57,7 @@ class ItemsView extends ConsumerWidget {
                       child: cardBuilder(logs[index - 1]),
                     ),
             ),
-      floatingActionButton: FloatingActionButton(
-        // The add buttons of Today and the other tabs are still in the tree, and two buttons cannot share the default hero tag.
-        heroTag: null,
-        tooltip: 'New $name',
-        onPressed: withHaptic(add),
-        child: const Icon(Icons.add),
-      ),
+      floatingActionButton: AddButton(tooltip: 'New $name', onPressed: add),
     );
   }
 }

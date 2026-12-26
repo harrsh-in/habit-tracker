@@ -77,6 +77,10 @@ enum NotificationChannel {
         ),
       };
 
+  // For the plugin, which takes them wrapped.
+  NotificationDetails notificationDetails({required bool canMarkDone}) =>
+      NotificationDetails(android: details(canMarkDone: canMarkDone));
+
   AndroidNotificationChannel get androidChannel {
     final AndroidNotificationDetails(
       :importance,

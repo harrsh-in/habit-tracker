@@ -4,8 +4,8 @@ import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/save_or_tell.dart';
-import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/theme_mode.dart';
+import 'package:nudge/core/widgets/heading.dart';
 import 'package:nudge/core/widgets/section_header.dart';
 import 'package:nudge/core/widgets/segmented_bar.dart';
 import 'package:nudge/features/settings/about_settings.dart';
@@ -39,10 +39,7 @@ class SettingsScreen extends ConsumerWidget {
           vertical: space20,
         ),
         children: [
-          Semantics(
-            header: true,
-            child: const Text('Settings', style: titleStyle),
-          ),
+          const Heading('Settings'),
           const SizedBox(height: space24),
           const SectionHeader('ACCOUNT'),
           const AccountSettings(),

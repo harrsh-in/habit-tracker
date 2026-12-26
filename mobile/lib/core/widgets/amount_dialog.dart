@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
+import 'package:nudge/core/widgets/haptic_icon_button.dart';
 
 // Returns the typed number (a null amount for an empty field), or null when cancelled. [hint] is the line under the field.
 Future<({double? amount})?> showAmountDialog(
@@ -76,12 +76,10 @@ class _AmountDialogState extends State<_AmountDialog> {
             child: Row(
               spacing: space8,
               children: [
-                IconButton(
+                HapticIconButton(
                   tooltip: 'Subtract 1',
-                  onPressed: withHaptic(
-                    amount > 0 ? () => _step(amount - 1) : null,
-                  ),
-                  icon: const Icon(Icons.remove),
+                  icon: Icons.remove,
+                  onPressed: amount > 0 ? () => _step(amount - 1) : null,
                 ),
                 Expanded(
                   child: TextField(
@@ -97,10 +95,10 @@ class _AmountDialogState extends State<_AmountDialog> {
                     onChanged: (_) => setState(() {}),
                   ),
                 ),
-                IconButton(
+                HapticIconButton(
                   tooltip: 'Add 1',
-                  onPressed: withHaptic(() => _step(amount + 1)),
-                  icon: const Icon(Icons.add),
+                  icon: Icons.add,
+                  onPressed: () => _step(amount + 1),
                 ),
               ],
             ),

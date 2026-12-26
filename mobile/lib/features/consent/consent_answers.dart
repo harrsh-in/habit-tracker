@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/haptics.dart';
-import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/dialog_buttons.dart';
+import 'package:nudge/core/widgets/main_button.dart';
 
 // "Allow" is filled (user choice). "No thanks" stays an outlined button of the same size with full text color, never bare or faded text: the French regulator calls a weaker way to refuse a dark pattern (https://www.cnil.fr/en/dark-patterns-cookie-banners-cnil-issues-formal-notice-website-publishers).
 class ConsentAnswers extends StatelessWidget {
@@ -10,26 +10,17 @@ class ConsentAnswers extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsets.all(sidePadding),
-      child: Column(
-        spacing: space4,
-        children: [
-          FilledButton(
-            onPressed: withHaptic(() => Navigator.pop(context, true)),
-            child: const Text('Allow'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: colors.surface,
-              foregroundColor: colors.text,
-              side: BorderSide(color: colors.border),
-            ),
-            onPressed: withHaptic(() => Navigator.pop(context, false)),
-            child: const Text('No thanks'),
-          ),
-        ],
+    return DialogButtons([
+      MainButton('Allow', onPressed: () => Navigator.pop(context, true)),
+      MainButton(
+        'No thanks',
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.surface,
+          foregroundColor: colors.text,
+          side: BorderSide(color: colors.border),
+        ),
+        onPressed: () => Navigator.pop(context, false),
       ),
-    );
+    ]);
   }
 }

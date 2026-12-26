@@ -6,10 +6,10 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/widgets/heading.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/password_field.dart';
-import 'package:nudge/features/account/submit_button.dart';
 
 // The server refuses a new password without the current one.
 class ChangePasswordForm extends ConsumerStatefulWidget {
@@ -23,18 +23,10 @@ class ChangePasswordForm extends ConsumerStatefulWidget {
 
 class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
     with AccountRequest<ChangePasswordForm> {
-  final _current = TextEditingController();
-  final _password = TextEditingController();
-  final _confirmed = TextEditingController();
+  late final _current = newController();
+  late final _password = newController();
+  late final _confirmed = newController();
   late final _fields = [_current, _password, _confirmed];
-
-  @override
-  void dispose() {
-    for (final field in _fields) {
-      field.dispose();
-    }
-    super.dispose();
-  }
 
   Future<void> _change({bool acceptsLeak = false}) {
     final notifier = ref.read(accountProvider.notifier);
@@ -76,10 +68,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            header: true,
-            child: const Text('Change password', style: headingStyle),
-          ),
+          const Heading('Change password', style: headingStyle),
           const SizedBox(height: space16),
           PasswordField(
             controller: _current,
@@ -103,12 +92,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
             isNew: true,
             onSubmitted: _submit,
           ),
-          SubmitButton(
-            label: 'Change password',
-            onTap: _submit,
-            isSending: isSending,
-            error: error,
-          ),
+          submitButton('Change password', _submit, needsCheck: false),
         ],
       ),
     );

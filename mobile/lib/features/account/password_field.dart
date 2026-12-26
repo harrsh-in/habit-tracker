@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/widgets/haptic_icon_button.dart';
 import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/account/password_checks.dart';
 
@@ -56,13 +56,13 @@ class _PasswordFieldState extends State<PasswordField> {
       widget.isNew ? AutofillHints.newPassword : AutofillHints.password,
     ],
     obscured: !_isShown,
-    trailing: IconButton(
+    trailing: HapticIconButton(
       tooltip: _isShown ? 'Hide password' : 'Show password',
-      iconSize: rowIconSize,
-      onPressed: withHaptic(() => setState(() => _isShown = !_isShown)),
-      icon: Icon(
-        _isShown ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-      ),
+      size: rowIconSize,
+      icon: _isShown
+          ? Icons.visibility_off_outlined
+          : Icons.visibility_outlined,
+      onPressed: () => setState(() => _isShown = !_isShown),
     ),
   );
 }

@@ -115,6 +115,18 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 
 In `core/widgets/` unless a path is given.
 
+### Buttons
+
+One widget per kind. A screen never styles its own `FilledButton`, `TextButton` or `IconButton`.
+
+- **Main button** (`main_button.dart`): filled. The security check and Stop of an alarm are the only ones that differ.
+- **Try again** (`try_again_button.dart`): the main button after something did not work.
+- **Quiet button** (`quiet_button.dart`): no fill, full width, 48 high. The second answer under a main button, and links.
+- **Bar button** (`bar_button.dart`): fills its cell of a dialog or a sheet footer, 52 high.
+- **Bottom button bar** (`bottom_button_bar.dart`): the main button at the foot of a screen or sheet, with the reason of a failed save above it.
+- **Icon button** (`haptic_icon_button.dart`) and **Add button** (`add_button.dart`).
+- **Stacked answers** (`dialog_buttons.dart`): under a dialog, in place of its two actions.
+
 ### Rows and forms
 
 - **Field row** (`field_row.dart`): icon, label, value on the right, hairline below. A value that does not fit beside its label goes under it, and a long text wraps. Nothing is cut. An empty value shows "Not set" in `muted`. An optional cross clears it.
@@ -123,16 +135,18 @@ In `core/widgets/` unless a path is given.
 - **Dropdown** (`dropdown.dart`): a field row that opens a dialog with a radio list. A choice closes it. Used for every single choice in a form.
 - **Option row** (`option_row.dart`): radio circle and label.
 - **Field hint** (`field_hint.dart`): one line that says why something is disabled or wrong. Grows in under the row or above the button.
-- **Save bar** (`save_bar.dart`): filled Save button at the foot, with the reason of a failed save above it.
+- **Title field** (`title_field.dart`): the large name field of the item form and the category sheet.
 - **Delete row** (`delete_row.dart`): red icon and label, last in an edit form.
-- **Segmented bar** (`segmented_bar.dart`): equal segments, one sliding indicator in solid accent.
+- **Segmented bar** (`segmented_bar.dart`): equal segments, one sliding indicator in solid accent. In the reminder dialog the icon is over the label.
 
 ### Dialogs and sheets
 
-- **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in `text`, split by a hairline. Delete and Discard are red. The question for usage data has its own buttons in their place.
-- **Bottom sheet:** `surface`, drag handle, rounded top corners. Scrolls when it does not fit, such as on a phone held sideways. A footer stays in view.
+- **Dialog frame** (`dialog_frame.dart`): centered title, content, then Cancel in `muted` and the main action in `text`, split by a hairline. Delete and Discard are red. The questions for usage data, a leaked password and data on the phone have stacked answers in their place.
+- **Bottom sheet** (`show_app_sheet.dart`, `sheet_body.dart`): `surface`, drag handle, rounded top corners, over the bottom bar, above the keyboard. Scrolls when it does not fit, such as on a phone held sideways. A footer stays in view.
 - **Sheet row** (`sheet_row.dart`): icon and label, with an optional small caption above.
-- **Sheet footer** (`sheet_footer.dart`): CLOSE, and an optional second full-width text button such as TODAY.
+- **Sheet footer** (`sheet_footer.dart`): CLOSE, and an optional second button such as TODAY, split by a hairline.
+- **Divided row** (`divided_row.dart`): equal cells split by hairlines: dialog actions, sheet footer, status cells, icons of the entry sheet.
+- **Text** (`heading.dart`, `hint_text.dart`): screen headings, and quiet explaining lines in `muted`.
 - **Sheet header** (`entry_sheet_header.dart`): item title, date chip and category tile.
 - **Snackbar:** floating, `surface`, one at a time. Closes on its own after 4 seconds, also with Undo. The one after a no to usage data stays for 8.
 
@@ -140,7 +154,8 @@ In `core/widgets/` unless a path is given.
 
 - **Category tile** (`category_tile.dart`): 40 in lists, 32 in app bars and rows.
 - **Meta chip** (`meta_chip.dart`): small tag, grey or in one color on its soft tint.
-- **Date tile** (`date_tile.dart`): used by the date strip and every date grid. Selected is a solid accent, today has a thin accent outline.
+- **Date tile** (`date_tile.dart`): used by the date strip, every date grid and the dates of the month in Repeat. Selected is a solid accent, today has a thin accent outline.
+- **Icon disc** (`icon_disc.dart`): the circle of the status disc and the status cells.
 - **Status disc** (`features/today/status_disc.dart`): the status of a Today row. There it is a button (`mark_button.dart`), in the activity list it is display only.
 - **Status cells** (`status_cells.dart`): the statuses to choose from, side by side. The chosen one takes its color.
 - **Amount panel** (`amount_panel.dart`): status icon, number, target and a bar in the accent. A tap opens the number dialog, with minus and plus in steps of 1.
@@ -260,7 +275,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - A new password from a data leak is only a warning: a dialog with the filled button "Choose another", and "Use it anyway" as quiet text under it.
 - A refusal of the server is a red box above the button. While the server answers, the button shows a turning circle, and back waits.
 - The code from the email is six tiles (`code_field.dart`). The last digit sends it, except when a new password is still to be typed.
-- Security check: the widget of Turnstile is in the place of the button, as wide as it but 65 high, as Cloudflare sets it. Once it is passed, the lower button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with "Try again".
+- Security check: the widget of Turnstile is in the place of the button, as wide as it but 65 high, as Cloudflare sets it. Once it is passed, the lower button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with a filled "Try again" (`try_again_button.dart`, the same as on the first download).
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
 - A login on a phone with data asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
 - Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.

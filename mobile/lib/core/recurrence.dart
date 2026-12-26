@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/number_format.dart';
 
 // Month date meaning "last day of the month".
 const lastDay = -1;
@@ -129,7 +130,7 @@ class Recurrence {
   String get summary => switch (type) {
     RepeatType.daily => type.label,
     RepeatType.times =>
-      '$count ${count == 1 ? 'day' : 'days'} per ${period.label.toLowerCase()}',
+      '${plural(count, 'day')} per ${period.label.toLowerCase()}',
     _ => sortedDays.map(label).join(', '),
   };
 

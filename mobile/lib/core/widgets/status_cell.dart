@@ -2,9 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/row_metrics.dart';
 import 'package:nudge/core/status_style.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/icon_disc.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 // One choice of the entry sheet: a disc over a label. Chosen, it takes the color of its status. A null [onTap] means it cannot be chosen.
@@ -43,15 +43,11 @@ class StatusCell extends StatelessWidget {
               builder: (_, tint, _) => Column(
                 spacing: space8,
                 children: [
-                  AnimatedContainer(
+                  IconDisc(
+                    icon: style.icon,
+                    color: tint ?? quiet,
+                    fill: selected ? style.fill : colors.subtle,
                     duration: fadeDuration,
-                    width: rowTileSize,
-                    height: rowTileSize,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: selected ? style.fill : colors.subtle,
-                    ),
-                    child: Icon(style.icon, size: mediumIconSize, color: tint),
                   ),
                   AnimatedContainer(
                     duration: fadeDuration,

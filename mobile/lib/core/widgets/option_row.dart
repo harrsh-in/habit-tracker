@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/dot.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 class OptionRow extends StatelessWidget {
@@ -46,15 +47,7 @@ class OptionRow extends StatelessWidget {
                 ),
                 child: AnimatedSwitcher(
                   duration: fadeDuration,
-                  child: selected
-                      ? DecoratedBox(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: color,
-                          ),
-                          child: const SizedBox.square(dimension: dotSize),
-                        )
-                      : null,
+                  child: selected ? Dot(color) : null,
                 ),
               ),
               Expanded(child: Text(label, style: rowStyle)),

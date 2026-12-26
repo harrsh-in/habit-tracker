@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/phone.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/main_button.dart';
 import 'package:nudge/features/alarm/snooze_button.dart';
 
 const _stopHeight = 64.0;
@@ -73,15 +73,15 @@ class AlarmScreen extends StatelessWidget {
                   padding: EdgeInsets.only(
                     bottom: MediaQuery.heightOf(context) * _footShare,
                   ),
-                  child: FilledButton(
+                  child: MainButton(
+                    stopLabel,
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(_stopHeight),
                       backgroundColor: context.colors.failedSolid,
                       foregroundColor: context.colors.onHighlight,
                       textStyle: titleStyle,
                     ),
-                    onPressed: withHaptic(() => pressAlarmButton(stopLabel)),
-                    child: const Text(stopLabel),
+                    onPressed: () => pressAlarmButton(stopLabel),
                   ),
                 ),
               ],

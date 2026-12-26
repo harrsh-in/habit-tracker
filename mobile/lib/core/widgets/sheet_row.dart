@@ -4,6 +4,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 // An action of a bottom sheet: icon and label, with an optional small [caption] above the label. [color] replaces the text color (a chosen state).
@@ -48,11 +49,7 @@ class SheetRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (caption case final captionText?)
-                      Text(
-                        captionText,
-                        style: hintStyle.copyWith(color: colors.muted),
-                      ),
+                    if (caption case final captionText?) HintText(captionText),
                     FadeOnChange(
                       value: label,
                       child: Text(

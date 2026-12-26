@@ -20,10 +20,8 @@ Future<bool> showConfirmDialog(
         confirmLabel: confirmLabel,
         confirmColor: dialogContext.colors.failed,
         onConfirm: () => Navigator.pop(dialogContext, true),
-        child: Padding(
-          padding: const EdgeInsets.all(sidePadding),
-          child: Text(message, style: rowStyle),
-        ),
+        padding: const EdgeInsets.all(sidePadding),
+        child: Text(message, style: rowStyle),
       ),
     ) ??
     false;

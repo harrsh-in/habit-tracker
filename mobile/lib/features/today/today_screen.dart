@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/haptics.dart';
+import 'package:nudge/core/widgets/add_button.dart';
 import 'package:nudge/features/today/add_sheet.dart';
 import 'package:nudge/features/today/date_header.dart';
 import 'package:nudge/features/today/date_strip.dart';
@@ -25,10 +25,9 @@ class TodayScreen extends StatelessWidget {
         ],
       ),
     ),
-    floatingActionButton: FloatingActionButton(
+    floatingActionButton: AddButton(
       tooltip: 'New item',
-      onPressed: withHaptic(() => showAddSheet(context)),
-      child: const Icon(Icons.add),
+      onPressed: () => showAddSheet(context),
     ),
   );
 }

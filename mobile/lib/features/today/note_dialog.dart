@@ -32,17 +32,15 @@ class _NoteDialogState extends State<_NoteDialog> {
     title: 'Note',
     confirmLabel: 'Save',
     onConfirm: () => Navigator.pop(context, _controller.text.trim()),
-    child: Padding(
-      padding: const EdgeInsets.all(sidePadding),
-      child: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLines: 4,
-        minLines: 1,
-        maxLength: noteMaxLength,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(hintText: addNoteLabel),
-      ),
+    padding: const EdgeInsets.all(sidePadding),
+    child: TextField(
+      controller: _controller,
+      autofocus: true,
+      maxLines: 4,
+      minLines: 1,
+      maxLength: noteMaxLength,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: const InputDecoration(hintText: addNoteLabel),
     ),
   );
 }

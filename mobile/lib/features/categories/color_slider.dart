@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
 
 const _thumbRadius = 10.0;
 
@@ -30,7 +30,7 @@ class ColorSlider extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: hintStyle.copyWith(color: colors.muted)),
+          HintText(label),
           Stack(
             alignment: Alignment.center,
             children: [

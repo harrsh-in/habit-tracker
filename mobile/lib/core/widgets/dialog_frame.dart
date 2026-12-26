@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/widgets/bar_button.dart';
+import 'package:nudge/core/widgets/divided_row.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 
 const defaultCancelLabel = 'Cancel';
@@ -17,6 +18,7 @@ class DialogFrame extends StatelessWidget {
     this.confirmColor,
     this.onConfirm,
     this.footer,
+    this.padding = EdgeInsets.zero,
     super.key,
   });
 
@@ -30,6 +32,8 @@ class DialogFrame extends StatelessWidget {
   final VoidCallback? onConfirm;
   // Takes the place of the two text actions.
   final Widget? footer;
+  // Around [child].
+  final EdgeInsets padding;
 
   @override
   Widget build(BuildContext context) {
@@ -53,59 +57,29 @@ class DialogFrame extends StatelessWidget {
             ),
           ),
           const Hairline(),
-          Flexible(child: SingleChildScrollView(child: child)),
+          Flexible(
+            child: SingleChildScrollView(padding: padding, child: child),
+          ),
           if (footer case final footer?) ...[
             const Hairline(),
             footer,
           ] else if (actions) ...[
             const Hairline(),
-            IntrinsicHeight(
-              child: Row(
-                children: [
-                  Expanded(
-                    child: _Action(
-                      label: cancelLabel,
-                      color: colors.muted,
-                      onPressed: () => Navigator.pop(context),
-                    ),
-                  ),
-                  const Hairline(vertical: true),
-                  Expanded(
-                    child: _Action(
-                      label: confirmLabel,
-                      color: confirmColor ?? colors.text,
-                      onPressed: onConfirm,
-                    ),
-                  ),
-                ],
+            DividedRow([
+              BarButton(
+                cancelLabel,
+                color: colors.muted,
+                onPressed: () => Navigator.pop(context),
               ),
-            ),
+              BarButton(
+                confirmLabel,
+                color: confirmColor ?? colors.text,
+                onPressed: onConfirm,
+              ),
+            ]),
           ],
         ],
       ),
     );
   }
-}
-
-class _Action extends StatelessWidget {
-  const _Action({
-    required this.label,
-    required this.color,
-    required this.onPressed,
-  });
-
-  final String label;
-  final Color color;
-  final VoidCallback? onPressed;
-
-  @override
-  Widget build(BuildContext context) => TextButton(
-    style: TextButton.styleFrom(
-      foregroundColor: color,
-      minimumSize: const Size.fromHeight(52),
-      shape: const RoundedRectangleBorder(),
-    ),
-    onPressed: withHaptic(onPressed),
-    child: Text(label),
-  );
 }

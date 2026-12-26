@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
+import 'package:nudge/core/widgets/haptic_icon_button.dart';
 import 'package:nudge/core/widgets/swipe_steps.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
@@ -49,10 +49,10 @@ class ArrowHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      IconButton(
+      HapticIconButton(
         tooltip: previousLabel,
-        icon: const Icon(Icons.chevron_left),
-        onPressed: withHaptic(onPrevious),
+        icon: Icons.chevron_left,
+        onPressed: onPrevious,
       ),
       Expanded(
         child: SwipeSteps(
@@ -71,10 +71,10 @@ class ArrowHeader extends StatelessWidget {
           ),
         ),
       ),
-      IconButton(
+      HapticIconButton(
         tooltip: nextLabel,
-        icon: const Icon(Icons.chevron_right),
-        onPressed: withHaptic(onNext),
+        icon: Icons.chevron_right,
+        onPressed: onNext,
       ),
     ],
   );

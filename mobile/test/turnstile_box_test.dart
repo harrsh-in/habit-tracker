@@ -150,7 +150,7 @@ void main() {
       fail();
       await tester.pumpAndSettle();
       expect(_failure, findsOneWidget);
-      expect(submitButton, findsNothing);
+      expect(find.widgetWithText(FilledButton, 'Log in'), findsNothing);
 
       await tester.ensureVisible(find.text('Try again'));
       await tester.pumpAndSettle();

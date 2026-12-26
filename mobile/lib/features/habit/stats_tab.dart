@@ -9,12 +9,11 @@ import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
-import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/core/widgets/swipe_steps.dart';
 import 'package:nudge/features/habit/all_time_card.dart';
 import 'package:nudge/features/habit/amount_card.dart';
 import 'package:nudge/features/habit/days_card.dart';
-import 'package:nudge/features/habit/habit_log_provider.dart';
+import 'package:nudge/features/habit/habit_log_view.dart';
 import 'package:nudge/features/habit/period_bar.dart';
 import 'package:nudge/features/habit/score_card.dart';
 import 'package:nudge/features/habit/start_note.dart';
@@ -40,11 +39,10 @@ class _StatsTabState extends ConsumerState<StatsTab> {
   void _showDay(DateTime day) => setState(() => _day = day);
 
   @override
-  Widget build(BuildContext context) {
-    final logAsync = ref.watch(habitLogProvider(widget.item));
-    if (logAsync.hasError) return const LoadError();
-    final log = logAsync.value;
-    if (log == null) return const SizedBox.shrink();
+  Widget build(BuildContext context) =>
+      HabitLogView(item: widget.item, builder: _cards);
+
+  Widget _cards(HabitLog log) {
     final HabitLog(:start, :last) = log;
     if (start.isAfter(last)) {
       return Center(child: Text(startsOn(start, last), style: rowStyle));

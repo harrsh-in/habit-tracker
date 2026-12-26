@@ -24,7 +24,9 @@ import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/reminder_dialog.dart';
 import 'package:nudge/core/widgets/reset_row.dart';
+import 'package:nudge/core/widgets/sheet_body.dart';
 import 'package:nudge/core/widgets/sheet_row.dart';
+import 'package:nudge/core/widgets/show_app_sheet.dart';
 import 'package:nudge/core/widgets/skip_row.dart';
 import 'package:nudge/core/widgets/status_cells.dart';
 import 'package:nudge/features/today/activity_sheet.dart';
@@ -44,12 +46,7 @@ Future<void> showEntrySheet(
     'kind': item.kind.name,
     'time': relativeTime(day, today()),
   });
-  return showModalBottomSheet<void>(
-    context: context,
-    useRootNavigator: true,
-    isScrollControlled: true,
-    builder: (_) => EntrySheet(item: item, day: day),
-  );
+  return showAppSheet<void>(context, (_) => EntrySheet(item: item, day: day));
 }
 
 // The result of an item on one day: choose Pending, Done or Fail, then the reminder, a note, Skip or the activity of the day. A one-off task is only Pending or Done, with no Skip (user choice). A numeric item has its number in place of the status, and Reset (user choice). A choice of the status closes the sheet; a number keeps it open, to show how far the day is.
@@ -161,68 +158,57 @@ class EntrySheet extends ConsumerWidget {
     final isFuture = day.isAfter(now);
     final isOneOff = item.kind == ActionKind.oneOff;
     final target = entry?.target ?? item.target;
-    return SafeArea(
-      // Scrolls only when large text makes it taller than the screen.
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            EntrySheetHeader(item: item, day: day),
-            const Hairline(),
-            if (target == null)
-              StatusCells(
-                statuses: [
-                  ItemStatus.pending,
-                  ItemStatus.done,
-                  if (!isOneOff) ItemStatus.failed,
-                ],
-                selected: result ?? ItemStatus.pending,
-                future: isFuture,
-                onSelect: (status) => _mark(context, widgetRef, status),
-              )
-            else
-              AmountPanel(item: item, day: day, entry: entry, target: target),
-            const Hairline(),
-            SheetRow(
-              icon: Icons.notifications_outlined,
-              caption: isOneOff ? 'Reminders' : 'Reminders for all days',
-              label: reminder == null
-                  ? notSetLabel
-                  : reminder.time.format(context),
-              onTap: () => _editReminder(context, widgetRef, reminder),
-            ),
-            SheetRow(
-              icon: Icons.chat_bubble_outline,
-              label: entry?.note ?? addNoteLabel,
-              onTap: () => _editNote(context, widgetRef, entry?.note),
-            ),
-            if (!isOneOff)
-              SkipRow(
-                selected: result == ItemStatus.skipped,
-                onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
-              ),
-            if (target != null)
-              ResetRow(onTap: () => _reset(context, widgetRef)),
-            SheetRow(
-              icon: Icons.history,
-              label: 'Activity',
-              onTap: () => showActivitySheet(context, live, day),
-            ),
-            FieldHint(
-              isFuture
-                  ? target == null
-                        ? 'Days ahead cannot be marked done${isOneOff ? '' : ' or failed'} yet.'
-                        : 'A number cannot be entered for days ahead yet.'
-                  : null,
-              indent: sidePadding,
-            ),
-            SheetIconBar(
-              tabs: isOneOff ? const [HabitTab.edit] : HabitTab.values,
-              onSelect: (tab) => _open(context, live, tab),
-            ),
+    return SheetBody([
+      EntrySheetHeader(item: item, day: day),
+      const Hairline(),
+      if (target == null)
+        StatusCells(
+          statuses: [
+            ItemStatus.pending,
+            ItemStatus.done,
+            if (!isOneOff) ItemStatus.failed,
           ],
-        ),
+          selected: result ?? ItemStatus.pending,
+          future: isFuture,
+          onSelect: (status) => _mark(context, widgetRef, status),
+        )
+      else
+        AmountPanel(item: item, day: day, entry: entry, target: target),
+      const Hairline(),
+      SheetRow(
+        icon: Icons.notifications_outlined,
+        caption: isOneOff ? 'Reminders' : 'Reminders for all days',
+        label: reminder == null ? notSetLabel : reminder.time.format(context),
+        onTap: () => _editReminder(context, widgetRef, reminder),
       ),
-    );
+      SheetRow(
+        icon: Icons.chat_bubble_outline,
+        label: entry?.note ?? addNoteLabel,
+        onTap: () => _editNote(context, widgetRef, entry?.note),
+      ),
+      if (!isOneOff)
+        SkipRow(
+          selected: result == ItemStatus.skipped,
+          onTap: () => _mark(context, widgetRef, ItemStatus.skipped),
+        ),
+      if (target != null) ResetRow(onTap: () => _reset(context, widgetRef)),
+      SheetRow(
+        icon: Icons.history,
+        label: 'Activity',
+        onTap: () => showActivitySheet(context, live, day),
+      ),
+      FieldHint(
+        isFuture
+            ? target == null
+                  ? 'Days ahead cannot be marked done${isOneOff ? '' : ' or failed'} yet.'
+                  : 'A number cannot be entered for days ahead yet.'
+            : null,
+        indent: sidePadding,
+      ),
+      SheetIconBar(
+        tabs: isOneOff ? const [HabitTab.edit] : HabitTab.values,
+        onSelect: (tab) => _open(context, live, tab),
+      ),
+    ]);
   }
 }

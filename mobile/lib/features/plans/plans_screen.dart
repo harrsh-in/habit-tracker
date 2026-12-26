@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/widgets/heading.dart';
 import 'package:nudge/core/widgets/tab_pages.dart';
 import 'package:nudge/features/plans/items_view.dart';
 import 'package:nudge/features/plans/repeating_tab.dart';
@@ -46,17 +46,14 @@ class PlansScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
               sidePadding,
               space20,
               sidePadding,
               space8,
             ),
-            child: Semantics(
-              header: true,
-              child: const Text('Plans', style: titleStyle),
-            ),
+            child: Heading('Plans'),
           ),
           TabBar(
             onTap: (index) {

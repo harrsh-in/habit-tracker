@@ -8,7 +8,6 @@ import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
 import 'package:nudge/features/account/start_login.dart';
-import 'package:nudge/features/account/submit_button.dart';
 
 // The last step of a sign-up. The right code logs in.
 class VerifyEmailScreen extends ConsumerStatefulWidget {
@@ -22,14 +21,8 @@ class VerifyEmailScreen extends ConsumerStatefulWidget {
 
 class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     with AccountRequest<VerifyEmailScreen> {
-  final _code = TextEditingController();
+  late final _code = newController();
   var _isNewCodeSent = false;
-
-  @override
-  void dispose() {
-    _code.dispose();
-    super.dispose();
-  }
 
   Future<void> _verify() => sendChecked((api, check) async {
     final account = await api.verifyEmail(
@@ -60,21 +53,12 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
     children: [
       CodeField(
         controller: _code,
-        onChanged: (code) {
-          edited();
-          // Nothing is left to do after the last digit.
-          if (code.length == codeLength) _submit();
-        },
+        onChanged: (_) => edited(),
+        onFilled: _submit,
         problem: shown([codeProblem(_code.text)]).single,
       ),
       CodeNote(isNewSent: _isNewCodeSent, onNew: _sendCode),
-      SubmitButton(
-        label: 'Verify email',
-        onTap: _submit,
-        isSending: isSending,
-        error: error,
-        onToken: onToken,
-      ),
+      submitButton('Verify email', _submit),
     ],
   );
 }

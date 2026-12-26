@@ -9,6 +9,7 @@ import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/entry_sheet_header.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/load_error.dart';
+import 'package:nudge/core/widgets/show_app_sheet.dart';
 import 'package:nudge/features/today/activity_row.dart';
 import 'package:nudge/features/today/day_activities.dart';
 
@@ -18,11 +19,9 @@ Future<void> showActivitySheet(
   DateTime day,
 ) {
   logEvent(UsageEvent.activitySheetOpened, {'kind': item.kind.name});
-  return showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    builder: (_) => _ActivitySheet(item: item, day: day),
+  return showAppSheet<void>(
+    context,
+    (_) => _ActivitySheet(item: item, day: day),
   );
 }
 

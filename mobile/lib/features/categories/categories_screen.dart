@@ -4,8 +4,8 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/categories.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/category_tile.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
 import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/features/categories/category_card.dart';
@@ -32,11 +32,10 @@ class CategoriesScreen extends ConsumerWidget {
             vertical: space12,
           ),
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(space8, 0, space8, space16),
-              child: Text(
+            const Padding(
+              padding: EdgeInsets.fromLTRB(space8, 0, space8, space16),
+              child: HintText(
                 'Tap a category to change it. "Other" always stays, as it takes the items of a deleted category.',
-                style: hintStyle.copyWith(color: colors.muted),
               ),
             ),
             GridView(

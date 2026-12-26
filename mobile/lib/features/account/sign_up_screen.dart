@@ -1,10 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/privacy_policy.dart';
-import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/usage_data/collection.dart';
-import 'package:nudge/features/account/account_link.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
+import 'package:nudge/core/widgets/quiet_button.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
@@ -12,7 +11,6 @@ import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/name_field.dart';
 import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
-import 'package:nudge/features/account/submit_button.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
@@ -23,17 +21,9 @@ class SignUpScreen extends ConsumerStatefulWidget {
 
 class _SignUpScreenState extends ConsumerState<SignUpScreen>
     with AccountRequest<SignUpScreen> {
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
+  late final _name = newController();
+  late final _email = newController();
+  late final _password = newController();
 
   String get _typedName => _name.text.trim();
   String get _typedEmail => _email.text.trim();
@@ -90,22 +80,14 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           showsRules: true,
           onSubmitted: _submit,
         ),
-        SubmitButton(
-          label: 'Sign up',
-          onTap: _submit,
-          isSending: isSending,
-          error: error,
-          onToken: onToken,
-        ),
-        Text(
+        submitButton('Sign up', _submit),
+        const HintText(
           'With an account, a copy of your habits, tasks, notes and categories is kept on our server, also of the ones on this phone now. Without one, the app works too, and they stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',
           textAlign: TextAlign.center,
-          style: hintStyle.copyWith(color: context.colors.muted),
         ),
-        AccountLink(
+        QuietButton(
           privacyPolicyLabel,
-          alignment: Alignment.center,
-          onTap: () => openPrivacyPolicy(ScaffoldMessenger.of(context)),
+          onPressed: () => openPrivacyPolicy(ScaffoldMessenger.of(context)),
         ),
       ],
     );

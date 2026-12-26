@@ -5,6 +5,13 @@ import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 
+// The entry of one item on one day.
+Expression<bool> isEntryOf(
+  $EntriesTable entry,
+  String actionId,
+  DateTime day,
+) => entry.actionId.equals(actionId) & entry.date.equals(isoDate(day));
+
 // Entries by item id, in one pass.
 Map<String, List<Entry>> entriesByItem(List<Entry> entries) {
   final byItem = <String, List<Entry>>{};
@@ -70,20 +77,18 @@ Future<void> saveAmount(
 Future<void> resetEntry(AppDatabase database, String actionId, DateTime day) {
   final now = timestamp();
   return database.transaction(() async {
-    await (database.update(database.entries)..where(
-          (entry) =>
-              entry.actionId.equals(actionId) & entry.date.equals(isoDate(day)),
-        ))
-        .write(
-          EntriesCompanion(
-            status: Value(ItemStatus.pending.name),
-            note: const Value(null),
-            amount: const Value(null),
-            target: const Value(null),
-            updatedAt: Value(now),
-            deletedAt: Value(now),
-          ),
-        );
+    await (database.update(
+      database.entries,
+    )..where((entry) => isEntryOf(entry, actionId, day))).write(
+      EntriesCompanion(
+        status: Value(ItemStatus.pending.name),
+        note: const Value(null),
+        amount: const Value(null),
+        target: const Value(null),
+        updatedAt: Value(now),
+        deletedAt: Value(now),
+      ),
+    );
     await logActivity(database, actionId, day);
   });
 }

@@ -5,7 +5,7 @@ import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/usage_data/collection.dart';
-import 'package:nudge/features/account/account_link.dart';
+import 'package:nudge/core/widgets/quiet_button.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
@@ -13,7 +13,6 @@ import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
 import 'package:nudge/features/account/start_login.dart';
-import 'package:nudge/features/account/submit_button.dart';
 
 class LogInScreen extends ConsumerStatefulWidget {
   const LogInScreen({super.key});
@@ -24,15 +23,8 @@ class LogInScreen extends ConsumerStatefulWidget {
 
 class _LogInScreenState extends ConsumerState<LogInScreen>
     with AccountRequest<LogInScreen> {
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    super.dispose();
-  }
+  late final _email = newController();
+  late final _password = newController();
 
   String get _typedEmail => _email.text.trim();
 
@@ -85,17 +77,10 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
           problem: passwordIssue,
           onSubmitted: _submit,
         ),
-        SubmitButton(
-          label: 'Log in',
-          onTap: _submit,
-          isSending: isSending,
-          error: error,
-          onToken: onToken,
-        ),
-        AccountLink(
+        submitButton('Log in', _submit),
+        QuietButton(
           'Forgot your password?',
-          alignment: Alignment.center,
-          onTap: () => context.pushNamed(
+          onPressed: () => context.pushNamed(
             AppRoute.forgotPassword.name,
             extra: _typedEmail,
           ),

@@ -1,12 +1,9 @@
-import 'dart:ui';
-
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/start_background.dart';
 import 'package:nudge/core/sync/app_in_front.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
-import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/core/write_in_background.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -25,9 +22,7 @@ Future<void> startBackgroundSync() => Workmanager().registerOneOffTask(
 // coverage:ignore-start
 @pragma('vm:entry-point')
 void syncInBackground() => Workmanager().executeTask((_, _) async {
-  WidgetsFlutterBinding.ensureInitialized();
-  DartPluginRegistrant.ensureInitialized();
-  await startUsageData();
+  await startBackground();
   final database = AppDatabase();
   final container = ProviderContainer(
     overrides: [databaseProvider.overrideWithValue(database)],

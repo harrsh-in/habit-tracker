@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/notifications/android_notifications.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
+import 'package:nudge/core/widgets/hint_text.dart';
+import 'package:nudge/core/widgets/segmented_bar.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 // With no time yet, the clock opens first, then the dialog with the picked time.
@@ -52,28 +53,28 @@ class _ReminderDialogState extends State<_ReminderDialog> {
   Widget build(BuildContext context) => DialogFrame(
     title: 'Time',
     onConfirm: () => Navigator.pop(context, (time: _time, reminder: _reminder)),
-    child: Padding(
-      padding: const EdgeInsets.all(sidePadding),
-      child: Column(
-        spacing: space24,
-        children: [
-          _TimeHeader(time: _time, onTap: _pickTime),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: space8,
-            children: [
-              Text(
-                'Reminder',
-                style: hintStyle.copyWith(color: context.colors.muted),
-              ),
-              _TypeCells(
-                value: _reminder,
-                onChanged: (reminder) => setState(() => _reminder = reminder),
-              ),
-            ],
-          ),
-        ],
-      ),
+    padding: const EdgeInsets.all(sidePadding),
+    child: Column(
+      spacing: space24,
+      children: [
+        _TimeHeader(time: _time, onTap: _pickTime),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: space8,
+          children: [
+            const HintText('Reminder'),
+            SegmentedBar(
+              items: [
+                for (final reminder in Reminder.values)
+                  (value: reminder, label: reminder.label, icon: reminder.icon),
+              ],
+              selected: _reminder,
+              isStacked: true,
+              onSelected: (reminder) => setState(() => _reminder = reminder),
+            ),
+          ],
+        ),
+      ],
     ),
   );
 }
@@ -89,56 +90,4 @@ class _TimeHeader extends StatelessWidget {
     onTap: onTap,
     child: Text(time.format(context), style: timeStyle),
   );
-}
-
-class _TypeCells extends StatelessWidget {
-  const _TypeCells({required this.value, required this.onChanged});
-
-  final Reminder value;
-  final ValueChanged<Reminder> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ClipRRect(
-      borderRadius: corners,
-      child: Row(
-        children: [
-          for (final reminder in Reminder.values)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: reminder == value,
-                child: Tappable(
-                  onTap: () => onChanged(reminder),
-                  child: AnimatedContainer(
-                    duration: fadeDuration,
-                    color: reminder == value ? colors.highlight : colors.subtle,
-                    padding: const EdgeInsets.symmetric(vertical: space14),
-                    child: TweenAnimationBuilder(
-                      tween: ColorTween(
-                        end: reminder == value
-                            ? colors.onHighlight
-                            : colors.muted,
-                      ),
-                      duration: fadeDuration,
-                      builder: (_, tint, _) => Column(
-                        spacing: space6,
-                        children: [
-                          Icon(reminder.icon, size: rowIconSize, color: tint),
-                          Text(
-                            reminder.label,
-                            style: captionStyle.copyWith(color: tint),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
 }

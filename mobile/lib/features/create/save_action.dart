@@ -6,6 +6,7 @@ import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/update_action.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:uuid/uuid.dart';
 
@@ -45,9 +46,11 @@ Future<void> saveAction(
     await database.into(database.actions).insert(row);
   } else {
     await database.transaction(() async {
-      await (database.update(database.actions)
-            ..where((action) => action.actionId.equals(actionId)))
-          .write(row.copyWith(status: const Value.absent()));
+      await updateAction(
+        database,
+        actionId,
+        row.copyWith(status: const Value.absent()),
+      );
       if (target != null) await _judgeToday(database, actionId, target);
     });
   }
@@ -68,13 +71,9 @@ Future<void> _judgeToday(
   String actionId,
   double target,
 ) async {
-  final entry =
-      await (database.select(database.entries)..where(
-            (entry) =>
-                entry.actionId.equals(actionId) &
-                entry.date.equals(isoDate(today())),
-          ))
-          .getSingleOrNull();
+  final entry = await (database.select(
+    database.entries,
+  )..where((entry) => isEntryOf(entry, actionId, today()))).getSingleOrNull();
   if (entry case Entry(:final amount?, :final status)
       when status != ItemStatus.skipped.name) {
     await saveAmount(

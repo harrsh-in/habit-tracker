@@ -14,6 +14,7 @@ import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/confirm_leaked_password.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 // Sends the requests of an account page or dialog, and keeps what its button shows.
 mixin AccountRequest<Page extends ConsumerStatefulWidget>
@@ -29,10 +30,14 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
   VoidCallback? _waiting;
   // A page on its way out keeps its turning button, or it would start a new check.
   var _isLeaving = false;
+  final _controllers = <TextEditingController>[];
 
   @override
   void dispose() {
     _tokenTimer?.cancel();
+    for (final controller in _controllers) {
+      controller.dispose();
+    }
     super.dispose();
   }
 
@@ -48,8 +53,25 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
   // Follows the typing. A waiting request is dropped, or it would send a value that is only half typed.
   void edited() => setState(() => _waiting = null);
 
-  // Takes the token of the check, for `SubmitButton`. Null when the page has one already.
-  ValueChanged<String>? get onToken => _token == null ? _takeToken : null;
+  // The controller of a field, disposed with the page.
+  TextEditingController newController([String? text]) {
+    final controller = TextEditingController(text: text);
+    _controllers.add(controller);
+    return controller;
+  }
+
+  // The button that sends. [needsCheck] is for the paths behind the security check, which shows in its place until it is passed.
+  Widget submitButton(
+    String label,
+    VoidCallback onTap, {
+    bool needsCheck = true,
+  }) => SubmitButton(
+    label: label,
+    onTap: onTap,
+    isSending: isSending,
+    error: error,
+    onToken: needsCheck && _token == null ? _takeToken : null,
+  );
 
   void _takeToken(String token) {
     setState(() => _token = token);

@@ -2,12 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/date_picker/month_header.dart';
 import 'package:nudge/core/date_picker/month_of_year_grid.dart';
+import 'package:nudge/core/date_picker/picker_sheet_layout.dart';
 import 'package:nudge/core/date_picker/year_grid.dart';
 import 'package:nudge/core/dates.dart';
-import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/sheet_footer.dart';
-import 'package:nudge/core/widgets/swipe_steps.dart';
+import 'package:nudge/core/widgets/show_app_sheet.dart';
 
 // What the picker returns, and the grid that shows it.
 enum DateUnit {
@@ -29,11 +28,9 @@ Future<DateTime?> showDatePickerSheet(
   DateTime? lastDate,
   DateUnit unit = DateUnit.day,
   DateUnit? view,
-}) => showModalBottomSheet<DateTime>(
-  context: context,
-  useRootNavigator: true,
-  isScrollControlled: true,
-  builder: (_) => _DatePickerSheet(
+}) => showAppSheet<DateTime>(
+  context,
+  (_) => _DatePickerSheet(
     initial: initial,
     firstDate: firstDate ?? calendarStart,
     lastDate: lastDate ?? calendarEnd,
@@ -116,71 +113,47 @@ class _DatePickerSheetState extends State<_DatePickerSheet> {
   @override
   Widget build(BuildContext context) {
     final now = today();
-    return SafeArea(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Scrolls on a phone held sideways, where the days do not fit. The footer stays in view.
-          Flexible(
-            child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: space12),
-                child: Column(
-                  children: [
-                    if (widget.unit != DateUnit.year)
-                      MonthHeader(
-                        month: _month,
-                        arrowUnit: _view == DateUnit.day ? 'month' : 'year',
-                        onPrevious: _step(-1),
-                        onNext: _step(1),
-                        onMonthTap: () => _toggle(DateUnit.month),
-                        onYearTap: () => _toggle(DateUnit.year),
-                      ),
-                    SizedBox(
-                      height: MonthGrid.height,
-                      child: SwipeSteps(
-                        onPrevious: _step(-1),
-                        onNext: _step(1),
-                        child: FadeOnChange(
-                          value: _view,
-                          child: switch (_view) {
-                            DateUnit.day => MonthGrid(
-                              month: _month,
-                              selected: widget.initial,
-                              firstDate: widget.firstDate,
-                              lastDate: widget.lastDate,
-                              onPick: (date) => Navigator.pop(context, date),
-                            ),
-                            DateUnit.month => MonthOfYearGrid(
-                              year: _month.year,
-                              month: _month.month,
-                              firstDate: widget.firstDate,
-                              lastDate: widget.lastDate,
-                              onPick: _pickMonth,
-                            ),
-                            DateUnit.year => YearGrid(
-                              year: _month.year,
-                              firstYear: widget.firstDate.year,
-                              lastYear: widget.lastDate.year,
-                              onPick: _pickYear,
-                            ),
-                          },
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+    return PickerSheetLayout(
+      header: widget.unit == DateUnit.year
+          ? const SizedBox.shrink()
+          : MonthHeader(
+              month: _month,
+              arrowUnit: _view == DateUnit.day ? 'month' : 'year',
+              onPrevious: _step(-1),
+              onNext: _step(1),
+              onMonthTap: () => _toggle(DateUnit.month),
+              onYearTap: () => _toggle(DateUnit.year),
             ),
-          ),
-          const SizedBox(height: space8),
-          SheetFooter(
-            endLabel: widget.unit.nowLabel,
-            onEnd: inRange(now, widget.firstDate, widget.lastDate)
-                ? () => Navigator.pop(context, now)
-                : null,
-          ),
-        ],
+      view: _view,
+      grid: switch (_view) {
+        DateUnit.day => MonthGrid(
+          month: _month,
+          selected: widget.initial,
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          onPick: (date) => Navigator.pop(context, date),
+        ),
+        DateUnit.month => MonthOfYearGrid(
+          year: _month.year,
+          month: _month.month,
+          firstDate: widget.firstDate,
+          lastDate: widget.lastDate,
+          onPick: _pickMonth,
+        ),
+        DateUnit.year => YearGrid(
+          year: _month.year,
+          firstYear: widget.firstDate.year,
+          lastYear: widget.lastDate.year,
+          onPick: _pickYear,
+        ),
+      },
+      onPrevious: _step(-1),
+      onNext: _step(1),
+      footer: SheetFooter(
+        endLabel: widget.unit.nowLabel,
+        onEnd: inRange(now, widget.firstDate, widget.lastDate)
+            ? () => Navigator.pop(context, now)
+            : null,
       ),
     );
   }

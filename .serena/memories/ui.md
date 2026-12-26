@@ -4,6 +4,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 
 ## Style
 
+- One component per job: the same kind of button, sheet, date tile and segmented bar everywhere. A small change of look to reuse one is fine; a bigger one is designed first (user choice).
 - Minimal and delicate: neutral surfaces, thin hairlines, outlined Material icons, system font at default weight (only the heading of an account page is heavier), no shadows, no ripple.
 - Plain grey surfaces and text for about 90% of the screen, charcoal in dark, never tinted blue: the user found a blue screen with a blue accent too blue. The accent is one shade, exactly the same in both themes and the same blue as the user's app Pouch (user choice). It is only for what is selected, progress bars, outlines and the main action. Text on it is white in both themes. It is never used for text or thin icons: text buttons, links and the selected bottom tab take the normal text color (user choice). The bottom bar has the shade of the cards, not of the screen (user choice).
 - Apart from the accent, a color on a dark layer is always a lighter shade, and on a light layer a darker one (user rule).

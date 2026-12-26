@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/row_metrics.dart';
 import 'package:nudge/core/status_style.dart';
+import 'package:nudge/core/widgets/icon_disc.dart';
 
 // Grey clock while waiting (faint with no fill on a future date), green check when done, red cross when failed, violet minus when skipped.
 class StatusDisc extends StatelessWidget {
@@ -22,20 +22,11 @@ class StatusDisc extends StatelessWidget {
       label: status.label,
       child: ExcludeSemantics(
         // The slower time: the entry sheet still slides away over the row while the disc changes.
-        child: AnimatedContainer(
+        child: IconDisc(
+          icon: style.icon,
+          color: color,
+          fill: fill,
           duration: slideDuration,
-          width: rowTileSize,
-          height: rowTileSize,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: fill),
-          child: AnimatedSwitcher(
-            duration: slideDuration,
-            child: Icon(
-              style.icon,
-              key: ValueKey(style.icon),
-              size: mediumIconSize,
-              color: color,
-            ),
-          ),
         ),
       ),
     );

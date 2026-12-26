@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/haptics.dart';
-import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/widgets/bottom_button_bar.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/core/widgets/option_row.dart';
@@ -86,16 +85,11 @@ class _RepeatScreenState extends State<RepeatScreen> {
         ],
       ),
     ),
-    bottomNavigationBar: SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(sidePadding),
-        child: FilledButton(
-          onPressed: withHaptic(
-            _rule.error == null ? () => Navigator.pop(context, _rule) : null,
-          ),
-          child: const Text('Done'),
-        ),
-      ),
+    bottomNavigationBar: BottomButtonBar(
+      'Done',
+      onPressed: _rule.error == null
+          ? () => Navigator.pop(context, _rule)
+          : null,
     ),
   );
 }

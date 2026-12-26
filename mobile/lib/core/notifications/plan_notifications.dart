@@ -5,6 +5,7 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/open_days.dart';
+import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/reminder.dart';
 
 // Every notification after [now], soonest first, up to the limits in `limits.dart`. [logs] come in Home order, which the overview keeps.
@@ -48,7 +49,7 @@ Iterable<AppNotification> _planDay(
       time: _at(day, overviewTime),
       title: items.isEmpty
           ? 'Nothing planned today.'
-          : 'Today: ${items.length} ${items.length == 1 ? 'item' : 'items'}',
+          : 'Today: ${plural(items.length, 'item')}',
       body: [
         for (final item in items) [?item.scheduledTime, item.title].join(' '),
       ].join('\n'),

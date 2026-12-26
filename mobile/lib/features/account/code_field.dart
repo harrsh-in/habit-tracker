@@ -12,12 +12,15 @@ class CodeField extends StatelessWidget {
     required this.controller,
     required this.onChanged,
     required this.problem,
+    this.onFilled,
     super.key,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final String? problem;
+  // Called after the last digit, where nothing else is left to do.
+  final VoidCallback? onFilled;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +71,10 @@ class CodeField extends StatelessWidget {
                 alwaysIncludeSemantics: true,
                 child: TextField(
                   controller: controller,
-                  onChanged: onChanged,
+                  onChanged: (code) {
+                    onChanged(code);
+                    if (code.length == codeLength) onFilled?.call();
+                  },
                   autofocus: true,
                   keyboardType: TextInputType.number,
                   autofillHints: const [AutofillHints.oneTimeCode],
