@@ -1,15 +1,12 @@
 import { z } from 'zod';
 
 import { parseEnv } from '../src/config';
-import { createDatabase } from '../src/db';
-import { createLogger } from '../src/lib/logger';
-import { connectRedis, createRedis } from '../src/lib/redis';
-import { createServerAuth } from '../src/modules/auth/create-server-auth';
+import { connectRedis } from '../src/lib/redis';
 import { eraseAccount } from '../src/modules/auth/erase-account';
 import { findUserId } from '../src/modules/auth/find-user-id';
 import { setBlocked } from '../src/modules/auth/set-blocked';
-import { createPlayApi } from '../src/modules/purchases/play-api';
 import { stopRenewals } from '../src/modules/purchases/purchases.service';
+import { createServices } from '../src/services';
 
 // Run by scripts/manage.sh: `block <email>`, `unblock <email>` or `delete <email>`.
 const [command, email] = z
@@ -17,15 +14,10 @@ const [command, email] = z
   .parse(process.argv.slice(2));
 
 const env = parseEnv(process.env);
-const logger = createLogger(env);
-const { database, pool } = createDatabase(env, logger);
-const redis = createRedis(env.REDIS_URL, logger);
-const billingAccount = env.PLAY_BILLING_SERVICE_ACCOUNT;
-const play = billingAccount && createPlayApi(billingAccount);
+const { logger, database, pool, redis, play, auth } = createServices(env);
 
 try {
   await connectRedis(redis, env.REDIS_STARTUP_RETRY_WINDOW_MS);
-  const auth = createServerAuth({ env, database, redis, play, logger });
   const userId =
     command === 'delete'
       ? await findUserId(auth, email)
