@@ -15,6 +15,7 @@ import 'package:nudge/features/settings/log_out_row.dart';
 import 'package:nudge/features/settings/notification_settings.dart';
 import 'package:nudge/features/settings/page_row.dart';
 import 'package:nudge/features/settings/privacy_settings.dart';
+import 'package:nudge/features/settings/pro_settings.dart';
 import 'package:nudge/features/settings/switch_row.dart';
 
 const _modes = [
@@ -44,6 +45,7 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: space24),
           const SectionHeader('ACCOUNT'),
           const AccountSettings(),
+          const ProSettings(),
           const SizedBox(height: space24),
           const SectionHeader('GENERAL'),
           const PageRow(

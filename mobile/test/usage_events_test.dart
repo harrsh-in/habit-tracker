@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/privacy_policy.dart';
+import 'package:nudge/core/router.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/tab_pages.dart';
 import 'package:nudge/features/consent/consent_dialog.dart';
@@ -15,6 +19,7 @@ import 'fake_browser.dart';
 import 'fake_phone.dart';
 import 'fake_posthog.dart';
 import 'fake_server.dart';
+import 'fake_store.dart';
 import 'pump_account.dart';
 import 'pump_today.dart';
 
@@ -275,6 +280,50 @@ void main() {
     final log = postHog.logs.single;
     expect(log['body'], 'Security check failed');
     expect(log['attributes'], {'reason': 'check_error'});
+  });
+
+  testWidgets('it logs the paywall and each step of a purchase', (
+    tester,
+  ) async {
+    useTallScreen(tester);
+    fakePhone.stored.remove('entitlement');
+    final container = await pumpAccount(tester, isLoggedIn: true);
+    fakeServer.answers[planPath] = planAnswer(null);
+    fakeServer.answers['/purchases'] = planAnswer(null);
+    container.read(routerProvider).pushNamed(AppRoute.paywall.name).ignore();
+    await loadDatabase(tester);
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label));
+      await loadDatabase(tester);
+    }
+
+    Future<void> send(PurchaseDetails purchase) async {
+      fakePhone.store.send([purchase]);
+      await loadDatabase(tester);
+    }
+
+    await tap('Continue');
+    await send(playPurchase(state: PurchaseStateWrapper.pending));
+    await send(playPurchase()..status = PurchaseStatus.error);
+    fakePhone.store.owned = [playPurchase(isAcknowledged: true)];
+    await tap('Restore purchases');
+    await send(playPurchase());
+
+    expect(
+      [
+        for (final (event, properties) in postHog.events)
+          if (event.startsWith('paywall') || event.startsWith('purchase'))
+            (event, {...properties}..remove(r'$screen_name')),
+      ].map((event) => '${event.$1} ${event.$2}'),
+      [
+        'paywall_opened {}',
+        'purchase_started {plan: yearly}',
+        'purchase_pending {product: pro}',
+        'purchase_failed {}',
+        'purchase_restored {}',
+        'purchase_done {product: pro}',
+      ],
+    );
   });
 
   testWidgets('it logs that the policy was opened', (tester) async {

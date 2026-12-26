@@ -5,6 +5,7 @@ import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/tell.dart';
@@ -77,6 +78,11 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
             'Your habits and tasks stay on this phone.',
             style: rowStyle,
           ),
+          if (ref.watch(entitlementProvider).value?.isRenewing ?? false)
+            const Text(
+              'This does not cancel your subscription in Google Play. Cancel it there, or it charges you again.',
+              style: rowStyle,
+            ),
           PasswordField(
             controller: _password,
             onChanged: (_) => edited(),

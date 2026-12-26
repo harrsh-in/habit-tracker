@@ -7,6 +7,7 @@ import 'package:nudge/core/account/play_integrity.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/http_client.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/sync/first_download.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
@@ -118,6 +119,9 @@ Future<void> fillLogIn(WidgetTester tester, {String email = testEmail}) async {
 // Opens the paywall from Settings, through the log in page, as a phone without Pro.
 Future<void> openPaywall(WidgetTester tester) async {
   fakePhone.stored.remove('entitlement');
+  // Settings has read the plan by now.
+  ProviderScope.containerOf(tester.element(find.byType(NudgeApp)))
+      .invalidate(entitlementProvider);
   await tapSetting(tester, 'Log in');
   await tapAndSettle(tester, find.textContaining('Sign up'));
 }

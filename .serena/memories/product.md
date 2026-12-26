@@ -14,6 +14,9 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - Pro access ends at 00:00 after the last paid day, offline too.
 - Purchases are checked by our own API, not by RevenueCat. It learns of changes by pulling from Pub/Sub, so it has no public path for Google.
 - Disabled items are hidden on Today, Statistics and notifications, and shown in Plans as locked cards that can be deleted. They count toward the 5, and deleting a kept item unlocks the best disabled one.
+- Settings has a "Nudge Pro" row for everyone, Free too. It shows the plan and end date and opens the paywall, which changes or cancels it. A grant reads "Lifetime", as the server sends it so (user choice).
+- Keep 5 opens from the banner and, so a closed banner loses nothing, from a Settings row. A closed banner returns at 3 and at 1 day (user choice).
+- The locked Calendar tab and Year view show the reason and a way to the paywall (user choice).
 - A new item over the free limit opens the paywall. Sign up opens only from the paywall. A lapsed user gets no download on a new phone, and a logout warns that Pro is needed to get the data back.
 - A refund or revoke locks at once. A lifetime purchase while subscribed warns and links to cancel the subscription.
 - The server has no time zone, so it allows sync until 24 h after Google's expiry. The phone locks at local midnight.

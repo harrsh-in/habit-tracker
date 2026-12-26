@@ -12,6 +12,13 @@ final _itemsProvider = StreamProvider.family<List<ActionItem>, ActionKind>(
   )..where((action) => action.kind.equalsValue(kind))).watch(),
 );
 
+// The locked items of one kind, in Home order.
+final lockedItemsProvider = StreamProvider.family<List<ActionItem>, ActionKind>(
+  (providerRef, kind) => (lockedItems(
+    providerRef.watch(databaseProvider),
+  )..where((action) => action.kind.equalsValue(kind))).watch(),
+);
+
 // Every entry, by item id. One read for all the tabs: a join per tab would repeat the whole item on each of its entries.
 final _entriesProvider = StreamProvider<Map<String, List<Entry>>>((
   providerRef,

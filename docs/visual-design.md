@@ -111,6 +111,8 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 | Reminder: none / notification / alarm | `notifications_off_outlined` / `notifications_outlined` / `alarm` |
 | Note / skip / reset / activity | `chat_bubble_outline` / `remove_circle_outline` / `refresh` / `history` |
 | Delete | `delete_outline` |
+| Only for Pro: a locked item, or one that will lock | `lock_outline` (`lockIcon`) |
+| Settings: Nudge Pro / Keep 5 items | `workspace_premium_outlined` / `checklist` |
 | Bottom bar: Today / Plans / Settings | `fact_check` / `view_agenda` / `settings`, outlined when not selected |
 
 ## 5. Components
@@ -206,6 +208,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - A tap on the status disc marks the item done, and a done one pending again. For a numeric item it opens the number dialog. On a day ahead it opens the entry sheet.
 - A tap on the rest of the row opens the entry sheet. Swipe right deletes after a question, swipe left edits.
 - Add button opens the add sheet: Habit, Recurring task, Task, each with what it does and an example.
+- Banner before Pro ends (`features/keep_items/keep_banner.dart`): a card over the month selector with "Nudge Pro ends <date>" ("today" on the last day), "Choose the 5 items to keep" and a cross. A tap opens Keep 5 items. It comes 7 days before, and after the cross again 3 days and 1 day before. Never for a plan that renews, lifetime, or when all items fit.
 
 ### Entry sheet
 
@@ -244,6 +247,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - One month selector on top drives every card of the tab. In a month ahead the days take no tap, and a card has only the Edit icon and no figures.
 - A tap on a day opens a sheet with the same cells as the entry sheet.
 - Single tasks: open ones first, the oldest on top, then done ones from the latest.
+- A locked item of a Free user comes after the open ones, as a card with a lock, its title in `muted` and a delete button (`features/plans/locked_card.dart`). A tap opens the paywall.
 
 ### Habit screen
 
@@ -256,16 +260,19 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
   - All time: current streak, best streak, times completed, and the total of a numeric item.
 - **Edit:** the same form as create, with a delete row.
 - A recurring task has no streak and no score.
+- Without Pro, the Calendar tab and the Year view show one quiet line with the reason and "See Nudge Pro" (`features/habit/pro_lock.dart`). The Month and Year bar stays.
 
 ### Settings
 
 - ACCOUNT, the first entry: "Log in", or "Account details" once logged in. Sync has no row: it runs on its own.
+- Then "Nudge Pro", for everyone, with the plan as its value: "Free", "Yearly · renews Jan 5, 2027", "Yearly · ends Jan 5, 2027", "Yearly · payment problem" (grace), "Off · payment problem" (on hold), "Paused", "Payment pending" or "Lifetime" (a grant too). A tap opens the paywall. Lifetime beside a running subscription has a line under it that says to cancel it.
+- Then "Keep 5 items", while Pro runs, does not renew, and more items are there than fit.
 - GENERAL: Categories, and Haptic feedback with a switch.
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
 - PRIVACY: "Share usage & crash data" with a switch, and Privacy policy, which opens the browser.
 - ABOUT: Send feedback, which opens an email with the version in its subject, and the version.
-- Log out is the last row, only when logged in. It sends what is left, then asks, as it deletes the data from the phone. The question says so when some changes could not be sent.
+- Log out is the last row, only when logged in. It sends what is left, then asks, as it deletes the data from the phone. The question says so when some changes could not be sent, and that Nudge Pro is needed to get the data back.
 
 ### Account pages
 
@@ -281,7 +288,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Security check: the widget of Turnstile is in the place of the button, as wide as it but 65 high, as Cloudflare sets it. Once it is passed, the lower button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with a filled "Try again" (`try_again_button.dart`, the same as on the first download).
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
 - A login to an account with Pro, on a phone with data, asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
-- Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.
+- Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password. With a subscription that renews, it also says that Google Play still charges it.
 
 ### Paywall
 
@@ -292,6 +299,14 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - "Restore purchases", "Manage or cancel" and "Privacy policy" as quiet buttons.
 - With no prices: "Could not get the prices from Google Play." and "Try again".
 - A refusal or a failed payment is a snackbar. Once Pro is on, the paywall closes and says so.
+- Lifetime bought while a subscription renews: before it closes, a dialog "Cancel your subscription" with "Later" and "Manage or cancel".
+
+### Keep 5 items
+
+- Opens from the banner on Today and from Settings (`features/keep_items/`), only before Pro ends.
+- A close button, the heading, a line with the last day of Pro, and how many are chosen.
+- Every item that takes a free place, with its category tile and a disc: a check on the accent stays open, a lock will be locked (`keep_row.dart`). A finished single task is not listed.
+- The 5 that would stay with no choice are picked at first. With 5 picked, a tap on another does nothing until one is cleared. "Save" at the foot.
 
 ### First download
 

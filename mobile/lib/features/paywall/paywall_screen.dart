@@ -14,6 +14,8 @@ import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/pro/store.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/core/widgets/confirm_dialog.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/core/widgets/heading.dart';
 import 'package:nudge/core/widgets/hint_text.dart';
@@ -37,6 +39,12 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   Plan? _picked;
   // The purchase or the restore the user asked for before the login.
   VoidCallback? _afterLogIn;
+
+  @override
+  void initState() {
+    super.initState();
+    logEvent(UsageEvent.paywallOpened);
+  }
 
   void _continue(Plan plan, GooglePlayProductDetails product) {
     final store = ref.read(storeProvider.notifier);
@@ -68,16 +76,28 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
   }
 
   // Closes once Pro comes with a plan the phone did not have.
-  void _closeWhenBought(
+  Future<void> _closeWhenBought(
     AsyncValue<Entitlement?>? previous,
     AsyncValue<Entitlement?> next,
-  ) {
+  ) async {
     Plan? paidPlan(Entitlement? saved) =>
         saved != null && saved.hasAccessAt(clock.now()) ? saved.plan : null;
     if (previous case AsyncData(:final value)) {
       final plan = paidPlan(next.value);
       if (plan == null || plan == paidPlan(value) || !isOnTop(context)) return;
-      tell(ScaffoldMessenger.of(context), 'Nudge Pro is on.');
+      final messenger = ScaffoldMessenger.of(context);
+      tell(messenger, 'Nudge Pro is on.');
+      if (next.value?.isChargedTwice ?? false) {
+        final isManaging = await showConfirmDialog(
+          context,
+          title: 'Cancel your subscription',
+          message: 'You have lifetime Pro now. Your subscription still renews, and charges you until you cancel it in Google Play.',
+          confirmLabel: 'Manage or cancel',
+          cancelLabel: 'Later',
+        );
+        if (isManaging) await openSubscriptionPage(messenger);
+        if (!mounted) return;
+      }
       Navigator.pop(context);
     }
   }

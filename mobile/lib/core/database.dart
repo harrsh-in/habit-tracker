@@ -142,9 +142,9 @@ class AppDatabase extends _$AppDatabase {
     activities,
   ];
 
-  // Leaves out [syncOwners], which every sync writes to, or a sync that fails would start the next one.
+  // The locks too, as a choice of the items to keep changes what is planned. Leaves out [syncOwners], which every sync writes to, or a sync that fails would start the next one.
   Stream<void> get dataChanges =>
-      tableUpdates(TableUpdateQuery.onAllTables(syncedTables));
+      tableUpdates(TableUpdateQuery.onAllTables([...syncedTables, itemLocks]));
 
   @override
   MigrationStrategy get migration => MigrationStrategy(

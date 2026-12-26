@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show setEquals;
 import 'package:nudge/core/action_kind.dart';
+import 'package:nudge/core/active_items.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/item_status.dart';
@@ -30,10 +31,9 @@ Future<Set<String>> applyItemLocks(AppDatabase database) async {
   return wanted;
 }
 
-// Whether a Free user has no room for one more item. A finished single task takes none (user choice).
-Future<bool> isAtFreeLimit(AppDatabase database) async {
-  final items = await _liveItems(database);
-  if (items.length < freeItemLimit) return false;
+// The items that take one of the free places: a finished single task takes none (user choice).
+Future<List<ActionItem>> itemsTakingAPlace(AppDatabase database) async {
+  final items = await liveItems(database).get();
   final done =
       await (database.select(database.entries)..where(
             (entry) =>
@@ -42,12 +42,27 @@ Future<bool> isAtFreeLimit(AppDatabase database) async {
                 entry.actionId.isIn(_taskIds(items)),
           ))
           .get();
-  return items.length - finishedTasks(items, done).length >= freeItemLimit;
+  final finished = finishedTasks(items, done);
+  return [
+    for (final item in items)
+      if (!finished.contains(item.actionId)) item,
+  ];
 }
 
-Future<List<ActionItem>> _liveItems(AppDatabase database) => (database.select(
-  database.actions,
-)..where((action) => action.deletedAt.isNull())).get();
+// Whether a Free user has no room for one more item.
+Future<bool> isAtFreeLimit(AppDatabase database) async =>
+    (await itemsTakingAPlace(database)).length >= freeItemLimit;
+
+// Saves the items a user chose to stay open once Pro has ended.
+Future<void> keepItems(AppDatabase database, Set<String> actionIds) =>
+    database.batch(
+      (batch) => batch
+        ..deleteWhere(database.itemLocks, (lock) => lock.isLocked.not())
+        ..insertAll(database.itemLocks, [
+          for (final actionId in actionIds)
+            ItemLocksCompanion.insert(actionId: actionId, isLocked: false),
+        ], mode: InsertMode.insertOrReplace),
+    );
 
 Iterable<String> _taskIds(List<ActionItem> items) => [
   for (final item in items)
@@ -56,7 +71,7 @@ Iterable<String> _taskIds(List<ActionItem> items) => [
 
 // The items that are locked for a Free user, whatever the plan is now.
 Future<Set<String>> itemsOverFreeLimit(AppDatabase database) async {
-  final items = await _liveItems(database);
+  final items = await liveItems(database).get();
   if (items.length <= freeItemLimit) return {};
   final now = today();
   // Only what can matter, as this also runs after each change of the data.

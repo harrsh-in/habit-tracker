@@ -9,12 +9,14 @@ import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/period.dart';
 import 'package:nudge/core/period_steps.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/usage_data/log_period.dart';
 import 'package:nudge/core/widgets/fade_on_change.dart';
 import 'package:nudge/core/widgets/status_sheet.dart';
 import 'package:nudge/core/widgets/swipe_steps.dart';
 import 'package:nudge/features/habit/habit_log_view.dart';
 import 'package:nudge/features/habit/notes_card.dart';
+import 'package:nudge/features/habit/pro_lock.dart';
 
 // A month of the item with each day colored by its status, then the notes of that month. A tap on a day changes its status, a swipe shows another month.
 class CalendarTab extends ConsumerStatefulWidget {
@@ -50,6 +52,9 @@ class _CalendarTabState extends ConsumerState<CalendarTab> {
 
   @override
   Widget build(BuildContext context) {
+    if (!ref.watch(isProProvider)) {
+      return const Center(child: ProLock('The calendar needs Nudge Pro.'));
+    }
     final (:onPrevious, :onNext) = periodSteps(
       period: Period.month,
       first: _month,

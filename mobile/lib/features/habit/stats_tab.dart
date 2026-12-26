@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/period.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/habit/habit_log_view.dart';
 import 'package:nudge/features/habit/stats_cards.dart';
@@ -32,14 +33,19 @@ class _StatsTabState extends ConsumerState<StatsTab> {
   }
 
   @override
-  Widget build(BuildContext context) => HabitLogView(
-    item: widget.item,
-    builder: (log) => StatsCards(
-      log: log,
-      period: _period,
-      day: _day,
-      onPeriod: _showPeriod,
-      onDay: _showDay,
-    ),
-  );
+  Widget build(BuildContext context) {
+    // Only the Month view is free.
+    final isLocked = _period == Period.year && !ref.watch(isProProvider);
+    return HabitLogView(
+      item: widget.item,
+      builder: (log) => StatsCards(
+        log: log,
+        period: _period,
+        day: _day,
+        isLocked: isLocked,
+        onPeriod: _showPeriod,
+        onDay: _showDay,
+      ),
+    );
+  }
 }

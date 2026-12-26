@@ -11,6 +11,7 @@ import 'package:nudge/features/habit/all_time_card.dart';
 import 'package:nudge/features/habit/amount_card.dart';
 import 'package:nudge/features/habit/days_card.dart';
 import 'package:nudge/features/habit/period_bar.dart';
+import 'package:nudge/features/habit/pro_lock.dart';
 import 'package:nudge/features/habit/score_card.dart';
 import 'package:nudge/features/habit/start_note.dart';
 
@@ -20,6 +21,7 @@ class StatsCards extends StatelessWidget {
     required this.log,
     required this.period,
     required this.day,
+    required this.isLocked,
     required this.onPeriod,
     required this.onDay,
     super.key,
@@ -29,6 +31,8 @@ class StatsCards extends StatelessWidget {
   final Period period;
   // A day of the shown month or year. Null follows the last day that counts.
   final DateTime? day;
+  // Only the bar shows then, so the user can go back to the other period.
+  final bool isLocked;
   final ValueChanged<Period> onPeriod;
   final ValueChanged<DateTime> onDay;
 
@@ -53,23 +57,26 @@ class StatsCards extends StatelessWidget {
     return ListView(
       children: [
         PeriodBar(span: span, onPeriod: onPeriod, onDay: onDay),
-        SwipeSteps(
-          onPrevious: onPrevious,
-          onNext: onNext,
-          child: FadeOnChange(
-            value: span.title,
-            child: Column(
-              children: [
-                if (span.first.isBefore(start)) StartNote(log),
-                ScoreCard(span),
-                // The bars of a numeric month already show each day and its status.
-                if (!isNumeric || period == Period.year) DaysCard(span),
-                if (isNumeric) AmountCard(span),
-                AllTimeCard(log),
-              ],
+        if (isLocked)
+          const ProLock('The Year view needs Nudge Pro.')
+        else
+          SwipeSteps(
+            onPrevious: onPrevious,
+            onNext: onNext,
+            child: FadeOnChange(
+              value: span.title,
+              child: Column(
+                children: [
+                  if (span.first.isBefore(start)) StartNote(log),
+                  ScoreCard(span),
+                  // The bars of a numeric month already show each day and its status.
+                  if (!isNumeric || period == Period.year) DaysCard(span),
+                  if (isNumeric) AmountCard(span),
+                  AllTimeCard(log),
+                ],
+              ),
             ),
           ),
-        ),
       ],
     );
   }

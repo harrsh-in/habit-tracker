@@ -44,10 +44,16 @@ class Entitlement {
   final DateTime? paidUntil;
   final bool isRenewing;
 
+  // The last paid day, on this phone. Null for lifetime.
+  DateTime? get lastDay => switch (paidUntil?.toLocal()) {
+    final time? => DateTime(time.year, time.month, time.day),
+    null => null,
+  };
+
   // The midnight that ends the access: the one after the last paid day (user choice). A renewing plan gets some days more, as an offline phone has not heard of the renewal. Null for lifetime, which never ends.
   DateTime? get endsAt {
     if (plan == Plan.lifetime) return null;
-    final last = paidUntil?.toLocal() ?? DateTime(0);
+    final last = lastDay ?? DateTime(0);
     return DateTime(
       last.year,
       last.month,
@@ -57,6 +63,9 @@ class Entitlement {
 
   // A payment that Google has not confirmed yet.
   bool get isPending => status == 'pending';
+
+  // Lifetime, while a subscription still charges beside it.
+  bool get isChargedTwice => plan == Plan.lifetime && isRenewing;
 
   bool hasAccessAt(DateTime time) =>
       _paidStatuses.contains(status) &&

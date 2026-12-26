@@ -30,6 +30,8 @@ const checkLifetime = Duration(minutes: 4, seconds: 30);
 const freeItemLimit = 5;
 // Above the free limit, the most active items stay open: the ones with the most days with a result in this many days (user choice).
 const activeDays = 30;
+// The banner to choose the items to keep comes this many days before Pro ends, and again after it was closed (user choice). Ascending.
+const keepBannerDays = [1, 3, 7];
 // A renewing plan stays on this many days past its end while the phone is offline (user choice).
 const renewalGraceDays = 3;
 

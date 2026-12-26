@@ -50,7 +50,15 @@ enum UsageEvent {
   nameChanged('name_changed'),
   emailChanged('email_changed'),
   passwordChanged('password_changed'),
-  accountDeleted('account_deleted');
+  accountDeleted('account_deleted'),
+
+  // Nudge Pro.
+  paywallOpened('paywall_opened'),
+  purchaseStarted('purchase_started'),
+  purchaseDone('purchase_done'),
+  purchasePending('purchase_pending'),
+  purchaseFailed('purchase_failed'),
+  purchaseRestored('purchase_restored');
 
   const UsageEvent(this.eventName);
 

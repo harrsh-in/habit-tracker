@@ -14,3 +14,5 @@ const deleteIcon = Icons.delete_outline;
 const amountIcon = Icons.show_chart;
 const categoriesIcon = Icons.category_outlined;
 const priorityIcon = Icons.flag_outlined;
+// What only Pro opens.
+const lockIcon = Icons.lock_outline;

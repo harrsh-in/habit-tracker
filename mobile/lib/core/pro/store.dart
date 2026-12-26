@@ -96,6 +96,7 @@ class StoreNotifier extends Notifier<StoreState> {
       // Without the old one, Google would sell a second subscription.
       if (old == null) return _fail(_boughtElsewhere);
     }
+    logEvent(UsageEvent.purchaseStarted, {'plan': plan.name});
     var isOpen = false;
     try {
       isOpen = await _store.buyNonConsumable(
@@ -120,7 +121,7 @@ class StoreNotifier extends Notifier<StoreState> {
     if (isOpen) {
       state = _idle;
     } else {
-      _fail(_paymentFailed);
+      _failPayment();
     }
   }
 
@@ -131,10 +132,25 @@ class StoreNotifier extends Notifier<StoreState> {
     if (owned == null) return _fail(_playFailed);
     if (owned.isEmpty) return _fail(_nothingToRestore);
     await _report(owned);
+    if (state.problem == null && !state.isPending) {
+      logEvent(UsageEvent.purchaseRestored);
+    }
   }
 
   void _fail(String problem) =>
       state = (isBusy: false, isPending: false, problem: problem);
+
+  void _failPayment() {
+    logEvent(UsageEvent.purchaseFailed);
+    _fail(_paymentFailed);
+  }
+
+  // A change of the plan that waits for its payment is not paid yet either.
+  bool _isPaid(GooglePlayPurchaseDetails purchase) {
+    final bought = purchase.billingClientPurchase;
+    return bought.pendingPurchaseUpdate == null &&
+        bought.purchaseState == PurchaseStateWrapper.purchased;
+  }
 
   // What this Google account has bought and not lost, or null when Google Play cannot be asked.
   Future<List<GooglePlayPurchaseDetails>?> _owned() async {
@@ -158,10 +174,16 @@ class StoreNotifier extends Notifier<StoreState> {
   void _take(List<PurchaseDetails> updates) {
     // A closed payment sheet needs nothing.
     if (updates.any((update) => update.status == PurchaseStatus.error)) {
-      _fail(_paymentFailed);
-    } else {
-      _report(updates.whereType<GooglePlayPurchaseDetails>().toList());
+      return _failPayment();
     }
+    final purchases = updates.whereType<GooglePlayPurchaseDetails>().toList();
+    // Only here, as each start reports a waiting payment again.
+    for (final purchase in purchases) {
+      if (!_isPaid(purchase)) {
+        logEvent(UsageEvent.purchasePending, {'product': purchase.productID});
+      }
+    }
+    _report(purchases);
   }
 
   // Tells the server about [purchases], and closes each paid one it took, as Google refunds one that stays open.
@@ -171,12 +193,9 @@ class StoreNotifier extends Notifier<StoreState> {
     var isPending = false;
     String? problem;
     for (final purchase in purchases) {
-      final bought = purchase.billingClientPurchase;
       // A change of the plan that waits for its payment has a token of its own.
-      final update = bought.pendingPurchaseUpdate;
-      final isPaid =
-          update == null &&
-          bought.purchaseState == PurchaseStateWrapper.purchased;
+      final update = purchase.billingClientPurchase.pendingPurchaseUpdate;
+      final isPaid = _isPaid(purchase);
       isPending |= !isPaid;
       try {
         final isTaken = await ref
@@ -189,6 +208,7 @@ class StoreNotifier extends Notifier<StoreState> {
             );
         if (isTaken && isPaid && purchase.pendingCompletePurchase) {
           await _store.completePurchase(purchase);
+          logEvent(UsageEvent.purchaseDone, {'product': purchase.productID});
         }
       } on AuthFailure catch (failure) {
         problem = failure.message;

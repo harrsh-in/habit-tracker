@@ -44,7 +44,10 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 | Write an item or an entry, find an entry | `updateAction`, `saveEntry`, `entryOf`, `isEntryOf` |
 | Who the data belongs to, what is not sent yet | `syncOwner`, `hasUnsent` |
 | Whether Pro is on, in the app or outside it | `isProProvider`, `readPro` |
-| Items a user can open, locks of a Free user | `activeItems`, `applyItemLocks` |
+| Items a user can open, locked ones, all that are not deleted | `activeItems`, `lockedItems`, `liveItems` |
+| Locks of a Free user, items that take a free place, the chosen ones to keep | `applyItemLocks`, `itemsTakingAPlace`, `keepItems` |
+| Whether items can be chosen before Pro ends, and until when | `keepChoiceProvider`, `keepUntilProvider` |
+| "Dec 24, 2026", or "Today" for today | `fullDate`, `dateTitle` |
 | Give up a login, so Pro goes with it | `AccountNotifier.leave` |
 | A login the server ended, so synced data goes with it | `AccountNotifier.end` |
 | Buy, restore, change the plan, what Google Play sells | `storeProvider`, `plansProvider` |

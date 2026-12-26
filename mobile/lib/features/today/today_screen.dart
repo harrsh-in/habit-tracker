@@ -6,19 +6,23 @@ import 'package:nudge/features/today/date_strip.dart';
 import 'package:nudge/features/today/day_list.dart';
 
 class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key});
+  const TodayScreen({this.banner, super.key});
+
+  // Over the dates. The router passes it in, so this feature does not depend on another feature.
+  final Widget? banner;
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    body: const SafeArea(
+    body: SafeArea(
       child: Column(
         children: [
-          DateHeader(),
+          const DateHeader(),
           Expanded(
             child: CustomScrollView(
               slivers: [
-                SliverToBoxAdapter(child: DateStrip()),
-                DayList(),
+                SliverToBoxAdapter(child: banner),
+                const SliverToBoxAdapter(child: DateStrip()),
+                const DayList(),
               ],
             ),
           ),

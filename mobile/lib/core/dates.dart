@@ -82,9 +82,13 @@ String notificationTime(TimeOfDay time) =>
 String monthDay(int month, int day) =>
     '${abbreviate(monthNames[month - 1])} $day';
 
+// "Dec 24, 2026".
+String fullDate(DateTime date) =>
+    '${monthDay(date.month, date.day)}, ${date.year}';
+
 // "Today" when [date] is [now], else "Dec 24, 2026".
 String dateTitle(DateTime date, DateTime now) =>
-    date == now ? 'Today' : '${monthDay(date.month, date.day)}, ${date.year}';
+    date == now ? 'Today' : fullDate(date);
 
 // "Due Dec 22", with the year only when it is not the year of [now].
 String dueOn(DateTime date, DateTime now) =>

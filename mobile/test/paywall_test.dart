@@ -11,6 +11,7 @@ import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/pro/store.dart';
 import 'package:nudge/core/router.dart';
+import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/features/account/log_in_screen.dart';
 import 'package:nudge/features/account/sign_up_screen.dart';
 import 'package:nudge/features/account/verify_email_screen.dart';
@@ -24,7 +25,7 @@ import 'fake_server.dart';
 import 'fake_store.dart';
 import 'pump_account.dart';
 import 'pump_today.dart'
-    show loadDatabase, sidewaysPhone, tapAndSettle, useLargeText;
+    show inside, loadDatabase, sidewaysPhone, tapAndSettle, useLargeText;
 
 const _logInPath = '/sign-in/email';
 const _reportPath = '/purchases';
@@ -415,6 +416,25 @@ void main() {
     expect(find.text('You have lifetime Pro.'), findsOneWidget);
     expect(_isContinueOn(tester), isFalse);
   });
+
+  for (final (answer, opened) in [('Manage or cancel', 1), ('Later', 0)]) {
+    testWidgets('lifetime beside a subscription warns, then "$answer"', (
+      tester,
+    ) async {
+      final browser = FakeBrowser();
+      UrlLauncherPlatform.instance = browser;
+      await _pumpPaywall(tester);
+      await _paid(tester, playPurchase(productId: 'pro_lifetime'), {
+        ...lifetimePro,
+        'isRenewing': true,
+      });
+      expect(find.text('Cancel your subscription'), findsOneWidget);
+
+      await tapAndSettle(tester, inside(DialogFrame, find.text(answer)));
+      expect(browser.opened, hasLength(opened));
+      expect(find.byType(PaywallScreen), findsNothing);
+    });
+  }
 
   testWidgets('each start reports what waits for the server', (tester) async {
     _store.owned = [

@@ -22,6 +22,8 @@ import 'package:nudge/features/categories/categories_screen.dart';
 import 'package:nudge/features/create/action_form.dart';
 import 'package:nudge/features/create/create_screen.dart';
 import 'package:nudge/features/habit/habit_screen.dart';
+import 'package:nudge/features/keep_items/keep_banner.dart';
+import 'package:nudge/features/keep_items/keep_items_screen.dart';
 import 'package:nudge/features/paywall/paywall_screen.dart';
 import 'package:nudge/features/plans/plans_screen.dart';
 import 'package:nudge/features/settings/settings_screen.dart';
@@ -33,7 +35,7 @@ const _tabs = [
     label: 'Today',
     icon: Icons.fact_check_outlined,
     selectedIcon: Icons.fact_check,
-    page: TodayScreen(),
+    page: TodayScreen(banner: KeepBanner()),
   ),
   (
     route: AppRoute.plans,
@@ -105,6 +107,7 @@ final routerProvider = Provider<GoRouter>((providerRef) {
         redirect: _needsExtra<String>,
       ),
       _route(AppRoute.paywall, (context, state) => const PaywallScreen()),
+      _route(AppRoute.keepItems, (context, state) => const KeepItemsScreen()),
       _route(
         AppRoute.verifyEmail,
         (context, state) => VerifyEmailScreen(email: state.extra as String),

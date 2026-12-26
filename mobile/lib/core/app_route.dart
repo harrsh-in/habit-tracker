@@ -10,6 +10,7 @@ enum AppRoute {
   forgotPassword('/forgot-password'),
   account('/account'),
   paywall('/paywall'),
+  keepItems('/keep-items'),
   changeEmail('/change-email'),
   create('/new'),
   habit('/habit/:actionId'),

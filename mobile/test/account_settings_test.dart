@@ -48,6 +48,7 @@ void main() {
     await askLogOut(tester);
     expect(find.text('Log out?'), findsOneWidget);
     expect(find.textContaining('stay in your account'), findsOneWidget);
+    expect(find.textContaining('you need Nudge Pro'), findsOneWidget);
     expect(fakeServer.sync.rows('actions'), hasLength(1));
     await tapAndLoad(tester, find.text('Cancel'));
     expect(await countItems(tester), 1);
@@ -85,6 +86,7 @@ void main() {
     expect(top(tester, 'Log out'), greaterThan(top(tester, 'Version')));
     await askLogOut(tester);
     expect(find.text(lost), findsOneWidget);
+    expect(find.textContaining('you need Nudge Pro'), findsOneWidget);
     await confirm(tester);
 
     expect(find.text('Log out'), findsNothing);
