@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:http/http.dart';
 import 'package:http/testing.dart';
 import 'package:nudge/core/account/account.dart';
+import 'package:nudge/core/app_update/update_checks.dart';
 
 import 'fake_phone.dart';
 import 'fake_sync.dart';
@@ -48,6 +49,8 @@ class FakeServer {
   final requests = <Request>[];
   // The reads of the plan, apart from the rest, as the app makes them on its own.
   final planReads = <Request>[];
+  // The same for the questions about the oldest version allowed.
+  final versionReads = <Request>[];
   // The answer of each path, without `/api/auth`. Any other path works and says nothing. The account has Pro unless a test says otherwise.
   final answers = <String, Response>{planPath: planAnswer(lifetimePro)};
   final sync = FakeSync();
@@ -60,7 +63,14 @@ class FakeServer {
   bool refusesLeaked = false;
 
   late final client = MockClient((request) async {
-    (request.url.path == planPath ? planReads : requests).add(request);
+    switch (request.url.path) {
+      case planPath:
+        planReads.add(request);
+      case appConfigPath:
+        versionReads.add(request);
+      default:
+        requests.add(request);
+    }
     await delay;
     if (!isReachable) throw ClientException('No route to host');
     if (request.url.path == '/sync/push') {

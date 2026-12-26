@@ -310,6 +310,12 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Every item that takes a free place, with its category tile and a disc: a check on the accent stays open, a lock will be locked (`keep_row.dart`). A finished single task is not listed.
 - The 5 that would stay with no choice are picked at first. With 5 picked, a tap on another does nothing until one is cleared. "Save" at the foot.
 
+### Update the app
+
+- One screen covers the app while the server takes only a newer version (`features/app_update/`). There is no way past it: back, notifications and addresses do not.
+- Centered: "Update Nudge", one quiet line that the data stays on the phone, and the main button "Update", which opens Google Play.
+- Built from `core/widgets/centered_page.dart` and `core/widgets/cover_gate.dart`, as the first download is.
+
 ### First download
 
 - After a login, one screen covers the app until all data of the account has come (`features/download/`). Back, notifications and addresses cannot pass it, and it is there again on the next open while the download is unfinished.

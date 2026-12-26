@@ -5,6 +5,7 @@ import 'package:home_widget/home_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/app_theme.dart';
+import 'package:nudge/core/app_update/update_checks.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/plan_in_new_time_zone.dart';
@@ -19,6 +20,7 @@ import 'package:nudge/core/usage_data/consent_provider.dart';
 import 'package:nudge/core/usage_data/log_app_state.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/features/alarm/alarm_app.dart';
+import 'package:nudge/features/app_update/force_update_gate.dart';
 import 'package:nudge/features/consent/ask_consent.dart';
 import 'package:nudge/features/download/first_download_gate.dart';
 import 'package:workmanager/workmanager.dart';
@@ -67,6 +69,7 @@ Future<void> _start(ProviderContainer container, Stopwatch sinceStart) async {
     (_) => sinceStart.elapsed,
   );
   container
+    ..listen(updateChecksProvider, (_, _) {})
     ..listen(syncTriggersProvider, (_, _) {})
     // Google Play can confirm a payment at any time.
     ..listen(storeProvider, (_, _) {});
@@ -91,8 +94,9 @@ class NudgeApp extends ConsumerWidget {
       darkTheme: appTheme(Brightness.dark),
       themeMode: widgetRef.watch(themeModeProvider),
       routerConfig: widgetRef.watch(routerProvider),
-      builder: (_, child) =>
-          FirstDownloadGate(child: child ?? const SizedBox.shrink()),
+      builder: (_, child) => ForceUpdateGate(
+        child: FirstDownloadGate(child: child ?? const SizedBox.shrink()),
+      ),
     );
   }
 }

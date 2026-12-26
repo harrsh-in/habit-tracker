@@ -27,6 +27,7 @@ enum AuthFailure implements Exception {
   ),
   blocked('This account is blocked.', code: 'USER_BLOCKED'),
   proRequired('Nudge Pro is needed to sync.', code: 'PRO_REQUIRED'),
+  updateRequired('Update Nudge to go on.', code: 'FORCE_UPDATE_REQUIRED'),
   purchaseNotFound(
     'Google Play does not know this purchase.',
     code: 'PURCHASE_NOT_FOUND',

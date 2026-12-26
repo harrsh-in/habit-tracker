@@ -23,6 +23,13 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - The server has no time zone, so it allows sync until 24 h after Google's expiry. The phone locks at local midnight.
 - Pro stays in the grace period. It locks on account hold and pause, as Google's docs say, and when expired, never on the first failed renewal.
 
+## Forced update
+
+- The API says the oldest app version it still takes, off until turned on. No PostHog or Firebase for it (user choice). Android only.
+- Every user's app asks at its start and on resume, also without an account (user choice). An older one is locked behind an update screen.
+- An offline or unanswered check never locks, and the lock is not saved (user choice). Alarms and reminders keep working.
+- The setting and the version are in Infisical, so a change needs only a restart of the API (user choice).
+
 ## Items
 
 - One `Action` entity with a kind: `habit`, `recurring` or `oneOff`.
