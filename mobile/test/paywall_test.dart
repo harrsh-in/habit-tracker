@@ -398,6 +398,17 @@ void main() {
     expect(_store.bought, isEmpty);
   });
 
+  testWidgets('a change of the plan while Google Play is down says so', (
+    tester,
+  ) async {
+    await _pumpPaywall(tester, plan: _yearlyPro());
+    await _tap(tester, 'Monthly');
+    _store.isReachable = false;
+    await _tap(tester, 'Continue');
+    expect(find.text('Google Play did not answer. Try again.'), findsOneWidget);
+    expect(_store.bought, isEmpty);
+  });
+
   testWidgets('a change of the plan that waits for its payment says so', (
     tester,
   ) async {

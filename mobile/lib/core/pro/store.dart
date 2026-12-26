@@ -90,8 +90,10 @@ class StoreNotifier extends Notifier<StoreState> {
     state = _busy;
     GooglePlayPurchaseDetails? old;
     if (plan != Plan.lifetime && current != null && current != Plan.lifetime) {
-      old = (await _owned())
-          ?.where((purchase) => purchase.productID == subscriptionId)
+      final owned = await _owned();
+      if (owned == null) return _fail(_playFailed);
+      old = owned
+          .where((purchase) => purchase.productID == subscriptionId)
           .firstOrNull;
       // Without the old one, Google would sell a second subscription.
       if (old == null) return _fail(_boughtElsewhere);
