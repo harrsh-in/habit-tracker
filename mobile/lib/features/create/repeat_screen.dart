@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/repeat_type.dart';
 import 'package:nudge/core/widgets/bottom_button_bar.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/core/widgets/leave_button.dart';

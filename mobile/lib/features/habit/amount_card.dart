@@ -3,7 +3,7 @@ import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/number_format.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/features/habit/amount_month.dart';
 import 'package:nudge/features/habit/figure_row.dart';
 import 'package:nudge/features/habit/habit_counts.dart';

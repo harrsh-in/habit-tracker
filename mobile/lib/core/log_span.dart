@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/item_status.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 
 // The part of [log] inside one month or year: the [period] that holds the given day. Every card of the Statistics tab reads the same span.
 class LogSpan {

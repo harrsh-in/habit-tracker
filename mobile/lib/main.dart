@@ -14,6 +14,7 @@ import 'package:nudge/core/sync/sync_in_background.dart';
 import 'package:nudge/core/sync/sync_triggers.dart';
 import 'package:nudge/core/theme_mode.dart';
 import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/consent_provider.dart';
 import 'package:nudge/core/usage_data/log_app_state.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/features/alarm/alarm_app.dart';

@@ -10,7 +10,6 @@ import 'package:nudge/core/router.dart';
 import 'package:nudge/core/sync/first_download.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/sync/sync_triggers.dart';
-import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/main.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
@@ -18,10 +17,12 @@ import 'package:webview_flutter_platform_interface/webview_flutter_platform_inte
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'fake_web_view.dart';
+import 'finders.dart';
 import 'habit_fixtures.dart';
-import 'pump_today.dart' show inside, loadDatabase, tapAndSettle, type;
+import 'pump_today.dart' show loadDatabase, type;
 import 'test_database.dart';
 
+export 'finders.dart' show field;
 export 'pump_today.dart' show type;
 
 late FakeServer fakeServer;
@@ -118,11 +119,6 @@ Future<void> fillSignUp(WidgetTester tester) async {
   await type(tester, field('Email'), testEmail);
   await type(tester, field('Password'), testPassword);
 }
-
-Finder field(String label) => find.descendant(
-  of: find.widgetWithText(AccountField, label),
-  matching: find.byType(TextField),
-);
 
 final submitButton = find.byType(FilledButton);
 

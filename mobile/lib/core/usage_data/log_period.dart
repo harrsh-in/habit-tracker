@@ -1,5 +1,5 @@
 import 'package:nudge/core/dates.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/usage_data/relative_time.dart';
 

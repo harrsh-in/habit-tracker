@@ -23,7 +23,7 @@ class _CreateScreenState extends State<CreateScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       leading: const LeaveButton(isClose: true),
-      title: Text('${widget.item == null ? 'New' : 'Edit'} ${_kind.noun}'),
+      title: Text(_kind.formTitle(isNew: widget.item == null)),
     ),
     body: ActionForm(
       kind: widget.kind,

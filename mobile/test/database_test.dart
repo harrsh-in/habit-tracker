@@ -7,8 +7,7 @@ import 'habit_fixtures.dart';
 
 void main() {
   late AppDatabase database;
-  setUp(() async => database = await habitDatabase());
-  tearDown(() => database.close());
+  useHabitDatabase((opened) => database = opened);
 
   test('the reads of one day use an index, not the whole table', () async {
     for (final (query, index) in [

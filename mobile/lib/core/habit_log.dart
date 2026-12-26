@@ -5,7 +5,9 @@ import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/item_dates.dart';
 import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/repeat_type.dart';
 
 typedef HabitStep = ({DateTime day, ItemStatus status});
 typedef PeriodGoal = ({int done, int target, Period period});

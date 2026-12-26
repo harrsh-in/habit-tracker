@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/core/widgets/date_tile.dart';

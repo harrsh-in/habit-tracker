@@ -26,6 +26,12 @@ void main() {
         expect(find.text(label), findsOneWidget);
       }
       expect(find.text('Reset entry'), findsNothing);
+      expect(statusCells(tester).map((cell) => cell.label), [
+        'Pending',
+        'Skip',
+        'Done',
+        'Fail',
+      ]);
 
       for (final (action, icon) in [
         ('Done', Icons.check),

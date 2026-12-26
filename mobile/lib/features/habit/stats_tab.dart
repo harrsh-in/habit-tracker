@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/habit/habit_log_view.dart';
 import 'package:nudge/features/habit/stats_cards.dart';

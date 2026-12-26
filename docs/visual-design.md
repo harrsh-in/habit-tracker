@@ -209,8 +209,8 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Entry sheet
 
-- Pending, Done and Fail as cells. A numeric item has the amount panel in their place.
-- Then "Reminders for all days", note, Skip and Activity. A numeric item also has Reset entry.
+- Pending, Skip, Done and Fail as cells. A numeric item has the amount panel in their place.
+- Then "Reminders for all days", note and Activity. A numeric item also has Skip and Reset entry.
 - Foot: icons for Calendar, Statistics and Edit.
 - A single task has Pending and Done, Reminders, note, Activity and Edit.
 - A choice of status closes the sheet. A number or a note keeps it open.
@@ -242,7 +242,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Card: title, repeat rule in the category color, category tile, days of the month, figures and icons for Calendar, Statistics and Edit.
 - Figures: streak and score for a habit, times completed for a recurring task, status for a single task. An item that has not started shows "Starts on Jan 5, 2027" in their place.
 - One month selector on top drives every card of the tab. In a month ahead the days take no tap, and a card has only the Edit icon and no figures.
-- A tap on a day opens a sheet with Pending, Skip, Done and Fail.
+- A tap on a day opens a sheet with the same cells as the entry sheet.
 - Single tasks: open ones first, the oldest on top, then done ones from the latest.
 
 ### Habit screen

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/log_span.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/widgets/period_header.dart';
 import 'package:nudge/core/widgets/segmented_bar.dart';
 

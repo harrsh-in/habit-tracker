@@ -12,6 +12,7 @@ import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/repeat_type.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/sync/sync_api.dart';
 import 'package:nudge/core/sync/sync_data.dart';

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/log_span.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/features/habit/section_panel.dart';
 import 'package:nudge/features/habit/timeline_month.dart';
 import 'package:nudge/features/habit/year_days.dart';

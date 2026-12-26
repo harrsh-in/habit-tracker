@@ -2,7 +2,6 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' show Client;
 import 'package:integration_test/integration_test.dart';
@@ -16,17 +15,18 @@ import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/repeat_type.dart';
 import 'package:nudge/core/sync/sync_api.dart';
 import 'package:nudge/core/sync/sync_data.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
-import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
-import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/create/save_action.dart';
-import 'package:nudge/main.dart' as app;
 
+import '../test/finders.dart';
 import 'pump_until.dart';
+import 'start_app.dart';
 
 // Made by scripts/e2e.sh, which runs this test.
 const _email = String.fromEnvironment('E2E_EMAIL');
@@ -153,8 +153,7 @@ void main() {
       Future<void> tap(Finder finder) async {
         await tester.ensureVisible(finder);
         await tester.pumpAndSettle();
-        await tester.tap(finder);
-        await tester.pumpAndSettle();
+        await tapAndSettle(tester, finder);
       }
 
       // A long page builds only the rows on the screen. The first list is the page, the others are its text fields.
@@ -164,13 +163,6 @@ void main() {
             isAbove ? -200 : 200,
             scrollable: find.byType(Scrollable).first,
           );
-
-      Finder field(String label) => find.descendant(
-        of: find.widgetWithText(AccountField, label),
-        matching: find.byType(TextField),
-      );
-      Finder inDialog(Finder finder) =>
-          find.descendant(of: find.byType(DialogFrame), matching: finder);
 
       Future<void> logIn() async {
         await tap(find.text('Log in'));
@@ -187,25 +179,14 @@ void main() {
 
       // The app syncs on its own, so this only waits until it is done.
       Future<void> syncNow() async {
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(app.NudgeApp)),
-        );
+        final container = appContainer(tester);
         await container.read(syncProvider.notifier).sync();
         await tester.pumpAndSettle();
         expect(container.read(syncProvider), isNull);
       }
 
-      // Answered before, so the question about usage data does not cover the app.
-      final settings = ProviderContainer();
-      await settings
-          .read(consentProvider.notifier)
-          .setConsent(isGranted: false);
-      settings.dispose();
-      await app.main();
-      await tester.pumpAndSettle();
-      final database = ProviderScope.containerOf(
-        tester.element(find.byType(app.NudgeApp)),
-      ).read(databaseProvider);
+      await startApp(tester);
+      final database = appContainer(tester).read(databaseProvider);
 
       // What is on the phone before the login goes to the account.
       await _addHabit(database, 'Read');
@@ -253,7 +234,7 @@ void main() {
       await scrollTo('Log out');
       await tap(find.text('Log out'));
       await waitFor(find.text('Log out?'));
-      await tap(inDialog(find.text('Log out')));
+      await tap(inside(DialogFrame, find.text('Log out')));
       await pumpUntil(tester, () => find.text('Log out').evaluate().isEmpty);
       await scrollTo('Log in', isAbove: true);
       expect(await database.select(database.actions).get(), isEmpty);
@@ -267,8 +248,11 @@ void main() {
       await tap(find.text('Account details'));
       await scrollTo('Delete account');
       await tap(find.text('Delete account'));
-      await tester.enterText(inDialog(find.byType(TextField)), _password);
-      await tap(inDialog(find.text('Delete')));
+      await tester.enterText(
+        inside(DialogFrame, find.byType(TextField)),
+        _password,
+      );
+      await tap(inside(DialogFrame, find.text('Delete')));
       await waitFor(find.text('Log in'));
       await expectLater(otherPhone.sync(), throwsA(AuthFailure.loggedOut));
       expect(await database.select(database.actions).get(), isNotEmpty);

@@ -3,7 +3,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/habit_score.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/log_span.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/status_style.dart';
 import 'package:nudge/core/streak.dart';
 import 'package:nudge/features/habit/habit_counts.dart';

@@ -9,8 +9,7 @@ import 'habit_fixtures.dart';
 
 void main() {
   late AppDatabase database;
-  setUp(() async => database = await habitDatabase());
-  tearDown(() => database.close());
+  useHabitDatabase((opened) => database = opened);
 
   // The logged changes of the day, the first one on top.
   Future<List<(ItemStatus, double)>> logged() async => [

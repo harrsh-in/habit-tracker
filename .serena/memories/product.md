@@ -27,7 +27,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - A past scheduled day with no result shows as pending, but counts as failed for streak and score.
 - Results on days that are no longer on the schedule count nowhere.
 - Only a numeric item has Reset. For the others Pending does the same, except that it keeps the note.
-- The day screens of Calendar and Plans offer Pending, Skip, Done and Fail.
+- Every sheet of a day offers the same choices in the same order: Pending, Skip, Done, Fail (user choice). A numeric item has Skip as a row, as it has no status choices.
 
 ## Streak and score
 

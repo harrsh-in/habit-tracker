@@ -7,7 +7,7 @@ import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/number_format.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/widgets/amount_panel.dart';
 import 'package:nudge/core/widgets/date_tile.dart';
 import 'package:nudge/features/habit/amount_card.dart';

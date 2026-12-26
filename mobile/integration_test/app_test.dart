@@ -1,12 +1,11 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/save_or_tell.dart';
-import 'package:nudge/core/usage_data/consent.dart';
-import 'package:nudge/main.dart' as app;
 
+import '../test/finders.dart';
 import 'pump_until.dart';
+import 'start_app.dart';
 
 // Runs the real app on a connected phone: the encrypted database, the Keystore key and the router, none of them faked. It cannot run on the computer itself, as there is no Keystore there.
 void main() {
@@ -17,18 +16,11 @@ void main() {
   ) async {
     // The database stays on the device between runs, so each run adds its own habit.
     final title = 'Read ${DateTime.now().millisecondsSinceEpoch}';
-    // Answered before, so the question about usage data does not cover the app.
-    final settings = ProviderContainer();
-    await settings.read(consentProvider.notifier).setConsent(isGranted: false);
-    settings.dispose();
-    await app.main();
-    await tester.pumpAndSettle();
+    await startApp(tester);
 
-    await tester.tap(find.byType(FloatingActionButton));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byType(FloatingActionButton));
     // Rows from earlier runs show a Habit chip too; the sheet is on top.
-    await tester.tap(find.text('Habit').last);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Habit').last);
     await tester.enterText(find.byType(TextField).first, title);
     await tester.pump();
     expect(
@@ -42,8 +34,7 @@ void main() {
     expect(find.text(title), findsOneWidget);
 
     final doneBefore = find.byIcon(Icons.check).evaluate().length;
-    await tester.tap(find.text(title));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text(title));
     await tester.tap(find.text('Done').last);
     // The open sheet shows a check of its own, so wait for it to close too.
     await pumpUntil(

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:nudge/core/dates.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/today_provider.dart';
 
 class SelectedDateNotifier extends Notifier<DateTime> {

@@ -4,7 +4,7 @@ import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/log_span.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/widgets/month_row.dart';
 import 'package:nudge/core/widgets/status_sheet.dart';
 import 'package:nudge/features/plans/card_action.dart';

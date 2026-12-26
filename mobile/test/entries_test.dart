@@ -9,8 +9,7 @@ import 'habit_fixtures.dart';
 
 void main() {
   late AppDatabase database;
-  setUp(() async => database = await habitDatabase());
-  tearDown(() => database.close());
+  useHabitDatabase((opened) => database = opened);
 
   Future<Entry> theEntry() async =>
       (await database.select(database.entries).get()).single;

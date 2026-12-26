@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/date_picker/date_unit.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/date_picker/month_header.dart';
 import 'package:nudge/core/date_picker/month_of_year_grid.dart';
@@ -7,18 +8,6 @@ import 'package:nudge/core/date_picker/year_grid.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/widgets/sheet_footer.dart';
 import 'package:nudge/core/widgets/show_app_sheet.dart';
-
-// What the picker returns, and the grid that shows it.
-enum DateUnit {
-  day('TODAY'),
-  month('THIS MONTH'),
-  year('THIS YEAR');
-
-  const DateUnit(this.nowLabel);
-
-  // The button that picks the current one.
-  final String nowLabel;
-}
 
 // The one date picker of the app: a bottom sheet with a month grid, a year grid and CLOSE / TODAY. Returns the tapped date. CLOSE returns null, TODAY returns today. Days outside [firstDate] to [lastDate] (default: the app range) are shown but cannot be picked. With a bigger [unit] the tap on a month or a year is the answer, and its first day is returned. [view] opens the sheet on a bigger grid than [unit]; the steps after it stay the same.
 Future<DateTime?> showDatePickerSheet(

@@ -5,7 +5,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/item_status.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/widgets/date_tile.dart';
 import 'package:nudge/core/widgets/load_error.dart';
 import 'package:nudge/core/widgets/month_row.dart';
@@ -46,9 +46,6 @@ Finder _day(int date) => _tiles.at(date - 1);
 Color? _outline(WidgetTester tester, int date) =>
     tester.widget<DateTile>(_day(date)).outline;
 
-Iterable<StatusCell> _cells(WidgetTester tester) =>
-    tester.widgetList<StatusCell>(find.byType(StatusCell));
-
 void _expectNoneTappable(WidgetTester tester) => expect(
   tester.widgetList<DateTile>(_tiles).every((tile) => tile.onTap == null),
   isTrue,
@@ -86,14 +83,14 @@ void main() {
         ('Pending', AppColors.light.pendingSolid),
       ]) {
         await tapAndSettle(tester, _day(_now.day));
-        expect(_cells(tester).map((cell) => cell.label), [
+        expect(statusCells(tester).map((cell) => cell.label), [
           'Pending',
           'Skip',
           'Done',
           'Fail',
         ]);
         expect(
-          _cells(tester).singleWhere((cell) => cell.selected).label,
+          statusCells(tester).singleWhere((cell) => cell.selected).label,
           current,
         );
         await tapAndLoad(tester, find.text(label));
@@ -292,7 +289,7 @@ void main() {
     expect(find.bySemanticsLabel('Status Pending'), findsOneWidget);
 
     await tapAndSettle(tester, find.byType(TaskCard));
-    expect(_cells(tester).map((cell) => cell.label), ['Pending', 'Done']);
+    expect(statusCells(tester).map((cell) => cell.label), ['Pending', 'Done']);
     await tapAndLoad(tester, find.text('Done'));
     expect(find.bySemanticsLabel('Status Done'), findsOneWidget);
 

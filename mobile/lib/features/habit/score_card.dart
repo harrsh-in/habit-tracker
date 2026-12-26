@@ -26,7 +26,7 @@ class ScoreCard extends StatelessWidget {
     final score = isHabit ? habitScore(span.steps) : null;
     return SectionPanel(
       icon: isHabit ? Icons.emoji_events_outlined : Icons.pie_chart_outline,
-      title: isHabit ? habitScoreLabel : 'Results',
+      title: log.item.kind.scoreTitle,
       child: Column(
         spacing: space16,
         children: [

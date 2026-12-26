@@ -191,7 +191,7 @@ class _ActionFormState extends ConsumerState<ActionForm>
     // A one-off task has one date: no repeat, tracking, end or other type.
     final isOneOff = _kind == ActionKind.oneOff;
     final startRow = FieldRow(
-      label: isOneOff ? 'Date' : 'Start',
+      label: _kind.startLabel,
       icon: Icons.event_outlined,
       value: _format(_start),
       onTap: _pickStart,

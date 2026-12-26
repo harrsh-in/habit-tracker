@@ -14,6 +14,7 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/consent_provider.dart';
 import 'package:nudge/core/usage_data/log_app_state.dart';
 import 'package:nudge/core/usage_data/start_usage_data.dart';
 import 'package:nudge/features/categories/save_category.dart';

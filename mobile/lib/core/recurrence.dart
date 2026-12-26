@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/period.dart';
+import 'package:nudge/core/repeat_type.dart';
 
 // Month date meaning "last day of the month".
 const lastDay = -1;
@@ -12,51 +14,6 @@ String monthDateLabel(int date) => date == lastDay ? 'Last' : '$date';
 
 // How a yearly date is stored: June 15 is 615.
 int yearlyDate(int month, int day) => month * 100 + day;
-
-enum RepeatType {
-  daily('Every day'),
-  weekdays('Specific days of the week'),
-  monthDates('Specific dates of the month'),
-  yearly('Specific dates of the year'),
-  times('Some days per period');
-
-  const RepeatType(this.label);
-
-  final String label;
-}
-
-enum Period {
-  week('Week', 7),
-  month('Month', 31),
-  year('Year', 365);
-
-  const Period(this.label, this.max);
-
-  final String label;
-  final int max;
-
-  // The label inside a sentence: "3 days per week".
-  String get unit => label.toLowerCase();
-
-  // First day of the period that holds [date]. Weeks start on Monday.
-  DateTime startOf(DateTime date) => switch (this) {
-    week => DateUtils.addDaysToDate(date, 1 - date.weekday),
-    month => DateTime(date.year, date.month),
-    year => DateTime(date.year),
-  };
-
-  // First day of the period after the one that starts on [start].
-  DateTime after(DateTime start) => switch (this) {
-    week => DateUtils.addDaysToDate(start, 7),
-    month => DateTime(start.year, start.month + 1),
-    year => DateTime(start.year + 1),
-  };
-
-  // "December 2026" or "2026". A week has no title of its own.
-  String titleOf(DateTime date) => this == year
-      ? '${date.year}'
-      : '${monthNames[date.month - 1]} ${date.year}';
-}
 
 // `days` holds: weekdays 1 (Monday) to 7 (Sunday), month dates 1 to 31 or `lastDay`, yearly dates as [yearlyDate].
 class Recurrence {

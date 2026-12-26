@@ -12,12 +12,16 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/router.dart';
+import 'package:nudge/core/widgets/status_cell.dart';
 import 'package:nudge/features/create/save_action.dart';
 import 'package:nudge/features/today/selected_date.dart';
 import 'package:nudge/features/today/sheet_icon_bar.dart';
 import 'package:nudge/features/today/today_screen.dart';
 
+import 'finders.dart';
 import 'test_database.dart';
+
+export 'finders.dart' show inside, tapAndSettle;
 
 late AppDatabase testDatabase;
 
@@ -104,9 +108,9 @@ Future<void> selectDay(
   await loadDatabase(tester);
 }
 
-// [finder] inside a widget of the type [parent].
-Finder inside(Type parent, Finder finder) =>
-    find.descendant(of: find.byType(parent), matching: finder);
+// The status choices of the open sheet.
+Iterable<StatusCell> statusCells(WidgetTester tester) =>
+    tester.widgetList<StatusCell>(find.byType(StatusCell));
 
 // The text field of the open dialog.
 final dialogField = inside(Dialog, find.byType(TextField));
@@ -179,11 +183,6 @@ Future<void> openHabitFromSheet(WidgetTester tester, HabitTab tab) async {
 // The tab the habit screen is showing.
 int habitTabIndex(WidgetTester tester) =>
     DefaultTabController.of(tester.element(find.byType(TabBar))).index;
-
-Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
 
 // Types [text] and draws the result.
 Future<void> type(WidgetTester tester, Finder finder, String text) async {

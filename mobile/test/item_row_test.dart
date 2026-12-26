@@ -7,7 +7,7 @@ import 'package:nudge/core/day/day_item.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/now_provider.dart';
-import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/features/today/item_row.dart';
 
 import 'habit_fixtures.dart';

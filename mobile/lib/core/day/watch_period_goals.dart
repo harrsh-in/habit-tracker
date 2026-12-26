@@ -3,6 +3,7 @@ import 'package:nudge/core/database.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/repeat_type.dart';
 
 // How far each "some days per period" item of [items] is in the week, month or year of [date], by item id.
 Stream<Map<String, PeriodGoal>> watchPeriodGoals(

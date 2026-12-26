@@ -1,11 +1,14 @@
 import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
 import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/reminder.dart';
+import 'package:nudge/core/repeat_type.dart';
 
 import 'test_database.dart';
 
@@ -42,6 +45,14 @@ Future<AppDatabase> habitDatabase() async {
   await database.into(database.actions).insert(habitItem());
   return database;
 }
+
+// A new habit database for each test of the group, closed after it.
+void useHabitDatabase(void Function(AppDatabase database) use) =>
+    setUp(() async {
+      final database = await habitDatabase();
+      addTearDown(database.close);
+      use(database);
+    });
 
 Entry entry(String date, ItemStatus status, {String? note, int? deletedAt}) =>
     Entry(

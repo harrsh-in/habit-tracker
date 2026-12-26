@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/usage_data/consent.dart';
+import 'package:nudge/core/usage_data/consent_provider.dart';
 import 'package:nudge/features/consent/ask_consent.dart';
 import 'package:nudge/features/consent/consent_dialog.dart';
 import 'package:nudge/main.dart';

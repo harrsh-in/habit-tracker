@@ -91,12 +91,15 @@ Never build these by hand:
 | Dates of an item, the reminder to plan | `ItemDates`, `activeReminder` |
 | "1 day", "3 days" | `plural` |
 | "week" or "habit" in a sentence, "Habit \| P1" | `Period.unit`, `ActionKind.noun`, `kindLabel` |
+| Status choices of a day, mark or reset a day from a sheet | `StatusCells`, `markDay`, `resetDay` |
+| Name or email field of an account | `AccountField.name`, `AccountField.email` |
 | Icon used on several screens | `core/app_icons.dart` |
 | Grid of date tiles by week | `weekGrid` |
 | Start of code that Android runs apart from the app | `startBackground` |
 | API: row times, amounts, owner column, no-store | `syncMoments`, `amountSchema`, `targetSchema`, `ownerId`, `noStore` |
 | API: one field of a body, rate limit, rows in a batch, Better Auth database | `bodyField`, `perMinute`, `countRows`, `postgresAdapter` |
-| App tests: database, container, tap or type then settle | `widgetDatabase`, `memoryDatabase`, `databaseContainer`, `tapAndSettle`, `type` |
+| App tests: database, container, tap or type then settle | `widgetDatabase`, `memoryDatabase`, `useHabitDatabase`, `databaseContainer`, `tapAndSettle`, `type` |
+| Tests on a phone: start the app, find a part or a field | `startApp`, `appContainer`, `test/finders.dart` |
 | API tests: rows, database, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `readCode`, `countLimited` |
 
 - The only hand-made buttons: `SubmitButton` (spinner), `PageSwitch` (two colors), `EmptyState` (small, centered). A new exception needs the user's yes. `mobile/test/shared_widgets_test.dart` fails on a hand-made button or bottom sheet anywhere else: use the shared widget, do not add the file to the test.
@@ -125,7 +128,7 @@ Applies to every code change, in every session. Modular and central: each thing 
 - One job per file. One widget or one class per file, named after what it holds. A file that does two jobs is split.
 - Screens only compose widgets. Logic (queries, rules, mapping, formatting) lives in its own file or provider, never inside `build`.
 - Group by feature: `features/<name>/`. Code used by two or more features moves to `core/` (shared widgets in `core/widgets/`). Features use `core/`. `core/` does not use features, except `router.dart`, which wires the screens.
-- One source of truth. A fact lives in one place: colors (`app_colors.dart`), text sizes (`text_styles.dart`), spacing, sizes and durations (`layout.dart`), hairlines (`widgets/hairline.dart`), dates and time formats (`dates.dart`), limits (`limits.dart`), stored values such as kind and status (`action_values.dart`), sizes that depend on each other. All of these are in `mobile/lib/core/`. Never repeat a literal or copy a mapping.
+- One source of truth. A fact lives in one place: colors (`app_colors.dart`), text sizes (`text_styles.dart`), spacing, sizes and durations (`layout.dart`), hairlines (`widgets/hairline.dart`), dates and time formats (`dates.dart`), limits (`limits.dart`), stored values such as kind and status (`action_kind.dart`, `item_status.dart`), sizes that depend on each other. All of these are in `mobile/lib/core/`. Never repeat a literal or copy a mapping.
 - Use the framework or library tool first (Flutter, Riverpod, Drift, go_router, Fastify, Drizzle). Write your own only when none fits.
 - Follow the standards of the stack: Effective Dart and the lints in `mobile/analysis_options.yaml`, ESLint and Prettier in `api/`. Do not invent patterns.
 

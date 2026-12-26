@@ -7,6 +7,7 @@ import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/notifications/open_days.dart';
 import 'package:nudge/core/number_format.dart';
+import 'package:nudge/core/period.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/streak.dart';
 import 'package:nudge/features/create/save_action.dart';
@@ -39,8 +40,7 @@ void main() {
 
   group('entries', () {
     late AppDatabase database;
-    setUp(() async => database = await habitDatabase());
-    tearDown(() => database.close());
+    useHabitDatabase((opened) => database = opened);
 
     Future<Entry> entryOf(DateTime day) => (database.select(
       database.entries,
