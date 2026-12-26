@@ -30,7 +30,18 @@ Color scoreColor(AppColors colors, int percent) => switch (percent) {
 
 typedef StatusStyle = ({IconData icon, Color color, Color solid, Color? fill});
 
-// How a status looks wherever it is drawn: icon, color for text and icons, solid for shapes, and the soft fill behind them. Pending is amber here. The Today list keeps its grey clock instead (see `StatusDisc`).
+// The status disc of a row on Today. It is like [statusStyle], but a pending item keeps a grey clock there (user choice).
+({IconData icon, Color color, Color? fill}) discStyle(
+  AppColors colors,
+  ItemStatus status,
+) {
+  final style = statusStyle(colors, status);
+  return status == ItemStatus.pending
+      ? (icon: style.icon, color: colors.muted, fill: colors.subtle)
+      : (icon: style.icon, color: style.color, fill: style.fill);
+}
+
+// How a status looks wherever it is drawn: icon, color for text and icons, solid for shapes, and the soft fill behind them. Pending is amber here. The Today list keeps its grey clock instead (see [discStyle]).
 StatusStyle statusStyle(AppColors colors, ItemStatus status) =>
     switch (status) {
       ItemStatus.pending => (

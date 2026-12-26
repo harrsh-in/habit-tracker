@@ -13,19 +13,15 @@ class StatusDisc extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final style = statusStyle(colors, status);
-    final (color, fill) = status == ItemStatus.pending
-        ? (colors.muted, colors.subtle)
-        : (style.color, style.fill);
+    final style = discStyle(context.colors, status);
     return Semantics(
       label: status.label,
       child: ExcludeSemantics(
         // The slower time: the entry sheet still slides away over the row while the disc changes.
         child: IconDisc(
           icon: style.icon,
-          color: color,
-          fill: fill,
+          color: style.color,
+          fill: style.fill,
           duration: slideDuration,
         ),
       ),

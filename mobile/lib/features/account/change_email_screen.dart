@@ -3,12 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
-import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/submit_button.dart';
 
 // Two steps on one page: the new email, then the code sent to it.
@@ -57,10 +57,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
 
   String? get _problem => _isCodeSent
       ? codeProblem(_code.text)
-      : emailProblem(_typedEmail) ??
-            (_typedEmail == widget.account.email
-                ? 'This is your email already.'
-                : null);
+      : newEmailProblem(_typedEmail, current: widget.account.email);
 
   void _submit() => submit([_problem], _isCodeSent ? _change : _sendCode);
 
@@ -93,7 +90,7 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
                 'Now it is ${widget.account.email}. It changes once you enter the code we send to the new one.',
             isSending: isSending,
             children: [
-              EmailField(
+              AccountField.email(
                 controller: _email,
                 onChanged: (_) => edited(),
                 problem: issue,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
+import 'package:nudge/features/account/password_color.dart';
 import 'package:nudge/features/account/password_level.dart';
 
 // The strength as five parts, with its name under them.
@@ -13,12 +14,7 @@ class PasswordBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final color = switch (level) {
-      PasswordLevel.empty || PasswordLevel.weak => colors.failedSolid,
-      PasswordLevel.fair => colors.orange,
-      PasswordLevel.medium => colors.pendingSolid,
-      PasswordLevel.strong || PasswordLevel.veryStrong => colors.doneSolid,
-    };
+    final color = passwordColor(colors, level);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: space8,

@@ -16,6 +16,13 @@ String? emailProblem(String email) => _email.hasMatch(email)
     ? 'Enter your email.'
     : AuthFailure.emailInvalid.message;
 
+String? newEmailProblem(String email, {required String current}) =>
+    emailProblem(email) ??
+    (email == current ? 'This is your email already.' : null);
+
+String? repeatProblem(String password, {required String first}) =>
+    password == first ? null : 'The new passwords do not match.';
+
 String? codeProblem(String code) =>
     code.length == codeLength ? null : 'Enter the $codeLength digits.';
 

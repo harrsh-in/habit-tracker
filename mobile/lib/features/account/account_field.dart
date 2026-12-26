@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 
@@ -22,6 +23,43 @@ class AccountField extends StatefulWidget {
     this.trailing,
     super.key,
   });
+
+  const AccountField.name({
+    required TextEditingController controller,
+    required ValueChanged<String> onChanged,
+    required String? problem,
+    VoidCallback? onSubmitted,
+    Key? key,
+  }) : this(
+         key: key,
+         label: 'Name',
+         controller: controller,
+         onChanged: onChanged,
+         keyboardType: TextInputType.name,
+         problem: problem,
+         onSubmitted: onSubmitted,
+         autofillHints: const [AutofillHints.name],
+         capitalization: TextCapitalization.words,
+         maxLength: nameMaxLength,
+       );
+
+  const AccountField.email({
+    required TextEditingController controller,
+    required ValueChanged<String> onChanged,
+    required String? problem,
+    String label = 'Email',
+    VoidCallback? onSubmitted,
+    Key? key,
+  }) : this(
+         key: key,
+         label: label,
+         controller: controller,
+         onChanged: onChanged,
+         keyboardType: TextInputType.emailAddress,
+         problem: problem,
+         onSubmitted: onSubmitted,
+         autofillHints: const [AutofillHints.email],
+       );
 
   final String label;
   final TextEditingController controller;

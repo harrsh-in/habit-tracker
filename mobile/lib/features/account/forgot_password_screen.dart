@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/tell.dart';
 import 'package:nudge/core/usage_data/collection.dart';
+import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
-import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/password_field.dart';
 import 'package:nudge/features/account/submit_button.dart';
 
@@ -99,7 +99,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
           note: 'We email you a code to set a new password.',
           isSending: isSending,
           children: [
-            EmailField(
+            AccountField.email(
               controller: _email,
               onChanged: (_) => edited(),
               problem: shown(_problems).single,

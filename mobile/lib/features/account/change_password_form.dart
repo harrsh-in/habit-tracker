@@ -54,9 +54,7 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
   List<String?> get _problems => [
     passwordProblem(_current.text),
     passwordProblem(_password.text),
-    _confirmed.text == _password.text
-        ? null
-        : 'The new passwords do not match.',
+    repeatProblem(_confirmed.text, first: _password.text),
   ];
 
   void _submit() => submit(_problems, _change);

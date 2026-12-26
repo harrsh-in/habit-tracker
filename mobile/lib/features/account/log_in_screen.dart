@@ -6,10 +6,10 @@ import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/quiet_button.dart';
+import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
-import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
 import 'package:nudge/features/account/start_login.dart';
@@ -67,7 +67,7 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
         onTap: () => context.pushNamed(AppRoute.signUp.name),
       ),
       children: [
-        EmailField(
+        AccountField.email(
           controller: _email,
           onChanged: (_) => edited(),
           problem: emailIssue,

@@ -4,9 +4,9 @@ import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/account_dialog.dart';
+import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
-import 'package:nudge/features/account/name_field.dart';
 
 Future<void> showChangeNameDialog(BuildContext context, Account account) =>
     showDialog<void>(
@@ -48,7 +48,7 @@ class _ChangeNameDialogState extends ConsumerState<_ChangeNameDialog>
       isSending: isSending,
       error: error,
       onSubmit: submitName,
-      child: NameField(
+      child: AccountField.name(
         controller: _name,
         onChanged: (_) => edited(),
         problem: shown([problem]).single,
