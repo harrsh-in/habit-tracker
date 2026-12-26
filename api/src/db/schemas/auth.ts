@@ -25,6 +25,8 @@ export const users = pgTable('users', {
   image: text(),
   // Set by scripts/block-user.ts. A blocked user keeps the account and its data, but cannot use them.
   blockedAt: timestamp({ withTimezone: true }),
+  // Pro with no purchase, such as for the reviewer of Google Play.
+  proGrantedAt: timestamp({ withTimezone: true }),
   ...timestamps,
 });
 

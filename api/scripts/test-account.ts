@@ -40,7 +40,8 @@ try {
     await auth.api.signUpEmail({ body: { name: 'Test', email, password } });
     await database
       .update(users)
-      .set({ emailVerified: true })
+      // With Pro, or the server refuses the sync of the test.
+      .set({ emailVerified: true, proGrantedAt: new Date() })
       .where(eq(users.email, email));
   } else {
     await database.delete(users).where(eq(users.email, email));

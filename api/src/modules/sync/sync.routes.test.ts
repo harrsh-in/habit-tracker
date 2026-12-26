@@ -5,10 +5,9 @@ import { randomBytes } from 'node:crypto';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { users } from '../../db/schemas';
 import { buildTestApp } from '../../test/build-test-app';
 import { countLimited } from '../../test/count-limited';
-import { readCode } from '../../test/read-code';
+import { createLogIn } from '../../test/log-in';
 import { action, activity, category, dayEntry } from '../../test/rows';
 import { createTestDatabase } from '../../test/test-database';
 import { setBlocked } from '../auth/set-blocked';
@@ -35,24 +34,10 @@ interface PulledPage extends PushBatch {
 describe('sync routes', () => {
   const { client, database } = createTestDatabase();
   const { app, auth, emails } = buildTestApp(database);
-  let userCount = 0;
+  const logIn = createLogIn(auth, database, emails);
   let token: string;
-
-  const logIn = async () => {
-    userCount += 1;
-    const email = `user-${userCount}@example.com`;
-    await auth.api.signUpEmail({
-      body: { name: 'Asha', email, password: 'First-password-1' },
-    });
-    const { headers, response } = await auth.api.verifyEmailOTP({
-      body: { email, otp: readCode(emails) },
-      returnHeaders: true,
-    });
-    await database
-      .insert(users)
-      .values({ id: response.user.id, name: 'Asha', email });
-    return String(headers.get('set-auth-token'));
-  };
+  let email: string;
+  const logInWithPro = async () => logIn({ proGrantedAt: new Date() });
   const push = async (batch: object) =>
     app.inject({
       method: 'POST',
@@ -77,7 +62,7 @@ describe('sync routes', () => {
 
   beforeAll(async () => migrate(database, { migrationsFolder: 'drizzle' }));
   beforeEach(async () => {
-    token = await logIn();
+    ({ token, email } = await logInWithPro());
   });
   afterAll(async () => {
     await app.close();
@@ -94,10 +79,18 @@ describe('sync routes', () => {
   });
 
   it('refuses a blocked user', async () => {
-    await setBlocked(auth, `user-${userCount}@example.com`, true);
+    await setBlocked(auth, email, true);
     for (const response of [await push(everything), await pull(0)]) {
       expect(response.statusCode).toBe(403);
       expect(response.json()).toMatchObject({ code: 'USER_BLOCKED' });
+    }
+  });
+
+  it('refuses a user without Pro', async () => {
+    ({ token } = await logIn());
+    for (const response of [await push(everything), await pull(0)]) {
+      expect(response.statusCode).toBe(403);
+      expect(response.json()).toMatchObject({ code: 'PRO_REQUIRED' });
     }
   });
 
@@ -140,7 +133,7 @@ describe('sync routes', () => {
 
   it('keeps the rows of two users apart, also with the same ids', async () => {
     await push(everything);
-    token = await logIn();
+    ({ token } = await logInWithPro());
     expect(await pullPage(0)).toMatchObject({ ...nothing, change: 0 });
 
     await push({ ...everything, categories: [{ ...category, name: 'Mine' }] });
@@ -256,7 +249,7 @@ describe('sync routes', () => {
     );
     expect(countLimited(responses)).toBe(1);
 
-    token = await logIn();
+    ({ token } = await logInWithPro());
     expect((await pull(0)).statusCode).toBe(200);
   });
 });

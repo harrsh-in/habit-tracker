@@ -1,5 +1,6 @@
 import type { Database } from './db';
 import type { Auth } from './modules/auth/auth';
+import type { PlayApi } from './modules/purchases/play-api';
 import type { FastifyBaseLogger, FastifyInstance } from 'fastify';
 
 import { randomUUID } from 'node:crypto';
@@ -9,12 +10,14 @@ import Fastify from 'fastify';
 import { handleError } from './lib/errors';
 import { authRoutes } from './modules/auth/auth.routes';
 import { healthRoutes, okStatus } from './modules/health/health.routes';
+import { purchaseRoutes } from './modules/purchases/purchases.routes';
 import { syncRoutes } from './modules/sync/sync.routes';
 import { turnstileRoutes } from './modules/turnstile/turnstile.routes';
 
 interface AppDependencies {
   auth: Auth;
   database: Database;
+  play: PlayApi | undefined;
   pingRedis: () => Promise<unknown>;
   turnstileSiteKey: string;
   logger: FastifyBaseLogger;
@@ -23,6 +26,7 @@ interface AppDependencies {
 export function buildApp({
   auth,
   database,
+  play,
   pingRedis,
   turnstileSiteKey,
   logger,
@@ -43,7 +47,13 @@ export function buildApp({
   app.register(healthRoutes, { database, pingRedis });
   app.register(authRoutes, { auth });
   app.register(turnstileRoutes, { siteKey: turnstileSiteKey });
-  app.register(syncRoutes, { prefix: '/sync', auth, database });
+  app.register(syncRoutes, { prefix: '/sync', auth, database, play });
+  app.register(purchaseRoutes, {
+    prefix: '/purchases',
+    auth,
+    database,
+    play,
+  });
 
   return app;
 }

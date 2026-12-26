@@ -4,6 +4,7 @@ import { createDatabase, isSchemaCurrent } from './db';
 import { createLogger } from './lib/logger';
 import { connectRedis, createRedis } from './lib/redis';
 import { createServerAuth } from './modules/auth/create-server-auth';
+import { createPlayApi } from './modules/purchases/play-api';
 
 const shutdownTimeoutMs = 10_000;
 
@@ -12,9 +13,11 @@ const logger = createLogger(env);
 const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
 const auth = createServerAuth({ env, database, redis, logger });
+const billingAccount = env.PLAY_BILLING_SERVICE_ACCOUNT;
 const app = buildApp({
   auth,
   database,
+  play: billingAccount && createPlayApi(billingAccount),
   pingRedis: async () => redis.ping(),
   turnstileSiteKey: env.TURNSTILE_SITE_KEY,
   logger,

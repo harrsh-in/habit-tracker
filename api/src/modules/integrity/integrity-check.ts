@@ -3,7 +3,7 @@ import type { FastifyBaseLogger } from 'fastify';
 
 import { z } from 'zod';
 
-import { appPackage } from './app-package';
+import { appPackage } from '../../lib/app-package';
 
 // What the app sends, and what the auth route sets from the request it got.
 export const integrityTokenHeader = 'x-integrity-token';

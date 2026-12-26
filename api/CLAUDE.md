@@ -21,4 +21,6 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Row times, amounts, owner column, no-store | `syncMoments`, `amountSchema`, `targetSchema`, `ownerId`, `noStore` |
 | One field of a body, rate limit, rows in a batch, Better Auth database | `bodyField`, `perMinute`, `countRows`, `postgresAdapter` |
 | The auth with the real services, refuse a blocked user | `createServerAuth`, `refuseBlocked` |
-| Tests: rows, database, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `readCode`, `countLimited` |
+| Call a Google API as a service account | `createGoogleFetch` |
+| Is a user Pro, save what Google says about a purchase | `requirePro`, `hasAccess`, `savePurchase` |
+| Tests: rows, database, signed-up user, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `createLogIn`, `readCode`, `countLimited` |

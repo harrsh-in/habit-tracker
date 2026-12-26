@@ -50,6 +50,8 @@ const envSchema = z
     PLAY_INTEGRITY_MODE: z.enum(['off', 'log', 'enforce']).default('off'),
     // Of the Google Cloud project that Play Console is linked to.
     PLAY_INTEGRITY_SERVICE_ACCOUNT: serviceAccountSchema.optional(),
+    // Of the account that Play Console lets read and acknowledge purchases. Without it no purchase can be checked.
+    PLAY_BILLING_SERVICE_ACCOUNT: serviceAccountSchema.optional(),
   })
   .refine(
     (env) =>

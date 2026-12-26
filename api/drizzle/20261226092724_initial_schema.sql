@@ -1,3 +1,5 @@
+CREATE TYPE "public"."purchase_plan" AS ENUM('monthly', 'yearly', 'lifetime');--> statement-breakpoint
+CREATE TYPE "public"."purchase_status" AS ENUM('pending', 'active', 'grace', 'canceled', 'on_hold', 'paused', 'expired', 'revoked');--> statement-breakpoint
 CREATE TYPE "public"."action_kind" AS ENUM('habit', 'recurring', 'oneOff');--> statement-breakpoint
 CREATE TYPE "public"."action_reminder" AS ENUM('none', 'notification', 'alarm');--> statement-breakpoint
 CREATE TYPE "public"."entry_status" AS ENUM('pending', 'done', 'failed', 'skipped');--> statement-breakpoint
@@ -37,9 +39,19 @@ CREATE TABLE "users" (
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"image" text,
 	"blocked_at" timestamp with time zone,
+	"pro_granted_at" timestamp with time zone,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "users_email_unique" UNIQUE("email")
+);
+--> statement-breakpoint
+CREATE TABLE "purchases" (
+	"purchase_token" text PRIMARY KEY NOT NULL,
+	"user_id" uuid NOT NULL,
+	"plan" "purchase_plan" NOT NULL,
+	"status" "purchase_status" NOT NULL,
+	"paid_until" timestamp with time zone,
+	"is_renewing" boolean NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "action_entries" (
@@ -115,6 +127,7 @@ CREATE TABLE "sync_counters" (
 --> statement-breakpoint
 ALTER TABLE "accounts" ADD CONSTRAINT "accounts_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "sessions" ADD CONSTRAINT "sessions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "purchases" ADD CONSTRAINT "purchases_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "action_entries" ADD CONSTRAINT "action_entries_user_id_action_id_actions_user_id_action_id_fk" FOREIGN KEY ("user_id","action_id") REFERENCES "public"."actions"("user_id","action_id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "actions" ADD CONSTRAINT "actions_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 ALTER TABLE "actions" ADD CONSTRAINT "actions_user_id_category_id_categories_user_id_category_id_fk" FOREIGN KEY ("user_id","category_id") REFERENCES "public"."categories"("user_id","category_id") ON DELETE no action ON UPDATE no action;--> statement-breakpoint
@@ -123,6 +136,7 @@ ALTER TABLE "categories" ADD CONSTRAINT "categories_user_id_users_id_fk" FOREIGN
 ALTER TABLE "sync_counters" ADD CONSTRAINT "sync_counters_user_id_users_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."users"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
 CREATE INDEX "accounts_user_id_index" ON "accounts" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "sessions_user_id_index" ON "sessions" USING btree ("user_id");--> statement-breakpoint
+CREATE INDEX "purchases_user_id_index" ON "purchases" USING btree ("user_id");--> statement-breakpoint
 CREATE INDEX "action_entries_user_id_change_index" ON "action_entries" USING btree ("user_id","change");--> statement-breakpoint
 CREATE INDEX "activities_user_id_action_id_index" ON "activities" USING btree ("user_id","action_id");--> statement-breakpoint
 CREATE INDEX "activities_user_id_change_index" ON "activities" USING btree ("user_id","change");
