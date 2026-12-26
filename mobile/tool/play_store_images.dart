@@ -26,6 +26,7 @@ import 'package:nudge/core/router.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/features/create/save_action.dart';
 
+import '../test/fake_phone.dart';
 import '../test/pump_today.dart' show loadDatabase;
 import '../test/test_database.dart';
 import 'item_named.dart';
@@ -104,6 +105,8 @@ void main() {
       await loader.load();
     }
   });
+  // The same as test/flutter_test_config.dart does, which only counts for test/.
+  setUp(() => fakePhone = FakePhone());
 
   testWidgets('feature graphic', (tester) async {
     _setScreen(tester, const Size(1024, 500), pixelRatio: 1);
