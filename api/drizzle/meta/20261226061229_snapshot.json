@@ -1,6 +1,6 @@
 {
-  "id": "b7f7255d-7ffe-4e04-a543-eb5922311389",
-  "prevId": "a8e2cf2b-8755-4643-9b3f-832c6ae947fd",
+  "id": "681edcc4-1140-4285-bc1a-95127d0cb4e0",
+  "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -467,12 +467,6 @@
           "primaryKey": false,
           "notNull": true
         },
-        "status": {
-          "name": "status",
-          "type": "action_status",
-          "primaryKey": false,
-          "notNull": true
-        },
         "priority": {
           "name": "priority",
           "type": "smallint",
@@ -508,12 +502,6 @@
           "type": "jsonb",
           "primaryKey": false,
           "notNull": false
-        },
-        "value_type": {
-          "name": "value_type",
-          "type": "action_value_type",
-          "primaryKey": false,
-          "notNull": true
         },
         "target": {
           "name": "target",
@@ -603,7 +591,7 @@
         },
         "actions_target_check": {
           "name": "actions_target_check",
-          "value": "case \"actions\".\"value_type\" when 'numeric' then num_nulls(\"actions\".\"target\", \"actions\".\"unit\") = 0 and \"actions\".\"target\" > 0 else num_nonnulls(\"actions\".\"target\", \"actions\".\"unit\") = 0 end"
+          "value": "num_nulls(\"actions\".\"target\", \"actions\".\"unit\") <> 1 and \"actions\".\"target\" > 0"
         }
       },
       "isRLSEnabled": false
@@ -614,12 +602,6 @@
       "columns": {
         "user_id": {
           "name": "user_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "activity_id": {
-          "name": "activity_id",
           "type": "uuid",
           "primaryKey": false,
           "notNull": true
@@ -639,6 +621,12 @@
         "status": {
           "name": "status",
           "type": "entry_status",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "activity_id": {
+          "name": "activity_id",
+          "type": "uuid",
           "primaryKey": false,
           "notNull": true
         },
@@ -887,21 +875,6 @@
         "none",
         "notification",
         "alarm"
-      ]
-    },
-    "public.action_status": {
-      "name": "action_status",
-      "schema": "public",
-      "values": [
-        "active"
-      ]
-    },
-    "public.action_value_type": {
-      "name": "action_value_type",
-      "schema": "public",
-      "values": [
-        "yes_no",
-        "numeric"
       ]
     },
     "public.entry_status": {

@@ -5,22 +5,8 @@
     {
       "idx": 0,
       "version": "7",
-      "when": 1798114272664,
-      "tag": "20261224121112_initial_schema",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1798170229356,
-      "tag": "20261225034349_sync_change_numbers",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1798263264630,
-      "tag": "20261226053424_drop_unused_action_columns",
+      "when": 1798265549359,
+      "tag": "20261226061229_initial_schema",
       "breakpoints": true
     }
   ]
