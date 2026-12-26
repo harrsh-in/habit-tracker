@@ -4,10 +4,59 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 
 ## Always enforced
 
-- Use the `karpathy-guidelines` skill for every code change.
 - Lints: `analysis_options.yaml` (flutter_lints plus stricter rules). Format: `dart format`. Never hand-format.
-- After a change, run `dart format .`, `flutter analyze` and `flutter test` in `mobile`. Report failures as they are.
+- After a change, run `dart format .`, `flutter analyze` and `flutter test` in `mobile`.
+- Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
+- `integration_test/` runs the real app with the Keystore, so only on a connected phone, never on an emulator on this computer (user rule): `flutter test integration_test/app_test.dart -d <device>`, and `bash ../scripts/e2e.sh` for login and sync. The gate does not run them. Run `e2e.sh` after a change of login or sync.
 - No `package.json` here. The API lives in `../api`.
+
+## Structure
+
+- One widget or one class per file.
+- Screens only compose widgets. Logic (queries, rules, mapping, formatting) lives in its own file or provider, never inside `build`. A piece of UI is a widget class: no method or function returns a widget or a list of widgets, except `build` and builder callbacks.
+- Group by feature: `features/<name>/`. Code used by two or more features moves to `core/` (shared widgets in `core/widgets/`). Features use `core/`. `core/` does not use features, except `router.dart`, which wires the screens.
+- One source of truth, in `lib/core/`: colors (`app_colors.dart`), text sizes (`text_styles.dart`), spacing, radii, icon sizes, tap targets and durations (`layout.dart`: `space4`, `corners`, `smallIconSize`, `tapTargetSize`), hairlines (`widgets/hairline.dart`), dates and time formats (`dates.dart`), limits (`limits.dart`), stored values such as kind and status (`action_kind.dart`, `item_status.dart`), sizes that depend on each other. Add a value there before a second use.
+
+## Never build these by hand
+
+Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature folder and section 5 of `../docs/visual-design.md`.
+
+| Need | Use |
+| --- | --- |
+| Filled button, "Try again" | `MainButton`, `TryAgainButton` |
+| Text button, link | `QuietButton` |
+| Button of a dialog or sheet footer | `BarButton` |
+| Main button at the foot of a screen or sheet | `BottomButtonBar` |
+| Icon button, add button | `HapticIconButton`, `AddButton` |
+| Bottom sheet | `showAppSheet`, `SheetBody` |
+| Dialog | `DialogFrame`, `showConfirmDialog`, `DialogButtons` |
+| Row, single choice, date tile | `FieldRow`, `SheetRow`, `Dropdown`, `SegmentedBar`, `DateTile` |
+| Cells split by hairlines | `DividedRow` |
+| Heading, quiet text | `Heading`, `HintText` |
+| Dot, icon on a circle | `Dot`, `IconDisc` |
+| Save, then close a form | `SaveAndClose` |
+| Account request, its fields and button | `AccountRequest`, `SubmitButton`, `AccountDialog` |
+| Settings row | `PageRow`, `LinkRow`, `SwitchRow` |
+| Tap area, hint under a field, hairline | `Tappable`, `FieldHint`, `Hairline` |
+| Read error, empty list | `LoadError`, `EmptyState` |
+| Fade, grow or swipe | `FadeOnChange`, `Reveal`, `SwipeSteps` |
+| Date sheet frame, the log of one item | `PickerSheetLayout`, `HabitLogView` |
+| Write an item or an entry, find an entry | `updateAction`, `saveEntry`, `entryOf`, `isEntryOf` |
+| Who the data belongs to, what is not sent yet | `syncOwner`, `hasUnsent` |
+| Status of a day, target of a day, name of a status | `ItemStatus.on`, `targetOn`, `statusName`, `statusAction` |
+| Dates of an item, the reminder to plan | `ItemDates`, `activeReminder` |
+| "1 day", "3 days" | `plural` |
+| "week" or "habit" in a sentence, "Habit \| P1" | `Period.unit`, `ActionKind.noun`, `kindLabel` |
+| Status choices of a day, mark or reset a day from a sheet | `StatusCells`, `markDay`, `resetDay` |
+| Name or email field of an account | `AccountField.name`, `AccountField.email` |
+| Icon used on several screens | `core/app_icons.dart` |
+| Grid of date tiles by week | `weekGrid` |
+| Start of code that Android runs apart from the app | `startBackground` |
+| Tests: database, container, tap or type then settle | `widgetDatabase`, `memoryDatabase`, `useHabitDatabase`, `databaseContainer`, `tapAndSettle`, `type` |
+| Tests on a phone: start the app, find a part or a field | `startApp`, `appContainer`, `test/finders.dart` |
+
+- The only hand-made buttons: `SubmitButton` (spinner), `PageSwitch` (two colors), `EmptyState` (small, centered). A new exception needs the user's yes. `test/shared_widgets_test.dart` fails on a hand-made button or bottom sheet anywhere else: use the shared widget, do not add the file to the test.
+- The second use of new code gets its home in `core/` if two features use it, else in the feature folder. A new shared widget also goes into `../docs/visual-design.md`, in the same change.
 
 ## Naming
 
@@ -41,14 +90,10 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - Addresses live only in `AppRoute` (`core/app_route.dart`). Open a screen by name (`pushNamed`), or with `openItem` and `openCreate`. Never write an address by hand in `lib/`.
 - Only `core/usage_data/collection.dart` sends to PostHog, and only after consent. A call to PostHog ends with `.ignore()`, or a failed one counts as a crash. Log what the user does with `logEvent`, with a name from `UsageEvent`, and what the app does on its own with `logLine`. Property names are fixed `snake_case`, a yes or no is a `bool`. Never pass a text the user typed, a category or an id. A new kind of data also goes in the consent dialog and `../web/public/privacy.html`, and raises `policyVersion` (`core/usage_data/consent.dart`), so everyone is asked again.
 - A screen whose data cannot be read shows `LoadError` and keeps its back button.
-- Theme: light, dark and system (default), chosen in Settings. Never force one mode. Colors, text sizes and sizes come from `lib/core/` (see the root `CLAUDE.md`).
+- Theme: light, dark and system (default), chosen in Settings. Never force one mode.
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
-- Screens only compose widgets. A piece of UI is a widget class: no method or function returns a widget or a list of widgets, except `build` and builder callbacks.
 - A snackbar with an action needs `persist: false`. Flutter keeps it on screen until it is closed by hand otherwise.
 - What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
-- Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
-- `integration_test/` runs the real app with the Keystore, so only on a connected phone, never on an emulator on this computer (user rule): `flutter test integration_test/app_test.dart -d <device>`, and `bash ../scripts/e2e.sh` for login and sync. The gate does not run them. Run `e2e.sh` after a change of login or sync.
-- Spacing, radii, icon sizes and tap targets come from `lib/core/layout.dart` (`space4`, `corners`, `smallIconSize`, `tapTargetSize`). Add a value there before a second use.
 
 ## State and routing (Riverpod, go_router)
 
