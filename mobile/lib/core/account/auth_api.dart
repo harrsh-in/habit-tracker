@@ -169,6 +169,7 @@ class AuthApi {
       switch ((jsonDecode(response.body), response.headers[_tokenHeader])) {
         ({'user': final Map<String, Object?> user}, final token?) =>
           Account.fromJson({...user, 'token': token}),
+        ({'token': null}, _) => throw AuthFailure.alreadyVerified,
         _ => throw AuthFailure.server,
       };
 }

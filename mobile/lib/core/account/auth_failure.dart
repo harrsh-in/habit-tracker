@@ -5,6 +5,8 @@ enum AuthFailure implements Exception {
   emailTaken('This email already has an account.', code: 'USER_ALREADY_EXISTS'),
   emailInvalid('Check your email address.', code: 'INVALID_EMAIL'),
   emailNotVerified('Verify your email first.', code: 'EMAIL_NOT_VERIFIED'),
+  // No code: the server accepts the request, but gives no login.
+  alreadyVerified('Your email is already verified. Go back and log in.'),
   wrongLogin('Wrong email or password.', code: 'INVALID_EMAIL_OR_PASSWORD'),
   wrongPassword('Wrong password.', code: 'INVALID_PASSWORD'),
   weakPassword('Use a stronger password.', code: 'WEAK_PASSWORD'),

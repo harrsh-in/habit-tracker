@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' show Response;
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
@@ -91,6 +92,21 @@ void main() {
       // The server refuses a cookie without an `Origin`.
       expect(request.headers.keys, isNot(contains('cookie')));
     }
+  });
+
+  testWidgets('a code for a verified email leads back to the log in page', (
+    tester,
+  ) async {
+    await pumpAccount(tester);
+    await openLogIn(tester);
+    fakeServer.answers[_logInPath] = refusal('EMAIL_NOT_VERIFIED', 403);
+    await submit(tester);
+    fakeServer.answers[_verifyPath] = Response('{"token":null,"user":{}}', 200);
+    await type(tester, codeField, '123456');
+    expect(find.text(AuthFailure.alreadyVerified.message), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(LogInScreen), findsOneWidget);
   });
 
   testWidgets('only the email field gets suggestions, for its own keyboard', (
