@@ -9,6 +9,9 @@ export type ServiceAccount = NonNullable<
 // A login and a purchase wait for the answer.
 const defaultTimeoutMs = 5000;
 
+// For each of the three tries of the library to get an access token. It has no limit of its own, and all later requests wait for the one that hangs.
+const tokenTimeoutMs = 2000;
+
 // Asks a Google API as the service account: a GET, or a POST with [body]. [signal] stops it early.
 export function createGoogleFetch(
   credentials: ServiceAccount,
@@ -19,6 +22,7 @@ export function createGoogleFetch(
     email: credentials.client_email,
     key: credentials.private_key,
     scopes: [scope],
+    transporterOptions: { timeout: tokenTimeoutMs },
   });
 
   return async (

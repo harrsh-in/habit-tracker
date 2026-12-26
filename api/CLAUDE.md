@@ -12,6 +12,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 - A Better Auth path that takes a password needs a limit in `customRules` (`src/modules/auth/auth.ts`), unless Better Auth has one for it. The default lets 100 guesses through in 10 seconds.
 - Check every text from a client with `textUpTo` or `isLongerThan` (`src/contracts/limits.ts`), and every date with `src/contracts/dates.ts`. Never count all characters of a text: 4 MB of it takes 400 MB of memory. One value that Postgres cannot store makes the whole push fail.
 - Never log values that a user typed. A Postgres error has them in `detail` (`src/lib/logger.ts`).
+- Every call to an outside service needs a time limit, the request for its access token too. A client library can have none (`src/lib/google-api.ts`).
 - After a change, run `pnpm run check-types` and `pnpm run lint` in `api`.
 
 ## Never build these by hand
