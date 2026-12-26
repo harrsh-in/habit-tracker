@@ -1,6 +1,22 @@
 # Product
 
-Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring tasks and single tasks. No paywall, no clutter. Everything here is decided by the user.
+Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring tasks and single tasks. No clutter. Everything here is decided by the user.
+
+## Free and Pro (not built yet)
+
+- The app gets a paywall through Google Play. Ads for free users come later, so the paywall work has no ads.
+- Free: 5 habits, recurring tasks and single tasks in total. No sync, and the Calendar tab of the habit screen and the Year view of Statistics are disabled. Streaks, score and the Month view stay free. Pro: everything in the app.
+- Pro is sold monthly, yearly (the default) and as a lifetime purchase: $2.99, $19.99, $49.99; India and other low PPP countries ₹79, ₹499, ₹1299.
+- An account is only for Pro. It has 48 hours after sign-up to pay, else it is deleted. No sync and no Pro before the payment.
+- Before Pro ends, a banner 7, 3 and 1 days ahead asks which items to keep, up to the free limit. It can be closed and comes back. The choice can be changed only before Pro ends, or a Free user could rotate all items. With no choice, the 5 most active are kept: most days with a result (Done, Failed, Skipped or a number) in the last 30 days, then the latest mark, then the higher priority. The others stay on the server but are disabled: no access, no notification and no alarm.
+- A finished (Done) single task never blocks a new item. When the total is above 5, only the extra finished ones are disabled, the oldest first: the latest finished ones fill the free places. A Failed or Skipped one still takes a place. A deleted item is lost and does not count.
+- Pro access ends at 00:00 after the last paid day, offline too.
+- Purchases are checked by our own API, not by RevenueCat. It learns of changes by pulling from Pub/Sub, so it has no public path for Google.
+- Disabled items are hidden on Today, Statistics and notifications, and shown in Plans as locked cards that can be deleted. They count toward the 5, and deleting a kept item unlocks the best disabled one.
+- Sign up opens only from the paywall. A lapsed user gets no download on a new phone, and a logout warns that Pro is needed to get the data back.
+- A refund or revoke locks at once. A lifetime purchase while subscribed warns and links to cancel the subscription.
+- The server has no time zone, so it allows sync until 24 h after Google's expiry. The phone locks at local midnight.
+- Pro stays in the grace period. It locks on account hold and pause, as Google's docs say, and when expired, never on the first failed renewal.
 
 ## Items
 

@@ -49,7 +49,7 @@ Decided by the user. The current screens, sizes and colors are in `docs/visual-d
 - A Plans card of an item that has not started says when it starts, in place of its numbers.
 - Months and years before the start of an item can be opened, with a note that says when it started.
 - Settings order: Account first, then General, Notifications, Appearance, Privacy, About, and Log out as the last row.
-- Settings opens only Log in. Sign up and reset password open from there, and back leads there.
+- Settings opens only Log in. Reset password opens from there, and back leads there. Sign up goes through the paywall.
 - Account pages look like the ones of well-known apps, by a picture the user gave: a big medium-weight heading, one line of text, outlined fields with the error in red under them, a wide button right under the fields, links below. No rows as in Settings: the user refused them.
 - The security check (Turnstile) is on the page, in the place of the Log in, Sign up or other button. The button shows only after the check is passed. Never in a sheet (user choice).
 - Account details is one page: name and email are changed separately, the password in its own section with a confirmation, Delete account at the end.
