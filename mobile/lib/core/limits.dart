@@ -19,7 +19,7 @@ const requestTimeout = Duration(seconds: 20);
 const maxPushRows = 500;
 
 // A change is sent this long after the last one, so quick taps go together.
-const syncDelay = Duration(seconds: 2);
+const syncDelay = Duration(milliseconds: 500);
 // A sync that did not work is tried again after this, while the app is open.
 const syncRetryDelay = Duration(minutes: 1);
 

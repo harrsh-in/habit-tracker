@@ -23,7 +23,7 @@ Scope: `api/` only. Never apply to `mobile/`.
 - Turnstile: every path without a session needs a token (`publicPaths` in `src/modules/auth/auth.ts`). `GET /turnstile` serves the page the app opens to get it. Tests replace Cloudflare with a fake `fetch`.
 - Redis: codes, rate limits and a copy of the sessions.
 - Logger: one pino instance from `src/lib/logger.ts`, passed into `buildApp`.
-- Sync in `src/modules/sync/`: `POST /sync/push` and `GET /sync/pull?after=<change>`, at most 500 rows each. Last write wins by `updated_at`. `change` is the number of the push, counted per user.
+- Sync in `src/modules/sync/`: `POST /sync/push` and `GET /sync/pull?after=<change>&before=<day>`, at most 500 rows each. A pull page holds the newest days first, up to the rest of its last day, plus every changed category and action. Last write wins by `updated_at`. `change` is the number of the push, counted per user.
 - Errors: throw `AppError` (`src/lib/errors.ts`). Every error is `{code, message}`, the shape of Better Auth.
 - Signed-in routes: call `requireUser` (`src/modules/auth/require-user.ts`) in the plugin, then read `request.userId`.
 - Layout: `modules/<domain>/*.routes.ts` and `*.service.ts`, plus `plugins/` and `lib/`.

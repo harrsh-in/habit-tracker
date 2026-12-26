@@ -88,7 +88,9 @@
 - TypeScript stays below 6.1 while typescript-eslint does not support newer, and ioredis on 5 while the Better Auth Redis package asks for it.
 - Migrations are in `api/drizzle/`, found from the working directory, so run API commands inside `api/`.
 - Secrets come from Infisical, path `/`. The only environment is `prod`, with the host names of the server. `api/scripts/run-local.sh` points local commands to the Docker services on this computer.
-- Sync has two endpoints only, `POST /sync/push` and `GET /sync/pull?after=<change>`, with at most 500 rows each, repeated until all is sent (user choice). The screens read only the database of the phone, so endpoints per table would have no caller.
+- Sync has two endpoints only, `POST /sync/push` and `GET /sync/pull?after=<change>&before=<day>`, with at most 500 rows each, repeated until all is sent (user choice). A pull gives the newest days first (user choice). At the request limit of the server the app waits and goes on.
+- After a login the app shows only a download screen until all data of the account has come (user choice). There is no way past it. With no internet or a server fault it offers Retry and Log out, and that log out keeps what was on the phone before the login.
+- A change is sent 0.5 seconds after it. What the app cannot finish while it is not in front (first download, unsent changes, a mark from a notification) is done by a `workmanager` task (user choice). There is no Sync row and no manual sync (user choice). The screens read only the database of the phone, so endpoints per table would have no caller.
 - The last write wins by `updated_at`, the time of the phone.
 - A logout erases all habits, tasks, results and categories from the phone, after a clear question, so the next login starts clean (user choice). It syncs first, and says so when some changes could not be sent.
 - A login asks what to do with data that is on the phone: add it to the account, or delete it from the phone (user choice). A new account is empty, so the data is added with no question.

@@ -245,6 +245,8 @@ void main() {
     await port.first;
     expect(fakePhone.planned.first.day, DateTime(2099, 12, 23));
     expect(fakePhone.argumentsOf('show'), isEmpty);
+    // The app is not in front, so the mark is sent in the background.
+    expect(fakePhone.argumentsOf('registerOneOffTask'), ['sync']);
   });
 
   test(

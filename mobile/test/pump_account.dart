@@ -8,6 +8,8 @@ import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/http_client.dart';
 import 'package:nudge/core/router.dart';
+import 'package:nudge/core/sync/first_download.dart';
+import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/sync/sync_triggers.dart';
 import 'package:nudge/features/account/account_field.dart';
 import 'package:nudge/main.dart';
@@ -24,12 +26,18 @@ late FakeServer fakeServer;
 late FakeWebView fakeWebView;
 late AppDatabase accountDatabase;
 
-// Opens the whole app on Settings, with a new server. It syncs on its own only when [syncs].
+// Opens the whole app on Settings, with a new server. It syncs on its own only when [syncs]. The screen of the first download shows only when [locks], with its animation standing still.
 Future<ProviderContainer> pumpAccount(
   WidgetTester tester, {
   bool isLoggedIn = false,
   bool syncs = false,
+  bool locks = false,
 }) async {
+  if (locks) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
   if (isLoggedIn) {
     fakePhone.stored['account'] = jsonEncode(testAccount);
   }
@@ -41,6 +49,7 @@ Future<ProviderContainer> pumpAccount(
     overrides: [
       databaseProvider.overrideWithValue(database),
       httpClientProvider.overrideWithValue(fakeServer.client),
+      if (!locks) isFirstDownloadProvider.overrideWithValue(false),
     ],
   );
   addTearDown(container.dispose);
@@ -51,6 +60,12 @@ Future<ProviderContainer> pumpAccount(
   container.read(routerProvider).goNamed(AppRoute.settings.name);
   await loadDatabase(tester);
   return container;
+}
+
+// Starts a sync, as the app does on its own, and waits for its answer.
+Future<void> syncNow(WidgetTester tester, ProviderContainer container) async {
+  container.read(syncProvider.notifier).sync().ignore();
+  await loadDatabase(tester);
 }
 
 // Adds the item of [habitItem], as a change by the user.

@@ -1,7 +1,6 @@
 import 'package:drift/drift.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/limits.dart';
-import 'package:nudge/core/sync/sync_api.dart';
 import 'package:nudge/core/sync/sync_rows.dart';
 
 // The user id of the account that the data on this phone was last synced with.
@@ -19,25 +18,24 @@ Future<bool> hasOwnData(AppDatabase database) async {
   return (await item.get()).isNotEmpty || (await category.get()).isNotEmpty;
 }
 
-// Gives the data on this phone to the account [userId], and returns the last change that was read from it. For another account than before, every row has to be sent again.
-Future<int> claimData(AppDatabase database, String userId) =>
-    database.transaction(() async {
-      final owner = await database
-          .select(database.syncOwners)
-          .getSingleOrNull();
-      if (owner != null && owner.userId == userId) return owner.change;
-      await forgetOwner(database);
-      await database
-          .into(database.syncOwners)
-          .insert(SyncOwnersCompanion.insert(userId: userId, change: 0));
-      for (final table in database.syncedTables) {
-        await database.customUpdate(
-          'UPDATE ${table.actualTableName} SET synced_at = NULL',
-          updates: {table},
-        );
-      }
-      return 0;
-    });
+// Gives the data on this phone to the account [userId], and returns how far it was read from it. For another account than before, every row has to be sent again.
+Future<SyncOwner> claimData(
+  AppDatabase database,
+  String userId,
+) => database.transaction(() async {
+  final owner = await database.select(database.syncOwners).getSingleOrNull();
+  if (owner != null && owner.userId == userId) return owner;
+  await forgetOwner(database);
+  for (final table in database.syncedTables) {
+    await database.customUpdate(
+      'UPDATE ${table.actualTableName} SET synced_at = NULL',
+      updates: {table},
+    );
+  }
+  return database
+      .into(database.syncOwners)
+      .insertReturning(SyncOwnersCompanion.insert(userId: userId, change: 0));
+});
 
 // The data stays, but belongs to no account.
 Future<void> forgetOwner(AppDatabase database) =>
@@ -52,6 +50,29 @@ Future<void> eraseData(AppDatabase database) => database.transaction(() async {
   }
   await database.addDefaultCategories();
 });
+
+// Takes away what came from the account [userId], and leaves what was on the phone before the login. Only for a first download: nothing is sent until it ends, so a row with `syncedAt` came from the account. An item or category that a row of the phone needs stays.
+Future<void> eraseDownload(AppDatabase database, String userId) =>
+    database.transaction(() async {
+      // Otherwise no sync has run yet, and `syncedAt` is from another account.
+      if (await dataOwner(database) != userId) return;
+      await forgetOwner(database);
+      await (database.delete(
+        database.activities,
+      )..where((activity) => activity.syncedAt.isNotNull())).go();
+      await (database.delete(
+        database.entries,
+      )..where((entry) => entry.syncedAt.isNotNull())).go();
+      await database.customUpdate(
+        'DELETE FROM actions WHERE synced_at IS NOT NULL AND action_id NOT IN (SELECT action_id FROM entries UNION SELECT action_id FROM activities)',
+        updates: {database.actions},
+      );
+      await database.customUpdate(
+        'DELETE FROM categories WHERE synced_at IS NOT NULL AND category_id NOT IN (SELECT category_id FROM actions)',
+        updates: {database.categories},
+      );
+      await database.addDefaultCategories();
+    });
 
 // The next rows to send, at most [maxPushRows]. Each comes after what it belongs to, as the server refuses an entry of an item it does not know.
 Future<SyncRows> unsentRows(AppDatabase database) =>
@@ -118,40 +139,40 @@ Future<void> markSent(
   batch.update(database.syncOwners, SyncOwnersCompanion(change: Value(change)));
 });
 
-// Saves what came from the account. A row that is newer on this phone stays, and is sent later.
-Future<void> savePage(AppDatabase database, SyncPage page) =>
-    database.batch((batch) {
-      void save<Source extends SyncColumns, Row>(
-        TableInfo<Source, Row> table,
-        Insertable<Row> row,
-        int updatedAt,
-      ) => batch.insert(
-        table,
-        row,
-        onConflict: DoUpdate<Source, Row>(
-          (_) => row,
-          where: (saved) => saved.updatedAt.isSmallerThanValue(updatedAt),
-        ),
-      );
+// Saves what came from the account, and in [place] how far it was read. A row that is newer on this phone stays, and is sent later.
+Future<void> savePage(
+  AppDatabase database,
+  SyncRows rows,
+  SyncOwnersCompanion place,
+) => database.batch((batch) {
+  void save<Source extends SyncColumns, Row>(
+    TableInfo<Source, Row> table,
+    Insertable<Row> row,
+    int updatedAt,
+  ) => batch.insert(
+    table,
+    row,
+    onConflict: DoUpdate<Source, Row>(
+      (_) => row,
+      where: (saved) => saved.updatedAt.isSmallerThanValue(updatedAt),
+    ),
+  );
 
-      // As companions, which also write the empty columns.
-      for (final row in page.rows.categories) {
-        save(database.categories, row.toCompanion(false), row.updatedAt);
-      }
-      for (final row in page.rows.actions) {
-        save(database.actions, row.toCompanion(false), row.updatedAt);
-      }
-      for (final row in page.rows.entries) {
-        save(database.entries, row.toCompanion(false), row.updatedAt);
-      }
-      batch
-        ..insertAll(
-          database.activities,
-          page.rows.activities,
-          mode: InsertMode.insertOrIgnore,
-        )
-        ..update(
-          database.syncOwners,
-          SyncOwnersCompanion(change: Value(page.change)),
-        );
-    });
+  // As companions, which also write the empty columns.
+  for (final row in rows.categories) {
+    save(database.categories, row.toCompanion(false), row.updatedAt);
+  }
+  for (final row in rows.actions) {
+    save(database.actions, row.toCompanion(false), row.updatedAt);
+  }
+  for (final row in rows.entries) {
+    save(database.entries, row.toCompanion(false), row.updatedAt);
+  }
+  batch
+    ..insertAll(
+      database.activities,
+      rows.activities,
+      mode: InsertMode.insertOrIgnore,
+    )
+    ..update(database.syncOwners, place);
+});

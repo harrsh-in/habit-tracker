@@ -1,6 +1,7 @@
+import type { PullQuery } from '../../contracts/sync';
 import type { Database } from '../../db';
 
-import { and, asc, eq, gt, inArray, lte, or } from 'drizzle-orm';
+import { and, desc, eq, gt, gte, lt } from 'drizzle-orm';
 import { unionAll } from 'drizzle-orm/pg-core';
 
 import { maxRows } from '../../contracts/sync';
@@ -12,45 +13,48 @@ import {
   syncCounters,
 } from '../../db/schemas';
 
-type SyncedTable =
-  typeof actionEntries | typeof actions | typeof activities | typeof categories;
+type DatedTable = typeof actionEntries | typeof activities;
+type SyncedTable = DatedTable | typeof actions | typeof categories;
 
 // What only the server needs.
 const columns = { userId: false, change: false } as const;
 
+// The newest days come first. Items and categories are not counted: every page has all that changed, so no result arrives without its item.
 // The return type is inferred, because Drizzle builds it from the tables.
 export async function pullChanges(
   database: Database,
   userId: string,
-  after: number,
+  { after, before }: PullQuery,
 ) {
   return database.transaction(
     async (transaction) => {
       const isNew = (table: SyncedTable) =>
         and(eq(table.userId, userId), gt(table.change, after));
-      const newChanges = (table: SyncedTable) =>
+      const isLeft = (table: DatedTable) =>
+        and(
+          isNew(table),
+          before === undefined ? undefined : lt(table.date, before),
+        );
+      const daysLeft = (table: DatedTable) =>
         transaction
-          .select({ change: table.change })
+          .select({ date: table.date })
           .from(table)
-          .where(isNew(table));
+          .where(isLeft(table));
 
-      // The first row that does not fit. The page ends before its push, as a push is never split.
+      // The first row that does not fit. Its day still comes in full, so the next page starts at a whole day.
       const [overflow] = await unionAll(
-        newChanges(categories),
-        newChanges(actions),
-        newChanges(actionEntries),
-        newChanges(activities),
+        daysLeft(actionEntries),
+        daysLeft(activities),
       )
-        .orderBy(asc(categories.change))
+        .orderBy(desc(actionEntries.date))
         .limit(1)
         .offset(maxRows);
       const [counter] = await transaction
         .select({ change: syncCounters.change })
         .from(syncCounters)
         .where(eq(syncCounters.userId, userId));
-      const change = overflow ? overflow.change - 1 : (counter?.change ?? 0);
-      const isOnPage = (table: SyncedTable) =>
-        and(isNew(table), lte(table.change, change));
+      const isOnPage = (table: DatedTable) =>
+        and(isLeft(table), overflow && gte(table.date, overflow.date));
 
       const pageEntries = await transaction.query.actionEntries.findMany({
         columns,
@@ -60,39 +64,18 @@ export async function pullChanges(
         columns,
         where: isOnPage(activities),
       });
-      // An action that was edited after its entries belongs to a later page. It comes now too, as the phone cannot save an entry without it. The same goes for a category.
       const pageActions = await transaction.query.actions.findMany({
         columns,
-        where: and(
-          isNew(actions),
-          or(
-            lte(actions.change, change),
-            inArray(
-              actions.actionId,
-              [...pageEntries, ...pageActivities].map(
-                ({ actionId }) => actionId,
-              ),
-            ),
-          ),
-        ),
+        where: isNew(actions),
       });
       const pageCategories = await transaction.query.categories.findMany({
         columns,
-        where: and(
-          isNew(categories),
-          or(
-            lte(categories.change, change),
-            inArray(
-              categories.categoryId,
-              pageActions.map(({ categoryId }) => categoryId),
-            ),
-          ),
-        ),
+        where: isNew(categories),
       });
 
       return {
-        change,
-        hasMore: overflow !== undefined,
+        change: counter?.change ?? 0,
+        before: overflow?.date ?? null,
         categories: pageCategories,
         actions: pageActions.map((action) => ({
           ...action,

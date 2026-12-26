@@ -11,7 +11,7 @@ import 'package:nudge/core/sync/sync_provider.dart';
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'pump_account.dart';
-import 'pump_today.dart' show loadDatabase, tapAndLoad;
+import 'pump_today.dart' show loadDatabase;
 
 const _pull = '/sync/pull';
 const _push = '/sync/push';
@@ -34,7 +34,6 @@ void main() {
     await addHabit(tester);
     await wait(tester, syncDelay);
     expect(takePaths(), isEmpty);
-    expect(find.text('Sync'), findsNothing);
   });
 
   testWidgets('it syncs at the start and after a change, not after its own', (
@@ -49,12 +48,9 @@ void main() {
     expect(takePaths(), isEmpty);
     await wait(tester, syncDelay);
     expect(takePaths(), [_pull, _push]);
-    expect(find.text('Up to date'), findsOneWidget);
   });
 
-  testWidgets('it syncs when the app is back in front, and on a tap', (
-    tester,
-  ) async {
+  testWidgets('it syncs when the app is back in front', (tester) async {
     await pumpAccount(tester, isLoggedIn: true, syncs: true);
     await wait(tester, syncDelay);
     takePaths();
@@ -66,18 +62,14 @@ void main() {
     }
     await loadDatabase(tester);
     expect(takePaths(), [_pull]);
-
-    await tapAndLoad(tester, find.text('Sync'));
-    expect(takePaths(), [_pull]);
   });
 
   testWidgets('a failure says why, and is tried again', (tester) async {
-    await pumpAccount(tester, isLoggedIn: true, syncs: true);
+    final container = await pumpAccount(tester, isLoggedIn: true, syncs: true);
     await wait(tester, syncDelay);
     fakeServer.isReachable = false;
-    await tapAndLoad(tester, find.text('Sync'));
-    expect(find.text('Not synced'), findsOneWidget);
-    expect(find.text(AuthFailure.offline.message), findsOneWidget);
+    await syncNow(tester, container);
+    expect(container.read(syncProvider), AuthFailure.offline.message);
 
     takePaths();
     await fakePhone.setOnline(isOnline: false);
@@ -90,7 +82,7 @@ void main() {
     fakeServer.isReachable = true;
     await wait(tester, syncRetryDelay);
     expect(takePaths(), [_pull]);
-    expect(find.text('Up to date'), findsOneWidget);
+    expect(container.read(syncProvider), isNull);
   });
 
   testWidgets('a push that fails waits for the next try', (tester) async {
@@ -108,13 +100,28 @@ void main() {
     expect(takePaths(), [_pull, _push]);
   });
 
+  for (final path in [_pull, _push]) {
+    testWidgets('at the request limit of $path it waits and goes on', (
+      tester,
+    ) async {
+      final container = await pumpAccount(tester, isLoggedIn: true);
+      fakeServer.answers[path] = Response('', 429);
+      await syncNow(tester, container);
+      expect(container.read(syncProvider), isNull);
+      fakeServer.answers.remove(path);
+      takePaths();
+      await wait(tester, syncRetryDelay);
+      expect(takePaths().first, path);
+    });
+  }
+
   testWidgets('an answer nobody can read is a problem of the server', (
     tester,
   ) async {
-    await pumpAccount(tester, isLoggedIn: true);
+    final container = await pumpAccount(tester, isLoggedIn: true);
     fakeServer.answers[_pull] = Response('<h1>Hello</h1>', 200);
-    await tapAndLoad(tester, find.text('Sync'));
-    expect(find.text(AuthFailure.server.message), findsOneWidget);
+    await syncNow(tester, container);
+    expect(container.read(syncProvider), AuthFailure.server.message);
   });
 
   testWidgets('a login ended by the server says so and erases nothing', (
@@ -123,26 +130,11 @@ void main() {
     final container = await pumpAccount(tester, isLoggedIn: true);
     await addHabit(tester);
     fakeServer.answers[_pull] = refusal('UNAUTHORIZED', 401);
-    await tapAndLoad(tester, find.text('Sync'));
+    await syncNow(tester, container);
     expect(container.read(accountProvider).value, isNull);
     expect(find.text('Log in'), findsOneWidget);
     expect(find.text(AuthFailure.loggedOut.message), findsOneWidget);
     expect(await countItems(tester), 1);
-  });
-
-  testWidgets('a login does not look synced before its first sync', (
-    tester,
-  ) async {
-    final container = await pumpAccount(tester, isLoggedIn: true);
-    expect(find.text('Up to date'), findsNothing);
-    await tapAndLoad(tester, find.text('Sync'));
-    expect(find.text('Up to date'), findsOneWidget);
-
-    await container
-        .read(accountProvider.notifier)
-        .save(testAccount.copyWith(token: 'new.token'));
-    await tester.pumpAndSettle();
-    expect(find.text('Up to date'), findsNothing);
   });
 
   testWidgets('a new password during a sync goes on with the new login', (
@@ -153,7 +145,6 @@ void main() {
     fakeServer.delay = answer.future;
     final sync = container.read(syncProvider.notifier).sync();
     await loadDatabase(tester);
-    expect(find.text(syncingLabel), findsOneWidget);
     await container
         .read(accountProvider.notifier)
         .save(testAccount.copyWith(token: 'new.token'));

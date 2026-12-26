@@ -44,7 +44,6 @@ enum UsageEvent {
   emailVerified('email_verified'),
   loggedIn('logged_in'),
   phoneDataAnswered('phone_data_answered'),
-  syncRequested('sync_requested'),
   loggedOut('logged_out'),
   passwordReset('password_reset'),
   leakedPasswordAnswered('leaked_password_answered'),

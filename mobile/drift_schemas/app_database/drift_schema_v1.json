@@ -575,6 +575,40 @@
             "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "missing_before",
+            "getter_name": "missingBefore",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "missing_after",
+            "getter_name": "missingAfter",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "is_downloaded",
+            "getter_name": "isDownloaded",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"is_downloaded\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"is_downloaded\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -674,7 +708,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"sync_owners\" (\"user_id\" TEXT NOT NULL, \"change\" INTEGER NOT NULL, PRIMARY KEY (\"user_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"sync_owners\" (\"user_id\" TEXT NOT NULL, \"change\" INTEGER NOT NULL, \"missing_before\" TEXT NULL, \"missing_after\" INTEGER NULL, \"is_downloaded\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_downloaded\" IN (0, 1)), PRIMARY KEY (\"user_id\"));"
         }
       ]
     },

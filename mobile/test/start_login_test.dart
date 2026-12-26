@@ -29,7 +29,6 @@ void main() {
     expect(find.text(_question), findsNothing);
     expect(container.read(accountProvider).value?.email, testEmail);
     expect(fakeServer.sync.rows('categories'), hasLength(14));
-    expect(find.text('Up to date'), findsOneWidget);
   });
 
   for (final (button, itemsLeft) in [
@@ -49,7 +48,6 @@ void main() {
       expect(find.byType(LogInScreen), findsNothing);
       expect(await countItems(tester), itemsLeft);
       expect(fakeServer.sync.rows('actions'), hasLength(itemsLeft));
-      expect(find.text('Up to date'), findsOneWidget);
     });
   }
 

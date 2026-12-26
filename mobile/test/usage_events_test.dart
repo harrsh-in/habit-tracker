@@ -233,10 +233,10 @@ void main() {
   testWidgets('it logs each request and sync, and why one failed', (
     tester,
   ) async {
-    await pumpAccount(tester, isLoggedIn: true);
-    await tapAndLoad(tester, find.text('Sync'));
+    final container = await pumpAccount(tester, isLoggedIn: true);
+    await syncNow(tester, container);
     fakeServer.isReachable = false;
-    await tapAndLoad(tester, find.text('Sync'));
+    await syncNow(tester, container);
 
     final milliseconds = isA<int>();
     final failure = {'reason': 'offline', 'milliseconds': milliseconds};
@@ -265,7 +265,6 @@ void main() {
         ['Sync failed', 'warn', failure],
       ],
     );
-    expect(events('sync_requested'), hasLength(2));
   });
 
   testWidgets('it logs once why the security check did not load', (

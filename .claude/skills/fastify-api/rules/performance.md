@@ -8,6 +8,6 @@ title: Performance
 - Stream large responses (`reply.send(stream)`). Do not buffer big files in memory.
 - Set limits: `bodyLimit`, `requestTimeout`, database pool size.
 - Run independent queries in parallel with `Promise.all`. Do not loop queries one by one (N+1). Batch.
-- Select only needed columns. Paginate lists. The sync pull is paged by `change`.
+- Select only needed columns. Paginate lists. The sync pull is paged by day, newest first.
 - Reuse connections (pools). Create them once at startup.
 - Measure before tuning.

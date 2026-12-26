@@ -13,7 +13,7 @@ import { pushChanges } from './push.service';
 // A full push whose notes are all emojis of many bytes.
 const maxBodyBytes = 4_000_000;
 
-// A first sync of a year of 20 habits is about 30 requests. Counted in memory, as losing the counts does no harm.
+// A first sync of a year of 20 habits is about 30 requests, and the app waits when a longer one reaches the limit. Counted in memory, as losing the counts does no harm.
 const maxRequestsPerMinute = 120;
 
 export const syncRoutes: FastifyPluginAsync<{
@@ -43,7 +43,7 @@ export const syncRoutes: FastifyPluginAsync<{
     pullChanges(
       database,
       request.userId,
-      parseInput(pullSchema, request.query).after,
+      parseInput(pullSchema, request.query),
     ),
   );
 };

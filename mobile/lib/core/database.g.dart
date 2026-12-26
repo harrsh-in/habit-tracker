@@ -2543,8 +2543,51 @@ class $SyncOwnersTable extends SyncOwners
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _missingBeforeMeta = const VerificationMeta(
+    'missingBefore',
+  );
   @override
-  List<GeneratedColumn> get $columns => [userId, change];
+  late final GeneratedColumn<String> missingBefore = GeneratedColumn<String>(
+    'missing_before',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _missingAfterMeta = const VerificationMeta(
+    'missingAfter',
+  );
+  @override
+  late final GeneratedColumn<int> missingAfter = GeneratedColumn<int>(
+    'missing_after',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _isDownloadedMeta = const VerificationMeta(
+    'isDownloaded',
+  );
+  @override
+  late final GeneratedColumn<bool> isDownloaded = GeneratedColumn<bool>(
+    'is_downloaded',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_downloaded" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    userId,
+    change,
+    missingBefore,
+    missingAfter,
+    isDownloaded,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -2573,6 +2616,33 @@ class $SyncOwnersTable extends SyncOwners
     } else if (isInserting) {
       context.missing(_changeMeta);
     }
+    if (data.containsKey('missing_before')) {
+      context.handle(
+        _missingBeforeMeta,
+        missingBefore.isAcceptableOrUnknown(
+          data['missing_before']!,
+          _missingBeforeMeta,
+        ),
+      );
+    }
+    if (data.containsKey('missing_after')) {
+      context.handle(
+        _missingAfterMeta,
+        missingAfter.isAcceptableOrUnknown(
+          data['missing_after']!,
+          _missingAfterMeta,
+        ),
+      );
+    }
+    if (data.containsKey('is_downloaded')) {
+      context.handle(
+        _isDownloadedMeta,
+        isDownloaded.isAcceptableOrUnknown(
+          data['is_downloaded']!,
+          _isDownloadedMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2590,6 +2660,18 @@ class $SyncOwnersTable extends SyncOwners
         DriftSqlType.int,
         data['${effectivePrefix}change'],
       )!,
+      missingBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}missing_before'],
+      ),
+      missingAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}missing_after'],
+      ),
+      isDownloaded: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_downloaded'],
+      )!,
     );
   }
 
@@ -2602,17 +2684,43 @@ class $SyncOwnersTable extends SyncOwners
 class SyncOwner extends DataClass implements Insertable<SyncOwner> {
   final String userId;
   final int change;
-  const SyncOwner({required this.userId, required this.change});
+  final String? missingBefore;
+  final int? missingAfter;
+  final bool isDownloaded;
+  const SyncOwner({
+    required this.userId,
+    required this.change,
+    this.missingBefore,
+    this.missingAfter,
+    required this.isDownloaded,
+  });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['user_id'] = Variable<String>(userId);
     map['change'] = Variable<int>(change);
+    if (!nullToAbsent || missingBefore != null) {
+      map['missing_before'] = Variable<String>(missingBefore);
+    }
+    if (!nullToAbsent || missingAfter != null) {
+      map['missing_after'] = Variable<int>(missingAfter);
+    }
+    map['is_downloaded'] = Variable<bool>(isDownloaded);
     return map;
   }
 
   SyncOwnersCompanion toCompanion(bool nullToAbsent) {
-    return SyncOwnersCompanion(userId: Value(userId), change: Value(change));
+    return SyncOwnersCompanion(
+      userId: Value(userId),
+      change: Value(change),
+      missingBefore: missingBefore == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missingBefore),
+      missingAfter: missingAfter == null && nullToAbsent
+          ? const Value.absent()
+          : Value(missingAfter),
+      isDownloaded: Value(isDownloaded),
+    );
   }
 
   factory SyncOwner.fromJson(
@@ -2623,6 +2731,9 @@ class SyncOwner extends DataClass implements Insertable<SyncOwner> {
     return SyncOwner(
       userId: serializer.fromJson<String>(json['userId']),
       change: serializer.fromJson<int>(json['change']),
+      missingBefore: serializer.fromJson<String?>(json['missingBefore']),
+      missingAfter: serializer.fromJson<int?>(json['missingAfter']),
+      isDownloaded: serializer.fromJson<bool>(json['isDownloaded']),
     );
   }
   @override
@@ -2631,15 +2742,40 @@ class SyncOwner extends DataClass implements Insertable<SyncOwner> {
     return <String, dynamic>{
       'userId': serializer.toJson<String>(userId),
       'change': serializer.toJson<int>(change),
+      'missingBefore': serializer.toJson<String?>(missingBefore),
+      'missingAfter': serializer.toJson<int?>(missingAfter),
+      'isDownloaded': serializer.toJson<bool>(isDownloaded),
     };
   }
 
-  SyncOwner copyWith({String? userId, int? change}) =>
-      SyncOwner(userId: userId ?? this.userId, change: change ?? this.change);
+  SyncOwner copyWith({
+    String? userId,
+    int? change,
+    Value<String?> missingBefore = const Value.absent(),
+    Value<int?> missingAfter = const Value.absent(),
+    bool? isDownloaded,
+  }) => SyncOwner(
+    userId: userId ?? this.userId,
+    change: change ?? this.change,
+    missingBefore: missingBefore.present
+        ? missingBefore.value
+        : this.missingBefore,
+    missingAfter: missingAfter.present ? missingAfter.value : this.missingAfter,
+    isDownloaded: isDownloaded ?? this.isDownloaded,
+  );
   SyncOwner copyWithCompanion(SyncOwnersCompanion data) {
     return SyncOwner(
       userId: data.userId.present ? data.userId.value : this.userId,
       change: data.change.present ? data.change.value : this.change,
+      missingBefore: data.missingBefore.present
+          ? data.missingBefore.value
+          : this.missingBefore,
+      missingAfter: data.missingAfter.present
+          ? data.missingAfter.value
+          : this.missingAfter,
+      isDownloaded: data.isDownloaded.present
+          ? data.isDownloaded.value
+          : this.isDownloaded,
     );
   }
 
@@ -2647,44 +2783,66 @@ class SyncOwner extends DataClass implements Insertable<SyncOwner> {
   String toString() {
     return (StringBuffer('SyncOwner(')
           ..write('userId: $userId, ')
-          ..write('change: $change')
+          ..write('change: $change, ')
+          ..write('missingBefore: $missingBefore, ')
+          ..write('missingAfter: $missingAfter, ')
+          ..write('isDownloaded: $isDownloaded')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(userId, change);
+  int get hashCode =>
+      Object.hash(userId, change, missingBefore, missingAfter, isDownloaded);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is SyncOwner &&
           other.userId == this.userId &&
-          other.change == this.change);
+          other.change == this.change &&
+          other.missingBefore == this.missingBefore &&
+          other.missingAfter == this.missingAfter &&
+          other.isDownloaded == this.isDownloaded);
 }
 
 class SyncOwnersCompanion extends UpdateCompanion<SyncOwner> {
   final Value<String> userId;
   final Value<int> change;
+  final Value<String?> missingBefore;
+  final Value<int?> missingAfter;
+  final Value<bool> isDownloaded;
   final Value<int> rowid;
   const SyncOwnersCompanion({
     this.userId = const Value.absent(),
     this.change = const Value.absent(),
+    this.missingBefore = const Value.absent(),
+    this.missingAfter = const Value.absent(),
+    this.isDownloaded = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   SyncOwnersCompanion.insert({
     required String userId,
     required int change,
+    this.missingBefore = const Value.absent(),
+    this.missingAfter = const Value.absent(),
+    this.isDownloaded = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : userId = Value(userId),
        change = Value(change);
   static Insertable<SyncOwner> custom({
     Expression<String>? userId,
     Expression<int>? change,
+    Expression<String>? missingBefore,
+    Expression<int>? missingAfter,
+    Expression<bool>? isDownloaded,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
       if (userId != null) 'user_id': userId,
       if (change != null) 'change': change,
+      if (missingBefore != null) 'missing_before': missingBefore,
+      if (missingAfter != null) 'missing_after': missingAfter,
+      if (isDownloaded != null) 'is_downloaded': isDownloaded,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2692,11 +2850,17 @@ class SyncOwnersCompanion extends UpdateCompanion<SyncOwner> {
   SyncOwnersCompanion copyWith({
     Value<String>? userId,
     Value<int>? change,
+    Value<String?>? missingBefore,
+    Value<int?>? missingAfter,
+    Value<bool>? isDownloaded,
     Value<int>? rowid,
   }) {
     return SyncOwnersCompanion(
       userId: userId ?? this.userId,
       change: change ?? this.change,
+      missingBefore: missingBefore ?? this.missingBefore,
+      missingAfter: missingAfter ?? this.missingAfter,
+      isDownloaded: isDownloaded ?? this.isDownloaded,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2710,6 +2874,15 @@ class SyncOwnersCompanion extends UpdateCompanion<SyncOwner> {
     if (change.present) {
       map['change'] = Variable<int>(change.value);
     }
+    if (missingBefore.present) {
+      map['missing_before'] = Variable<String>(missingBefore.value);
+    }
+    if (missingAfter.present) {
+      map['missing_after'] = Variable<int>(missingAfter.value);
+    }
+    if (isDownloaded.present) {
+      map['is_downloaded'] = Variable<bool>(isDownloaded.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2721,6 +2894,9 @@ class SyncOwnersCompanion extends UpdateCompanion<SyncOwner> {
     return (StringBuffer('SyncOwnersCompanion(')
           ..write('userId: $userId, ')
           ..write('change: $change, ')
+          ..write('missingBefore: $missingBefore, ')
+          ..write('missingAfter: $missingAfter, ')
+          ..write('isDownloaded: $isDownloaded, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4603,11 +4779,17 @@ typedef $$ActivitiesTableProcessedTableManager =
 typedef $$SyncOwnersTableCreateCompanionBuilder = SyncOwnersCompanion Function({
   required String userId,
   required int change,
+  Value<String?> missingBefore,
+  Value<int?> missingAfter,
+  Value<bool> isDownloaded,
   Value<int> rowid,
 });
 typedef $$SyncOwnersTableUpdateCompanionBuilder = SyncOwnersCompanion Function({
   Value<String> userId,
   Value<int> change,
+  Value<String?> missingBefore,
+  Value<int?> missingAfter,
+  Value<bool> isDownloaded,
   Value<int> rowid,
 });
 
@@ -4627,6 +4809,21 @@ class $$SyncOwnersTableFilterComposer
 
   ColumnFilters<int> get change => $composableBuilder(
     column: $table.change,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get missingBefore => $composableBuilder(
+    column: $table.missingBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get missingAfter => $composableBuilder(
+    column: $table.missingAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDownloaded => $composableBuilder(
+    column: $table.isDownloaded,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4649,6 +4846,21 @@ class $$SyncOwnersTableOrderingComposer
     column: $table.change,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get missingBefore => $composableBuilder(
+    column: $table.missingBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get missingAfter => $composableBuilder(
+    column: $table.missingAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDownloaded => $composableBuilder(
+    column: $table.isDownloaded,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$SyncOwnersTableAnnotationComposer
@@ -4665,6 +4877,21 @@ class $$SyncOwnersTableAnnotationComposer
 
   GeneratedColumn<int> get change =>
       $composableBuilder(column: $table.change, builder: (column) => column);
+
+  GeneratedColumn<String> get missingBefore => $composableBuilder(
+    column: $table.missingBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get missingAfter => $composableBuilder(
+    column: $table.missingAfter,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get isDownloaded => $composableBuilder(
+    column: $table.isDownloaded,
+    builder: (column) => column,
+  );
 }
 
 class $$SyncOwnersTableTableManager
@@ -4700,20 +4927,32 @@ class $$SyncOwnersTableTableManager
               ({
                 Value<String> userId = const Value.absent(),
                 Value<int> change = const Value.absent(),
+                Value<String?> missingBefore = const Value.absent(),
+                Value<int?> missingAfter = const Value.absent(),
+                Value<bool> isDownloaded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOwnersCompanion(
                 userId: userId,
                 change: change,
+                missingBefore: missingBefore,
+                missingAfter: missingAfter,
+                isDownloaded: isDownloaded,
                 rowid: rowid,
               ),
           createCompanionCallback:
               ({
                 required String userId,
                 required int change,
+                Value<String?> missingBefore = const Value.absent(),
+                Value<int?> missingAfter = const Value.absent(),
+                Value<bool> isDownloaded = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => SyncOwnersCompanion.insert(
                 userId: userId,
                 change: change,
+                missingBefore: missingBefore,
+                missingAfter: missingAfter,
+                isDownloaded: isDownloaded,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -8,7 +8,7 @@ import 'package:nudge/core/account/send_request.dart';
 import 'package:nudge/core/http_client.dart';
 import 'package:nudge/core/sync/sync_rows.dart';
 
-typedef SyncPage = ({int change, bool hasMore, SyncRows rows});
+typedef SyncPage = ({int change, String? before, SyncRows rows});
 
 final syncApiProvider = Provider(
   (providerRef) => SyncApi(providerRef.watch(httpClientProvider)),
@@ -20,16 +20,24 @@ class SyncApi {
 
   final Client _client;
 
-  // What changed in the account after [change].
-  Future<SyncPage> pull(Account account, {required int after}) async {
+  // What changed in the account after the change [after], the newest days first: of the days before [before], if given.
+  Future<SyncPage> pull(
+    Account account, {
+    required int after,
+    String? before,
+  }) async {
+    final path = Uri(
+      path: '/sync/pull',
+      queryParameters: {'after': '$after', 'before': ?before},
+    );
     final response = await sendRequest(
-      '/sync/pull?after=$after',
+      '$path',
       (url) => _client.get(url, headers: account.headers),
     );
     return switch (jsonDecode(response.body)) {
       final Map<String, dynamic> json => (
         change: json['change'] as int,
-        hasMore: json['hasMore'] as bool,
+        before: json['before'] as String?,
         rows: rowsFromServer(json),
       ),
       _ => throw AuthFailure.server,

@@ -8,7 +8,6 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
 import 'package:nudge/features/settings/page_row.dart';
-import 'package:nudge/features/settings/sync_row.dart';
 
 class AccountSettings extends ConsumerWidget {
   const AccountSettings({super.key});
@@ -19,7 +18,7 @@ class AccountSettings extends ConsumerWidget {
     // An empty row, so a logged-in user never sees "Log in" first.
     if (saved.isLoading) return const SizedBox(height: rowHeight);
     if (saved.value == null) {
-      final problem = widgetRef.watch(syncProvider).problem;
+      final problem = widgetRef.watch(syncProvider);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -33,15 +32,10 @@ class AccountSettings extends ConsumerWidget {
         ],
       );
     }
-    return const Column(
-      children: [
-        PageRow(
-          label: 'Account details',
-          icon: nameIcon,
-          route: AppRoute.account,
-        ),
-        SyncRow(),
-      ],
+    return const PageRow(
+      label: 'Account details',
+      icon: nameIcon,
+      route: AppRoute.account,
     );
   }
 }

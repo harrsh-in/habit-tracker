@@ -8,6 +8,7 @@ import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/activities.dart';
 import 'package:nudge/core/category_colors.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
@@ -132,27 +133,61 @@ void main() {
     expect(item.categoryId, otherCategoryId);
   });
 
-  test('a long history goes in batches and comes in pages', () async {
+  test('a long history comes in pages, the newest days first', () async {
     await addHabit(phone);
-    for (var day = 0; day < 300; day++) {
-      await saveEntry(
-        phone,
-        'h',
-        DateTime(2025, 1, 1 + day),
-        status: ItemStatus.done,
-      );
+    final days = [
+      for (var day = 0; day < 300; day++) DateTime(2025, 1, 1 + day),
+    ];
+    for (final day in days) {
+      await saveEntry(phone, 'h', day, status: ItemStatus.done);
     }
     await sync(phone);
     // 14 categories, 1 habit, 300 entries and 300 activities.
     expect(requestsTo('/sync/push'), 2);
 
-    server.sync.pushesPerPage = 1;
+    server.sync.rowsPerPage = 100;
+    Future<List<String>> dates() async => [
+      for (final entry in await otherPhone.select(otherPhone.entries).get())
+        entry.date,
+    ];
+    // Cut off after the first page.
+    var left = 1;
+    await sync(otherPhone, isCurrent: () => left-- > 0);
+    expect(await dates(), hasLength(51));
+    expect(await dates(), contains(isoDate(days.last)));
+
+    // A day that was read already, changed before the rest has come.
+    await saveEntry(phone, 'h', days.last, note: const Value('late'));
+    await sync(phone);
     await sync(otherPhone);
-    expect(await otherPhone.select(otherPhone.entries).get(), hasLength(300));
-    expect(
-      await otherPhone.select(otherPhone.activities).get(),
-      hasLength(300),
-    );
+    expect(await dates(), hasLength(300));
+    final newest = otherPhone.select(otherPhone.entries)
+      ..where((entry) => entry.date.equals(isoDate(days.last)));
+    expect((await newest.getSingle()).note, 'late');
+  });
+
+  test('a dropped download leaves what the phone had', () async {
+    // The category of the habit of the other phone.
+    await deleteCategory(phone, 'health');
+    await phone
+        .into(phone.actions)
+        .insert(habit.copyWith(actionId: 't', categoryId: otherCategoryId));
+    await saveEntry(phone, 't', testToday, status: ItemStatus.done);
+    await sync(phone);
+    await addHabit(otherPhone);
+    var left = 1;
+    await sync(otherPhone, isCurrent: () => left-- > 0);
+
+    await eraseDownload(otherPhone, 'user-2');
+    expect(await dataOwner(otherPhone), testAccount.userId);
+    await eraseDownload(otherPhone, testAccount.userId);
+
+    final item = await otherPhone.select(otherPhone.actions).getSingle();
+    expect(item.actionId, 'h');
+    expect(await otherPhone.select(otherPhone.entries).get(), isEmpty);
+    expect(await otherPhone.select(otherPhone.activities).get(), isEmpty);
+    expect(await otherPhone.select(otherPhone.categories).get(), hasLength(14));
+    expect(await dataOwner(otherPhone), isNull);
   });
 
   test('a row changed during its push is sent again', () async {

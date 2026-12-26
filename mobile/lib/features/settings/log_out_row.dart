@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
-import 'package:nudge/core/account/auth_api.dart';
+import 'package:nudge/core/account/log_out.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/layout.dart';
@@ -11,7 +11,6 @@ import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/sync/sync_rows.dart';
 import 'package:nudge/core/text_styles.dart';
-import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/core/widgets/confirm_dialog.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 
@@ -49,19 +48,9 @@ class _LogOutRowState extends ConsumerState<LogOutRow> {
             : 'Your last changes are not in your account yet, as the sync did not work. If you log out now, they are lost for good.\n\nEverything else is deleted from this phone too, but stays in your account.',
         confirmLabel: 'Log out',
       );
-      if (isConfirmed && mounted) await _logOut(database, account);
+      if (isConfirmed && mounted) await logOut(ref, account, eraseData);
     });
     if (mounted) setState(() => _isBusy = false);
-  }
-
-  Future<void> _logOut(AppDatabase database, Account account) async {
-    final api = ref.read(authApiProvider);
-    // First the login, or a sync would bring the data back.
-    await ref.read(accountProvider.notifier).clear();
-    await eraseData(database);
-    logEvent(UsageEvent.loggedOut);
-    // Works offline too. The server then ends the login on its own after 30 days.
-    api.logOut(account).ignore();
   }
 
   @override

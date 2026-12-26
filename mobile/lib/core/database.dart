@@ -102,6 +102,11 @@ class SyncOwners extends Table {
   // coverage:ignore-start
   TextColumn get userId => text()();
   IntColumn get change => integer()();
+  // Where a download that is not finished goes on: the days before `missingBefore` of what changed after `missingAfter`. Both are null otherwise.
+  TextColumn get missingBefore => text().nullable()();
+  IntColumn get missingAfter => integer().nullable()();
+  // Whether the first download has ended. Until then the app shows nothing else (user choice).
+  BoolColumn get isDownloaded => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column<Object>> get primaryKey => {userId};
@@ -148,6 +153,7 @@ class AppDatabase extends _$AppDatabase {
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
+  // Only those that are not there.
   Future<void> addDefaultCategories() => batch(
     (batch) => batch.insertAll(categories, [
       for (final (index, category) in defaultCategories.indexed)
@@ -160,7 +166,7 @@ class AppDatabase extends _$AppDatabase {
           createdAt: index,
           updatedAt: 0,
         ),
-    ]),
+    ], mode: InsertMode.insertOrIgnore),
   );
 }
 

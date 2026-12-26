@@ -9,7 +9,7 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 - **Never color alone.** A status has an icon or a shape, a priority has a text, a selection has a fill or an outline.
 - **Delicate.** System font, default weight, 0.5dp hairlines, outlined icons.
 - **Plain record.** Numbers and facts only. No points, badges or praise.
-- **Instant.** Every read and write is local. Sync runs behind it, and only the account pages and a logout wait for the server. No spinners, except in the button of an account page.
+- **Instant.** Every read and write is local. Sync runs behind it, and only the account pages, the first download and a logout wait for the server. No spinners, except in the button of an account page.
 
 ## 2. Color
 
@@ -242,7 +242,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 
 ### Settings
 
-- ACCOUNT, the first entry: "Log in", or "Account details" and Sync once logged in. Sync says "Up to date", "Syncing" or, in red, "Not synced" with the reason under it. A tap syncs now.
+- ACCOUNT, the first entry: "Log in", or "Account details" once logged in. Sync has no row: it runs on its own.
 - GENERAL: Categories, and Haptic feedback with a switch.
 - NOTIFICATIONS: Notification Reminders and Alarm Reminders with a switch, Snooze, Daily Overview.
 - APPEARANCE: segmented bar with Dark, Light, System.
@@ -264,6 +264,14 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
 - A login on a phone with data asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
 - Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password.
+
+### First download
+
+- After a login, one screen covers the app until all data of the account has come (`features/download/`). Back, notifications and addresses cannot pass it, and it is there again on the next open while the download is unfinished.
+- Centered: a cloud a bit larger than the phone, three dashed lines in the accent running down and a slim phone outline with a speaker slot. Cloud and phone are drawn in the same thin line. No sample items or categories, as nobody knows yet what the account has.
+- Under it "Getting your data", one line on what happens, and once a page has come "Everything since <date> is here".
+- With no internet or a fault of the server the title is "Could not get your data", the line says why, then a filled button "Try again", "Log out and use offline" as a text button, and "What was on this phone before stays." Log out takes away only what was downloaded.
+- The lines stand still on a failure, and when the phone asks for reduced motion.
 
 ### Question for usage data
 
@@ -309,7 +317,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - `fadeDuration` (150 ms): a color or icon that changes in place.
 - `slideDuration` (250 ms): anything that moves, grows or is replaced.
 - `motionCurve`: ease-out.
-- Motion only answers a tap or a change of data. Nothing plays on its own.
+- Motion only answers a tap or a change of data. Nothing plays on its own, except the animation of the first download.
 - Replaced content fades in with `FadeOnChange`. Sections open and close with `Reveal`.
 - On Today, an added row grows in and a deleted row shrinks away (`DayRows`). A row that moves does both.
 - With reduced motion on the phone, the date strip jumps and the segmented bar switches at once.

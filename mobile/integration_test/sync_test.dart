@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +19,7 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/sync/sync_api.dart';
 import 'package:nudge/core/sync/sync_data.dart';
+import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/usage_data/consent.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/features/account/account_field.dart';
@@ -184,9 +185,14 @@ void main() {
         await tester.tap(button);
       }
 
+      // The app syncs on its own, so this only waits until it is done.
       Future<void> syncNow() async {
-        await tap(find.text('Sync'));
-        await waitFor(find.text('Up to date'), seconds: 60);
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(app.NudgeApp)),
+        );
+        await container.read(syncProvider.notifier).sync();
+        await tester.pumpAndSettle();
+        expect(container.read(syncProvider), isNull);
       }
 
       // Answered before, so the question about usage data does not cover the app.
@@ -209,7 +215,8 @@ void main() {
       // The dialog has to be open in full before it takes a tap.
       await pumpUntil(tester, () => false, seconds: 1);
       await tester.tap(find.text('Add to account'));
-      await waitFor(find.text('Up to date'));
+      await waitFor(find.text('Account details'));
+      await syncNow();
 
       final otherPhone = await _OtherPhone.logIn();
       await otherPhone.sync();
@@ -249,7 +256,8 @@ void main() {
       expect(await database.select(database.actions).get(), isEmpty);
       expect(await database.select(database.activities).get(), isEmpty);
       await logIn();
-      await waitFor(find.text('Up to date'), seconds: 60);
+      await waitFor(find.text('Account details'), seconds: 60);
+      await syncNow();
       expect(await _rowsOf(database), rows);
 
       // Deleting the account ends the login of the other phone too.

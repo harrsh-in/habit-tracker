@@ -72,7 +72,7 @@ const strangerId = '00000000-0000-4000-8000-000000000009';
 
 interface PulledPage extends PushBatch {
   change: number;
-  hasMore: boolean;
+  before: string | null;
 }
 
 describe('sync routes', () => {
@@ -110,11 +110,14 @@ describe('sync routes', () => {
       url: `/sync/pull?after=${after}`,
       headers: { authorization: `Bearer ${token}` },
     });
-  const pullPage = async (after: number) =>
-    (await pull(after)).json<PulledPage>();
-  const pullPages = async (after: number): Promise<PulledPage[]> => {
-    const page = await pullPage(after);
-    return page.hasMore ? [page, ...(await pullPages(page.change))] : [page];
+  const pullPage = async (query: number | string) =>
+    (await pull(query)).json<PulledPage>();
+  // All pages of a first download.
+  const pullPages = async (query = '0'): Promise<PulledPage[]> => {
+    const page = await pullPage(query);
+    return page.before === null
+      ? [page]
+      : [page, ...(await pullPages(`0&before=${page.before}`))];
   };
 
   beforeAll(async () => migrate(database, { migrationsFolder: 'drizzle' }));
@@ -141,12 +144,12 @@ describe('sync routes', () => {
     expect(await pullPage(0)).toEqual({
       ...everything,
       change: 1,
-      hasMore: false,
+      before: null,
     });
     expect(await pullPage(1)).toEqual({
       ...nothing,
       change: 1,
-      hasMore: false,
+      before: null,
     });
   });
 
@@ -225,7 +228,7 @@ describe('sync routes', () => {
     });
   });
 
-  it('pages a long history without a gap, each action before its entries', async () => {
+  it('gives a long history in pages, the newest days first', async () => {
     const days = Array.from({ length: 1200 }, (_day, index) => ({
       ...dayEntry,
       date: new Date(Date.UTC(2020, 0, 1 + index)).toISOString().slice(0, 10),
@@ -236,23 +239,38 @@ describe('sync routes', () => {
         push({ actionEntries: days.slice(start, start + 400) }),
       ),
     );
-    // Moves the category and the action behind all of their entries.
-    const updatedAt = '2026-12-25T00:00:00.000Z';
-    await push({
-      categories: [{ ...category, updatedAt }],
-      actions: [{ ...action, updatedAt }],
-    });
 
-    const pages = await pullPages(0);
+    const pages = await pullPages();
 
-    expect(pages.map((page) => page.change)).toEqual([2, 3, 5]);
-    expect(pages[0]).toMatchObject({
-      categories: [{ updatedAt }],
-      actions: [{ updatedAt }],
+    expect(pages.map((page) => page.actionEntries.length)).toEqual([
+      501, 501, 198,
+    ]);
+    expect(pages.map((page) => page.actions)).toEqual([
+      [action],
+      [action],
+      [action],
+    ]);
+    expect(pages[0]?.actionEntries).toEqual(
+      expect.arrayContaining(days.slice(-501)),
+    );
+    expect(pages.flatMap((page) => page.actionEntries)).toEqual(
+      expect.arrayContaining(days),
+    );
+  });
+
+  it('gives only the changes of the days before `before`', async () => {
+    await push(everything);
+    const older = { ...dayEntry, date: '2026-01-01' };
+    await push({ actionEntries: [older] });
+
+    expect(await pullPage(`1&before=${dayEntry.date}`)).toMatchObject({
+      change: 2,
+      before: null,
+      actionEntries: [older],
     });
-    const pulledDays = pages.flatMap((page) => page.actionEntries);
-    expect(pulledDays).toHaveLength(days.length);
-    expect(pulledDays).toEqual(expect.arrayContaining(days));
+    expect((await pullPage(`0&before=${older.date}`)).actionEntries).toEqual(
+      [],
+    );
   });
 
   it('refuses a push of more than 500 rows', async () => {
@@ -262,7 +280,7 @@ describe('sync routes', () => {
     expect(response.json()).toMatchObject({ code: 'VALIDATION_ERROR' });
   });
 
-  it.each(['', '-1', '1.5', 'soon'])(
+  it.each(['', '-1', '1.5', 'soon', '0&before=soon'])(
     'refuses to pull after "%s"',
     async (after) => {
       expect((await pull(after)).statusCode).toBe(400);

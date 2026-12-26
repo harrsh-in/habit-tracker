@@ -12,8 +12,8 @@ const _keys = {
 // Stands in for the sync paths of the API: keeps the last write of each row, under the number of its push.
 class FakeSync {
   var change = 0;
-  // How many pushes fit on a page of a pull.
-  var pushesPerPage = 1000;
+  // How many results and activities fit on a page of a pull, before the rest of its last day.
+  var rowsPerPage = 1000;
   // The table whose rows are refused.
   String? refused;
   final _saved =
@@ -27,7 +27,10 @@ class FakeSync {
   Response answer(Request request) => Response(
     jsonEncode(
       request.method == 'GET'
-          ? _pull(int.parse(request.url.queryParameters['after'] ?? ''))
+          ? _pull(
+              int.parse(request.url.queryParameters['after'] ?? ''),
+              request.url.queryParameters['before'],
+            )
           : _push(jsonDecode(request.body) as Map<String, dynamic>),
     ),
     200,
@@ -59,18 +62,35 @@ class FakeSync {
     };
   }
 
-  Map<String, Object?> _pull(int after) {
-    final last = after + pushesPerPage;
-    final hasMore = change > last;
+  // As the API: the newest days first, and every changed category and action on each page.
+  Map<String, Object?> _pull(int after, String? before) {
+    final left = [
+      for (final saved in _saved.values)
+        if (saved.change > after &&
+            (before == null ||
+                switch (saved.row['date']) {
+                  final String date => date.compareTo(before) < 0,
+                  _ => true,
+                }))
+          saved,
+    ];
+    final dates = [
+      for (final saved in left)
+        if (saved.row['date'] case final String date) date,
+    ]..sort((first, second) => second.compareTo(first));
+    final oldest = dates.length > rowsPerPage ? dates[rowsPerPage] : null;
     return {
-      'change': hasMore ? last : change,
-      'hasMore': hasMore,
+      'change': change,
+      'before': oldest,
       for (final table in _keys.keys)
         table: [
-          for (final saved in _saved.values)
+          for (final saved in left)
             if (saved.table == table &&
-                saved.change > after &&
-                saved.change <= last)
+                (oldest == null ||
+                    switch (saved.row['date']) {
+                      final String date => date.compareTo(oldest) >= 0,
+                      _ => true,
+                    }))
               saved.row,
         ],
     };
