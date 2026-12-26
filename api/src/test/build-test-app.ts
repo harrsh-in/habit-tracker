@@ -1,3 +1,4 @@
+import type { VersionGate } from '../contracts/version-gate';
 import type { Database } from '../db';
 import type { Email } from '../lib/email';
 import type { Auth } from '../modules/auth/auth';
@@ -33,6 +34,10 @@ export function buildTestApp(
   checkIntegrity: CheckIntegrity = async () => Promise.resolve(true),
   play?: PlayApi,
   authDatabase?: Parameters<typeof createAuth>[0]['database'],
+  versionGate: VersionGate = {
+    minAndroidVersion: '0.0.0',
+    isForceUpdateEnabled: false,
+  },
 ): TestApp {
   const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
   const emails: Email[] = [];
@@ -57,6 +62,7 @@ export function buildTestApp(
       play,
       pingRedis: async () => Promise.resolve(),
       turnstileSiteKey: 'turnstile-site-key',
+      versionGate,
       logger,
     }),
     auth,

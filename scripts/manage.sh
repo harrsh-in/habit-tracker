@@ -29,12 +29,25 @@ use_server() {
   export DOCKER_HOST="ssh://$1"
 }
 
+# Asks for the SSH name and points the compose commands at that server. Sets "server" of the caller.
+ask_server() {
+  read -r -p "SSH name of the server: " server
+  [ -n "$server" ] || return 1
+  use_server "$server"
+}
+
+# Starts the API again with the values Infisical has now, such as the version gate. A plain restart of the container keeps the old ones. Builds nothing and applies no migration.
+restart_api() {
+  local server
+  ask_server || { echo "Cancelled."; return 0; }
+  confirm "This restarts the API on '$server' with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
+  compose up -d --wait --no-build --no-deps api
+}
+
 # Builds and starts everything on the server, over SSH. Stops at the first step that fails, so without a backup and the migrations the old version keeps running.
 deploy() {
   local server
-  read -r -p "SSH name of the server: " server
-  [ -n "$server" ] || { echo "Cancelled."; return 0; }
-  use_server "$server"
+  ask_server || { echo "Cancelled."; return 0; }
   confirm "This backs up the database on '$server', applies the migrations and starts the code of this folder, with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
   compose build &&
     compose up -d --wait postgres redis &&
@@ -132,6 +145,7 @@ options=(
   "Reset database (drop all, then apply)"
   "Drop all tables"
   "Deploy to the server"
+  "Restart the API with new settings"
   "Block a user"
   "Unblock a user"
   "Delete a user"
@@ -154,6 +168,7 @@ select option in "${options[@]}"; do
     "Reset database (drop all, then apply)") reset_database ;;
     "Drop all tables") drop_schema ;;
     "Deploy to the server") deploy ;;
+    "Restart the API with new settings") restart_api ;;
     "Block a user") manage_user block ;;
     "Unblock a user") manage_user unblock ;;
     "Delete a user") manage_user delete ;;

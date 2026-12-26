@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { versionPattern } from './lib/version';
+
 // The JSON key of a service account. The text of a broken one stays out of the error, as it is a secret.
 const serviceAccountSchema = z
   .string()
@@ -57,6 +59,9 @@ const envSchema = z
       .string()
       .regex(/^projects\/[^/]+\/subscriptions\/[^/]+$/u)
       .optional(),
+    // The oldest Android app that may still use the API, once IS_FORCE_UPDATE_ENABLED is true. Never above the release that is live in Google Play, or everybody is locked out.
+    MIN_ANDROID_VERSION: z.string().regex(versionPattern).default('0.0.0'),
+    IS_FORCE_UPDATE_ENABLED: z.stringbool().default(false),
   })
   .refine(
     (env) =>

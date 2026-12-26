@@ -28,6 +28,10 @@ const app = buildApp({
   play,
   pingRedis: async () => redis.ping(),
   turnstileSiteKey: env.TURNSTILE_SITE_KEY,
+  versionGate: {
+    minAndroidVersion: env.MIN_ANDROID_VERSION,
+    isForceUpdateEnabled: env.IS_FORCE_UPDATE_ENABLED,
+  },
   logger,
 });
 

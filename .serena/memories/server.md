@@ -18,4 +18,5 @@
 - Docker images are the latest version of Postgres and Redis, pinned by digest.
 - TypeScript stays below 6.1 while typescript-eslint does not support newer, and ioredis on 5 while the Better Auth Redis package asks for it.
 - Migrations are in `api/drizzle/`, found from the working directory, so run API commands inside `api/`.
+- The forced update is set in Infisical with `IS_FORCE_UPDATE_ENABLED` and `MIN_ANDROID_VERSION`. It takes effect with "Restart the API with new settings" in `scripts/manage.sh`, which builds nothing (user choice).
 - Secrets come from Infisical, path `/`. Local work uses the environment `dev`, the server only `prod` (user choice). Both have the host names of the server, and `api/scripts/run-local.sh` points local commands to the Docker services on this computer.

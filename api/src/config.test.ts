@@ -32,6 +32,21 @@ describe('parseEnv', () => {
     },
   );
 
+  it('asks for no update unless told to', () => {
+    const env = parseEnv({ ...source, ALLOW_INSECURE_ORIGINS: 'true' });
+    expect(env).toMatchObject({
+      MIN_ANDROID_VERSION: '0.0.0',
+      IS_FORCE_UPDATE_ENABLED: false,
+    });
+    expect(() =>
+      parseEnv({
+        ...source,
+        ALLOW_INSECURE_ORIGINS: 'true',
+        MIN_ANDROID_VERSION: '3.0',
+      }),
+    ).toThrow('MIN_ANDROID_VERSION');
+  });
+
   it('allows it for local work', () => {
     const env = parseEnv({ ...source, ALLOW_INSECURE_ORIGINS: 'true' });
     expect(env.BETTER_AUTH_URL).toBe(source.BETTER_AUTH_URL);
