@@ -6,7 +6,7 @@ Sign in with SSH first, then run the commands on the server.
 
 ## Rules
 
-- Never add `ports:` to `postgres` or `redis`. The ports of `api` and `web` always start with `127.0.0.1:`, as Docker opens any other port past the firewall.
+- Never add `ports:` to `postgres` or `redis`. The port of `api` always starts with `127.0.0.1:`, as Docker opens any other port past the firewall.
 - Never set `trustProxy` in `api/src/app.ts` to `true`. An attacker could then invent an address for each request and pass the rate limits.
 - If Cloudflare Turnstile is down, sign-up, sign-in and codes fail. Users who are signed in are not affected.
 

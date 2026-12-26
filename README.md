@@ -36,7 +36,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 - `bash scripts/seed.sh`: fill the connected phone with test data. **It first deletes all data of the app on that phone, settings included, without asking.**
 - `bash scripts/e2e.sh`: test login and sync from end to end on a connected phone, never on an emulator, with the API and databases on this computer. **It first removes the app and all its data from that phone, without asking**, and puts the normal build back at the end.
 - `bash scripts/manage.sh`: menu for the local Postgres and Redis, migrations and reset of the API, and the deploy to the server. Asks before it deletes or deploys anything.
-- `docker build -t nudge-web web && docker run --rm -p 8080:80 nudge-web`: open the web pages on this computer, <http://localhost:8080>.
+- `npx serve web/public`: open the web pages on this computer, <http://localhost:3000>.
 
 ## License
 

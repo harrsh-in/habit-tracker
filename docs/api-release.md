@@ -6,10 +6,10 @@ Other work: [running the server](server.md) and [the Android app](release.md).
 
 ## How it works
 
-- You run one script on your computer. It builds and starts everything on the server over SSH.
-- The server needs Docker with Compose, nginx, and an SSH login that may use Docker. No code of this repository has to be there.
+- You run one script on your computer. It builds and starts everything on the server over SSH, and puts the web pages and the nginx files there.
+- The server needs Docker with Compose, nginx, rsync, and an SSH login that may use Docker, write to `/var/www` and `/etc/nginx`, and reload nginx. No code of this repository has to be there.
 - The secrets come from Infisical on your computer.
-- Requests go from Cloudflare to nginx on the server, then to the API or the web pages. Nobody but Cloudflare gets an answer.
+- Requests go from Cloudflare to nginx on the server. It passes them on to the API, and serves the web pages itself from `/var/www/nudge`. Nobody but Cloudflare gets an answer.
 
 ## 1. Once, before the first release
 
@@ -65,12 +65,7 @@ infisical run --env=prod --silent --log-level=warn -- sh -c 'printf "%s\n" "$ORI
 infisical run --env=prod --silent --log-level=warn -- sh -c 'printf "%s\n" "$ORIGIN_KEY"' | ssh <server> 'umask 077 && cat > /etc/ssl/cloudflare/nudge.harrsh.com.key'
 ```
 
-- [x] Copy the site and switch it on. If nginx finds an error, the site is switched off again and the other sites keep running. After a change to `api/nginx/nudge.conf`, run both commands again:
-
-```bash
-scp api/nginx/nudge.conf <server>:/etc/nginx/sites-available/nudge
-ssh <server> 'ln -sf ../sites-available/nudge /etc/nginx/sites-enabled/nudge && nginx -t && systemctl reload nginx || rm /etc/nginx/sites-enabled/nudge'
-```
+The deploy installs the sites (`api/nginx/`) into `/etc/nginx/nudge` and switches them on. If nginx finds an error, the old files come back and the other sites keep running.
 
 A new server also needs `authenticated_origin_pull_ca.pem` in `/etc/ssl/cloudflare/` ([Cloudflare](https://developers.cloudflare.com/ssl/origin-configuration/authenticated-origin-pull/set-up/global/)), and its addresses in `/etc/nginx/snippets/cloudflare-real-ip.conf`.
 
@@ -101,14 +96,14 @@ A new server also needs `authenticated_origin_pull_ca.pem` in `/etc/ssl/cloudfla
    (cd api && pnpm audit --prod)
    ```
 
-2. Look for updates with `pnpm outdated` in `api/`. For new images, change the version and digest in `api/docker-compose.yml`, `api/Dockerfile` and `web/Dockerfile`. A new main version of Postgres also needs a data upgrade.
+2. Look for updates with `pnpm outdated` in `api/`. For new images, change the version and digest in `api/docker-compose.yml` and `api/Dockerfile`. A new main version of Postgres also needs a data upgrade.
 3. Deploy. Choose "Deploy to the server" and type the SSH name of the server:
 
    ```bash
    bash scripts/manage.sh
    ```
 
-   It builds, makes a backup, applies the migrations and starts the new version. It stops at the first step that fails.
+   It builds, makes a backup, applies the migrations, starts the new version, publishes the web pages with the nginx files, and checks that both sites answer. It stops at the first step that fails.
 
 4. Open <https://api-nudge.harrsh.com/health>. It must answer 200, which means that the API, Postgres and Redis work.
 5. Open <https://nudge.harrsh.com> and each link at its foot.
@@ -154,7 +149,7 @@ On the server:
 
 - [ ] In Infisical `prod`, put the whole JSON into `PLAY_BILLING_SERVICE_ACCOUNT`. Never put it in git.
 - [ ] Put `projects/<project>/subscriptions/<name>` into `PLAY_NOTIFICATIONS_SUBSCRIPTION`.
-- [ ] Before the first deploy with purchases, delete all data of the server once, as its one migration changed. Run this on the server, then deploy at once. **It erases every account and all synced data for good**, and phones that are logged in erase their synced data:
+- [x] Before the first deploy with purchases, delete all data of the server once, as its one migration changed. Run this on the server, then deploy at once. **It erases every account and all synced data for good**, and phones that are logged in erase their synced data:
 
   ```bash
   docker exec nudge-postgres sh -c 'psql -U "$POSTGRES_USER" "$POSTGRES_DB" -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS drizzle CASCADE;"'

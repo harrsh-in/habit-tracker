@@ -5,7 +5,7 @@
 - Three folders, not a monorepo. Before any plan or edit in `api/` or `mobile/`, open its `CLAUDE.md` with the built-in Read tool. A read with Serena does not count: it loads neither those rules nor the `fastify-api` skill.
 - `api/`: Fastify API (TypeScript), one pnpm package with its own Docker, ESLint, Prettier, TypeScript and Drizzle config. Skill: `fastify-api`.
 - `mobile/`: Flutter Android app. Own lints in `mobile/analysis_options.yaml`.
-- `web/`: the pages of `https://nudge.harrsh.com`, privacy policy included. Plain HTML and CSS in `web/public/`, no framework and no JavaScript. Caddy serves them. The colors are copies of `mobile/lib/core/app_colors.dart`.
+- `web/`: the pages of `https://nudge.harrsh.com`, privacy policy included. Plain HTML and CSS in `web/public/`, no framework and no JavaScript. The nginx of the server serves them (`api/nginx/nudge.conf`), and a deploy copies them there. The colors are copies of `mobile/lib/core/app_colors.dart`.
 - Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`. It does not start the API.
 - Full gate for the API and Flutter: `bash scripts/check.sh`.
 

@@ -44,16 +44,39 @@ restart_api() {
   compose up -d --wait --no-build --no-deps api
 }
 
-# Builds and starts everything on the server, over SSH. Stops at the first step that fails, so without a backup and the migrations the old version keeps running.
+# Puts the web pages and the nginx files on the server $1. Other sites use that nginx too, so it reloads only if it accepts the files, and gets the old ones back if not.
+publish_sites() {
+  rsync -rtz --delete --exclude .DS_Store ../web/public/ "$1:/var/www/nudge/" &&
+    rsync -rtz --delete --exclude .DS_Store nginx/ "$1:/etc/nginx/nudge.new/" &&
+    ssh "$1" '
+      cd /etc/nginx && rm -rf nudge.old || exit 1
+      if [ -d nudge ]; then mv nudge nudge.old; fi
+      mv nudge.new nudge && ln -sfn ../nudge/nudge.conf sites-enabled/nudge
+      nginx -t && exec systemctl reload nginx
+      rm -rf nudge
+      mv nudge.old nudge || rm sites-enabled/nudge
+      exit 1'
+}
+
+# Asks the public addresses, so through Cloudflare and nginx.
+check_sites() {
+  curl -fsS -o /dev/null https://api-nudge.harrsh.com/health &&
+    curl -fsS -o /dev/null https://nudge.harrsh.com/privacy &&
+    echo "The API and the web pages answer."
+}
+
+# The whole deploy: builds and starts everything on the server, over SSH, publishes the web pages and checks both sites. Stops at the first step that fails, so without a backup and the migrations the old version keeps running.
 deploy() {
   local server
   ask_server || { echo "Cancelled."; return 0; }
-  confirm "This backs up the database on '$server', applies the migrations and starts the code of this folder, with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
+  confirm "This backs up the database on '$server', applies the migrations, starts the code of this folder and publishes its web pages, with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
   compose build &&
     compose up -d --wait postgres redis &&
     compose run --rm backup backup &&
     compose run --rm api node dist/apply-migrations.js &&
-    compose up -d --wait --remove-orphans
+    compose up -d --wait --remove-orphans &&
+    publish_sites "$server" &&
+    check_sites
 }
 
 # Asks which account and where it is. Sets "email" and "server" of the caller. Fails without an email.
