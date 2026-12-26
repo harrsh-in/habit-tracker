@@ -146,7 +146,6 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
     if (isKept && mounted) onLeakAccepted();
   }
 
-  // Every step before the login is done with, so all of its pages close.
   // Every step before the login is done with, so all of its pages close. A paywall below them stays for a payment that is still to come.
   void closeToStart() {
     if (!_isOnTop) return;

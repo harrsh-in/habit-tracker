@@ -15,7 +15,6 @@ class EntitlementNotifier extends AsyncNotifier<Entitlement?> {
   Future<Entitlement?> build() => readEntitlement();
 
   // Asks the server what the logged-in account has, or [login], which is not saved yet. The saved answer stays when that does not work.
-  // Asks the server what the logged-in account has, or [login], which is not saved yet. The saved answer stays when that does not work.
   Future<void> refresh([Account? login]) async {
     await future;
     final account = login ?? await ref.read(accountProvider.future);
