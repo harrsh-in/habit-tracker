@@ -11,7 +11,13 @@ import { drizzle } from 'drizzle-orm/pglite';
 import { buildApp } from '../app';
 import { createLogger } from '../lib/logger';
 import { createAuth } from '../modules/auth/auth';
-import { createMemoryStorage } from './memory-storage';
+import { createMemoryStorage } from '../modules/auth/memory-storage';
+
+export const testAuthEnv = {
+  BETTER_AUTH_SECRET: 'a-secret-that-is-only-used-in-tests',
+  BETTER_AUTH_URL: 'http://localhost:8000',
+  TURNSTILE_SECRET_KEY: 'turnstile-secret',
+};
 
 interface TestApp {
   app: FastifyInstance;
@@ -21,22 +27,19 @@ interface TestApp {
   authTables: Record<string, unknown[]>;
 }
 
-// The default database has no connection, so only a test that reaches it has to make one. Play Integrity passes unless a test says otherwise. Without [play] no purchase can be checked.
+// The default database has no connection, so only a test that reaches it has to make one. Play Integrity passes unless a test says otherwise. Without [play] no purchase can be checked. Better Auth keeps its rows in memory, unless a test gives [authDatabase].
 export function buildTestApp(
   database: Database = drizzle.mock(),
   checkIntegrity: CheckIntegrity = async () => Promise.resolve(true),
   play?: PlayApi,
+  authDatabase?: Parameters<typeof createAuth>[0]['database'],
 ): TestApp {
   const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
   const emails: Email[] = [];
   const authTables = { user: [], session: [], account: [] };
   const auth = createAuth({
-    env: {
-      BETTER_AUTH_SECRET: 'a-secret-that-is-only-used-in-tests',
-      BETTER_AUTH_URL: 'http://localhost:8000',
-      TURNSTILE_SECRET_KEY: 'turnstile-secret',
-    },
-    database: memoryAdapter(authTables),
+    env: testAuthEnv,
+    database: authDatabase ?? memoryAdapter(authTables),
     secondaryStorage: createMemoryStorage(),
     sendEmail: async (email) => {
       emails.push(email);

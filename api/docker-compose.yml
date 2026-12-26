@@ -98,6 +98,7 @@ services:
       - PLAY_INTEGRITY_MODE
       - PLAY_INTEGRITY_SERVICE_ACCOUNT
       - PLAY_BILLING_SERVICE_ACCOUNT
+      - PLAY_NOTIFICATIONS_SUBSCRIPTION
     # For nginx on the server only (nginx/nudge.conf). Without 127.0.0.1 Docker opens the port to everybody, past the firewall.
     ports:
       - '127.0.0.1:8010:8000'

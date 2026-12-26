@@ -1,4 +1,4 @@
-// Same behaviour as Redis for the calls Better Auth makes. Nothing expires, because no test runs that long.
+// Same behaviour as Redis for the calls Better Auth makes. Nothing expires, as no test or script runs that long.
 export function createMemoryStorage() {
   const stored = new Map<string, string>();
 

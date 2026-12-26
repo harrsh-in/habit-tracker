@@ -43,21 +43,51 @@ deploy() {
     compose up -d --wait --remove-orphans
 }
 
+# Asks which account and where it is. Sets "email" and "server" of the caller. Fails without an email.
+read_account() {
+  read -r -p "Email of the account: " email
+  [ -n "$email" ] || return 1
+  read -r -p "SSH name of the server (empty for this computer): " server
+}
+
+# Runs the script $1 of the API with the other arguments, on this computer or on the server, as "server" says.
+run_api_script() {
+  local script=$1
+  shift
+  if [ -n "$server" ]; then
+    use_server "$server"
+    # Without a terminal (-T), so a password can be piped in.
+    compose run --rm -T api node "dist/$script.js" "$@"
+  else
+    pnpm run "$script" "$@"
+  fi
+}
+
 # Blocks or unblocks one account, as $1 says ("block" or "unblock").
 set_blocked() {
   local command=$1 email server
-  read -r -p "Email of the account: " email
-  [ -n "$email" ] || { echo "Cancelled."; return 0; }
-  read -r -p "SSH name of the server (empty for this computer): " server
+  read_account || { echo "Cancelled."; return 0; }
   if [ "$command" = block ]; then
     confirm "The phones of '$email' erase the data of the account, unsent changes included. Continue?" || return 0
   fi
-  if [ -n "$server" ]; then
-    use_server "$server"
-    compose run --rm api node dist/block-user.js "$command" "$email"
-  else
-    pnpm run block-user "$command" "$email"
+  run_api_script block-user "$command" "$email"
+}
+
+# Gives Pro with no purchase, takes it away, or makes the reviewer account, as $1 says ("grant", "remove" or "reviewer").
+grant_pro() {
+  local command=$1 email server password
+  read_account || { echo "Cancelled."; return 0; }
+  if [ "$command" = reviewer ]; then
+    read -r -s -p "Password of the new account: " password
+    echo
+    # Piped, so it is in no list of processes and no variable of the container.
+    printf '%s' "$password" | run_api_script grant-pro "$command" "$email"
+    return
   fi
+  if [ "$command" = remove ]; then
+    confirm "Without a purchase '$email' loses Pro, and an account older than 48 hours is deleted within an hour. Continue?" || return 0
+  fi
+  run_api_script grant-pro "$command" "$email"
 }
 
 # The name must be typed, so a reset cannot be confirmed by habit.
@@ -101,6 +131,9 @@ options=(
   "Deploy to the server"
   "Block a user"
   "Unblock a user"
+  "Give Pro to a user"
+  "Remove Pro from a user"
+  "Make the reviewer account"
   "Quit"
 )
 
@@ -119,6 +152,9 @@ select option in "${options[@]}"; do
     "Deploy to the server") deploy ;;
     "Block a user") set_blocked block ;;
     "Unblock a user") set_blocked unblock ;;
+    "Give Pro to a user") grant_pro grant ;;
+    "Remove Pro from a user") grant_pro remove ;;
+    "Make the reviewer account") grant_pro reviewer ;;
     "Quit") ;;
     *) echo "Pick a number from the list."; continue ;;
   esac

@@ -4,6 +4,11 @@ import { createDatabase, isSchemaCurrent } from './db';
 import { createLogger } from './lib/logger';
 import { connectRedis, createRedis } from './lib/redis';
 import { createServerAuth } from './modules/auth/create-server-auth';
+import { deleteUnpaid } from './modules/purchases/delete-unpaid';
+import {
+  createNotificationReader,
+  startNotifications,
+} from './modules/purchases/notifications';
 import { createPlayApi } from './modules/purchases/play-api';
 
 const shutdownTimeoutMs = 10_000;
@@ -14,10 +19,13 @@ const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
 const auth = createServerAuth({ env, database, redis, logger });
 const billingAccount = env.PLAY_BILLING_SERVICE_ACCOUNT;
+const subscription = env.PLAY_NOTIFICATIONS_SUBSCRIPTION;
+const play = billingAccount && createPlayApi(billingAccount);
+let stopNotifications: (() => Promise<void>) | undefined;
 const app = buildApp({
   auth,
   database,
-  play: billingAccount && createPlayApi(billingAccount),
+  play,
   pingRedis: async () => redis.ping(),
   turnstileSiteKey: env.TURNSTILE_SITE_KEY,
   logger,
@@ -30,8 +38,24 @@ app.addHook('onReady', async () => {
       'The database has pending migrations. Apply them, then start the API again.',
     );
   }
+  if (billingAccount && play && subscription !== undefined) {
+    const notificationLogger = logger.child({ module: 'notifications' });
+    stopNotifications = startNotifications(
+      createNotificationReader({
+        database,
+        play,
+        credentials: billingAccount,
+        subscription,
+        logger: notificationLogger,
+      }),
+      async (read) =>
+        deleteUnpaid({ auth, database, logger: notificationLogger }, read),
+      notificationLogger,
+    );
+  }
 });
 app.addHook('onClose', async () => {
+  await stopNotifications?.();
   redis.disconnect();
   await pool.end();
 });

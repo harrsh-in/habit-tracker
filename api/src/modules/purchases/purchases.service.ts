@@ -66,14 +66,40 @@ export async function savePurchase(
   return true;
 }
 
-// Checks a purchase the app reports, gives it to [userId] and acknowledges it. Google refunds one that is not acknowledged.
+export const findAccount = async (database: Database, userId: string) =>
+  database.query.users.findFirst({
+    columns: { id: true },
+    where: eq(users.id, userId),
+  });
+
+// Saves [purchase] for [userId] and acknowledges it once it gives access, as Google refunds one that is not. False when the token belongs to another user.
+export async function keepPurchase(
+  database: Database,
+  play: PlayApi,
+  userId: string,
+  { productId, purchaseToken }: PurchaseReport,
+  purchase: PlayPurchase,
+): Promise<boolean> {
+  if (!(await savePurchase(database, userId, purchaseToken, purchase))) {
+    return false;
+  }
+  if (!purchase.isAcknowledged && hasAccess(purchase)) {
+    await play.acknowledge(productId, purchaseToken);
+  }
+  return true;
+}
+
+// Checks a purchase the app reports and gives it to [userId].
 export async function linkPurchase(
   { database, play }: PurchaseDependencies,
   userId: string,
-  { productId, purchaseToken }: PurchaseReport,
+  report: PurchaseReport,
 ): Promise<void> {
   if (!play) throw new Error('PLAY_BILLING_SERVICE_ACCOUNT is not set');
-  const purchase = await play.getPurchase(productId, purchaseToken);
+  const purchase = await play.getPurchase(
+    report.productId,
+    report.purchaseToken,
+  );
   if (!purchase) {
     throw new AppError(
       'PURCHASE_NOT_FOUND',
@@ -86,18 +112,12 @@ export async function linkPurchase(
   if (
     accountId !== undefined &&
     accountId !== userId &&
-    (await database.query.users.findFirst({
-      columns: { id: true },
-      where: eq(users.id, accountId),
-    }))
+    (await findAccount(database, accountId))
   ) {
     throw takenError();
   }
-  if (!(await savePurchase(database, userId, purchaseToken, purchase))) {
+  if (!(await keepPurchase(database, play, userId, report, purchase))) {
     throw takenError();
-  }
-  if (!purchase.isAcknowledged && hasAccess(purchase)) {
-    await play.acknowledge(productId, purchaseToken);
   }
 }
 

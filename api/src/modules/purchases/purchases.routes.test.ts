@@ -6,48 +6,19 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { buildTestApp } from '../../test/build-test-app';
+import {
+  createFakeGoogle,
+  lifetime,
+  subscription,
+} from '../../test/fake-google';
 import { createLogIn } from '../../test/log-in';
 import { createTestDatabase } from '../../test/test-database';
 import { createPlayApi } from './play-api';
 
-vi.mock('google-auth-library', () => ({
-  JWT: class {
-    getAccessToken = async () => Promise.resolve({ token: 'access' });
-  },
-}));
-
-// What Google answers for a token, and the purchases that were acknowledged.
-const googleAnswers = new Map<string, object>();
-const acknowledged: string[] = [];
-
-const inDays = (days: number) =>
-  new Date(Date.now() + days * 86_400_000).toISOString();
-
-const subscription = (
-  state: string,
-  { days = 30, accountId = '', replacedToken = '' } = {},
-) => ({
-  subscriptionState: `SUBSCRIPTION_STATE_${state}`,
-  acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
-  externalAccountIdentifiers: { obfuscatedExternalAccountId: accountId },
-  ...(replacedToken && { linkedPurchaseToken: replacedToken }),
-  lineItems: [
-    {
-      productId: 'pro',
-      expiryTime: inDays(days),
-      // The name is the one of Google.
-      autoRenewingPlan: Object.fromEntries([
-        ['autoRenewEnabled', state !== 'CANCELED'],
-      ]),
-      offerDetails: { basePlanId: 'yearly' },
-    },
-  ],
-});
-const lifetime = (purchaseState: string) => ({
-  purchaseStateContext: { purchaseState },
-  acknowledgementState: 'ACKNOWLEDGEMENT_STATE_PENDING',
-  productLineItem: [{ productId: 'pro_lifetime' }],
-});
+vi.mock(
+  'google-auth-library',
+  async () => (await import('../../test/fake-google')).googleAuthLibrary,
+);
 
 describe('purchases', () => {
   const { client, database } = createTestDatabase();
@@ -57,6 +28,8 @@ describe('purchases', () => {
   });
   const { app, auth, emails } = buildTestApp(database, undefined, play);
   const logIn = createLogIn(auth, database, emails);
+  const google = createFakeGoogle();
+  const { acknowledged, purchases: googleAnswers } = google;
 
   const headers = (token: string) => ({ authorization: `Bearer ${token}` });
   const report = async (
@@ -83,16 +56,7 @@ describe('purchases', () => {
 
   beforeAll(async () => {
     await migrate(database, { migrationsFolder: 'drizzle' });
-    vi.stubGlobal('fetch', async (url: string, { method }: RequestInit) => {
-      if (method === 'POST') {
-        acknowledged.push(url.slice(url.indexOf('/purchases/')));
-        return Promise.resolve(new Response(''));
-      }
-      const answer = googleAnswers.get(url.split('/tokens/')[1] ?? '');
-      return Promise.resolve(
-        answer ? Response.json(answer) : new Response('', { status: 404 }),
-      );
-    });
+    vi.stubGlobal('fetch', google.fetch);
   });
   afterAll(async () => {
     vi.unstubAllGlobals();

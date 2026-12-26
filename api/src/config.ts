@@ -52,6 +52,11 @@ const envSchema = z
     PLAY_INTEGRITY_SERVICE_ACCOUNT: serviceAccountSchema.optional(),
     // Of the account that Play Console lets read and acknowledge purchases. Without it no purchase can be checked.
     PLAY_BILLING_SERVICE_ACCOUNT: serviceAccountSchema.optional(),
+    // The Pub/Sub pull subscription of the notifications of Google Play. Without it none is read and no unpaid account is deleted.
+    PLAY_NOTIFICATIONS_SUBSCRIPTION: z
+      .string()
+      .regex(/^projects\/[^/]+\/subscriptions\/[^/]+$/u)
+      .optional(),
   })
   .refine(
     (env) =>

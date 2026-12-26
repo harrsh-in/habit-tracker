@@ -23,4 +23,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | The auth with the real services, refuse a blocked user | `createServerAuth`, `refuseBlocked` |
 | Call a Google API as a service account | `createGoogleFetch` |
 | Is a user Pro, save what Google says about a purchase | `requirePro`, `hasAccess`, `savePurchase` |
+| Save and acknowledge a purchase, find an account by its id | `keepPurchase`, `findAccount` |
+| A verified account with Pro, for a script | `createProAccount` |
 | Tests: rows, database, signed-up user, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `createLogIn`, `readCode`, `countLimited` |
+| Tests: Google Play and Pub/Sub, the row of a user | `createFakeGoogle`, `insertUser` |

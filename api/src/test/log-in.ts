@@ -1,8 +1,9 @@
 import type { Database } from '../db';
+import type { users } from '../db/schemas';
 import type { Email } from '../lib/email';
 import type { Auth } from '../modules/auth/auth';
 
-import { users } from '../db/schemas';
+import { insertUser } from './insert-user';
 import { readCode } from './read-code';
 
 // Signs up a new user each time, with a session in the memory of Better Auth and a row in [database]. A test sets the columns it is about.
@@ -19,9 +20,7 @@ export function createLogIn(auth: Auth, database: Database, emails: Email[]) {
       returnHeaders: true,
     });
     const userId = response.user.id;
-    await database
-      .insert(users)
-      .values({ id: userId, name: 'Asha', email, ...columns });
+    await insertUser(database, { id: userId, email, ...columns });
     return { userId, email, token: String(headers.get('set-auth-token')) };
   };
 }

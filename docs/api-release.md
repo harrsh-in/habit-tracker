@@ -132,6 +132,36 @@ The server can refuse a sign-up, login or code request that does not come from t
 
 While Google cannot be asked, or the daily quota is used up, requests pass.
 
+## Purchases and their notifications
+
+The server checks each purchase with Google Play, and pulls the changes (renewal, cancel, refund) from Pub/Sub, so Google needs no address of the server.
+
+In the Google Cloud project:
+
+- [ ] Enable the APIs "Google Play Android Developer API" and "Cloud Pub/Sub API".
+- [ ] Make a topic.
+- [ ] On the topic, give `google-play-developer-notifications@system.gserviceaccount.com` the role Pub/Sub Publisher.
+- [ ] Make a pull subscription for the topic, with an acknowledgement deadline of 60 seconds. Set it to never expire.
+- [ ] Make a service account and a JSON key for it.
+- [ ] On the subscription, give the service account the role Pub/Sub Subscriber.
+
+In Play Console:
+
+- [ ] Users and permissions: invite the email of the service account, with "View financial data" and "Manage orders and subscriptions".
+- [ ] Monetisation setup: turn on real-time developer notifications with the name of the topic, for subscriptions, voided purchases and all one-time products.
+
+On the server:
+
+- [ ] In Infisical `prod`, put the whole JSON into `PLAY_BILLING_SERVICE_ACCOUNT`. Never put it in git.
+- [ ] Put `projects/<project>/subscriptions/<name>` into `PLAY_NOTIFICATIONS_SUBSCRIPTION`.
+- [ ] Before the deploy, give Pro to each account you want to keep (`bash scripts/manage.sh`). From an hour after the start, the server deletes every account older than 48 hours with no purchase, no granted Pro and no block.
+- [ ] Deploy, then "Send test notification" in Play Console. The log must say "A notification without a purchase came".
+- [ ] A day later, the log must have no "Notifications failed".
+
+Without `PLAY_NOTIFICATIONS_SUBSCRIPTION` nothing is pulled and no account is deleted. While Pub/Sub or Google Play cannot be asked, no account is deleted either.
+
+For the review of Google Play, make the reviewer account with "Make the reviewer account" in `scripts/manage.sh`, and enter its login under "App access".
+
 ## Full test
 
 Do it after the first deploy, and after a change to sign-in, nginx or the network.

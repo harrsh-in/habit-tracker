@@ -16,6 +16,8 @@
 - A logout erases all habits, tasks, results and categories from the phone, after a clear question, so the next login starts clean (user choice). It syncs first, and says so when some changes could not be sent.
 - A login asks what to do with data that is on the phone: add it to the account, or delete it from the phone (user choice). A new account is empty, so the data is added with no question.
 - When the server ends a login, nothing is erased, except for a blocked user (below). The phone remembers which account its data belongs to, so the same account goes on with no question.
+- An account with no purchase of any status, no granted Pro and no block is deleted 48 hours after sign-up (user choice). Never while notifications are not set up, or while Pub/Sub or Google Play cannot be asked.
+- Pro with no purchase (give, remove) and the verified reviewer account for Google Play are made from `scripts/manage.sh` (user choice).
 - Blocking a user (user choice): done from `scripts/manage.sh`. The server refuses the user at once, and the app erases the data of that account from the phone at its next contact with the server, unsent changes included. An offline phone keeps its data until then. The data on the server stays.
 - Sessions stay one rolling token, with no separate refresh token (user choice).
 - Play Integrity (user choice): checked only where a user signs up, logs in or asks for a code, not on each request. The Google Cloud project is linked. `PLAY_INTEGRITY_MODE` in Infisical `prod` is `enforce` (user choice). The optional responses in Play Console stay off, as the server does not read them and less data goes to Google. While Google cannot be asked or the quota is used up, requests pass, so nobody is locked out.
