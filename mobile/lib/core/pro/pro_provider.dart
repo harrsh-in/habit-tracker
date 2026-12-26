@@ -65,7 +65,7 @@ class EntitlementNotifier extends AsyncNotifier<Entitlement?> {
     } on AuthFailure catch (failure) {
       // Such as for an account that was deleted, as it was not paid.
       if (failure == AuthFailure.loggedOut && isCurrent()) {
-        await ref.read(syncProvider.notifier).endLogin();
+        await ref.read(syncProvider.notifier).endLogin(account);
       }
       rethrow;
     } finally {

@@ -51,6 +51,7 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 | "Dec 24, 2026", or "Today" for today | `fullDate`, `dateTitle` |
 | Give up a login, so Pro goes with it | `AccountNotifier.leave` |
 | A login the server ended, so synced data goes with it | `AccountNotifier.end` |
+| A request that replaces the login, such as for a new password | `AccountNotifier.renew` |
 | Buy, restore, change the plan, what Google Play sells | `storeProvider`, `plansProvider` |
 | Google Play page of the subscription | `openSubscriptionPage` |
 | New item, with the paywall at the free limit | `openCreate` |

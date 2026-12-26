@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/database.dart';
@@ -23,9 +24,10 @@ class SyncNotifier extends Notifier<String?> {
       _running ??= _sync().whenComplete(() => _running = null);
 
   // For an ended login that a request outside a sync found. Settings shows why.
-  Future<void> endLogin() async {
-    state = AuthFailure.loggedOut.message;
-    await ref.read(accountProvider.notifier).end();
+  Future<void> endLogin(Account refused) async {
+    if (await ref.read(accountProvider.notifier).end(refused)) {
+      state = AuthFailure.loggedOut.message;
+    }
   }
 
   Future<void> _sync() async {
@@ -64,7 +66,7 @@ class SyncNotifier extends Notifier<String?> {
       }, isProblem: true);
       problem = failure.message;
       if (failure == AuthFailure.loggedOut && isCurrent()) {
-        await ref.read(accountProvider.notifier).end();
+        await ref.read(accountProvider.notifier).end(account);
       }
       // The server knows better, so the plan of the phone is read again.
       if (failure == AuthFailure.proRequired) await entitlement.refresh();

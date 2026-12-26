@@ -33,8 +33,8 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
     final notifier = ref.read(accountProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     return send((api) async {
-      await notifier.save(
-        await api.changePassword(
+      await notifier.renew(
+        api.changePassword(
           widget.account,
           current: _current.text,
           password: _password.text,

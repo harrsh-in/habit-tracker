@@ -38,6 +38,11 @@ final syncTriggersProvider = Provider<void>((providerRef) {
   });
   // What the app cannot finish now goes on in the background.
   Future<void> handOver() async {
+    // The background task knows only the saved login, which a new password ends.
+    if (providerRef.read(accountProvider.notifier).renewal
+        case final renewal?) {
+      await renewal;
+    }
     if (providerRef.read(accountProvider).value == null) return;
     if (isFirstDownload() || await hasUnsent(database)) {
       await startBackgroundSync();

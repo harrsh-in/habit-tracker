@@ -8,8 +8,10 @@ import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/save_or_tell.dart';
+import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/features/account/account_screen.dart';
 import 'package:nudge/features/account/change_email_screen.dart';
@@ -18,7 +20,14 @@ import 'package:nudge/features/settings/settings_screen.dart';
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'pump_account.dart';
-import 'pump_today.dart' show inside, sidewaysPhone, tapAndSettle, useLargeText;
+import 'pump_today.dart'
+    show
+        hideApp,
+        inside,
+        loadDatabase,
+        sidewaysPhone,
+        tapAndSettle,
+        useLargeText;
 
 const _deletePath = '/delete-user';
 const _passwordPath = '/change-password';
@@ -47,6 +56,12 @@ void main() {
     await tapSetting(tester, 'Delete account');
     expect(find.textContaining('for good'), findsOneWidget);
     expect(find.textContaining('stay on this phone'), findsOneWidget);
+  }
+
+  Future<void> fillNewPassword(WidgetTester tester) async {
+    await type(tester, field('Current password'), testPassword);
+    await type(tester, field('New password'), _newPassword);
+    await type(tester, field('Confirm new password'), _newPassword);
   }
 
   Account? accountOf(ProviderContainer container) =>
@@ -151,9 +166,7 @@ void main() {
     tester,
   ) async {
     final container = await openDetails(tester);
-    await type(tester, field('Current password'), testPassword);
-    await type(tester, field('New password'), _newPassword);
-    await type(tester, field('Confirm new password'), _newPassword);
+    await fillNewPassword(tester);
     fakeServer.answers[_passwordPath] = _newTokenAnswer;
     await submitLeaked(tester);
     expect(accountOf(container)?.token, 'new.token');
@@ -163,9 +176,7 @@ void main() {
     tester,
   ) async {
     final container = await openDetails(tester);
-    await type(tester, field('Current password'), testPassword);
-    await type(tester, field('New password'), _newPassword);
-    await type(tester, field('Confirm new password'), _newPassword);
+    await fillNewPassword(tester);
     final answer = Completer<void>();
     fakeServer
       ..delay = answer.future
@@ -176,6 +187,68 @@ void main() {
     answer.complete();
     await tester.pumpAndSettle();
     expect(accountOf(container)?.token, 'new.token');
+  });
+
+  // The server ends the old login before the new one reaches the phone.
+  for (final (name, path, ask) in [
+    (
+      'a sync',
+      '/sync/pull',
+      (ProviderContainer container) =>
+          container.read(syncProvider.notifier).sync(),
+    ),
+    (
+      'a read of the plan',
+      planPath,
+      (ProviderContainer container) =>
+          container.read(entitlementProvider.notifier).refresh(),
+    ),
+  ]) {
+    testWidgets('$name refused during a password change erases nothing', (
+      tester,
+    ) async {
+      final container = await openDetails(tester);
+      await syncNow(tester, container);
+      await addHabit(tester);
+      await fillNewPassword(tester);
+      final answer = Completer<void>();
+      fakeServer
+        ..delay = answer.future
+        ..answers[_passwordPath] = _newTokenAnswer;
+      await submitAndWait(tester);
+      fakeServer
+        ..delay = Future.value()
+        ..answers[path] = refusal('UNAUTHORIZED', 401);
+      ask(container).ignore();
+      await pumpFrames(tester);
+      fakeServer.answers.remove(path);
+      answer.complete();
+      await loadDatabase(tester);
+
+      expect(accountOf(container)?.token, 'new.token');
+      expect(await countItems(tester), 1);
+      expect(find.text(AuthFailure.loggedOut.message), findsNothing);
+    });
+  }
+
+  testWidgets('a hidden app hands over only after a password change', (
+    tester,
+  ) async {
+    await pumpAccount(tester, isLoggedIn: true, syncs: true);
+    await tapSetting(tester, 'Account details');
+    final answer = Completer<void>();
+    fakeServer.delay = answer.future;
+    await addHabit(tester);
+    await fillNewPassword(tester);
+    await submitAndWait(tester);
+    hideApp(tester);
+    await pumpFrames(tester);
+    expect(fakePhone.argumentsOf('registerOneOffTask'), isEmpty);
+
+    fakeServer.isReachable = false;
+    answer.complete();
+    await loadDatabase(tester);
+    expect(fakePhone.argumentsOf('registerOneOffTask'), ['sync']);
   });
 
   testWidgets('the account is deleted only with the right password', (
