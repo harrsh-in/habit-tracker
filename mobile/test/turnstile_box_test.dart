@@ -17,11 +17,9 @@ final _failure = find.textContaining('Could not load the security check.');
 
 void main() {
   // Opens the log in page and fills it. The check waits for the test.
-  Future<void> openLogIn(WidgetTester tester) async {
+  Future<void> openCheckedLogIn(WidgetTester tester) async {
     fakeWebView.answer = null;
-    await tapSetting(tester, 'Log in');
-    await type(tester, field('Email'), testEmail);
-    await type(tester, field('Password'), testPassword);
+    await openLogIn(tester);
   }
 
   Future<void> pass(WidgetTester tester) async {
@@ -33,7 +31,7 @@ void main() {
     'the button shows only after the check, and again after a new one',
     (tester) async {
       await pumpAccount(tester);
-      await openLogIn(tester);
+      await openCheckedLogIn(tester);
       expect(_box, findsOneWidget);
       expect(submitButton, findsNothing);
       expect(fakeWebView.opened, [_page(Brightness.light)]);
@@ -54,7 +52,7 @@ void main() {
 
   testWidgets('a check that gets too old is made again', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     await pass(tester);
     await tester.pump(checkLifetime);
     await tester.pumpAndSettle();
@@ -68,7 +66,7 @@ void main() {
     tester,
   ) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     Future<void> tapDone() async {
       await tester.showKeyboard(field('Password'));
       await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -93,7 +91,7 @@ void main() {
     final container = await pumpAccount(tester);
     await container.read(themeModeProvider.notifier).select(ThemeMode.dark);
     await tester.pumpAndSettle();
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     await container.read(themeModeProvider.notifier).select(ThemeMode.light);
     await tester.pumpAndSettle();
     expect(fakeWebView.opened, [
@@ -104,7 +102,7 @@ void main() {
 
   testWidgets('only the page itself can open in the check', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     for (final (isMainFrame, decision) in [
       (true, NavigationDecision.prevent),
       (false, NavigationDecision.navigate),
@@ -140,7 +138,7 @@ void main() {
   ]) {
     testWidgets('$name says so, and can be tried again', (tester) async {
       await pumpAccount(tester);
-      await openLogIn(tester);
+      await openCheckedLogIn(tester);
       // Parts of the page can fail while the check still works.
       failLoad(isForMainFrame: false);
       failHttp(Uri.parse('https://challenges.cloudflare.com'));
@@ -165,7 +163,7 @@ void main() {
     tester,
   ) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     expect(find.text('Security check ...'), findsOneWidget);
     fakeWebView.send('{"isReady":true}');
     await tester.pump(requestTimeout);
@@ -173,7 +171,7 @@ void main() {
     expect(_failure, findsNothing);
 
     await tapAndSettle(tester, find.byType(BackButton));
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     await tester.pump(requestTimeout);
     await tester.pumpAndSettle();
     expect(_failure, findsOneWidget);
@@ -181,7 +179,7 @@ void main() {
 
   testWidgets('a late answer to a closed page changes nothing', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openCheckedLogIn(tester);
     await tapAndSettle(tester, find.byType(BackButton));
     fakeWebView.send('{"token":"late"}');
     failLoad(isForMainFrame: true);

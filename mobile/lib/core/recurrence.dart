@@ -35,6 +35,9 @@ enum Period {
   final String label;
   final int max;
 
+  // The label inside a sentence: "3 days per week".
+  String get unit => label.toLowerCase();
+
   // First day of the period that holds [date]. Weeks start on Monday.
   DateTime startOf(DateTime date) => switch (this) {
     week => DateUtils.addDaysToDate(date, 1 - date.weekday),
@@ -72,7 +75,9 @@ class Recurrence {
       type: RepeatType.values.byName(json['type'] as String),
       days: {...?(json['days'] as List<dynamic>?)?.cast<int>()},
       count: json['count'] as int? ?? 1,
-      period: Period.values.byName(json['period'] as String? ?? 'week'),
+      period: Period.values.byName(
+        json['period'] as String? ?? Period.week.name,
+      ),
     );
   }
 
@@ -87,7 +92,7 @@ class Recurrence {
     RepeatType.times =>
       count >= 1 && count <= period.max
           ? null
-          : 'Enter 1 to ${period.max} days per ${period.label.toLowerCase()}.',
+          : 'Enter 1 to ${period.max} days per ${period.unit}.',
     RepeatType.weekdays => days.isEmpty ? 'Pick at least one day.' : null,
     _ => days.isEmpty ? 'Pick at least one date.' : null,
   };
@@ -129,8 +134,7 @@ class Recurrence {
 
   String get summary => switch (type) {
     RepeatType.daily => type.label,
-    RepeatType.times =>
-      '${plural(count, 'day')} per ${period.label.toLowerCase()}',
+    RepeatType.times => '${plural(count, 'day')} per ${period.unit}',
     _ => sortedDays.map(label).join(', '),
   };
 

@@ -13,10 +13,7 @@ class MonthDaysGrid extends StatelessWidget {
   Widget build(BuildContext context) => GridView.builder(
     padding: EdgeInsets.zero,
     physics: const NeverScrollableScrollPhysics(),
-    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-      crossAxisCount: DateTime.daysPerWeek,
-      mainAxisExtent: dateTileRow,
-    ),
+    gridDelegate: weekGrid,
     itemCount: count,
     itemBuilder: (context, dayIndex) => DateTile(
       onTap: () => onPick(dayIndex + 1),

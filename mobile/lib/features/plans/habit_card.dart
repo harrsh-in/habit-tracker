@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/layout.dart';
@@ -38,7 +37,7 @@ class HabitCard extends ConsumerWidget {
         onTap: (day) => changeStatus(context, widgetRef, log, day),
       ),
     ),
-    figures: habitFigures(context.colors, LogSpan(log, Period.month, month)),
+    figures: HabitFigures(LogSpan(log, Period.month, month)),
     actions: [
       for (final tab in HabitTab.values)
         if (tab == HabitTab.edit || !month.isAfter(log.today))

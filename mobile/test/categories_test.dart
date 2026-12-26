@@ -1,17 +1,15 @@
-import 'package:drift/native.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/categories.dart';
 import 'package:nudge/core/category_colors.dart';
 import 'package:nudge/core/category_icons.dart';
-import 'package:nudge/core/database.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/features/categories/save_category.dart';
 
 import 'contrast.dart';
 import 'habit_fixtures.dart';
+import 'test_database.dart';
 
 void main() {
   test('every icon has its own name, and each default category has one', () {
@@ -62,12 +60,9 @@ void main() {
   });
 
   test('a deleted category gives its items to Other', () async {
-    final database = AppDatabase(NativeDatabase.memory());
+    final database = memoryDatabase();
     addTearDown(database.close);
-    final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(database)],
-    );
-    addTearDown(container.dispose);
+    final container = databaseContainer(database);
     container.listen(categoriesProvider, (_, _) {});
     final categories = await container.read(categoriesProvider.future);
     expect(categories.map((category) => category.name), [

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/layout.dart';
@@ -18,7 +19,7 @@ class NotesCard extends StatelessWidget {
     final muted = rowStyle.copyWith(color: context.colors.muted);
     final notes = log.notesIn(month);
     return SectionPanel(
-      icon: Icons.chat_bubble_outline,
+      icon: noteIcon,
       title: 'Notes',
       child: notes.isEmpty
           ? Text('No notes for this month', style: muted)

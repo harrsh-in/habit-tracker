@@ -618,17 +618,15 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _reminderMeta = const VerificationMeta(
-    'reminder',
-  );
   @override
-  late final GeneratedColumn<String> reminder = GeneratedColumn<String>(
-    'reminder',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
+  late final GeneratedColumnWithTypeConverter<Reminder, String> reminder =
+      GeneratedColumn<String>(
+        'reminder',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<Reminder>($ActionsTable.$converterreminder);
   static const VerificationMeta _priorityMeta = const VerificationMeta(
     'priority',
   );
@@ -653,17 +651,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'REFERENCES categories (category_id)',
     ),
-  );
-  static const VerificationMeta _valueTypeMeta = const VerificationMeta(
-    'valueType',
-  );
-  @override
-  late final GeneratedColumn<String> valueType = GeneratedColumn<String>(
-    'value_type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
   );
   static const VerificationMeta _targetMeta = const VerificationMeta('target');
   @override
@@ -694,15 +681,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
-  @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
   @override
   List<GeneratedColumn> get $columns => [
     updatedAt,
@@ -717,11 +695,9 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
     reminder,
     priority,
     categoryId,
-    valueType,
     target,
     unit,
     recurrenceRule,
-    status,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -794,14 +770,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
         ),
       );
     }
-    if (data.containsKey('reminder')) {
-      context.handle(
-        _reminderMeta,
-        reminder.isAcceptableOrUnknown(data['reminder']!, _reminderMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_reminderMeta);
-    }
     if (data.containsKey('priority')) {
       context.handle(
         _priorityMeta,
@@ -817,14 +785,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
       );
     } else if (isInserting) {
       context.missing(_categoryIdMeta);
-    }
-    if (data.containsKey('value_type')) {
-      context.handle(
-        _valueTypeMeta,
-        valueType.isAcceptableOrUnknown(data['value_type']!, _valueTypeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_valueTypeMeta);
     }
     if (data.containsKey('target')) {
       context.handle(
@@ -846,14 +806,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
           _recurrenceRuleMeta,
         ),
       );
-    }
-    if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_statusMeta);
     }
     return context;
   }
@@ -902,10 +854,12 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
         DriftSqlType.string,
         data['${effectivePrefix}scheduled_time'],
       ),
-      reminder: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}reminder'],
-      )!,
+      reminder: $ActionsTable.$converterreminder.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}reminder'],
+        )!,
+      ),
       priority: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}priority'],
@@ -913,10 +867,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
       categoryId: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}category_id'],
-      )!,
-      valueType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}value_type'],
       )!,
       target: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
@@ -930,10 +880,6 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
         DriftSqlType.string,
         data['${effectivePrefix}recurrence_rule'],
       ),
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
     );
   }
 
@@ -944,6 +890,8 @@ class $ActionsTable extends Actions with TableInfo<$ActionsTable, ActionItem> {
 
   static JsonTypeConverter2<ActionKind, String, String> $converterkind =
       const EnumNameConverter<ActionKind>(ActionKind.values);
+  static JsonTypeConverter2<Reminder, String, String> $converterreminder =
+      const EnumNameConverter<Reminder>(Reminder.values);
 }
 
 class ActionItem extends DataClass implements Insertable<ActionItem> {
@@ -956,14 +904,12 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
   final String startDate;
   final String? endDate;
   final String? scheduledTime;
-  final String reminder;
+  final Reminder reminder;
   final int priority;
   final String categoryId;
-  final String valueType;
   final double? target;
   final String? unit;
   final String? recurrenceRule;
-  final String status;
   const ActionItem({
     required this.updatedAt,
     this.deletedAt,
@@ -977,11 +923,9 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     required this.reminder,
     required this.priority,
     required this.categoryId,
-    required this.valueType,
     this.target,
     this.unit,
     this.recurrenceRule,
-    required this.status,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1005,10 +949,13 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     if (!nullToAbsent || scheduledTime != null) {
       map['scheduled_time'] = Variable<String>(scheduledTime);
     }
-    map['reminder'] = Variable<String>(reminder);
+    {
+      map['reminder'] = Variable<String>(
+        $ActionsTable.$converterreminder.toSql(reminder),
+      );
+    }
     map['priority'] = Variable<int>(priority);
     map['category_id'] = Variable<String>(categoryId);
-    map['value_type'] = Variable<String>(valueType);
     if (!nullToAbsent || target != null) {
       map['target'] = Variable<double>(target);
     }
@@ -1018,7 +965,6 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     if (!nullToAbsent || recurrenceRule != null) {
       map['recurrence_rule'] = Variable<String>(recurrenceRule);
     }
-    map['status'] = Variable<String>(status);
     return map;
   }
 
@@ -1044,7 +990,6 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       reminder: Value(reminder),
       priority: Value(priority),
       categoryId: Value(categoryId),
-      valueType: Value(valueType),
       target: target == null && nullToAbsent
           ? const Value.absent()
           : Value(target),
@@ -1052,7 +997,6 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       recurrenceRule: recurrenceRule == null && nullToAbsent
           ? const Value.absent()
           : Value(recurrenceRule),
-      status: Value(status),
     );
   }
 
@@ -1073,14 +1017,14 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       startDate: serializer.fromJson<String>(json['startDate']),
       endDate: serializer.fromJson<String?>(json['endDate']),
       scheduledTime: serializer.fromJson<String?>(json['scheduledTime']),
-      reminder: serializer.fromJson<String>(json['reminder']),
+      reminder: $ActionsTable.$converterreminder.fromJson(
+        serializer.fromJson<String>(json['reminder']),
+      ),
       priority: serializer.fromJson<int>(json['priority']),
       categoryId: serializer.fromJson<String>(json['categoryId']),
-      valueType: serializer.fromJson<String>(json['valueType']),
       target: serializer.fromJson<double?>(json['target']),
       unit: serializer.fromJson<String?>(json['unit']),
       recurrenceRule: serializer.fromJson<String?>(json['recurrenceRule']),
-      status: serializer.fromJson<String>(json['status']),
     );
   }
   @override
@@ -1098,14 +1042,14 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       'startDate': serializer.toJson<String>(startDate),
       'endDate': serializer.toJson<String?>(endDate),
       'scheduledTime': serializer.toJson<String?>(scheduledTime),
-      'reminder': serializer.toJson<String>(reminder),
+      'reminder': serializer.toJson<String>(
+        $ActionsTable.$converterreminder.toJson(reminder),
+      ),
       'priority': serializer.toJson<int>(priority),
       'categoryId': serializer.toJson<String>(categoryId),
-      'valueType': serializer.toJson<String>(valueType),
       'target': serializer.toJson<double?>(target),
       'unit': serializer.toJson<String?>(unit),
       'recurrenceRule': serializer.toJson<String?>(recurrenceRule),
-      'status': serializer.toJson<String>(status),
     };
   }
 
@@ -1119,14 +1063,12 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     String? startDate,
     Value<String?> endDate = const Value.absent(),
     Value<String?> scheduledTime = const Value.absent(),
-    String? reminder,
+    Reminder? reminder,
     int? priority,
     String? categoryId,
-    String? valueType,
     Value<double?> target = const Value.absent(),
     Value<String?> unit = const Value.absent(),
     Value<String?> recurrenceRule = const Value.absent(),
-    String? status,
   }) => ActionItem(
     updatedAt: updatedAt ?? this.updatedAt,
     deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
@@ -1142,13 +1084,11 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     reminder: reminder ?? this.reminder,
     priority: priority ?? this.priority,
     categoryId: categoryId ?? this.categoryId,
-    valueType: valueType ?? this.valueType,
     target: target.present ? target.value : this.target,
     unit: unit.present ? unit.value : this.unit,
     recurrenceRule: recurrenceRule.present
         ? recurrenceRule.value
         : this.recurrenceRule,
-    status: status ?? this.status,
   );
   ActionItem copyWithCompanion(ActionsCompanion data) {
     return ActionItem(
@@ -1168,13 +1108,11 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
       categoryId: data.categoryId.present
           ? data.categoryId.value
           : this.categoryId,
-      valueType: data.valueType.present ? data.valueType.value : this.valueType,
       target: data.target.present ? data.target.value : this.target,
       unit: data.unit.present ? data.unit.value : this.unit,
       recurrenceRule: data.recurrenceRule.present
           ? data.recurrenceRule.value
           : this.recurrenceRule,
-      status: data.status.present ? data.status.value : this.status,
     );
   }
 
@@ -1193,11 +1131,9 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           ..write('reminder: $reminder, ')
           ..write('priority: $priority, ')
           ..write('categoryId: $categoryId, ')
-          ..write('valueType: $valueType, ')
           ..write('target: $target, ')
           ..write('unit: $unit, ')
-          ..write('recurrenceRule: $recurrenceRule, ')
-          ..write('status: $status')
+          ..write('recurrenceRule: $recurrenceRule')
           ..write(')'))
         .toString();
   }
@@ -1216,11 +1152,9 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
     reminder,
     priority,
     categoryId,
-    valueType,
     target,
     unit,
     recurrenceRule,
-    status,
   );
   @override
   bool operator ==(Object other) =>
@@ -1238,11 +1172,9 @@ class ActionItem extends DataClass implements Insertable<ActionItem> {
           other.reminder == this.reminder &&
           other.priority == this.priority &&
           other.categoryId == this.categoryId &&
-          other.valueType == this.valueType &&
           other.target == this.target &&
           other.unit == this.unit &&
-          other.recurrenceRule == this.recurrenceRule &&
-          other.status == this.status);
+          other.recurrenceRule == this.recurrenceRule);
 }
 
 class ActionsCompanion extends UpdateCompanion<ActionItem> {
@@ -1255,14 +1187,12 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
   final Value<String> startDate;
   final Value<String?> endDate;
   final Value<String?> scheduledTime;
-  final Value<String> reminder;
+  final Value<Reminder> reminder;
   final Value<int> priority;
   final Value<String> categoryId;
-  final Value<String> valueType;
   final Value<double?> target;
   final Value<String?> unit;
   final Value<String?> recurrenceRule;
-  final Value<String> status;
   final Value<int> rowid;
   const ActionsCompanion({
     this.updatedAt = const Value.absent(),
@@ -1277,11 +1207,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     this.reminder = const Value.absent(),
     this.priority = const Value.absent(),
     this.categoryId = const Value.absent(),
-    this.valueType = const Value.absent(),
     this.target = const Value.absent(),
     this.unit = const Value.absent(),
     this.recurrenceRule = const Value.absent(),
-    this.status = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   ActionsCompanion.insert({
@@ -1294,14 +1222,12 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     required String startDate,
     this.endDate = const Value.absent(),
     this.scheduledTime = const Value.absent(),
-    required String reminder,
+    required Reminder reminder,
     required int priority,
     required String categoryId,
-    required String valueType,
     this.target = const Value.absent(),
     this.unit = const Value.absent(),
     this.recurrenceRule = const Value.absent(),
-    required String status,
     this.rowid = const Value.absent(),
   }) : updatedAt = Value(updatedAt),
        actionId = Value(actionId),
@@ -1310,9 +1236,7 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
        startDate = Value(startDate),
        reminder = Value(reminder),
        priority = Value(priority),
-       categoryId = Value(categoryId),
-       valueType = Value(valueType),
-       status = Value(status);
+       categoryId = Value(categoryId);
   static Insertable<ActionItem> custom({
     Expression<int>? updatedAt,
     Expression<int>? deletedAt,
@@ -1326,11 +1250,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     Expression<String>? reminder,
     Expression<int>? priority,
     Expression<String>? categoryId,
-    Expression<String>? valueType,
     Expression<double>? target,
     Expression<String>? unit,
     Expression<String>? recurrenceRule,
-    Expression<String>? status,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1346,11 +1268,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       if (reminder != null) 'reminder': reminder,
       if (priority != null) 'priority': priority,
       if (categoryId != null) 'category_id': categoryId,
-      if (valueType != null) 'value_type': valueType,
       if (target != null) 'target': target,
       if (unit != null) 'unit': unit,
       if (recurrenceRule != null) 'recurrence_rule': recurrenceRule,
-      if (status != null) 'status': status,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1365,14 +1285,12 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     Value<String>? startDate,
     Value<String?>? endDate,
     Value<String?>? scheduledTime,
-    Value<String>? reminder,
+    Value<Reminder>? reminder,
     Value<int>? priority,
     Value<String>? categoryId,
-    Value<String>? valueType,
     Value<double?>? target,
     Value<String?>? unit,
     Value<String?>? recurrenceRule,
-    Value<String>? status,
     Value<int>? rowid,
   }) {
     return ActionsCompanion(
@@ -1388,11 +1306,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       reminder: reminder ?? this.reminder,
       priority: priority ?? this.priority,
       categoryId: categoryId ?? this.categoryId,
-      valueType: valueType ?? this.valueType,
       target: target ?? this.target,
       unit: unit ?? this.unit,
       recurrenceRule: recurrenceRule ?? this.recurrenceRule,
-      status: status ?? this.status,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1430,16 +1346,15 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
       map['scheduled_time'] = Variable<String>(scheduledTime.value);
     }
     if (reminder.present) {
-      map['reminder'] = Variable<String>(reminder.value);
+      map['reminder'] = Variable<String>(
+        $ActionsTable.$converterreminder.toSql(reminder.value),
+      );
     }
     if (priority.present) {
       map['priority'] = Variable<int>(priority.value);
     }
     if (categoryId.present) {
       map['category_id'] = Variable<String>(categoryId.value);
-    }
-    if (valueType.present) {
-      map['value_type'] = Variable<String>(valueType.value);
     }
     if (target.present) {
       map['target'] = Variable<double>(target.value);
@@ -1449,9 +1364,6 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
     }
     if (recurrenceRule.present) {
       map['recurrence_rule'] = Variable<String>(recurrenceRule.value);
-    }
-    if (status.present) {
-      map['status'] = Variable<String>(status.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -1474,11 +1386,9 @@ class ActionsCompanion extends UpdateCompanion<ActionItem> {
           ..write('reminder: $reminder, ')
           ..write('priority: $priority, ')
           ..write('categoryId: $categoryId, ')
-          ..write('valueType: $valueType, ')
           ..write('target: $target, ')
           ..write('unit: $unit, ')
           ..write('recurrenceRule: $recurrenceRule, ')
-          ..write('status: $status, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1546,16 +1456,16 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _statusMeta = const VerificationMeta('status');
   @override
-  late final GeneratedColumn<String> status = GeneratedColumn<String>(
-    'status',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-    defaultValue: const Constant('pending'),
-  );
+  late final GeneratedColumnWithTypeConverter<ItemStatus, String> status =
+      GeneratedColumn<String>(
+        'status',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+        defaultValue: const Constant('pending'),
+      ).withConverter<ItemStatus>($EntriesTable.$converterstatus);
   static const VerificationMeta _noteMeta = const VerificationMeta('note');
   @override
   late final GeneratedColumn<String> note = GeneratedColumn<String>(
@@ -1643,12 +1553,6 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
     } else if (isInserting) {
       context.missing(_dateMeta);
     }
-    if (data.containsKey('status')) {
-      context.handle(
-        _statusMeta,
-        status.isAcceptableOrUnknown(data['status']!, _statusMeta),
-      );
-    }
     if (data.containsKey('note')) {
       context.handle(
         _noteMeta,
@@ -1696,10 +1600,12 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
         DriftSqlType.string,
         data['${effectivePrefix}date'],
       )!,
-      status: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}status'],
-      )!,
+      status: $EntriesTable.$converterstatus.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}status'],
+        )!,
+      ),
       note: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}note'],
@@ -1719,6 +1625,9 @@ class $EntriesTable extends Entries with TableInfo<$EntriesTable, Entry> {
   $EntriesTable createAlias(String alias) {
     return $EntriesTable(attachedDatabase, alias);
   }
+
+  static JsonTypeConverter2<ItemStatus, String, String> $converterstatus =
+      const EnumNameConverter<ItemStatus>(ItemStatus.values);
 }
 
 class Entry extends DataClass implements Insertable<Entry> {
@@ -1727,7 +1636,7 @@ class Entry extends DataClass implements Insertable<Entry> {
   final int? syncedAt;
   final String actionId;
   final String date;
-  final String status;
+  final ItemStatus status;
   final String? note;
   final double? amount;
   final double? target;
@@ -1754,7 +1663,11 @@ class Entry extends DataClass implements Insertable<Entry> {
     }
     map['action_id'] = Variable<String>(actionId);
     map['date'] = Variable<String>(date);
-    map['status'] = Variable<String>(status);
+    {
+      map['status'] = Variable<String>(
+        $EntriesTable.$converterstatus.toSql(status),
+      );
+    }
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
@@ -1800,7 +1713,9 @@ class Entry extends DataClass implements Insertable<Entry> {
       syncedAt: serializer.fromJson<int?>(json['syncedAt']),
       actionId: serializer.fromJson<String>(json['actionId']),
       date: serializer.fromJson<String>(json['date']),
-      status: serializer.fromJson<String>(json['status']),
+      status: $EntriesTable.$converterstatus.fromJson(
+        serializer.fromJson<String>(json['status']),
+      ),
       note: serializer.fromJson<String?>(json['note']),
       amount: serializer.fromJson<double?>(json['amount']),
       target: serializer.fromJson<double?>(json['target']),
@@ -1815,7 +1730,9 @@ class Entry extends DataClass implements Insertable<Entry> {
       'syncedAt': serializer.toJson<int?>(syncedAt),
       'actionId': serializer.toJson<String>(actionId),
       'date': serializer.toJson<String>(date),
-      'status': serializer.toJson<String>(status),
+      'status': serializer.toJson<String>(
+        $EntriesTable.$converterstatus.toJson(status),
+      ),
       'note': serializer.toJson<String?>(note),
       'amount': serializer.toJson<double?>(amount),
       'target': serializer.toJson<double?>(target),
@@ -1828,7 +1745,7 @@ class Entry extends DataClass implements Insertable<Entry> {
     Value<int?> syncedAt = const Value.absent(),
     String? actionId,
     String? date,
-    String? status,
+    ItemStatus? status,
     Value<String?> note = const Value.absent(),
     Value<double?> amount = const Value.absent(),
     Value<double?> target = const Value.absent(),
@@ -1906,7 +1823,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
   final Value<int?> syncedAt;
   final Value<String> actionId;
   final Value<String> date;
-  final Value<String> status;
+  final Value<ItemStatus> status;
   final Value<String?> note;
   final Value<double?> amount;
   final Value<double?> target;
@@ -1969,7 +1886,7 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
     Value<int?>? syncedAt,
     Value<String>? actionId,
     Value<String>? date,
-    Value<String>? status,
+    Value<ItemStatus>? status,
     Value<String?>? note,
     Value<double?>? amount,
     Value<double?>? target,
@@ -2008,7 +1925,9 @@ class EntriesCompanion extends UpdateCompanion<Entry> {
       map['date'] = Variable<String>(date.value);
     }
     if (status.present) {
-      map['status'] = Variable<String>(status.value);
+      map['status'] = Variable<String>(
+        $EntriesTable.$converterstatus.toSql(status.value),
+      );
     }
     if (note.present) {
       map['note'] = Variable<String>(note.value);
@@ -3305,14 +3224,12 @@ typedef $$ActionsTableCreateCompanionBuilder = ActionsCompanion Function({
   required String startDate,
   Value<String?> endDate,
   Value<String?> scheduledTime,
-  required String reminder,
+  required Reminder reminder,
   required int priority,
   required String categoryId,
-  required String valueType,
   Value<double?> target,
   Value<String?> unit,
   Value<String?> recurrenceRule,
-  required String status,
   Value<int> rowid,
 });
 typedef $$ActionsTableUpdateCompanionBuilder = ActionsCompanion Function({
@@ -3325,14 +3242,12 @@ typedef $$ActionsTableUpdateCompanionBuilder = ActionsCompanion Function({
   Value<String> startDate,
   Value<String?> endDate,
   Value<String?> scheduledTime,
-  Value<String> reminder,
+  Value<Reminder> reminder,
   Value<int> priority,
   Value<String> categoryId,
-  Value<String> valueType,
   Value<double?> target,
   Value<String?> unit,
   Value<String?> recurrenceRule,
-  Value<String> status,
   Value<int> rowid,
 });
 
@@ -3448,18 +3363,14 @@ class $$ActionsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get reminder => $composableBuilder(
-    column: $table.reminder,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<Reminder, Reminder, String> get reminder =>
+      $composableBuilder(
+        column: $table.reminder,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<int> get priority => $composableBuilder(
     column: $table.priority,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get valueType => $composableBuilder(
-    column: $table.valueType,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3475,11 +3386,6 @@ class $$ActionsTableFilterComposer
 
   ColumnFilters<String> get recurrenceRule => $composableBuilder(
     column: $table.recurrenceRule,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3621,11 +3527,6 @@ class $$ActionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get valueType => $composableBuilder(
-    column: $table.valueType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<double> get target => $composableBuilder(
     column: $table.target,
     builder: (column) => ColumnOrderings(column),
@@ -3638,11 +3539,6 @@ class $$ActionsTableOrderingComposer
 
   ColumnOrderings<String> get recurrenceRule => $composableBuilder(
     column: $table.recurrenceRule,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get status => $composableBuilder(
-    column: $table.status,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3708,14 +3604,11 @@ class $$ActionsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get reminder =>
+  GeneratedColumnWithTypeConverter<Reminder, String> get reminder =>
       $composableBuilder(column: $table.reminder, builder: (column) => column);
 
   GeneratedColumn<int> get priority =>
       $composableBuilder(column: $table.priority, builder: (column) => column);
-
-  GeneratedColumn<String> get valueType =>
-      $composableBuilder(column: $table.valueType, builder: (column) => column);
 
   GeneratedColumn<double> get target =>
       $composableBuilder(column: $table.target, builder: (column) => column);
@@ -3727,9 +3620,6 @@ class $$ActionsTableAnnotationComposer
     column: $table.recurrenceRule,
     builder: (column) => column,
   );
-
-  GeneratedColumn<String> get status =>
-      $composableBuilder(column: $table.status, builder: (column) => column);
 
   $$CategoriesTableAnnotationComposer get categoryId {
     final $$CategoriesTableAnnotationComposer composer = $composerBuilder(
@@ -3846,14 +3736,12 @@ class $$ActionsTableTableManager
                 Value<String> startDate = const Value.absent(),
                 Value<String?> endDate = const Value.absent(),
                 Value<String?> scheduledTime = const Value.absent(),
-                Value<String> reminder = const Value.absent(),
+                Value<Reminder> reminder = const Value.absent(),
                 Value<int> priority = const Value.absent(),
                 Value<String> categoryId = const Value.absent(),
-                Value<String> valueType = const Value.absent(),
                 Value<double?> target = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
                 Value<String?> recurrenceRule = const Value.absent(),
-                Value<String> status = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => ActionsCompanion(
                 updatedAt: updatedAt,
@@ -3868,11 +3756,9 @@ class $$ActionsTableTableManager
                 reminder: reminder,
                 priority: priority,
                 categoryId: categoryId,
-                valueType: valueType,
                 target: target,
                 unit: unit,
                 recurrenceRule: recurrenceRule,
-                status: status,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -3886,14 +3772,12 @@ class $$ActionsTableTableManager
                 required String startDate,
                 Value<String?> endDate = const Value.absent(),
                 Value<String?> scheduledTime = const Value.absent(),
-                required String reminder,
+                required Reminder reminder,
                 required int priority,
                 required String categoryId,
-                required String valueType,
                 Value<double?> target = const Value.absent(),
                 Value<String?> unit = const Value.absent(),
                 Value<String?> recurrenceRule = const Value.absent(),
-                required String status,
                 Value<int> rowid = const Value.absent(),
               }) => ActionsCompanion.insert(
                 updatedAt: updatedAt,
@@ -3908,11 +3792,9 @@ class $$ActionsTableTableManager
                 reminder: reminder,
                 priority: priority,
                 categoryId: categoryId,
-                valueType: valueType,
                 target: target,
                 unit: unit,
                 recurrenceRule: recurrenceRule,
-                status: status,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4039,7 +3921,7 @@ typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   Value<int?> syncedAt,
   required String actionId,
   required String date,
-  Value<String> status,
+  Value<ItemStatus> status,
   Value<String?> note,
   Value<double?> amount,
   Value<double?> target,
@@ -4051,7 +3933,7 @@ typedef $$EntriesTableUpdateCompanionBuilder = EntriesCompanion Function({
   Value<int?> syncedAt,
   Value<String> actionId,
   Value<String> date,
-  Value<String> status,
+  Value<ItemStatus> status,
   Value<String?> note,
   Value<double?> amount,
   Value<double?> target,
@@ -4109,10 +3991,11 @@ class $$EntriesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get status => $composableBuilder(
-    column: $table.status,
-    builder: (column) => ColumnFilters(column),
-  );
+  ColumnWithTypeConverterFilters<ItemStatus, ItemStatus, String> get status =>
+      $composableBuilder(
+        column: $table.status,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
@@ -4247,7 +4130,7 @@ class $$EntriesTableAnnotationComposer
   GeneratedColumn<String> get date =>
       $composableBuilder(column: $table.date, builder: (column) => column);
 
-  GeneratedColumn<String> get status =>
+  GeneratedColumnWithTypeConverter<ItemStatus, String> get status =>
       $composableBuilder(column: $table.status, builder: (column) => column);
 
   GeneratedColumn<String> get note =>
@@ -4316,7 +4199,7 @@ class $$EntriesTableTableManager
                 Value<int?> syncedAt = const Value.absent(),
                 Value<String> actionId = const Value.absent(),
                 Value<String> date = const Value.absent(),
-                Value<String> status = const Value.absent(),
+                Value<ItemStatus> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<double?> amount = const Value.absent(),
                 Value<double?> target = const Value.absent(),
@@ -4340,7 +4223,7 @@ class $$EntriesTableTableManager
                 Value<int?> syncedAt = const Value.absent(),
                 required String actionId,
                 required String date,
-                Value<String> status = const Value.absent(),
+                Value<ItemStatus> status = const Value.absent(),
                 Value<String?> note = const Value.absent(),
                 Value<double?> amount = const Value.absent(),
                 Value<double?> target = const Value.absent(),

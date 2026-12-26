@@ -36,7 +36,7 @@ class SheetRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: rowHeight),
           padding: const EdgeInsets.symmetric(
             horizontal: sidePadding,
-            vertical: 10,
+            vertical: space10,
           ),
           decoration: BoxDecoration(
             border: Border(bottom: hairlineSide(colors)),

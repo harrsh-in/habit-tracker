@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
-import 'package:nudge/core/category_icons.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/section_header.dart';
 import 'package:nudge/core/widgets/show_app_sheet.dart';
 import 'package:nudge/features/categories/icon_choice.dart';
+import 'package:nudge/features/categories/search_icons.dart';
 
 // Picks an icon by its group or by search. Returns its name, or null when closed.
 Future<String?> showIconSheet(
@@ -36,15 +36,7 @@ class _IconSheetState extends State<_IconSheet> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    // The names of each group that fit the search, without the empty groups.
-    final groups = {
-      for (final MapEntry(key: group, value: icons)
-          in categoryIconGroups.entries)
-        group: [
-          for (final MapEntry(key: name, value: (_, words)) in icons.entries)
-            if ('$group $name $words'.toLowerCase().contains(_query)) name,
-        ],
-    }..removeWhere((_, names) => names.isEmpty);
+    final groups = searchIcons(_query);
     return Column(
       children: [
         Padding(
@@ -64,8 +56,7 @@ class _IconSheetState extends State<_IconSheet> {
                   decoration: const InputDecoration(
                     hintText: 'Search icons, for example gym',
                   ),
-                  onChanged: (text) =>
-                      setState(() => _query = text.trim().toLowerCase()),
+                  onChanged: (text) => setState(() => _query = text),
                 ),
               ),
             ],

@@ -36,7 +36,6 @@ class PeriodHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final unitName = period.label.toLowerCase();
     final (:onPrevious, :onNext) = periodSteps(
       period: period,
       first: first,
@@ -45,8 +44,7 @@ class PeriodHeader extends StatelessWidget {
     );
     return ArrowHeader(
       title: period.titleOf(first),
-      previousLabel: 'Previous $unitName',
-      nextLabel: 'Next $unitName',
+      arrowUnit: period.unit,
       onTitleTap: () => _pick(context),
       onPrevious: onPrevious,
       onNext: onNext,

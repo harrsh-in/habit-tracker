@@ -1,10 +1,11 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database_key.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/item_status.dart';
+import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/unlock_database.dart';
 
 part 'database.g.dart';
@@ -28,21 +29,19 @@ class Actions extends Table with SyncColumns {
   TextColumn get startDate => text()();
   TextColumn get endDate => text().nullable()();
   TextColumn get scheduledTime => text().nullable()();
-  TextColumn get reminder => text()();
+  TextColumn get reminder => textEnum<Reminder>()();
   IntColumn get priority => integer()();
   TextColumn get categoryId => text().references(Categories, #categoryId)();
-  TextColumn get valueType => text()();
   RealColumn get target => real().nullable()();
   TextColumn get unit => text().nullable()();
   TextColumn get recurrenceRule => text().nullable()();
-  TextColumn get status => text()();
 
   @override
   Set<Column<Object>> get primaryKey => {actionId};
   // coverage:ignore-end
 }
 
-// One row per habit per day. `status` is an `ItemStatus` name. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`).
+// One row per habit per day. A numeric item also has the number of the day (`amount`) and the target it was judged by, so a later edit of the target leaves old days as they were (user choice). A reset keeps the row as a tombstone (`deletedAt`).
 // The index is for the Today list, which reads one date of every item. The primary key covers the reads that start with an item. It is the same key as on the server, so two phones that mark the same day change one entry.
 @DataClassName('Entry')
 @TableIndex(name: 'entries_date', columns: {#date})
@@ -50,7 +49,8 @@ class Entries extends Table with SyncColumns {
   // coverage:ignore-start
   TextColumn get actionId => text().references(Actions, #actionId)();
   TextColumn get date => text()();
-  TextColumn get status => text().withDefault(const Constant('pending'))();
+  TextColumn get status =>
+      textEnum<ItemStatus>().withDefault(const Constant('pending'))();
   TextColumn get note => text().nullable()();
   RealColumn get amount => real().nullable()();
   RealColumn get target => real().nullable()();

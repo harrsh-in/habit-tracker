@@ -85,10 +85,19 @@ Never build these by hand:
 | Read error, empty list | `LoadError`, `EmptyState` |
 | Fade, grow or swipe | `FadeOnChange`, `Reveal`, `SwipeSteps` |
 | Date sheet frame, the log of one item | `PickerSheetLayout`, `HabitLogView` |
-| Write an item or an entry, find an entry | `updateAction`, `saveEntry`, `isEntryOf` |
+| Write an item or an entry, find an entry | `updateAction`, `saveEntry`, `entryOf`, `isEntryOf` |
+| Who the data belongs to, what is not sent yet | `syncOwner`, `hasUnsent` |
+| Status of a day, target of a day, name of a status | `ItemStatus.on`, `targetOn`, `statusName`, `statusAction` |
+| Dates of an item, the reminder to plan | `ItemDates`, `activeReminder` |
 | "1 day", "3 days" | `plural` |
+| "week" or "habit" in a sentence, "Habit \| P1" | `Period.unit`, `ActionKind.noun`, `kindLabel` |
+| Icon used on several screens | `core/app_icons.dart` |
+| Grid of date tiles by week | `weekGrid` |
 | Start of code that Android runs apart from the app | `startBackground` |
 | API: row times, amounts, owner column, no-store | `syncMoments`, `amountSchema`, `targetSchema`, `ownerId`, `noStore` |
+| API: one field of a body, rate limit, rows in a batch, Better Auth database | `bodyField`, `perMinute`, `countRows`, `postgresAdapter` |
+| App tests: database, container, tap or type then settle | `widgetDatabase`, `memoryDatabase`, `databaseContainer`, `tapAndSettle`, `type` |
+| API tests: rows, database, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `readCode`, `countLimited` |
 
 - The only hand-made buttons: `SubmitButton` (spinner), `PageSwitch` (two colors), `EmptyState` (small, centered). A new exception needs the user's yes. `mobile/test/shared_widgets_test.dart` fails on a hand-made button or bottom sheet anywhere else: use the shared widget, do not add the file to the test.
 - A new shared widget or helper goes into this table, and a widget also into `docs/visual-design.md`, in the same change.

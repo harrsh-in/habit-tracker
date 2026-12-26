@@ -19,11 +19,11 @@ void main() {
     'saving twice on one day keeps one row and what was not passed',
     () async {
       await saveEntry(database, 'h', testToday, note: const Value('felt good'));
-      expect((await theEntry()).status, ItemStatus.pending.name);
+      expect((await theEntry()).status, ItemStatus.pending);
 
       await saveEntry(database, 'h', testToday, status: ItemStatus.done);
       final saved = await theEntry();
-      expect((saved.status, saved.note), (ItemStatus.done.name, 'felt good'));
+      expect((saved.status, saved.note), (ItemStatus.done, 'felt good'));
     },
   );
 
@@ -52,12 +52,12 @@ void main() {
       );
       await resetEntry(database, 'h', testToday);
       final reset = await theEntry();
-      expect((reset.status, reset.note), (ItemStatus.pending.name, null));
+      expect((reset.status, reset.note), (ItemStatus.pending, null));
       expect(reset.deletedAt, isNotNull);
 
       await saveEntry(database, 'h', testToday, status: ItemStatus.skipped);
       final back = await theEntry();
-      expect((back.status, back.deletedAt), (ItemStatus.skipped.name, null));
+      expect((back.status, back.deletedAt), (ItemStatus.skipped, null));
     },
   );
 }

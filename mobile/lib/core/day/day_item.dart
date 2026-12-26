@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart' show mergeSort;
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/habit_log.dart';
+import 'package:nudge/core/item_dates.dart';
 import 'package:nudge/core/item_status.dart';
 
 // An item in the list of [date], with how it stands on [today].
@@ -12,9 +13,7 @@ class DayItem {
     required this._today,
     this.entry,
     this.goal,
-  }) : day = item.kind == ActionKind.oneOff
-           ? DateTime.parse(item.startDate)
-           : date,
+  }) : day = item.kind == ActionKind.oneOff ? item.start : date,
        _date = date;
 
   final ActionItem item;
@@ -30,8 +29,7 @@ class DayItem {
   // A task that shows on a later day than its own.
   bool get isLate => day != _date;
 
-  late final ItemStatus status =
-      ItemStatus.resultOf(entry, _today) ?? ItemStatus.forDate(day, _today);
+  late final ItemStatus status = ItemStatus.on(day, entry, _today);
 
   bool get _isGoalMet => switch (goal) {
     (:final done, :final target, period: _) => done >= target,

@@ -1,13 +1,12 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/recurrence.dart';
-import 'package:nudge/features/create/save_action.dart';
 import 'package:nudge/features/today/day_rows.dart';
 import 'package:nudge/features/today/item_row.dart';
 import 'package:nudge/features/today/mark_button.dart';
@@ -16,27 +15,6 @@ import 'package:nudge/features/today/selected_date.dart';
 import 'pump_today.dart';
 
 DateTime _daysAgo(int days) => DateUtils.addDaysToDate(today(), -days);
-
-Future<void> _add(
-  WidgetTester tester,
-  String title, {
-  ActionKind kind = ActionKind.habit,
-  DateTime? start,
-  Recurrence recurrence = const Recurrence(),
-}) async {
-  await tester.runAsync(
-    () => saveAction(
-      testDatabase,
-      title: title,
-      kind: kind,
-      start: start ?? today(),
-      priority: 4,
-      categoryId: 'other',
-      recurrence: recurrence,
-    ),
-  );
-  await loadDatabase(tester);
-}
 
 List<String> _titles(WidgetTester tester) => [
   for (final row in tester.widgetList<ItemRow>(find.byType(ItemRow)))
@@ -53,9 +31,19 @@ void main() {
     tester,
   ) async {
     final container = await pumpToday(tester);
-    await _add(tester, 'Habit');
-    await _add(tester, 'Late 1', kind: ActionKind.oneOff, start: _daysAgo(1));
-    await _add(tester, 'Late 2', kind: ActionKind.oneOff, start: _daysAgo(2));
+    await addItem(tester, title: 'Habit');
+    await addItem(
+      tester,
+      title: 'Late 1',
+      kind: ActionKind.oneOff,
+      start: _daysAgo(1),
+    );
+    await addItem(
+      tester,
+      title: 'Late 2',
+      kind: ActionKind.oneOff,
+      start: _daysAgo(2),
+    );
     expect(_titles(tester), ['Late 2', 'Late 1', 'Habit']);
     expect(find.text('0 of 3 done'), findsOneWidget);
     final due = dueOn(_daysAgo(2), today());
@@ -69,8 +57,7 @@ void main() {
     expect(find.text('1 of 3 done'), findsOneWidget);
     expect(dueColor(), AppColors.light.muted);
 
-    container.read(selectedDateProvider.notifier).select(_daysAgo(2));
-    await loadDatabase(tester);
+    await selectDay(tester, container, _daysAgo(2));
     expect(_titles(tester), ['Late 2']);
     expect(find.text(due), findsNothing);
     expect(find.byIcon(Icons.check), findsOneWidget);
@@ -105,7 +92,7 @@ void main() {
   ) async {
     await pumpToday(tester);
     for (final title in ['A', 'B', 'C']) {
-      await _add(tester, title);
+      await addItem(tester, title: title);
     }
     for (final (tapped, order) in [
       ('A', ['B', 'C', 'A']),
@@ -120,8 +107,8 @@ void main() {
 
   testWidgets('a row that moves shrinks away and grows in', (tester) async {
     await pumpToday(tester);
-    await _add(tester, 'A');
-    await _add(tester, 'B');
+    await addItem(tester, title: 'A');
+    await addItem(tester, title: 'B');
     await tester.tap(_disc('A'));
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
@@ -146,27 +133,21 @@ void main() {
       Period.week.startOf(today()),
       -DateTime.daysPerWeek,
     );
-    await _add(
+    await addItem(
       tester,
-      'A',
+      title: 'A',
       start: monday,
       recurrence: const Recurrence(type: RepeatType.times, count: 2),
     );
-    await _add(tester, 'B', start: monday);
+    await addItem(tester, title: 'B', start: monday);
     expect(find.text('0 of 2 this week'), findsOneWidget);
 
     for (var day = 0; day < 2; day++) {
-      container
-          .read(selectedDateProvider.notifier)
-          .select(DateUtils.addDaysToDate(monday, day));
-      await loadDatabase(tester);
+      await selectDay(tester, container, DateUtils.addDaysToDate(monday, day));
       expect(find.text('$day of 2 that week'), findsOneWidget);
       await tapAndLoad(tester, _disc('A'));
     }
-    container
-        .read(selectedDateProvider.notifier)
-        .select(DateUtils.addDaysToDate(monday, 2));
-    await loadDatabase(tester);
+    await selectDay(tester, container, DateUtils.addDaysToDate(monday, 2));
     expect(
       tester.widget<Text>(find.text('2 of 2 that week')).style?.color,
       AppColors.light.done,

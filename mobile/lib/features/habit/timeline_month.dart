@@ -15,7 +15,6 @@ class TimelineMonth extends StatelessWidget {
     month: month,
     focusDay: log.today,
     extent: 36,
-    anchor: 0.5,
     dayBuilder: (day) => TimelineDay(
       day: day,
       today: day == log.today,

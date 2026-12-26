@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/notifications/android_notifications.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/overview_time.dart';
@@ -44,9 +45,9 @@ class NotificationSettings extends ConsumerWidget {
       children: [
         const ChannelRow(
           channel: NotificationChannel.notification,
-          icon: Icons.notifications_outlined,
+          icon: reminderIcon,
         ),
-        const ChannelRow(channel: NotificationChannel.alarm, icon: Icons.alarm),
+        const ChannelRow(channel: NotificationChannel.alarm, icon: alarmIcon),
         Dropdown<int>(
           title: snoozeLabel,
           icon: Icons.snooze,

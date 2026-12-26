@@ -1,7 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
@@ -11,9 +11,7 @@ import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/features/create/save_action.dart';
 
-const _done = ItemStatus.done;
-const _failed = ItemStatus.failed;
-const _skipped = ItemStatus.skipped;
+import 'item_named.dart';
 
 // Fills the phone's database with test data. Started by scripts/seed.sh, which waits for the "Seed done" or "Seed failed" line. It runs inside the app, because only the app can read the database key.
 Future<void> main() async {
@@ -71,9 +69,7 @@ Future<int> _seed(AppDatabase database) async {
     );
     added++;
     if (marks.isEmpty && amounts.isEmpty) return;
-    final item = await (database.select(
-      database.actions,
-    )..where((action) => action.title.equals(title))).getSingle();
+    final item = await itemNamed(database, title);
     final pastDays = [
       for (var offset = start; offset < 0; offset++)
         if (recurrence.occursOn(_day(offset))) _day(offset),
@@ -161,7 +157,7 @@ Future<int> _seed(AppDatabase database) async {
       type: RepeatType.weekdays,
       days: {1, 2, 3, 4, 5},
     ),
-    marks: [_done, _done, null, _done, _failed],
+    marks: [.done, .done, null, .done, .failed],
   );
   await add(
     habit,
@@ -169,7 +165,7 @@ Future<int> _seed(AppDatabase database) async {
     'health',
     start: -60,
     recurrence: const Recurrence(type: RepeatType.times, count: 3),
-    marks: [_done, null, _done, null, _done, null, null],
+    marks: [.done, null, .done, null, .done, null, null],
     note: 'Leg day',
   );
   await add(
@@ -182,7 +178,7 @@ Future<int> _seed(AppDatabase database) async {
       type: RepeatType.monthDates,
       days: {1, 15, lastDay},
     ),
-    marks: [_done, _done, _failed, _done, _skipped],
+    marks: [.done, .done, .failed, .done, .skipped],
   );
   await add(
     habit,
@@ -190,9 +186,9 @@ Future<int> _seed(AppDatabase database) async {
     'quit',
     start: -10,
     end: 20,
-    marks: [_done],
-    todayMarks: [_done, _failed],
-    lateMark: _failed,
+    marks: [.done],
+    todayMarks: [.done, .failed],
+    lateMark: .failed,
   );
 
   // Numeric habits: small, large and decimal numbers. Today is below the target, above the target or not started.

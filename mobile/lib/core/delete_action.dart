@@ -38,7 +38,7 @@ Future<bool> confirmDeleteAction(
   final kind = item.kind.label;
   final isConfirmed = await showConfirmDialog(
     context,
-    title: 'Delete ${kind.toLowerCase()}?',
+    title: 'Delete ${item.kind.noun}?',
     message: '"${item.title}" will be deleted.',
     confirmLabel: 'Delete',
   );

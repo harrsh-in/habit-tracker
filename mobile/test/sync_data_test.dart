@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value, driftRuntimeOptions;
-import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
 import 'package:nudge/core/account/account.dart';
@@ -21,6 +20,7 @@ import 'package:nudge/features/categories/save_category.dart';
 
 import 'fake_server.dart';
 import 'habit_fixtures.dart';
+import 'test_database.dart';
 
 void main() {
   late FakeServer server;
@@ -30,8 +30,8 @@ void main() {
   setUpAll(() => driftRuntimeOptions.dontWarnAboutMultipleDatabases = true);
   setUp(() {
     server = FakeServer();
-    phone = AppDatabase(NativeDatabase.memory());
-    otherPhone = AppDatabase(NativeDatabase.memory());
+    phone = memoryDatabase();
+    otherPhone = memoryDatabase();
   });
   tearDown(() => (phone.close(), otherPhone.close()).wait);
 
@@ -255,7 +255,7 @@ void main() {
     expect(await dataOwner(phone), isNull);
     expect(await phone.select(phone.categories).get(), hasLength(14));
     await sync(phone);
-    expect((await entryOn(phone)).status, ItemStatus.done.name);
+    expect((await entryOn(phone)).status, ItemStatus.done);
   });
 
   test('a changed category counts as data of the user', () async {

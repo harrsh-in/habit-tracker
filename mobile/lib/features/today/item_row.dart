@@ -5,7 +5,6 @@ import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/day/day_item.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/priorities.dart';
 import 'package:nudge/core/reminder.dart';
@@ -68,9 +67,7 @@ class ItemRow extends StatelessWidget {
                           runSpacing: space4,
                           children: [
                             MetaChip(
-                              item.priority == defaultPriority
-                                  ? item.kind.label
-                                  : '${item.kind.label} | ${priorityLabel(item.priority)}',
+                              kindLabel(item),
                               color: priorityColor(
                                 context.colors,
                                 item.priority,

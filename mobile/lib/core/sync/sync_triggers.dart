@@ -11,7 +11,6 @@ import 'package:nudge/core/sync/first_download.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/sync/sync_in_background.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
-import 'package:nudge/core/sync/sync_rows.dart';
 
 // Syncs while the app runs: at the start, after a login, after every change, when the app comes back to the front, when the internet is back, and again after a failure.
 final syncTriggersProvider = Provider<void>((providerRef) {
@@ -28,7 +27,7 @@ final syncTriggersProvider = Provider<void>((providerRef) {
   Future<void> syncChanges() async {
     if (providerRef.read(accountProvider).value == null) return;
     // A sync writes too, and must not start the next one.
-    if (!(await unsentRows(database)).isEmpty) await sync();
+    if (await hasUnsent(database)) await sync();
   }
 
   final changes = database.dataChanges.listen((_) {
@@ -38,7 +37,7 @@ final syncTriggersProvider = Provider<void>((providerRef) {
   // What the app cannot finish now goes on in the background.
   Future<void> handOver() async {
     if (providerRef.read(accountProvider).value == null) return;
-    if (isFirstDownload() || !(await unsentRows(database)).isEmpty) {
+    if (isFirstDownload() || await hasUnsent(database)) {
       await startBackgroundSync();
     }
   }

@@ -1,14 +1,11 @@
 import 'package:drift/drift.dart';
-import 'package:nudge/core/action_values.dart';
 import 'package:nudge/core/database.dart';
 
 // Items that are not deleted, in Home order: by time (no time last), then priority, then title.
 SimpleSelectStatement<$ActionsTable, ActionItem> activeItems(
   AppDatabase database,
 ) => database.select(database.actions)
-  ..where(
-    (action) => action.deletedAt.isNull() & action.status.equals(activeStatus),
-  )
+  ..where((action) => action.deletedAt.isNull())
   ..orderBy([
     (action) =>
         OrderingTerm(expression: action.scheduledTime, nulls: NullsOrder.last),

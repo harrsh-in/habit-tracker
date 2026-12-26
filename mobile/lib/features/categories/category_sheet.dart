@@ -13,6 +13,7 @@ import 'package:nudge/core/widgets/delete_row.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/show_app_sheet.dart';
 import 'package:nudge/core/widgets/title_field.dart';
+import 'package:nudge/features/categories/category_problems.dart';
 import 'package:nudge/features/categories/color_dialog.dart';
 import 'package:nudge/features/categories/color_dot.dart';
 import 'package:nudge/features/categories/confirm_delete_category.dart';
@@ -49,17 +50,6 @@ class _CategorySheetState extends ConsumerState<_CategorySheet>
     super.dispose();
   }
 
-  String? get _nameError {
-    final name = _name.text.trim().toLowerCase();
-    if (name.isEmpty) return 'Enter a name.';
-    final isTaken = (ref.read(categoriesProvider).value ?? const []).any(
-      (category) =>
-          category.categoryId != widget.category?.categoryId &&
-          category.name.toLowerCase() == name,
-    );
-    return isTaken ? 'You already have a category with this name.' : null;
-  }
-
   Future<void> _pickIcon() async {
     final picked = await showIconSheet(context, selected: _icon, color: _color);
     if (picked != null && mounted) setState(() => _icon = picked);
@@ -81,7 +71,11 @@ class _CategorySheetState extends ConsumerState<_CategorySheet>
   @override
   Widget build(BuildContext context) {
     final category = widget.category;
-    final nameError = _nameError;
+    final nameError = categoryNameProblem(
+      _name.text,
+      ref.read(categoriesProvider).value ?? const [],
+      categoryId: category?.categoryId,
+    );
     return SingleChildScrollView(
       child: Column(
         mainAxisSize: MainAxisSize.min,

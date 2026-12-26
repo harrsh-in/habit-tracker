@@ -31,17 +31,13 @@ Future<void> logActivity(
   String actionId,
   DateTime day,
 ) async {
-  final entry = await (database.select(
-    database.entries,
-  )..where((entry) => isEntryOf(entry, actionId, day))).getSingleOrNull();
+  final entry = await entryOf(database, actionId, day).getSingleOrNull();
   final last = await (activitiesOf(
     database,
     actionId,
     day,
   )..limit(1)).getSingleOrNull();
-  final status = ItemStatus.values.byName(
-    entry?.status ?? ItemStatus.pending.name,
-  );
+  final status = entry?.status ?? ItemStatus.pending;
   final amount = entry?.amount ?? 0;
   if (status == (last?.status ?? ItemStatus.pending) &&
       amount == (last?.amount ?? 0)) {

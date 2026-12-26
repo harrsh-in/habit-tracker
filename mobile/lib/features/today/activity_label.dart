@@ -8,6 +8,6 @@ String activityLabel(ActionItem item, Activity activity, Activity? older) {
   final amount = older?.amount ?? 0;
   final status = older?.status ?? ItemStatus.pending;
   return activity.amount == amount
-      ? '${statusNames[status]} to ${statusNames[activity.status]}'
+      ? '${statusName(status)} to ${statusName(activity.status)}'
       : '${formatNumber(amount)} to ${item.amountLabel(activity.amount)}';
 }

@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,15 +11,18 @@ import 'package:nudge/core/sync/first_download.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
 import 'package:nudge/core/sync/sync_triggers.dart';
 import 'package:nudge/features/account/account_field.dart';
+import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/main.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
-import 'close_database.dart';
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'fake_web_view.dart';
 import 'habit_fixtures.dart';
-import 'pump_today.dart' show loadDatabase, tapAndSettle;
+import 'pump_today.dart' show inside, loadDatabase, tapAndSettle, type;
+import 'test_database.dart';
+
+export 'pump_today.dart' show type;
 
 late FakeServer fakeServer;
 late FakeWebView fakeWebView;
@@ -43,16 +45,11 @@ Future<ProviderContainer> pumpAccount(
   }
   fakeServer = FakeServer();
   WebViewPlatform.instance = fakeWebView = FakeWebView();
-  final database = accountDatabase = AppDatabase(NativeDatabase.memory());
-  addTearDown(() => closeDatabase(tester, database));
-  final container = ProviderContainer(
-    overrides: [
-      databaseProvider.overrideWithValue(database),
-      httpClientProvider.overrideWithValue(fakeServer.client),
-      if (!locks) isFirstDownloadProvider.overrideWithValue(false),
-    ],
-  );
-  addTearDown(container.dispose);
+  accountDatabase = widgetDatabase(tester);
+  final container = databaseContainer(accountDatabase, [
+    httpClientProvider.overrideWithValue(fakeServer.client),
+    if (!locks) isFirstDownloadProvider.overrideWithValue(false),
+  ]);
   if (syncs) container.listen(syncTriggersProvider, (_, _) {});
   await tester.pumpWidget(
     UncontrolledProviderScope(container: container, child: const NudgeApp()),
@@ -99,16 +96,33 @@ Future<void> tapSetting(WidgetTester tester, String label) async {
   await tapAndSettle(tester, find.text(label));
 }
 
+// The text field over the tiles of the code.
+final codeField = inside(CodeField, find.byType(TextField));
+
+// Opens the log in page from Settings and fills it. The keyboard of a real phone is not there, so the fields get their text directly.
+Future<void> openLogIn(WidgetTester tester, {String email = testEmail}) async {
+  await tapSetting(tester, 'Log in');
+  await type(tester, field('Email'), email);
+  await type(tester, field('Password'), testPassword);
+}
+
+// Opens the sign up page from Settings, through the log in page.
+Future<void> openSignUp(WidgetTester tester) async {
+  await tapSetting(tester, 'Log in');
+  await tapAndSettle(tester, find.textContaining('Sign up'));
+}
+
+Future<void> fillSignUp(WidgetTester tester) async {
+  await openSignUp(tester);
+  await type(tester, field('Name'), testName);
+  await type(tester, field('Email'), testEmail);
+  await type(tester, field('Password'), testPassword);
+}
+
 Finder field(String label) => find.descendant(
   of: find.widgetWithText(AccountField, label),
   matching: find.byType(TextField),
 );
-
-// Types [text] and draws the result.
-Future<void> type(WidgetTester tester, Finder finder, String text) async {
-  await tester.enterText(finder, text);
-  await tester.pumpAndSettle();
-}
 
 final submitButton = find.byType(FilledButton);
 

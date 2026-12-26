@@ -2,7 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/active_items.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
@@ -37,7 +37,7 @@ Future<void> syncNotifications(AppDatabase database) async {
   final openIds = {
     if (overviewTime != null) AppNotification.notificationIdOf(null, day),
     for (final log in logs)
-      if (![null, Reminder.none].contains(log.item.reminderValue?.reminder))
+      if (log.item.activeReminder != null)
         for (final openDay in [DateUtils.addDaysToDate(day, -1), day])
           if (log.isOpenOn(openDay))
             AppNotification.notificationIdOf(log.item.actionId, openDay),

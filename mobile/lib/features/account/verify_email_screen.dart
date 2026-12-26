@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
@@ -48,8 +47,8 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
 
   @override
   Widget build(BuildContext context) => AccountPage(
-    title: 'Check your email',
-    note: 'Enter the $codeLength-digit code we sent to ${widget.email}.',
+    title: checkEmailTitle,
+    note: codeSentNote(widget.email),
     isSending: isSending,
     children: [
       CodeField(

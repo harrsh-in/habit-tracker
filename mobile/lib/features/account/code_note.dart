@@ -1,7 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/layout.dart';
+import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/widgets/hint_text.dart';
 import 'package:nudge/core/widgets/quiet_button.dart';
+
+// The heading and the line of the page that waits for the code.
+const checkEmailTitle = 'Check your email';
+String codeSentNote(String email) =>
+    'Enter the $codeLength-digit code we sent to $email.';
 
 // What to do when the code does not come. Says itself that a new one went out, as a snackbar would cover the page.
 class CodeNote extends StatelessWidget {

@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
-import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/account_page.dart';
 import 'package:nudge/features/account/account_problems.dart';
@@ -70,8 +69,8 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
     final issue = shown([_problem]).single;
     return _isCodeSent
         ? AccountPage(
-            title: 'Check your email',
-            note: 'Enter the $codeLength-digit code we sent to $_typedEmail.',
+            title: checkEmailTitle,
+            note: codeSentNote(_typedEmail),
             isSending: isSending,
             children: [
               CodeField(

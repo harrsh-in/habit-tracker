@@ -8,7 +8,6 @@ import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/core/save_or_tell.dart';
-import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/forgot_password_screen.dart';
 import 'package:nudge/features/account/log_in_screen.dart';
 import 'package:nudge/features/account/sign_up_screen.dart';
@@ -26,29 +25,16 @@ const _logInPath = '/sign-in/email';
 const _signUpPath = '/sign-up/email';
 const _verifyPath = '/email-otp/verify-email';
 
-final _code = find.descendant(
-  of: find.byType(CodeField),
-  matching: find.byType(TextField),
-);
-
 bool _isSave(MethodCall call) =>
     call.method == 'TextInput.finishAutofillContext' && call.arguments == true;
 
 void main() {
-  // The keyboard of a real phone is not there, so the fields get their text directly.
-  Future<void> openLogIn(WidgetTester tester) async {
-    await tapSetting(tester, 'Log in');
-    await type(tester, field('Email'), ' $testEmail ');
-    await type(tester, field('Password'), testPassword);
-  }
-
   testWidgets('a sign-up says what is missing, then verifies and logs in', (
     tester,
   ) async {
     UrlLauncherPlatform.instance = FakeBrowser();
     final container = await pumpAccount(tester);
-    await tapSetting(tester, 'Log in');
-    await tapAndSettle(tester, find.textContaining('Sign up'));
+    await openSignUp(tester);
     expect(find.textContaining('erased from our server'), findsOneWidget);
     expect(find.text('Enter your name.'), findsNothing);
 
@@ -80,13 +66,13 @@ void main() {
     await submit(tester);
     expect(find.text('Enter the 6 digits.'), findsOneWidget);
     // The last digit sends the code.
-    await type(tester, _code, '12 34-56 7');
+    await type(tester, codeField, '12 34-56 7');
     expect(find.text(AuthFailure.wrongCode.message), findsOneWidget);
     await tapAndSettle(tester, find.text('Send a new code'));
     expect(find.textContaining('New code sent.'), findsOneWidget);
 
     fakeServer.answers[_verifyPath] = loggedInAnswer;
-    await type(tester, _code, '123456');
+    await type(tester, codeField, '123456');
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(find.text('Account details'), findsOneWidget);
     // What the next start of the app reads.
@@ -127,7 +113,7 @@ void main() {
     tester,
   ) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     // The rules of a sign-up count here too.
     await type(tester, field('Password'), 'weak-password');
     await submit(tester);
@@ -158,7 +144,7 @@ void main() {
     tester,
   ) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     fakeServer.answers[_logInPath] = refusal('EMAIL_NOT_VERIFIED', 403);
     await submit(tester);
     expect(find.byType(VerifyEmailScreen), findsOneWidget);
@@ -171,11 +157,7 @@ void main() {
     tester,
   ) async {
     await pumpAccount(tester);
-    await tapSetting(tester, 'Log in');
-    await tapAndSettle(tester, find.textContaining('Sign up'));
-    await type(tester, field('Name'), testName);
-    await type(tester, field('Email'), testEmail);
-    await type(tester, field('Password'), testPassword);
+    await fillSignUp(tester);
     fakeServer.refusesLeaked = true;
     await submit(tester);
     await tapAndSettle(tester, find.text('Choose another'));
@@ -189,10 +171,10 @@ void main() {
 
   testWidgets('a leaked password is only a warning on a reset', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     await tapAndSettle(tester, find.text('Forgot your password?'));
     await submit(tester);
-    await type(tester, _code, '123456');
+    await type(tester, codeField, '123456');
     await type(tester, field('New password'), testPassword);
     await submitLeaked(tester);
     expect(find.textContaining('Password changed.'), findsOneWidget);
@@ -202,8 +184,7 @@ void main() {
     tester,
   ) async {
     await pumpAccount(tester);
-    await tapSetting(tester, 'Log in');
-    await tapAndSettle(tester, find.textContaining('Sign up'));
+    await openSignUp(tester);
     expect(find.byType(SignUpScreen), findsOneWidget);
     await tester.ensureVisible(find.textContaining('Have an account?'));
     await tester.pumpAndSettle();
@@ -216,7 +197,7 @@ void main() {
 
   testWidgets('a forgotten password is changed with a code', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     await tapAndSettle(tester, find.text('Forgot your password?'));
     // The email comes along from the login page, and can be changed.
     await type(tester, field('Email'), 'asha');
@@ -228,7 +209,7 @@ void main() {
     await tapAndSettle(tester, find.text('Send a new code'));
     expect(find.textContaining('New code sent.'), findsOneWidget);
 
-    await type(tester, _code, '123456');
+    await type(tester, codeField, '123456');
     await type(tester, field('New password'), 'Second-password-2');
     await submit(tester);
 
@@ -266,7 +247,7 @@ void main() {
 
   testWidgets('back and the button wait for the answer', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     final answer = Completer<void>();
     fakeServer
       ..delay = answer.future
@@ -285,7 +266,7 @@ void main() {
 
   testWidgets('a login the phone cannot keep says so', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     fakeServer.answers[_logInPath] = loggedInAnswer;
     fakePhone.canStore = false;
     await submit(tester);
@@ -294,7 +275,7 @@ void main() {
 
   testWidgets('the password shows on request', (tester) async {
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     bool isHidden() =>
         tester.widget<TextField>(find.byType(TextField).last).obscureText;
     expect(isHidden(), isTrue);
@@ -307,7 +288,7 @@ void main() {
   testWidgets('screen readers get the name of a filled field', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpAccount(tester);
-    await openLogIn(tester);
+    await openLogIn(tester, email: ' $testEmail ');
     expect(
       tester.getSemantics(find.bySemanticsLabel('Password')),
       isSemantics(label: 'Password', isTextField: true),

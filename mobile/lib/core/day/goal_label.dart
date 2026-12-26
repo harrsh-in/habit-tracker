@@ -5,5 +5,5 @@ import 'package:nudge/core/habit_log.dart';
 String goalLabel(PeriodGoal goal, DateTime day) {
   final (:done, :target, :period) = goal;
   final isNow = period.startOf(day) == period.startOf(today());
-  return '$done of $target ${isNow ? 'this' : 'that'} ${period.label.toLowerCase()}';
+  return '$done of $target ${isNow ? 'this' : 'that'} ${period.unit}';
 }

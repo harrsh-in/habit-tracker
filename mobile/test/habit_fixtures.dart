@@ -1,11 +1,13 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/reminder.dart';
+
+import 'test_database.dart';
 
 // Tuesday. Monday the 21st starts this week.
 final testToday = DateTime(2026, 12, 22);
@@ -24,21 +26,19 @@ ActionItem habitItem({
   startDate: start,
   endDate: end,
   scheduledTime: time,
-  reminder: 'none',
+  reminder: Reminder.none,
   priority: priority,
   categoryId: 'health',
-  valueType: target == null ? yesNoValueType : numericValueType,
   target: target,
   unit: target == null ? null : 'km',
   recurrenceRule: rule,
-  status: activeStatus,
   updatedAt: 0,
   deletedAt: null,
 );
 
 // A new database that holds [habitItem], as every entry must belong to an item.
 Future<AppDatabase> habitDatabase() async {
-  final database = AppDatabase(NativeDatabase.memory());
+  final database = memoryDatabase();
   await database.into(database.actions).insert(habitItem());
   return database;
 }
@@ -47,7 +47,7 @@ Entry entry(String date, ItemStatus status, {String? note, int? deletedAt}) =>
     Entry(
       actionId: 'h',
       date: date,
-      status: status.name,
+      status: status,
       note: note,
       updatedAt: 0,
       deletedAt: deletedAt,

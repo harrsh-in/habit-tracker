@@ -216,7 +216,11 @@
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<Reminder>(Reminder.values)",
+              "dart_type_name": "Reminder"
+            }
           },
           {
             "name": "priority",
@@ -255,16 +259,6 @@
             ]
           },
           {
-            "name": "value_type",
-            "getter_name": "valueType",
-            "moor_type": "string",
-            "nullable": false,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
             "name": "target",
             "getter_name": "target",
             "moor_type": "double",
@@ -289,16 +283,6 @@
             "getter_name": "recurrenceRule",
             "moor_type": "string",
             "nullable": true,
-            "customConstraints": null,
-            "default_dart": null,
-            "default_client_dart": null,
-            "dsl_features": []
-          },
-          {
-            "name": "status",
-            "getter_name": "status",
-            "moor_type": "string",
-            "nullable": false,
             "customConstraints": null,
             "default_dart": null,
             "default_client_dart": null,
@@ -397,7 +381,11 @@
             "customConstraints": null,
             "default_dart": "const CustomExpression('\\'pending\\'')",
             "default_client_dart": null,
-            "dsl_features": []
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<ItemStatus>(ItemStatus.values)",
+              "dart_type_name": "ItemStatus"
+            }
           },
           {
             "name": "note",
@@ -681,7 +669,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"actions\" (\"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, \"synced_at\" INTEGER NULL, \"action_id\" TEXT NOT NULL, \"title\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"start_date\" TEXT NOT NULL, \"end_date\" TEXT NULL, \"scheduled_time\" TEXT NULL, \"reminder\" TEXT NOT NULL, \"priority\" INTEGER NOT NULL, \"category_id\" TEXT NOT NULL REFERENCES categories (category_id), \"value_type\" TEXT NOT NULL, \"target\" REAL NULL, \"unit\" TEXT NULL, \"recurrence_rule\" TEXT NULL, \"status\" TEXT NOT NULL, PRIMARY KEY (\"action_id\"));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"actions\" (\"updated_at\" INTEGER NOT NULL, \"deleted_at\" INTEGER NULL, \"synced_at\" INTEGER NULL, \"action_id\" TEXT NOT NULL, \"title\" TEXT NOT NULL, \"kind\" TEXT NOT NULL, \"start_date\" TEXT NOT NULL, \"end_date\" TEXT NULL, \"scheduled_time\" TEXT NULL, \"reminder\" TEXT NOT NULL, \"priority\" INTEGER NOT NULL, \"category_id\" TEXT NOT NULL REFERENCES categories (category_id), \"target\" REAL NULL, \"unit\" TEXT NULL, \"recurrence_rule\" TEXT NULL, PRIMARY KEY (\"action_id\"));"
         }
       ]
     },

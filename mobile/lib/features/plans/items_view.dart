@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/open_create.dart';
@@ -27,7 +27,7 @@ class ItemsView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
-    final name = kind.label.toLowerCase();
+    final name = kind.noun;
     void add() => openCreate(context, kind);
     final logsAsync = widgetRef.watch(itemLogsProvider(kind));
     final loaded = logsAsync.value;
@@ -45,7 +45,7 @@ class ItemsView extends ConsumerWidget {
                 space8,
                 space8,
                 space8,
-                tapTargetSize + 2 * space16,
+                addButtonRoom,
               ),
               itemCount: logs.length + 1,
               separatorBuilder: (_, index) =>

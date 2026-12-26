@@ -13,13 +13,12 @@ import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/features/account/account_screen.dart';
 import 'package:nudge/features/account/change_email_screen.dart';
-import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/settings/settings_screen.dart';
 
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'pump_account.dart';
-import 'pump_today.dart' show sidewaysPhone, tapAndSettle, useLargeText;
+import 'pump_today.dart' show inside, sidewaysPhone, tapAndSettle, useLargeText;
 
 const _deletePath = '/delete-user';
 const _passwordPath = '/change-password';
@@ -27,15 +26,14 @@ const _newEmail = 'new@example.com';
 const _newPassword = 'Second-password-2';
 const _erased = 'Account erased from our server';
 
-final _code = find.descendant(
-  of: find.byType(CodeField),
-  matching: find.byType(TextField),
-);
-
 // Both the form on the page and the dialog over it have this field.
-final _dialogPassword = find.descendant(
-  of: find.byType(DialogFrame),
-  matching: find.byType(TextField),
+final _dialogPassword = inside(DialogFrame, find.byType(TextField));
+
+// The answer to a password change.
+final _newTokenAnswer = Response(
+  '{}',
+  200,
+  headers: {'set-auth-token': 'new.token'},
 );
 
 void main() {
@@ -98,7 +96,7 @@ void main() {
     await submit(tester);
     await tapAndSettle(tester, find.text('Send a new code'));
     expect(find.textContaining('New code sent.'), findsOneWidget);
-    await type(tester, _code, '123456');
+    await type(tester, codeField, '123456');
 
     expect(find.byType(ChangeEmailScreen), findsNothing);
     expect(find.text(_newEmail), findsOneWidget);
@@ -134,11 +132,7 @@ void main() {
     await submit(tester);
     expect(find.text(AuthFailure.wrongPassword.message), findsOneWidget);
 
-    fakeServer.answers[_passwordPath] = Response(
-      '{}',
-      200,
-      headers: {'set-auth-token': 'new.token'},
-    );
+    fakeServer.answers[_passwordPath] = _newTokenAnswer;
     await submit(tester);
     expect(find.textContaining('Password changed.'), findsOneWidget);
     expect(
@@ -160,11 +154,7 @@ void main() {
     await type(tester, field('Current password'), testPassword);
     await type(tester, field('New password'), _newPassword);
     await type(tester, field('Confirm new password'), _newPassword);
-    fakeServer.answers[_passwordPath] = Response(
-      '{}',
-      200,
-      headers: {'set-auth-token': 'new.token'},
-    );
+    fakeServer.answers[_passwordPath] = _newTokenAnswer;
     await submitLeaked(tester);
     expect(accountOf(container)?.token, 'new.token');
   });
@@ -179,11 +169,7 @@ void main() {
     final answer = Completer<void>();
     fakeServer
       ..delay = answer.future
-      ..answers[_passwordPath] = Response(
-        '{}',
-        200,
-        headers: {'set-auth-token': 'new.token'},
-      );
+      ..answers[_passwordPath] = _newTokenAnswer;
     await submitAndWait(tester);
     await tester.tap(find.byType(BackButton));
     await tester.pump(const Duration(seconds: 1));

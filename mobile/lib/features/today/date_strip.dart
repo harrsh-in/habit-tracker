@@ -23,10 +23,8 @@ class DateStrip extends ConsumerWidget {
   const DateStrip({super.key});
 
   // How much larger the phone shows the weekday. The cells grow with it, so large text fits, but never shrink below the tap size. Measured on the smallest text, as Android enlarges it the most.
-  double _textScale(BuildContext context) {
-    const size = 12.0;
-    return max(1, MediaQuery.textScalerOf(context).scale(size) / size);
-  }
+  double _textScale(BuildContext context) =>
+      max(1, MediaQuery.textScalerOf(context).scale(captionSize) / captionSize);
 
   @override
   Widget build(BuildContext context, WidgetRef widgetRef) {
@@ -56,7 +54,6 @@ class DateStrip extends ConsumerWidget {
               month: month,
               focusDay: selected,
               extent: _cellWidth * textScale,
-              anchor: 0.5,
               dayBuilder: (day) => DateTile(
                 selected: day == selected,
                 today: day == now,

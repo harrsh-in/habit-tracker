@@ -196,9 +196,7 @@ void main() {
     await pumpAccount(tester);
     await addHabit(tester);
     fakeServer.answers['/sign-in/email'] = loggedInAnswer;
-    await tapSetting(tester, 'Log in');
-    await type(tester, field('Email'), testEmail);
-    await type(tester, field('Password'), testPassword);
+    await openLogIn(tester);
     for (final tapAnswer in [
       () => tester.tapAt(const Offset(5, 5)),
       () => tester.tap(find.text('Add to account')),
@@ -215,11 +213,7 @@ void main() {
 
   testWidgets('it logs whether a leaked password is kept', (tester) async {
     await pumpAccount(tester);
-    await tapSetting(tester, 'Log in');
-    await tapAndSettle(tester, find.textContaining('Sign up'));
-    await type(tester, field('Name'), testName);
-    await type(tester, field('Email'), testEmail);
-    await type(tester, field('Password'), testPassword);
+    await fillSignUp(tester);
     fakeServer.refusesLeaked = true;
     await submit(tester);
     await tapAndSettle(tester, find.text('Choose another'));

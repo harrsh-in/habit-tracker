@@ -8,7 +8,7 @@ import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/widgets/meta_chip.dart';
 import 'package:nudge/features/today/due_color.dart';
 
-// The time of an item on [day], with its reminder icon. It takes the color of [dueColor] until the item has a result. With a [goal] per period only today is marked, as a single day is never missed.
+// The time of an item on [day], with its reminder icon, in the color of [dueColor].
 class TimeChip extends ConsumerWidget {
   const TimeChip({
     required this.value,
@@ -33,15 +33,14 @@ class TimeChip extends ConsumerWidget {
         alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context),
       ),
       icon: reminder == Reminder.none ? null : reminder.icon,
-      color: switch (status) {
-        ItemStatus.pending when goal == null || DateUtils.isSameDay(day, now) =>
-          dueColor(
-            context.colors,
-            day.copyWith(hour: time.hour, minute: time.minute),
-            now,
-          ),
-        _ => null,
-      },
+      color: dueColor(
+        context.colors,
+        day: day,
+        time: time,
+        status: status,
+        goal: goal,
+        now: now,
+      ),
     );
   }
 }

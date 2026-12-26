@@ -52,7 +52,7 @@ class StatusCell extends StatelessWidget {
                   AnimatedContainer(
                     duration: fadeDuration,
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
+                      horizontal: space10,
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(

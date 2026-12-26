@@ -2,11 +2,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/notifications/android_notifications.dart';
 import 'package:nudge/core/reminder.dart';
-import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/dialog_frame.dart';
 import 'package:nudge/core/widgets/hint_text.dart';
+import 'package:nudge/core/widgets/reminder_time.dart';
 import 'package:nudge/core/widgets/segmented_bar.dart';
-import 'package:nudge/core/widgets/tappable.dart';
 
 // With no time yet, the clock opens first, then the dialog with the picked time.
 Future<ReminderValue?> showReminderDialog(
@@ -57,7 +56,7 @@ class _ReminderDialogState extends State<_ReminderDialog> {
     child: Column(
       spacing: space24,
       children: [
-        _TimeHeader(time: _time, onTap: _pickTime),
+        ReminderTime(time: _time, onTap: _pickTime),
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: space8,
@@ -76,18 +75,5 @@ class _ReminderDialogState extends State<_ReminderDialog> {
         ),
       ],
     ),
-  );
-}
-
-class _TimeHeader extends StatelessWidget {
-  const _TimeHeader({required this.time, required this.onTap});
-
-  final TimeOfDay time;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Tappable(
-    onTap: onTap,
-    child: Text(time.format(context), style: timeStyle),
   );
 }

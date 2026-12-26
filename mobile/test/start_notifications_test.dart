@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:ui' show IsolateNameServer;
 
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,22 +11,18 @@ import 'package:nudge/core/notifications/start_notifications.dart';
 import 'package:nudge/core/write_in_background.dart';
 import 'package:nudge/main.dart';
 
-import 'close_database.dart';
 import 'fake_phone.dart';
 import 'habit_fixtures.dart';
 import 'pump_today.dart' show loadDatabase;
+import 'test_database.dart';
 
 void main() {
   late AppDatabase database;
   late ProviderContainer container;
 
   Future<void> start(WidgetTester tester) async {
-    database = AppDatabase(NativeDatabase.memory());
-    addTearDown(() => closeDatabase(tester, database));
-    container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(database)],
-    );
-    addTearDown(container.dispose);
+    database = widgetDatabase(tester);
+    container = databaseContainer(database);
     // Off, so only what a test does is planned.
     await container.read(overviewTimeProvider.notifier).choose(null);
     await tester.runAsync(

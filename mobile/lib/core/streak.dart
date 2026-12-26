@@ -5,10 +5,8 @@ import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/number_format.dart';
 
 // "1 day", "3 days". For "some days per period" the unit is the period: "2 weeks".
-String stepLabel(HabitLog log, int count) => plural(
-  count,
-  log.isByPeriod ? log.recurrence.period.label.toLowerCase() : 'day',
-);
+String stepLabel(HabitLog log, int count) =>
+    plural(count, log.isByPeriod ? log.recurrence.period.unit : 'day');
 
 // Runs of done steps. A fail, or a past day with no mark, breaks the run. A skip, or a step that is still open (today, or the running period), neither adds to it nor breaks it (user choice). For "some days per period" a step is a whole period, so the numbers count periods.
 ({int current, int best}) streak(List<HabitStep> steps) {

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/features/create/day_chips.dart';
@@ -44,7 +45,7 @@ class RepeatDetails extends StatelessWidget {
         ),
         Dropdown<Period>(
           title: 'Per',
-          icon: Icons.date_range_outlined,
+          icon: calendarIcon,
           value: rule.period,
           values: Period.values,
           label: (period) => period.label,

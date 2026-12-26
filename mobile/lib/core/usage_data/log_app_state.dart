@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nudge/core/account/account_provider.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/active_items.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/haptics.dart';
@@ -29,12 +29,12 @@ Future<void> logAppState(
       items.where(matches).length;
   int countKind(ActionKind kind) => count((item) => item.kind == kind);
   int countReminder(Reminder reminder) =>
-      count((item) => item.reminder == reminder.name);
+      count((item) => item.reminder == reminder);
   logEvent(UsageEvent.appState, {
     'habit_count': countKind(ActionKind.habit),
     'recurring_task_count': countKind(ActionKind.recurring),
     'task_count': countKind(ActionKind.oneOff),
-    'numeric_count': count((item) => item.valueType == numericValueType),
+    'numeric_count': count((item) => item.target != null),
     'notification_count': countReminder(Reminder.notification),
     'alarm_count': countReminder(Reminder.alarm),
     'is_logged_in': account != null,

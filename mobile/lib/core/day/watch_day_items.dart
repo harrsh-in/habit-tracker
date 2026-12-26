@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/active_items.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
@@ -27,7 +27,7 @@ Stream<List<ActionItem>> watchDayItems(
           entry.actionId.equalsExp(database.actions.actionId) &
           entry.date.equalsExp(database.actions.startDate) &
           entry.deletedAt.isNull() &
-          entry.status.equals(ItemStatus.done.name) &
+          entry.status.equalsValue(ItemStatus.done) &
           notExistsQuery(changedToday),
     );
   final query = activeItems(database)

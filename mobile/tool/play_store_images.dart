@@ -2,13 +2,12 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:clock/clock.dart';
-import 'package:drift/native.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_name.dart';
 import 'package:nudge/core/app_theme.dart';
@@ -26,14 +25,13 @@ import 'package:nudge/core/router.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/features/create/save_action.dart';
 
-import '../test/close_database.dart';
+import '../test/pump_today.dart' show loadDatabase;
+import '../test/test_database.dart';
+import 'item_named.dart';
 
 // Draws the pictures of the Google Play listing from the real screens, with sample data and no phone. Run it on a Mac, from mobile/, after a change of the look: flutter test tool/play_store_images.dart
 const _folder = '../docs/play-store';
 const _font = 'Roboto';
-const _done = ItemStatus.done;
-const _failed = ItemStatus.failed;
-const _skipped = ItemStatus.skipped;
 
 final _now = DateTime(2026, 12, 22, 17, 45);
 final _pictureKey = GlobalKey();
@@ -145,16 +143,11 @@ void main() {
         // Larger than the picture, so that six items fit on Today.
         const screen = Size(405, 720);
         _setScreen(tester, const Size(360, 640), pixelRatio: 3);
-        final database = AppDatabase(NativeDatabase.memory());
-        addTearDown(() => closeDatabase(tester, database));
+        final database = widgetDatabase(tester);
         await tester.runAsync(() => _addSampleData(database));
-        final container = ProviderContainer(
-          overrides: [
-            databaseProvider.overrideWithValue(database),
-            isOnlineProvider.overrideWith((_) => Stream.value(true)),
-          ],
-        );
-        addTearDown(container.dispose);
+        final container = databaseContainer(database, [
+          isOnlineProvider.overrideWith((_) => Stream.value(true)),
+        ]);
         await tester.pumpWidget(
           UncontrolledProviderScope(
             container: container,
@@ -253,13 +246,9 @@ void _setScreen(WidgetTester tester, Size size, {required double pixelRatio}) {
   addTearDown(tester.view.reset);
 }
 
-// Waits for the database to answer (real async), then draws the result.
-Future<void> _load(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 200)),
-  );
-  await tester.pumpAndSettle();
-}
+// Longer than in the tests, as these screens hold much more.
+Future<void> _load(WidgetTester tester) =>
+    loadDatabase(tester, wait: const Duration(milliseconds: 200));
 
 Future<void> _tap(WidgetTester tester, String text) async {
   await tester.tap(find.text(text).last);
@@ -273,17 +262,12 @@ Future<void> _openItem(
   HabitTab tab,
 ) async {
   final item = await tester.runAsync(
-    () => _itemNamed(container.read(databaseProvider), title),
+    () => itemNamed(container.read(databaseProvider), title),
   );
   if (item == null) return;
   openItem(container.read(routerProvider), item, tab).ignore();
   await _load(tester);
 }
-
-Future<ActionItem> _itemNamed(AppDatabase database, String title) =>
-    (database.select(
-      database.actions,
-    )..where((action) => action.title.equals(title))).getSingle();
 
 // Google Play takes no transparency here, and Flutter only writes PNG files with it, so sips of macOS makes a JPEG.
 Future<void> _save(
@@ -344,7 +328,7 @@ Future<void> _addSampleData(AppDatabase database) async {
       target: target,
       unit: unit,
     );
-    final ActionItem(:actionId) = await _itemNamed(database, title);
+    final ActionItem(:actionId) = await itemNamed(database, title);
     var index = 0;
     for (
       var day = firstDay;
@@ -388,16 +372,16 @@ Future<void> _addSampleData(AppDatabase database) async {
     'meditation',
     start: DateTime(2026, 11, 20),
     time: (7, 15),
-    marks: [_failed, _done, _done, _skipped, _done, _done, _done, _done],
-    todayMark: _done,
+    marks: [.failed, .done, .done, .skipped, .done, .done, .done, .done],
+    todayMark: .done,
   );
   await add(
     'No sugar',
     'quit',
     start: DateTime(2026, 12),
     time: (13, 30),
-    marks: [_done, _done, _failed, _done, _done, _skipped],
-    todayMark: _failed,
+    marks: [.done, .done, .failed, .done, .done, .skipped],
+    todayMark: .failed,
   );
   await add(
     'Read 10 pages',
@@ -406,8 +390,8 @@ Future<void> _addSampleData(AppDatabase database) async {
     time: (21, 30),
     reminder: Reminder.notification,
     marks: [
-      ...[_done, _done, _done, _failed, _done],
-      ...[_done, _skipped, _done, _done, _done],
+      ...[.done, .done, .done, .failed, .done],
+      ...[.done, .skipped, .done, .done, .done],
     ],
   );
   await add(
@@ -416,7 +400,7 @@ Future<void> _addSampleData(AppDatabase database) async {
     start: DateTime(2026, 11, 3),
     time: (18, 0),
     recurrence: const Recurrence(type: RepeatType.weekdays, days: {2, 4, 6}),
-    marks: [_done, _done, _failed, _done],
+    marks: [.done, .done, .failed, .done],
   );
   await add(
     'Drink water',
@@ -433,8 +417,8 @@ Future<void> _addSampleData(AppDatabase database) async {
     kind: ActionKind.recurring,
     start: DateTime(2026, 12),
     time: (8, 0),
-    marks: [_done],
-    todayMark: _skipped,
+    marks: [.done],
+    todayMark: .skipped,
   );
   await add(
     'Pay electricity bill',
@@ -443,6 +427,6 @@ Future<void> _addSampleData(AppDatabase database) async {
     priority: 1,
     time: (11, 0),
     reminder: Reminder.notification,
-    todayMark: _done,
+    todayMark: .done,
   );
 }

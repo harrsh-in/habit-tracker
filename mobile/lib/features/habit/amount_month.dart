@@ -1,11 +1,10 @@
-import 'dart:math';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/month_row.dart';
 import 'package:nudge/features/habit/amount_day.dart';
+import 'package:nudge/features/habit/habit_counts.dart';
 
 // A bar for each day of [month], in a row that scrolls sideways. The tallest one is the best day of the month.
 class AmountMonth extends StatelessWidget {
@@ -16,15 +15,11 @@ class AmountMonth extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final best = [
-      for (final MapEntry(key: date, value: amount) in log.amounts.entries)
-        if (DateUtils.isSameMonth(DateTime.parse(date), month)) amount,
-    ].fold(0.0, max);
+    final best = bestAmount(log, month);
     return MonthRow(
       month: month,
       focusDay: log.today,
       extent: tapTargetSize,
-      anchor: 0.5,
       dayBuilder: (day) => AmountDay(
         day: day,
         amount: log.amounts[isoDate(day)] ?? 0,

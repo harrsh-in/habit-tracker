@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/item_dates.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/recurrence.dart';
 
@@ -53,12 +54,9 @@ class HabitLog {
   ];
 
   // Kept, as [isOn] reads both dates for every day and every mark.
-  late final DateTime start = DateTime.parse(item.startDate);
+  late final DateTime start = item.start;
 
-  late final DateTime? _end = switch (item.endDate) {
-    final endDate? => DateTime.parse(endDate),
-    null => null,
-  };
+  late final DateTime? _end = item.end;
 
   // The last day that counts: today, or the end date when it is earlier.
   DateTime get last {

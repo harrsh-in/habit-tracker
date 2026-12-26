@@ -9,8 +9,8 @@ class MonthRow extends StatefulWidget {
     required this.month,
     required this.focusDay,
     required this.extent,
-    required this.anchor,
     required this.dayBuilder,
+    this.anchor = 0.5,
     super.key,
   });
 

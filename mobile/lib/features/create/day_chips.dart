@@ -3,7 +3,7 @@ import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/recurrence.dart';
 import 'package:nudge/core/text_styles.dart';
-import 'package:nudge/core/widgets/tappable.dart';
+import 'package:nudge/features/create/day_chip.dart';
 import 'package:nudge/features/create/growing_chip.dart';
 
 // The picked days as chips with a cross, then a "+" chip. A removed day stays in the row until its chip has shrunk away.
@@ -60,7 +60,7 @@ class _DayChipsState extends State<DayChips> {
               // The gap is part of the chip, so it shrinks with it.
               child: Padding(
                 padding: const EdgeInsets.only(right: space8),
-                child: _Chip(
+                child: DayChip(
                   color: colors.highlightSoft,
                   onTap: () => widget.onRemove(day),
                   semantics: 'Remove ${widget.label(day)}',
@@ -78,7 +78,7 @@ class _DayChipsState extends State<DayChips> {
                 ),
               ),
             ),
-          _Chip(
+          DayChip(
             color: colors.subtle,
             onTap: widget.onAdd,
             semantics: 'Add',
@@ -88,32 +88,4 @@ class _DayChipsState extends State<DayChips> {
       ),
     );
   }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({
-    required this.color,
-    required this.onTap,
-    required this.semantics,
-    required this.child,
-  });
-
-  final Color color;
-  final VoidCallback onTap;
-  final String semantics;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: semantics,
-    child: Tappable(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: space12, vertical: 7),
-        decoration: BoxDecoration(color: color, borderRadius: corners),
-        child: child,
-      ),
-    ),
-  );
 }

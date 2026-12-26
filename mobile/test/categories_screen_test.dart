@@ -24,10 +24,8 @@ Future<void> _openCategories(WidgetTester tester) async {
   await loadDatabase(tester);
 }
 
-Future<void> _enter(WidgetTester tester, String label, String text) async {
-  await tester.enterText(find.widgetWithText(TextField, label), text);
-  await tester.pumpAndSettle();
-}
+Future<void> _enter(WidgetTester tester, String label, String text) =>
+    type(tester, find.widgetWithText(TextField, label), text);
 
 Future<ItemCategory> _saved(WidgetTester tester, String name) async =>
     (await tester.runAsync(
@@ -114,12 +112,10 @@ void main() {
     final hex = find.widgetWithText(TextField, 'E44456');
     final confirm = find.widgetWithText(TextButton, 'Confirm');
 
-    await tester.enterText(hex, '#12z');
-    await tester.pumpAndSettle();
+    await type(tester, hex, '#12z');
     expect(find.text('Enter 6 characters, 0 to 9 and A to F.'), findsOneWidget);
     expect(tester.widget<TextButton>(confirm).onPressed, isNull);
-    await tester.enterText(find.widgetWithText(TextField, '12'), '#00ff00');
-    await tester.pumpAndSettle();
+    await type(tester, find.widgetWithText(TextField, '12'), '#00ff00');
     await tapAndSettle(tester, confirm);
     await tapAndSettle(tester, find.text('Color'));
     expect(find.text('#00FF00'), findsOneWidget);

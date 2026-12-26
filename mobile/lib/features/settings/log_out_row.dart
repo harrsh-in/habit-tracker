@@ -9,10 +9,10 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
-import 'package:nudge/core/sync/sync_rows.dart';
 import 'package:nudge/core/text_styles.dart';
-import 'package:nudge/core/widgets/confirm_dialog.dart';
 import 'package:nudge/core/widgets/field_row.dart';
+import 'package:nudge/features/settings/confirm_log_out.dart';
+import 'package:nudge/features/settings/send_last_changes.dart';
 
 // The last row of Settings (user choice). Nothing when nobody is logged in.
 class LogOutRow extends ConsumerStatefulWidget {
@@ -33,21 +33,9 @@ class _LogOutRowState extends ConsumerState<LogOutRow> {
     final messenger = ScaffoldMessenger.of(context);
     setState(() => _isBusy = true);
     await saveOrTell(messenger, () async {
-      Future<bool> isAllSent() async => (await unsentRows(database)).isEmpty;
-      var isSafe = await isAllSent();
-      if (!isSafe) {
-        await sync();
-        isSafe = await isAllSent();
-      }
+      final isAllSent = await sendLastChanges(database, sync);
       if (!mounted) return;
-      final isConfirmed = await showConfirmDialog(
-        context,
-        title: isSafe ? 'Log out?' : 'Log out and lose changes?',
-        message: isSafe
-            ? 'This deletes all habits, tasks, results and categories from this phone. They stay in your account, and come back when you log in again.'
-            : 'Your last changes are not in your account yet, as the sync did not work. If you log out now, they are lost for good.\n\nEverything else is deleted from this phone too, but stays in your account.',
-        confirmLabel: 'Log out',
-      );
+      final isConfirmed = await confirmLogOut(context, isAllSent: isAllSent);
       if (isConfirmed && mounted) await logOut(ref, account, eraseData);
     });
     if (mounted) setState(() => _isBusy = false);

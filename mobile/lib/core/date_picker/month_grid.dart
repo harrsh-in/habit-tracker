@@ -24,7 +24,8 @@ class MonthGrid extends StatelessWidget {
   });
 
   static const _weekdayRow = 32.0;
-  static const height = _weekdayRow + 6 * dateTileRow;
+  static const _weeks = 6;
+  static const height = _weekdayRow + _weeks * dateTileRow;
 
   final DateTime month;
   final DateTime firstDate;
@@ -68,11 +69,8 @@ class MonthGrid extends StatelessWidget {
             shrinkWrap: true,
             padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 7,
-              mainAxisExtent: dateTileRow,
-            ),
-            itemCount: 42,
+            gridDelegate: weekGrid,
+            itemCount: _weeks * DateTime.daysPerWeek,
             itemBuilder: (context, cellIndex) {
               final date = DateTime(
                 month.year,

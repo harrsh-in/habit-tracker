@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/dates.dart';
-import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/recurrence.dart';
@@ -39,10 +38,7 @@ Future<void> _openPlans(WidgetTester tester) async {
   await loadDatabase(tester);
 }
 
-final _tiles = find.descendant(
-  of: find.byType(HabitCard),
-  matching: find.byType(DateTile),
-);
+final _tiles = inside(HabitCard, find.byType(DateTile));
 
 // The tile of a date in the shown month.
 Finder _day(int date) => _tiles.at(date - 1);
@@ -71,10 +67,7 @@ Future<void> _expectSameInStats(
   await tester.tap(find.byTooltip('Statistics'));
   await loadDatabase(tester);
   expect(find.text(Period.month.titleOf(month)), findsOneWidget);
-  expect(
-    find.descendant(of: find.byType(ScoreCard), matching: find.text(score)),
-    findsOneWidget,
-  );
+  expect(inside(ScoreCard, find.text(score)), findsOneWidget);
   await tapAndSettle(tester, find.byType(BackButton));
 }
 
@@ -282,14 +275,7 @@ void main() {
     await tapAndSettle(tester, find.text('Habits'));
     final hidden = tester.widget(card);
 
-    final item = (await tester.runAsync(
-      testDatabase.select(testDatabase.actions).getSingle,
-    ))!;
-    await tester.runAsync(
-      () =>
-          saveEntry(testDatabase, item.actionId, _now, status: ItemStatus.done),
-    );
-    await loadDatabase(tester);
+    await markItem(tester, status: ItemStatus.done);
     expect(tester.widget(card), same(hidden));
 
     await tester.tap(find.text('Recurring tasks'));

@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/sync/phone_data.dart';
 
-final _syncOwnerProvider = StreamProvider<SyncOwner?>((providerRef) {
-  final database = providerRef.watch(databaseProvider);
-  return database.select(database.syncOwners).watchSingleOrNull();
-});
+final _syncOwnerProvider = StreamProvider<SyncOwner?>(
+  (providerRef) =>
+      syncOwner(providerRef.watch(databaseProvider)).watchSingleOrNull(),
+);
 
 // How far back the download has come, in words for the user. Null before the first page.
 final downloadedSinceProvider = Provider<String?>(

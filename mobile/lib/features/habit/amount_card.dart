@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/number_format.dart';
@@ -21,7 +22,7 @@ class AmountCard extends StatelessWidget {
     final item = log.item;
     final average = span.dailyAverage ?? 0;
     return SectionPanel(
-      icon: Icons.show_chart,
+      icon: amountIcon,
       title: 'Amount',
       child: Column(
         children: [

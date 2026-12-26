@@ -30,7 +30,7 @@ class _MonthDatesDialogState extends State<_MonthDatesDialog> {
     title: 'Dates of the month',
     onConfirm: () => Navigator.pop(context, _picked),
     child: GridView.count(
-      crossAxisCount: 7,
+      crossAxisCount: DateTime.daysPerWeek,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.all(space12),

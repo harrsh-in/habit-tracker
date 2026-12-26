@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/habit_log.dart';
@@ -10,6 +10,7 @@ import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/plan_notifications.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/reminder.dart';
 
 import 'habit_fixtures.dart';
 
@@ -18,7 +19,7 @@ final _now = testToday.add(const Duration(hours: 8));
 
 ActionItem _item({
   String? time = '09:00',
-  String reminder = 'notification',
+  Reminder reminder = Reminder.notification,
   String? end,
   Recurrence? recurrence,
 }) => habitItem(
@@ -55,7 +56,7 @@ void main() {
     expect(planned.first.body, '9:00 AM');
     expect(planned.first.channel, NotificationChannel.notification);
     expect(
-      _plan(_item(reminder: 'alarm')).first.channel,
+      _plan(_item(reminder: Reminder.alarm)).first.channel,
       NotificationChannel.alarm,
     );
   });
@@ -66,7 +67,7 @@ void main() {
 
   test('no time or no reminder plans nothing', () {
     expect(_plan(_item(time: null)), isEmpty);
-    expect(_plan(_item(reminder: 'none')), isEmpty);
+    expect(_plan(_item(reminder: Reminder.none)), isEmpty);
   });
 
   test('a day with a result is left out', () {

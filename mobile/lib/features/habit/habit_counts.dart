@@ -1,9 +1,27 @@
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart' show DateUtils;
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/habit_log.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/log_span.dart';
 import 'package:nudge/core/status_style.dart';
 
 typedef Bar = ({String label, double value});
+
+// How many times the item was done.
+int timesDone(HabitLog log) =>
+    log.results.values.where((status) => status == ItemStatus.done).length;
+
+// Every number of a numeric item, added up.
+double totalAmount(HabitLog log) =>
+    log.amounts.values.fold(0, (sum, amount) => sum + amount);
+
+// The largest number of a day in [month], 0 with none.
+double bestAmount(HabitLog log, DateTime month) => [
+  for (final MapEntry(key: date, value: amount) in log.amounts.entries)
+    if (DateUtils.isSameMonth(DateTime.parse(date), month)) amount,
+].fold(0, max);
 
 // The sum of the numbers in each month of the year [span] is in.
 List<Bar> monthBars(LogSpan span) => [

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/features/today/mark_button.dart';
-import 'package:nudge/features/today/selected_date.dart';
 
 import 'pump_today.dart';
 
@@ -30,8 +29,7 @@ void main() {
     final container = await pumpToday(tester);
     final yesterday = DateUtils.addDaysToDate(today(), -1);
     await addItem(tester, start: yesterday);
-    container.read(selectedDateProvider.notifier).select(yesterday);
-    await loadDatabase(tester);
+    await selectDay(tester, container, yesterday);
     await tapAndLoad(tester, _button);
     expect(find.text('1 of 1 done'), findsOneWidget);
   });
@@ -40,8 +38,7 @@ void main() {
     await pumpToday(tester);
     await addItem(tester, target: 5);
     await tapAndSettle(tester, _button);
-    await tester.enterText(find.byType(TextField), '5');
-    await tester.pumpAndSettle();
+    await type(tester, find.byType(TextField), '5');
     await tapAndLoad(tester, find.text('Save'));
     expect(find.byIcon(Icons.check), findsOneWidget);
   });
@@ -49,10 +46,7 @@ void main() {
   testWidgets('on a day ahead a tap opens the sheet', (tester) async {
     final container = await pumpToday(tester);
     await addItem(tester);
-    container
-        .read(selectedDateProvider.notifier)
-        .select(DateUtils.addDaysToDate(today(), 1));
-    await loadDatabase(tester);
+    await selectDay(tester, container, DateUtils.addDaysToDate(today(), 1));
     await tapAndSettle(tester, _button);
     expect(find.textContaining('Reminders'), findsOneWidget);
   });

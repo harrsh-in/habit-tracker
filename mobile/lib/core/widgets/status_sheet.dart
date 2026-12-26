@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
@@ -63,7 +63,7 @@ class _StatusSheet extends StatelessWidget {
     final isOneOff = item.kind == ActionKind.oneOff;
     final entry = log.entryOn(day);
     final result = log.results[isoDate(day)];
-    final target = entry?.target ?? item.target;
+    final target = item.targetOn(entry);
     return SheetBody([
       EntrySheetHeader(item: item, day: day),
       const Hairline(),

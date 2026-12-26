@@ -11,3 +11,12 @@ final dayItemsProvider = StreamProvider<List<ActionItem>>(
     today: providerRef.watch(todayProvider),
   ),
 );
+
+// The item [actionId] as the list of the day has it now. Null when the list does not have it.
+final dayItemProvider = Provider.autoDispose.family<ActionItem?, String>(
+  (providerRef, actionId) => providerRef
+      .watch(dayItemsProvider)
+      .value
+      ?.where((dayItem) => dayItem.actionId == actionId)
+      .firstOrNull,
+);

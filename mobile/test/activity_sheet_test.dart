@@ -1,6 +1,6 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
@@ -9,14 +9,9 @@ import 'package:nudge/features/today/activity_row.dart';
 
 import 'pump_today.dart';
 
-Finder _inTimeline(Finder finder) =>
-    find.descendant(of: find.byType(ActivityRow), matching: finder);
-
 // Saves [amounts] one by one. The open list reads again after each save, and the next one waits for it.
 Future<void> _saveAmounts(WidgetTester tester, List<double> amounts) async {
-  final item = (await tester.runAsync(
-    testDatabase.select(testDatabase.actions).getSingle,
-  ))!;
+  final item = await theItem(tester);
   for (final amount in amounts) {
     await tester.runAsync(
       () => saveAmount(
@@ -72,7 +67,7 @@ void main() {
     ];
     final tops = [
       for (final text in shown)
-        tester.getTopLeft(_inTimeline(find.text(text))).dy,
+        tester.getTopLeft(inside(ActivityRow, find.text(text))).dy,
     ];
     expect(tops, [...tops]..sort());
   });

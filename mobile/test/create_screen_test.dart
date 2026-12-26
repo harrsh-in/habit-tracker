@@ -1,10 +1,9 @@
 import 'dart:async';
 
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
@@ -18,7 +17,6 @@ import 'package:nudge/features/create/month_days_grid.dart';
 import 'package:nudge/features/create/repeat_screen.dart';
 import 'package:nudge/features/create/save_action.dart';
 
-import 'close_database.dart';
 import 'pump_today.dart'
     show
         failWrites,
@@ -27,14 +25,16 @@ import 'pump_today.dart'
         swipeAndSettle,
         tapAndLoad,
         tapAndSettle,
-        useLargeText;
+        type,
+        useLargeText,
+        useTallScreen;
+import 'test_database.dart';
 
 Future<AppDatabase> _pumpCreate(
   WidgetTester tester, {
   ActionKind kind = ActionKind.habit,
 }) async {
-  final database = AppDatabase(NativeDatabase.memory());
-  addTearDown(() => closeDatabase(tester, database));
+  final database = widgetDatabase(tester);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(database)],
@@ -50,8 +50,7 @@ Future<AppDatabase> _pumpOpener(
   WidgetTester tester, {
   Future<ActionItem> Function(AppDatabase database)? readItem,
 }) async {
-  final database = AppDatabase(NativeDatabase.memory());
-  addTearDown(() => closeDatabase(tester, database));
+  final database = widgetDatabase(tester);
   final item = await tester.runAsync(() async => readItem?.call(database));
   await tester.pumpWidget(
     ProviderScope(
@@ -97,8 +96,7 @@ Future<ActionItem> _saveRun(AppDatabase database) async {
 
 // A saved numeric habit, opened on the edit screen.
 Future<(AppDatabase, ActionItem)> _pumpEdit(WidgetTester tester) async {
-  final database = AppDatabase(NativeDatabase.memory());
-  addTearDown(() => closeDatabase(tester, database));
+  final database = widgetDatabase(tester);
   final item = (await tester.runAsync(() => _saveRun(database)))!;
   await tester.pumpWidget(
     ProviderScope(
@@ -119,15 +117,14 @@ Future<void> _tapSave(WidgetTester tester) => tester.runAsync(() async {
 
 // Picks [day] of the shown month in the date sheet that [row] opens.
 Future<void> _pickDay(WidgetTester tester, String row, int day) async {
-  await tester.tap(find.text(row));
-  await tester.pumpAndSettle();
+  await tapAndSettle(tester, find.text(row));
   // The first match is in the month; grey days of other months come around.
-  await tester.tap(
+  await tapAndSettle(
+    tester,
     find
         .descendant(of: find.byType(MonthGrid), matching: find.text('$day'))
         .first,
   );
-  await tester.pumpAndSettle();
 }
 
 void main() {
@@ -161,21 +158,17 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'Read');
     await tester.pump();
 
-    await tester.tap(find.text('Repeat'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Specific days of the week'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Repeat'));
+    await tapAndSettle(tester, find.text('Specific days of the week'));
     expect(
       tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
       isNull,
     );
     // The second tap on Wednesday lets it go again.
     for (final day in ['Wed', 'Mon', 'Wed']) {
-      await tester.tap(find.text(day));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text(day));
     }
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Done'));
 
     expect(find.text('Mon'), findsOneWidget);
     expect(find.text('Read'), findsOneWidget);
@@ -201,8 +194,7 @@ void main() {
         null;
 
     // A tap on the chosen option keeps its days.
-    await tester.tap(find.text('Specific days of the week'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Specific days of the week'));
     expect(
       tester
           .widgetList<DateTile>(find.byType(DateTile))
@@ -210,26 +202,21 @@ void main() {
       [true, false, true, false, false, false, false],
     );
 
-    await tester.tap(find.text('Specific dates of the month'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Specific dates of the month'));
     expect(canDone(), isFalse);
     expect(find.text('Pick at least one date.'), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byIcon(Icons.add));
     await tester.ensureVisible(find.text('Last'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Last'));
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Confirm'));
     expect(find.text('Last'), findsOneWidget);
     expect(find.text('Pick at least one date.'), findsNothing);
     expect(canDone(), isTrue);
 
-    await tester.tap(find.text('Some days per period'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Some days per period'));
     for (final (text, valid) in [('0', false), ('8', false), ('7', true)]) {
-      await tester.enterText(find.byType(TextField), text);
-      await tester.pumpAndSettle();
+      await type(tester, find.byType(TextField), text);
       expect(canDone(), valid, reason: text);
       expect(
         find.text('Enter 1 to 7 days per week.'),
@@ -245,10 +232,7 @@ void main() {
         home: RepeatScreen(initial: Recurrence(type: RepeatType.yearly)),
       ),
     );
-    Future<void> tap(Finder finder) async {
-      await tester.tap(finder);
-      await tester.pumpAndSettle();
-    }
+    Future<void> tap(Finder finder) => tapAndSettle(tester, finder);
 
     await tap(find.byIcon(Icons.add));
     await tap(find.text('CLOSE'));
@@ -293,12 +277,9 @@ void main() {
 
   testWidgets('close on repeat screen keeps the old rule', (tester) async {
     await _pumpCreate(tester);
-    await tester.tap(find.text('Repeat'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Some days per period'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(CloseButton));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Repeat'));
+    await tapAndSettle(tester, find.text('Some days per period'));
+    await tapAndSettle(tester, find.byType(CloseButton));
 
     expect(find.text('Every day'), findsOneWidget);
     expect(find.text('Some days per period'), findsNothing);
@@ -307,25 +288,18 @@ void main() {
   testWidgets('create screen explains a bad target and a failed save', (
     tester,
   ) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(800, 1600);
-    addTearDown(tester.view.reset);
+    useTallScreen(tester);
     final database = await _pumpCreate(tester);
     await tester.enterText(find.byType(TextField).first, 'Run');
-    await tester.tap(find.text('Tracking'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Numeric'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Tracking'));
+    await tapAndSettle(tester, find.text('Numeric'));
     expect(find.text('Enter a target above 0.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField).at(1), '5');
-    await tester.pumpAndSettle();
+    await type(tester, find.byType(TextField).at(1), '5');
     expect(find.text('Enter a target above 0.'), findsNothing);
     expect(find.text('Enter a unit, for example km.'), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField).at(2), 'a' * 21);
-    await tester.pumpAndSettle();
+    await type(tester, find.byType(TextField).at(2), 'a' * 21);
     expect(find.text('Enter a unit, for example km.'), findsNothing);
     expect(find.text('a' * 20), findsOneWidget);
 
@@ -351,15 +325,13 @@ void main() {
 
     expect(rows!.single.actionId, item.actionId);
     expect(rows.single.title, 'Run far');
-    expect(rows.single.status, item.status);
   });
 
   testWidgets('edit screen deletes after a confirmation', (tester) async {
     final (database, _) = await _pumpEdit(tester);
     await tester.ensureVisible(find.text('Delete habit'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Delete habit'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Delete habit'));
     expect(find.text('Delete habit?'), findsOneWidget);
     await tester.tap(find.text('Delete'));
     await tester.runAsync(
@@ -383,17 +355,13 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('3'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('3'));
     expect(find.text('3'), findsNothing);
     expect(find.text('1'), findsOneWidget);
 
-    await tester.tap(find.text('Some days per period'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Per'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Month'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Some days per period'));
+    await tapAndSettle(tester, find.text('Per'));
+    await tapAndSettle(tester, find.text('Month'));
     expect(find.text('Days (1-31)'), findsOneWidget);
   });
 
@@ -403,36 +371,28 @@ void main() {
     await _pumpEdit(tester);
     expect(find.text('12:00 PM · Notification'), findsOneWidget);
 
-    await tester.tap(find.text('Time'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Time'));
     // The big time opens the clock. OK keeps the time.
-    await tester.tap(find.text('12:00 PM'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('12:00 PM'));
+    await tapAndSettle(tester, find.text('OK'));
     await tester.tap(find.text('Alarm'));
-    await tester.tap(find.text('Confirm'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Confirm'));
     expect(find.text('12:00 PM · Alarm'), findsOneWidget);
 
-    await tester.tap(
+    await tapAndSettle(
+      tester,
       find.descendant(
         of: find.byType(FieldRow).at(1),
         matching: find.byIcon(Icons.close),
       ),
     );
-    await tester.pumpAndSettle();
     expect(find.text('12:00 PM · Alarm'), findsNothing);
   });
 
   testWidgets('a later start date clears the end date', (tester) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(800, 1600);
-    addTearDown(tester.view.reset);
+    useTallScreen(tester);
     await _pumpCreate(tester);
-    await tester.tap(find.text('Advanced options'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Advanced options'));
     final now = today();
     String format(int day) => const DefaultMaterialLocalizations()
         .formatMediumDate(DateTime(now.year, now.month, day));
@@ -442,13 +402,13 @@ void main() {
     expect(find.text(format(15)), findsOneWidget);
     expect(find.text(format(20)), findsOneWidget);
 
-    await tester.tap(
+    await tapAndSettle(
+      tester,
       find.descendant(
         of: find.widgetWithText(FieldRow, 'End'),
         matching: find.byIcon(Icons.close),
       ),
     );
-    await tester.pumpAndSettle();
     expect(find.text(format(20)), findsNothing);
 
     await _pickDay(tester, 'End', 20);
@@ -463,8 +423,7 @@ void main() {
     final database = await _pumpCreate(tester, kind: ActionKind.oneOff);
     await tester.enterText(find.byType(TextField).first, 'Pay bill');
     await _pickDay(tester, 'Date', 15);
-    await tester.tap(find.text('Advanced options'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Advanced options'));
     expect(find.text('Priority'), findsOneWidget);
     for (final row in ['Repeat', 'Tracking', 'Start', 'End', 'Type']) {
       expect(find.text(row), findsNothing, reason: row);
@@ -480,24 +439,18 @@ void main() {
   });
 
   testWidgets('type and category are picked from their lists', (tester) async {
-    tester.view
-      ..devicePixelRatio = 1
-      ..physicalSize = const Size(800, 1600);
-    addTearDown(tester.view.reset);
+    useTallScreen(tester);
     final database = await _pumpCreate(tester);
     await tester.enterText(find.byType(TextField).first, 'Read');
     await tester.pump();
-    await tester.tap(find.text('Advanced options'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Advanced options'));
 
     for (final (row, option) in [
       ('Type', 'Recurring task'),
       ('Category', 'Work'),
     ]) {
-      await tester.tap(find.text(row));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text(option));
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, find.text(row));
+      await tapAndSettle(tester, find.text(option));
     }
     expect(find.text('New recurring task'), findsOneWidget);
 
@@ -514,15 +467,9 @@ void main() {
     tester,
   ) async {
     await _pumpOpener(tester);
-    Future<void> open() async {
-      await tester.tap(find.text('Open'));
-      await tester.pumpAndSettle();
-    }
+    Future<void> open() => tapAndSettle(tester, find.text('Open'));
 
-    Future<void> close() async {
-      await tester.tap(find.byType(CloseButton));
-      await tester.pumpAndSettle();
-    }
+    Future<void> close() => tapAndSettle(tester, find.byType(CloseButton));
 
     await open();
     await close();
@@ -534,14 +481,12 @@ void main() {
     await tester.pump();
     await close();
     expect(find.text('Discard changes?'), findsOneWidget);
-    await tester.tap(find.text('Keep editing'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Keep editing'));
     expect(find.text('New habit'), findsOneWidget);
     expect(find.text('Read'), findsOneWidget);
 
     await close();
-    await tester.tap(find.text('Discard'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Discard'));
     expect(find.text('New habit'), findsNothing);
   });
 
@@ -614,13 +559,10 @@ void main() {
     expect(find.text('4/50'), findsOneWidget);
 
     expect(find.text('Priority'), findsNothing);
-    await tester.tap(find.text('Advanced options'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Advanced options'));
     await tester.ensureVisible(find.text('Priority'));
-    await tester.tap(find.text('Priority'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('P2'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Priority'));
+    await tapAndSettle(tester, find.text('P2'));
     expect(
       tester.widget<Text>(find.text('P2')).style?.color,
       AppColors.light.orange,
@@ -635,7 +577,7 @@ void main() {
     expect(rows!.single.title, 'Read');
     expect(rows.single.kind, ActionKind.habit);
     expect(rows.single.priority, 2);
-    expect(rows.single.reminder, 'none');
+    expect(rows.single.reminder, Reminder.none);
     expect(rows.single.unit, isNull);
   });
 
@@ -644,8 +586,7 @@ void main() {
   ) async {
     // The reminder dialog or a dropdown closes after the form under it was removed.
     final navigatorKey = GlobalKey<NavigatorState>();
-    final database = AppDatabase(NativeDatabase.memory());
-    addTearDown(() => closeDatabase(tester, database));
+    final database = widgetDatabase(tester);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],

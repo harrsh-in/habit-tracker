@@ -1,20 +1,23 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
+import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
+import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/recurrence.dart';
+import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/router.dart';
 import 'package:nudge/features/create/save_action.dart';
+import 'package:nudge/features/today/selected_date.dart';
 import 'package:nudge/features/today/sheet_icon_bar.dart';
 import 'package:nudge/features/today/today_screen.dart';
 
-import 'close_database.dart';
+import 'test_database.dart';
 
 late AppDatabase testDatabase;
 
@@ -24,13 +27,8 @@ Future<ProviderContainer> pumpToday(
   bool routed = false,
   Widget home = const TodayScreen(),
 }) async {
-  testDatabase = AppDatabase(NativeDatabase.memory());
-  final database = testDatabase;
-  addTearDown(() => closeDatabase(tester, database));
-  final container = ProviderContainer(
-    overrides: [databaseProvider.overrideWithValue(testDatabase)],
-  );
-  addTearDown(container.dispose);
+  testDatabase = widgetDatabase(tester);
+  final container = databaseContainer(testDatabase);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -42,28 +40,87 @@ Future<ProviderContainer> pumpToday(
   return container;
 }
 
-// Adds a daily item called "Test 1" that starts today unless [start] is given: a habit unless [kind] says otherwise, in km when it has a [target].
+// Adds a daily item that starts today unless [start] is given: a habit unless [kind] says otherwise, in km when it has a [target].
 Future<void> addItem(
   WidgetTester tester, {
+  String title = 'Test 1',
   ActionKind kind = ActionKind.habit,
   DateTime? start,
+  int priority = defaultPriority,
+  Recurrence recurrence = const Recurrence(),
+  ReminderValue? reminder,
   double? target,
 }) async {
   await tester.runAsync(
     () => saveAction(
       testDatabase,
-      title: 'Test 1',
+      title: title,
       kind: kind,
       start: start ?? today(),
-      priority: defaultPriority,
+      priority: priority,
       categoryId: 'study',
-      recurrence: const Recurrence(),
+      recurrence: recurrence,
+      reminder: reminder,
       target: target,
       unit: target == null ? null : 'km',
     ),
   );
   await loadDatabase(tester);
 }
+
+// The only item of the database.
+Future<ActionItem> theItem(WidgetTester tester) async => (await tester.runAsync(
+  testDatabase.select(testDatabase.actions).getSingle,
+))!;
+
+// Marks [day] of the item [actionId], or of the only one, as the app does elsewhere.
+Future<void> markItem(
+  WidgetTester tester, {
+  String? actionId,
+  DateTime? day,
+  ItemStatus? status,
+  String? note,
+}) async {
+  final markedId = actionId ?? (await theItem(tester)).actionId;
+  await tester.runAsync(
+    () => saveEntry(
+      testDatabase,
+      markedId,
+      day ?? today(),
+      status: status,
+      note: Value.absentIfNull(note),
+    ),
+  );
+  await loadDatabase(tester);
+}
+
+// Shows [day] on Today.
+Future<void> selectDay(
+  WidgetTester tester,
+  ProviderContainer container,
+  DateTime day,
+) async {
+  container.read(selectedDateProvider.notifier).select(day);
+  await loadDatabase(tester);
+}
+
+// [finder] inside a widget of the type [parent].
+Finder inside(Type parent, Finder finder) =>
+    find.descendant(of: find.byType(parent), matching: finder);
+
+// The text field of the open dialog.
+final dialogField = inside(Dialog, find.byType(TextField));
+
+// The app goes to the back, or comes to the front again.
+void hideApp(WidgetTester tester) => [
+  AppLifecycleState.inactive,
+  AppLifecycleState.hidden,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
+
+void resumeApp(WidgetTester tester) => [
+  AppLifecycleState.inactive,
+  AppLifecycleState.resumed,
+].forEach(tester.binding.handleAppLifecycleStateChanged);
 
 // Makes every stored repeat rule unreadable, as corrupt data would be.
 Future<void> breakRules(WidgetTester tester) async {
@@ -128,6 +185,12 @@ Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+// Types [text] and draws the result.
+Future<void> type(WidgetTester tester, Finder finder, String text) async {
+  await tester.enterText(finder, text);
+  await tester.pumpAndSettle();
+}
+
 // Swipes over [finder]: to the left is the next month, year or tab, to the right the one before.
 Future<void> swipeAndSettle(
   WidgetTester tester,
@@ -145,9 +208,10 @@ Future<void> tapAndLoad(WidgetTester tester, Finder finder) async {
 }
 
 // Waits for the database to answer (real async), then draws the result.
-Future<void> loadDatabase(WidgetTester tester) async {
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 50)),
-  );
+Future<void> loadDatabase(
+  WidgetTester tester, {
+  Duration wait = const Duration(milliseconds: 50),
+}) async {
+  await tester.runAsync(() => Future<void>.delayed(wait));
   await tester.pumpAndSettle();
 }

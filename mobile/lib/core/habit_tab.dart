@@ -6,7 +6,7 @@ import 'package:nudge/core/usage_data/collection.dart';
 enum HabitTab {
   calendar('Calendar', calendarIcon),
   stats('Statistics', Icons.bar_chart),
-  edit('Edit', Icons.edit_outlined);
+  edit('Edit', editIcon);
 
   const HabitTab(this.label, this.icon);
 

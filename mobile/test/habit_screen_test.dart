@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/layout.dart';
@@ -29,9 +29,7 @@ void main() {
   ) async {
     final container = await pumpToday(tester, routed: true);
     await addItem(tester);
-    final item = (await tester.runAsync(
-      () => testDatabase.select(testDatabase.actions).getSingle(),
-    ))!;
+    final item = await theItem(tester);
 
     for (final tab in HabitTab.values) {
       await openHabitFromSheet(tester, tab);
@@ -145,9 +143,7 @@ void main() {
 
     await tester.ensureVisible(find.text('Delete habit'));
     await tapAndSettle(tester, find.text('Delete habit'));
-    await tester.tap(
-      find.descendant(of: find.byType(Dialog), matching: find.text('Delete')),
-    );
+    await tester.tap(inside(Dialog, find.text('Delete')));
     // The screen keeps its content while it slides away.
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),

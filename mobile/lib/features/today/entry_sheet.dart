@@ -4,7 +4,8 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
@@ -32,6 +33,7 @@ import 'package:nudge/core/widgets/status_cells.dart';
 import 'package:nudge/features/today/activity_sheet.dart';
 import 'package:nudge/features/today/day_entries.dart';
 import 'package:nudge/features/today/day_items.dart';
+import 'package:nudge/features/today/future_hint.dart';
 import 'package:nudge/features/today/note_dialog.dart';
 import 'package:nudge/features/today/selected_date.dart';
 import 'package:nudge/features/today/set_reminder.dart';
@@ -144,20 +146,14 @@ class EntrySheet extends ConsumerWidget {
         ..pop();
     });
     // The reminder can change while the sheet is open, so read the live item.
-    final live =
-        widgetRef
-            .watch(dayItemsProvider)
-            .value
-            ?.where((dayItem) => dayItem.actionId == item.actionId)
-            .firstOrNull ??
-        item;
+    final live = widgetRef.watch(dayItemProvider(item.actionId)) ?? item;
     final entry = widgetRef.watch(dayEntriesProvider).value?[item.actionId];
     final now = widgetRef.watch(todayProvider);
     final result = ItemStatus.resultOf(entry, now);
     final reminder = live.reminderValue;
     final isFuture = day.isAfter(now);
     final isOneOff = item.kind == ActionKind.oneOff;
-    final target = entry?.target ?? item.target;
+    final target = item.targetOn(entry);
     return SheetBody([
       EntrySheetHeader(item: item, day: day),
       const Hairline(),
@@ -176,13 +172,13 @@ class EntrySheet extends ConsumerWidget {
         AmountPanel(item: item, day: day, entry: entry, target: target),
       const Hairline(),
       SheetRow(
-        icon: Icons.notifications_outlined,
+        icon: reminderIcon,
         caption: isOneOff ? 'Reminders' : 'Reminders for all days',
         label: reminder == null ? notSetLabel : reminder.time.format(context),
         onTap: () => _editReminder(context, widgetRef, reminder),
       ),
       SheetRow(
-        icon: Icons.chat_bubble_outline,
+        icon: noteIcon,
         label: entry?.note ?? addNoteLabel,
         onTap: () => _editNote(context, widgetRef, entry?.note),
       ),
@@ -193,16 +189,16 @@ class EntrySheet extends ConsumerWidget {
         ),
       if (target != null) ResetRow(onTap: () => _reset(context, widgetRef)),
       SheetRow(
-        icon: Icons.history,
+        icon: historyIcon,
         label: 'Activity',
         onTap: () => showActivitySheet(context, live, day),
       ),
       FieldHint(
-        isFuture
-            ? target == null
-                  ? 'Days ahead cannot be marked done${isOneOff ? '' : ' or failed'} yet.'
-                  : 'A number cannot be entered for days ahead yet.'
-            : null,
+        futureHint(
+          isFuture: isFuture,
+          isNumeric: target != null,
+          isOneOff: isOneOff,
+        ),
         indent: sidePadding,
       ),
       SheetIconBar(

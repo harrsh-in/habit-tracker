@@ -1,14 +1,13 @@
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/main.dart';
 
-import 'close_database.dart';
+import 'test_database.dart';
 
 void main() {
   testWidgets('App builds', (tester) async {
-    final database = AppDatabase(NativeDatabase.memory());
+    final database = memoryDatabase();
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(database)],

@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/day/day_item.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/row_metrics.dart';
-import 'package:nudge/core/widgets/hairline.dart';
+import 'package:nudge/features/today/day_row.dart';
 
 // The rows of one day with a hairline between them. A row that is added grows in and one that is deleted shrinks away, so the rows below it glide. A row that moves does both. A sliver.
 class DayRows extends StatefulWidget {
@@ -30,7 +29,12 @@ class _DayRowsState extends State<DayRows> {
       _listKey.currentState?.removeItem(
         index,
         (_, animation) => IgnorePointer(
-          child: _row(index, dayItem, animation, motionCurve.flipped),
+          child: DayRow(
+            index: index,
+            animation: animation,
+            curve: motionCurve.flipped,
+            child: widget.rowBuilder(dayItem),
+          ),
         ),
         duration: slideDuration,
       );
@@ -57,35 +61,18 @@ class _DayRowsState extends State<DayRows> {
     }
   }
 
-  Widget _row(
-    int index,
-    DayItem dayItem,
-    Animation<double> animation,
-    Curve curve,
-  ) {
-    final progress = animation.drive(CurveTween(curve: curve));
-    return SizeTransition(
-      sizeFactor: progress,
-      child: FadeTransition(
-        opacity: progress,
-        child: Column(
-          children: [
-            if (index > 0) const Hairline(indent: rowDividerInset),
-            widget.rowBuilder(dayItem),
-          ],
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) => SliverPadding(
-    padding: const EdgeInsets.only(top: space8, bottom: 88),
+    padding: const EdgeInsets.only(top: space8, bottom: addButtonRoom),
     sliver: SliverAnimatedList(
       key: _listKey,
       initialItemCount: widget.items.length,
-      itemBuilder: (_, index, animation) =>
-          _row(index, widget.items[index], animation, motionCurve),
+      itemBuilder: (_, index, animation) => DayRow(
+        index: index,
+        animation: animation,
+        curve: motionCurve,
+        child: widget.rowBuilder(widget.items[index]),
+      ),
     ),
   );
 }

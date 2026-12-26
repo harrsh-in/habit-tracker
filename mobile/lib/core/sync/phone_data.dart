@@ -3,9 +3,14 @@ import 'package:nudge/core/database.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/sync/sync_rows.dart';
 
+// Reads the one row of who the data on this phone belongs to, if there is one.
+SimpleSelectStatement<$SyncOwnersTable, SyncOwner> syncOwner(
+  AppDatabase database,
+) => database.select(database.syncOwners);
+
 // The user id of the account that the data on this phone was last synced with.
 Future<String?> dataOwner(AppDatabase database) async =>
-    (await database.select(database.syncOwners).getSingleOrNull())?.userId;
+    (await syncOwner(database).getSingleOrNull())?.userId;
 
 // Whether the user made anything on this phone. The default categories do not count.
 Future<bool> hasOwnData(AppDatabase database) async {
@@ -19,23 +24,23 @@ Future<bool> hasOwnData(AppDatabase database) async {
 }
 
 // Gives the data on this phone to the account [userId], and returns how far it was read from it. For another account than before, every row has to be sent again.
-Future<SyncOwner> claimData(
-  AppDatabase database,
-  String userId,
-) => database.transaction(() async {
-  final owner = await database.select(database.syncOwners).getSingleOrNull();
-  if (owner != null && owner.userId == userId) return owner;
-  await forgetOwner(database);
-  for (final table in database.syncedTables) {
-    await database.customUpdate(
-      'UPDATE ${table.actualTableName} SET synced_at = NULL',
-      updates: {table},
-    );
-  }
-  return database
-      .into(database.syncOwners)
-      .insertReturning(SyncOwnersCompanion.insert(userId: userId, change: 0));
-});
+Future<SyncOwner> claimData(AppDatabase database, String userId) =>
+    database.transaction(() async {
+      final owner = await syncOwner(database).getSingleOrNull();
+      if (owner != null && owner.userId == userId) return owner;
+      await forgetOwner(database);
+      for (final table in database.syncedTables) {
+        await database.customUpdate(
+          'UPDATE ${table.actualTableName} SET synced_at = NULL',
+          updates: {table},
+        );
+      }
+      return database
+          .into(database.syncOwners)
+          .insertReturning(
+            SyncOwnersCompanion.insert(userId: userId, change: 0),
+          );
+    });
 
 // The data stays, but belongs to no account.
 Future<void> forgetOwner(AppDatabase database) =>
@@ -100,6 +105,10 @@ Future<SyncRows> unsentRows(AppDatabase database) =>
         ),
       );
     });
+
+// Whether something on this phone is still to be sent.
+Future<bool> hasUnsent(AppDatabase database) async =>
+    !(await unsentRows(database)).isEmpty;
 
 // Marks [rows] as sent, each with the time it had then: a row that changed in the meantime is sent again. [change] is the last change read from the account by now.
 Future<void> markSent(

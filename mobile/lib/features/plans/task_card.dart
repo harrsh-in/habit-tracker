@@ -37,15 +37,19 @@ class TaskCard extends ConsumerWidget {
           dateTitle(start, today),
           ?item.reminderValue?.time.format(context),
         ].join(', '),
-        figures: [
-          CardFigure(
-            icon: icon,
-            name: 'Status',
-            value: statusNames[status] ?? status.label,
-            // The color of a day ahead is too faint to read as text.
-            color: status == ItemStatus.upcoming ? context.colors.muted : color,
-          ),
-        ],
+        figures: Wrap(
+          children: [
+            CardFigure(
+              icon: icon,
+              name: 'Status',
+              value: statusName(status),
+              // The color of a day ahead is too faint to read as text.
+              color: status == ItemStatus.upcoming
+                  ? context.colors.muted
+                  : color,
+            ),
+          ],
+        ),
         actions: [CardAction(item: item, tab: HabitTab.edit)],
       ),
     );

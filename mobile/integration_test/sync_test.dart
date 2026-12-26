@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart' hide Column, Table;
 import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/account/auth_failure.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
@@ -236,7 +236,10 @@ void main() {
       await otherPhone.sync();
       await syncNow();
       final entry = await database.select(database.entries).getSingle();
-      expect((entry.status, entry.note), ('done', 'From the other phone'));
+      expect(
+        (entry.status, entry.note),
+        (ItemStatus.done, 'From the other phone'),
+      );
 
       // A year of data, in many pages.
       await _addHistory(otherPhone.database);

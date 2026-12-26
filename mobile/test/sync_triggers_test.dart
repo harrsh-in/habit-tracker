@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/limits.dart';
@@ -11,7 +10,7 @@ import 'package:nudge/core/sync/sync_provider.dart';
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'pump_account.dart';
-import 'pump_today.dart' show loadDatabase;
+import 'pump_today.dart' show loadDatabase, resumeApp;
 
 const _pull = '/sync/pull';
 const _push = '/sync/push';
@@ -54,12 +53,7 @@ void main() {
     await pumpAccount(tester, isLoggedIn: true, syncs: true);
     await wait(tester, syncDelay);
     takePaths();
-    for (final state in [
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]) {
-      tester.binding.handleAppLifecycleStateChanged(state);
-    }
+    resumeApp(tester);
     await loadDatabase(tester);
     expect(takePaths(), [_pull]);
   });

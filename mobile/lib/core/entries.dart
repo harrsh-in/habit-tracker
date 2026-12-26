@@ -12,6 +12,20 @@ Expression<bool> isEntryOf(
   DateTime day,
 ) => entry.actionId.equals(actionId) & entry.date.equals(isoDate(day));
 
+// The number of [day] is judged by the target of its [entry], else by the one of the item. Null for an item with no number.
+extension DayTarget on ActionItem {
+  double? targetOn(Entry? entry) => entry?.target ?? target;
+}
+
+// Reads the entry of [day] of the item [actionId], if it has one.
+SimpleSelectStatement<$EntriesTable, Entry> entryOf(
+  AppDatabase database,
+  String actionId,
+  DateTime day,
+) =>
+    database.select(database.entries)
+      ..where((entry) => isEntryOf(entry, actionId, day));
+
 // Entries by item id, in one pass.
 Map<String, List<Entry>> entriesByItem(List<Entry> entries) {
   final byItem = <String, List<Entry>>{};
@@ -35,7 +49,7 @@ Future<void> saveEntry(
   Value<double?> target = const Value.absent(),
 }) {
   final changes = EntriesCompanion(
-    status: status == null ? const Value.absent() : Value(status.name),
+    status: Value.absentIfNull(status),
     note: note,
     amount: amount,
     target: target,
@@ -81,7 +95,7 @@ Future<void> resetEntry(AppDatabase database, String actionId, DateTime day) {
       database.entries,
     )..where((entry) => isEntryOf(entry, actionId, day))).write(
       EntriesCompanion(
-        status: Value(ItemStatus.pending.name),
+        status: const Value(ItemStatus.pending),
         note: const Value(null),
         amount: const Value(null),
         target: const Value(null),

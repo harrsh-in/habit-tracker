@@ -1,10 +1,9 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/dates.dart';
-import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/router.dart';
@@ -24,18 +23,6 @@ String _monthTitle(DateTime month) =>
 
 final _thisMonth = _monthTitle(today());
 
-Future<void> _mark(WidgetTester tester, DateTime day, ItemStatus status) async {
-  await tester.runAsync(
-    () async => saveEntry(
-      testDatabase,
-      (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
-      day,
-      status: status,
-    ),
-  );
-  await loadDatabase(tester);
-}
-
 // Opens the Statistics tab of an item with one mark on today.
 Future<void> _openStats(
   WidgetTester tester, {
@@ -46,12 +33,11 @@ Future<void> _openStats(
   useTallScreen(tester);
   await pumpToday(tester, routed: true);
   await addItem(tester, start: start, kind: kind);
-  await _mark(tester, today(), status);
+  await markItem(tester, status: status);
   await openHabitFromSheet(tester, HabitTab.stats);
 }
 
-Finder _inScore(String text) =>
-    find.descendant(of: find.byType(ScoreCard), matching: find.text(text));
+Finder _inScore(String text) => inside(ScoreCard, find.text(text));
 
 bool _isEnabled(WidgetTester tester, String tooltip) =>
     tester
@@ -74,7 +60,7 @@ void main() {
     await openHabitFromSheet(tester, HabitTab.stats);
     expect(_inScore('Times completed'), findsOneWidget);
 
-    await _mark(tester, today(), ItemStatus.done);
+    await markItem(tester, status: ItemStatus.done);
     expect(_inScore('100%'), findsOneWidget);
     expect(_inScore('1 of 1 day done.'), findsOneWidget);
     // Current and best. Only the running streak is green.
@@ -215,9 +201,7 @@ void main() {
     final container = await pumpToday(tester, routed: true);
     final start = DateUtils.addDaysToDate(today(), 3);
     await addItem(tester, start: start);
-    final item = (await tester.runAsync(
-      () => testDatabase.select(testDatabase.actions).getSingle(),
-    ))!;
+    final item = await theItem(tester);
     container.read(routerProvider).go('/habit/${item.actionId}?tab=stats');
     await loadDatabase(tester);
     expect(find.text('Starts on ${dateTitle(start, today())}'), findsOneWidget);

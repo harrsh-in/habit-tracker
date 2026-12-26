@@ -1,7 +1,6 @@
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -19,7 +18,8 @@ import 'package:nudge/features/download/download_screen.dart';
 import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'pump_account.dart';
-import 'pump_today.dart' show loadDatabase, tapAndLoad;
+import 'pump_today.dart' show hideApp, loadDatabase, resumeApp, tapAndLoad;
+import 'test_database.dart';
 
 void main() {
   // By type, as the title says when it does not work.
@@ -32,10 +32,6 @@ void main() {
     container.listen(syncTriggersProvider, (_, _) {});
     await loadDatabase(tester);
     return container;
-  }
-
-  void changeState(WidgetTester tester, List<AppLifecycleState> states) {
-    states.forEach(tester.binding.handleAppLifecycleStateChanged);
   }
 
   testWidgets('nothing else shows until the first download ends', (
@@ -100,7 +96,7 @@ void main() {
     tester,
   ) async {
     await pumpOffline(tester);
-    changeState(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    hideApp(tester);
     expect(fakePhone.argumentsOf('registerOneOffTask'), ['sync']);
     fakeServer
       ..isReachable = true
@@ -108,10 +104,7 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
     expect(fakeServer.requests, isEmpty);
 
-    changeState(tester, [
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]);
+    resumeApp(tester);
     await loadDatabase(tester);
     expect(screen, findsNothing);
   });
@@ -119,17 +112,14 @@ void main() {
   testWidgets('a hidden app hands over only what is not sent', (tester) async {
     await pumpAccount(tester, isLoggedIn: true, syncs: true);
     await tester.pump(syncDelay);
-    changeState(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    hideApp(tester);
     await loadDatabase(tester);
     expect(fakePhone.argumentsOf('registerOneOffTask'), isEmpty);
-    changeState(tester, [
-      AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
-    ]);
+    resumeApp(tester);
     await loadDatabase(tester);
     fakeServer.isReachable = false;
     await addHabit(tester);
-    changeState(tester, [AppLifecycleState.inactive, AppLifecycleState.hidden]);
+    hideApp(tester);
     await loadDatabase(tester);
     expect(fakePhone.argumentsOf('registerOneOffTask'), ['sync']);
   });
@@ -138,14 +128,9 @@ void main() {
     fakePhone.stored['account'] = jsonEncode(testAccount);
     final server = FakeServer();
     Future<bool> run() async {
-      final database = AppDatabase(NativeDatabase.memory());
-      final container = ProviderContainer(
-        overrides: [
-          databaseProvider.overrideWithValue(database),
-          httpClientProvider.overrideWithValue(server.client),
-        ],
-      );
-      addTearDown(container.dispose);
+      final container = databaseContainer(memoryDatabase(), [
+        httpClientProvider.overrideWithValue(server.client),
+      ]);
       return finishSync(container);
     }
 

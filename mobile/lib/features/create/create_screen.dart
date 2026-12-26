@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/widgets/leave_button.dart';
 import 'package:nudge/features/create/action_form.dart';
@@ -23,9 +23,7 @@ class _CreateScreenState extends State<CreateScreen> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
       leading: const LeaveButton(isClose: true),
-      title: Text(
-        '${widget.item == null ? 'New' : 'Edit'} ${_kind.label.toLowerCase()}',
-      ),
+      title: Text('${widget.item == null ? 'New' : 'Edit'} ${_kind.noun}'),
     ),
     body: ActionForm(
       kind: widget.kind,

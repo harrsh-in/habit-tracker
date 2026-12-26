@@ -6,6 +6,8 @@ import 'package:nudge/core/now_provider.dart';
 import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/features/today/selected_date.dart';
 
+import 'pump_today.dart' show resumeApp;
+
 void main() {
   // Widget tests run on a fake clock, so a pump can pass midnight.
   testWidgets('today moves on at midnight, and a selection on today with it', (
@@ -24,9 +26,7 @@ void main() {
     // A date picked by hand stays, and coming back to the app on the same day changes nothing.
     container.read(selectedDateProvider.notifier).select(day);
     await tester.pump(const Duration(days: 1));
-    tester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    resumeApp(tester);
     expect(
       (container.read(todayProvider), container.read(selectedDateProvider)),
       (DateUtils.addDaysToDate(next, 1), day),

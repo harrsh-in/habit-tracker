@@ -1,10 +1,8 @@
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/date_picker/month_grid.dart';
 import 'package:nudge/core/dates.dart';
-import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
 import 'package:nudge/core/item_status.dart';
 import 'package:nudge/core/widgets/date_tile.dart';
@@ -17,29 +15,25 @@ int _outlined(WidgetTester tester, Color color) => tester
     .where((tile) => tile.outline == color)
     .length;
 
+// The Calendar tab of one habit that starts today.
+Future<void> _openCalendar(WidgetTester tester) async {
+  useTallScreen(tester);
+  await pumpToday(tester, routed: true);
+  await addItem(tester);
+  await openHabitFromSheet(tester, HabitTab.calendar);
+}
+
 void main() {
   testWidgets('days take the color of their status, and notes show', (
     tester,
   ) async {
-    useTallScreen(tester);
-    await pumpToday(tester, routed: true);
-    await addItem(tester);
-    await openHabitFromSheet(tester, HabitTab.calendar);
+    await _openCalendar(tester);
     const colors = AppColors.light;
     expect(find.text('No notes for this month'), findsOneWidget);
     expect(_outlined(tester, colors.pendingSolid), 1);
     expect(_outlined(tester, colors.doneSolid), 0);
 
-    await tester.runAsync(
-      () async => saveEntry(
-        testDatabase,
-        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
-        today(),
-        status: ItemStatus.done,
-        note: const Value('felt good'),
-      ),
-    );
-    await loadDatabase(tester);
+    await markItem(tester, status: ItemStatus.done, note: 'felt good');
     expect(_outlined(tester, colors.doneSolid), 1);
     expect(find.bySemanticsLabel('${today().day}, Done'), findsOneWidget);
     expect(find.text('felt good'), findsOneWidget);
@@ -48,10 +42,7 @@ void main() {
   testWidgets(
     'a tap on a day changes its status, off the schedule it does not',
     (tester) async {
-      useTallScreen(tester);
-      await pumpToday(tester, routed: true);
-      await addItem(tester);
-      await openHabitFromSheet(tester, HabitTab.calendar);
+      await _openCalendar(tester);
       const colors = AppColors.light;
 
       await tapAndSettle(
@@ -71,19 +62,8 @@ void main() {
   testWidgets('the arrows and a swipe change the month and its notes', (
     tester,
   ) async {
-    useTallScreen(tester);
-    await pumpToday(tester, routed: true);
-    await addItem(tester);
-    await openHabitFromSheet(tester, HabitTab.calendar);
-    await tester.runAsync(
-      () async => saveEntry(
-        testDatabase,
-        (await testDatabase.select(testDatabase.actions).getSingle()).actionId,
-        today(),
-        note: const Value('this month'),
-      ),
-    );
-    await loadDatabase(tester);
+    await _openCalendar(tester);
+    await markItem(tester, note: 'this month');
     expect(find.text('this month'), findsOneWidget);
 
     await tapAndSettle(tester, find.byTooltip('Next month'));
@@ -99,10 +79,7 @@ void main() {
   testWidgets('a tap on the month or the year picks another one', (
     tester,
   ) async {
-    useTallScreen(tester);
-    await pumpToday(tester, routed: true);
-    await addItem(tester);
-    await openHabitFromSheet(tester, HabitTab.calendar);
+    await _openCalendar(tester);
     final year = today().year;
     await tapAndSettle(tester, find.text(monthNames[today().month - 1]));
     await tapAndSettle(tester, find.byTooltip('Next year'));

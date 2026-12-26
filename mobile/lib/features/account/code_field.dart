@@ -52,7 +52,9 @@ class CodeField extends StatelessWidget {
                                 ? colors.highlight
                                 : colors.border,
                             // The digit that comes next.
-                            width: index == digits.length ? 2 : 1,
+                            width: index == digits.length
+                                ? activeOutlineWidth
+                                : outlineWidth,
                           ),
                         ),
                         child: index < digits.length

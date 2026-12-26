@@ -3,11 +3,10 @@ import 'dart:ui';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
@@ -19,11 +18,13 @@ import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/overview_time.dart';
 import 'package:nudge/core/notifications/snooze_minutes.dart';
 import 'package:nudge/core/notifications/sync_notifications.dart';
+import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/core/write_in_background.dart';
 
 import 'fake_phone.dart';
 import 'habit_fixtures.dart';
+import 'test_database.dart';
 
 // Far ahead, as the plugin compares with the real clock and refuses a past time.
 final _day = DateTime(2099, 12, 22);
@@ -33,10 +34,10 @@ void main() {
   late AppDatabase database;
 
   setUp(() async {
-    database = AppDatabase(NativeDatabase.memory());
+    database = memoryDatabase();
     await database
         .into(database.actions)
-        .insert(habitItem(time: '09:00').copyWith(reminder: 'alarm'));
+        .insert(habitItem(time: '09:00').copyWith(reminder: Reminder.alarm));
     // Off, so only the reminders are planned.
     await ProviderContainer.test()
         .read(overviewTimeProvider.notifier)
@@ -49,6 +50,31 @@ void main() {
 
   Future<void> markDone() =>
       saveEntry(database, 'h', _day, status: ItemStatus.done);
+
+  // As the open app does, so a change made outside it is heard. Closed after the test.
+  ReceivePort listenLikeApp() {
+    final port = ReceivePort();
+    addTearDown(port.close);
+    IsolateNameServer.registerPortWithName(port.sendPort, databaseChangedPort);
+    addTearDown(
+      () => IsolateNameServer.removePortNameMapping(databaseChangedPort),
+    );
+    return port;
+  }
+
+  // The "Mark done" button of the notification with [payload], pressed outside the app.
+  Future<void> pressMarkDone(String payload) => withClock(
+    Clock.fixed(_now),
+    () => answerResponse(
+      database,
+      NotificationResponse(
+        notificationResponseType:
+            NotificationResponseType.selectedNotificationAction,
+        actionId: markDoneAction,
+        payload: payload,
+      ),
+    ),
+  );
 
   test('only what changed goes to the phone', () async {
     await sync();
@@ -175,7 +201,7 @@ void main() {
     await answerNotification(database, fakePhone.planned.first, markDoneAction);
 
     final entry = await database.select(database.entries).getSingle();
-    expect((entry.date, entry.status), ('2099-12-22', ItemStatus.done.name));
+    expect((entry.date, entry.status), ('2099-12-22', ItemStatus.done));
   });
 
   test('a numeric item has no Mark done, and rings until its target', () async {
@@ -183,7 +209,10 @@ void main() {
     await database
         .into(database.actions)
         .insert(
-          habitItem(time: '09:00', target: 5).copyWith(reminder: 'alarm'),
+          habitItem(
+            time: '09:00',
+            target: 5,
+          ).copyWith(reminder: Reminder.alarm),
         );
     await sync();
     final [alarm, ...] = fakePhone.planned;
@@ -222,25 +251,9 @@ void main() {
 
   test('a button pressed outside the app tells the open app', () async {
     await sync();
-    final port = ReceivePort();
-    addTearDown(port.close);
-    IsolateNameServer.registerPortWithName(port.sendPort, databaseChangedPort);
-    addTearDown(
-      () => IsolateNameServer.removePortNameMapping(databaseChangedPort),
-    );
+    final port = listenLikeApp();
 
-    await withClock(
-      Clock.fixed(_now),
-      () => answerResponse(
-        database,
-        NotificationResponse(
-          notificationResponseType:
-              NotificationResponseType.selectedNotificationAction,
-          actionId: markDoneAction,
-          payload: fakePhone.planned.first.toPayload(),
-        ),
-      ),
-    );
+    await pressMarkDone(fakePhone.planned.first.toPayload());
 
     await port.first;
     expect(fakePhone.planned.first.day, DateTime(2099, 12, 23));
@@ -253,15 +266,7 @@ void main() {
     'the open app hears of a saved button also when planning fails',
     () async {
       await sync();
-      final port = ReceivePort();
-      addTearDown(port.close);
-      IsolateNameServer.registerPortWithName(
-        port.sendPort,
-        databaseChangedPort,
-      );
-      addTearDown(
-        () => IsolateNameServer.removePortNameMapping(databaseChangedPort),
-      );
+      final port = listenLikeApp();
       await expectLater(
         writeInBackground(
           database,
@@ -280,18 +285,7 @@ void main() {
       "CREATE TRIGGER refuse BEFORE INSERT ON entries BEGIN SELECT RAISE(ABORT, 'refused'); END",
     );
 
-    await withClock(
-      Clock.fixed(_now),
-      () => answerResponse(
-        database,
-        NotificationResponse(
-          notificationResponseType:
-              NotificationResponseType.selectedNotificationAction,
-          actionId: markDoneAction,
-          payload: alarm.toPayload(),
-        ),
-      ),
-    );
+    await pressMarkDone(alarm.toPayload());
 
     final shown =
         fakePhone.argumentsOf('show').single! as Map<Object?, Object?>;

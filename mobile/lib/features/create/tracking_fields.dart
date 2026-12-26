@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_hint.dart';
@@ -33,7 +34,7 @@ class TrackingFields extends StatelessWidget {
     children: [
       Dropdown<bool>(
         title: 'Tracking',
-        icon: Icons.show_chart,
+        icon: amountIcon,
         value: numeric,
         values: const [false, true],
         label: (isNumeric) => isNumeric ? 'Numeric' : 'Yes / No',

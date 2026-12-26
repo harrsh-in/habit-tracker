@@ -25,12 +25,14 @@ enum ItemStatus {
   static ItemStatus forAmount(double amount, double target) =>
       amount >= target ? done : pending;
 
+  // How [day] shows: the result its [entry] holds, else pending or upcoming.
+  static ItemStatus on(DateTime day, Entry? entry, DateTime today) =>
+      resultOf(entry, today) ?? forDate(day, today);
+
   // The result an entry holds on [today]. Null when there is no entry, it was reset, or it has no result yet. A number below the target is open today and failed once the day is past (user choice).
   static ItemStatus? resultOf(Entry? entry, DateTime today) {
     if (entry == null || entry.deletedAt != null) return null;
-    // Older versions stored a number below the target as `inProgress`, which reads as pending.
-    final stored = values.asNameMap()[entry.status] ?? pending;
-    if (stored != pending) return stored;
+    if (entry.status != pending) return entry.status;
     final isPast = entry.date.compareTo(isoDate(today)) < 0;
     return isPast && (entry.amount ?? 0) > 0 ? failed : null;
   }

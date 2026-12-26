@@ -20,7 +20,7 @@ class MarkButton extends ConsumerWidget {
   Future<void> _mark(BuildContext context, WidgetRef widgetRef) {
     final DayItem(:item, :day, :status, :entry) = dayItem;
     final database = widgetRef.read(databaseProvider);
-    if (entry?.target ?? item.target case final target?) {
+    if (item.targetOn(entry) case final target?) {
       return editAmount(
         context,
         database,

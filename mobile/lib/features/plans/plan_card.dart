@@ -22,7 +22,7 @@ class PlanCard extends ConsumerWidget {
   final ActionItem item;
   final String chip;
   final Widget? body;
-  final List<Widget> figures;
+  final Widget figures;
   final List<Widget> actions;
 
   @override
@@ -63,9 +63,7 @@ class PlanCard extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(space16, space4, space4, space4),
             child: Row(
               children: [
-                Expanded(
-                  child: Wrap(spacing: space12, children: figures),
-                ),
+                Expanded(child: figures),
                 ...actions,
               ],
             ),

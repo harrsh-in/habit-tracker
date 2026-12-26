@@ -1,4 +1,3 @@
-import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -6,7 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/main.dart';
 
-import 'close_database.dart';
+import 'pump_today.dart' show loadDatabase, tapAndSettle;
+import 'test_database.dart';
 
 Future<void> _pumpApp(WidgetTester tester) async {
   // A phone screen: the add sheet does not fit the default wide, short one.
@@ -14,8 +14,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
     ..devicePixelRatio = 1
     ..physicalSize = const Size(400, 800);
   addTearDown(tester.view.reset);
-  final database = AppDatabase(NativeDatabase.memory());
-  addTearDown(() => closeDatabase(tester, database));
+  final database = widgetDatabase(tester);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [databaseProvider.overrideWithValue(database)],
@@ -23,15 +22,7 @@ Future<void> _pumpApp(WidgetTester tester) async {
     ),
   );
   // The empty list appears once the database answers (real async).
-  await tester.runAsync(
-    () => Future<void>.delayed(const Duration(milliseconds: 50)),
-  );
-  await tester.pumpAndSettle();
-}
-
-Future<void> _tap(WidgetTester tester, Finder finder) async {
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
+  await loadDatabase(tester);
 }
 
 Finder _tab(String label) =>
@@ -49,11 +40,11 @@ void main() {
 
     // The second tap is on the tab that is already open.
     for (var taps = 0; taps < 2; taps++) {
-      await _tap(tester, _tab('Plans'));
+      await tapAndSettle(tester, _tab('Plans'));
       expect(find.text('Plans'), findsNWidgets(2));
     }
 
-    await _tap(tester, _tab('Today'));
+    await tapAndSettle(tester, _tab('Today'));
     expect(find.byType(FloatingActionButton), findsOneWidget);
   });
 
@@ -88,7 +79,7 @@ void main() {
 
     // Without their data, and one that does not exist.
     for (final path in ['/edit', '/verify-email', '/nowhere']) {
-      await _tap(tester, _tab('Settings'));
+      await tapAndSettle(tester, _tab('Settings'));
       GoRouter.of(tester.element(find.byType(NavigationBar))).go(path);
       await tester.pumpAndSettle();
       expect(find.byType(FloatingActionButton), findsOneWidget, reason: path);
@@ -99,14 +90,14 @@ void main() {
     await _pumpApp(tester);
     expect(_themeMode(tester), ThemeMode.system);
 
-    await _tap(tester, _tab('Settings'));
+    await tapAndSettle(tester, _tab('Settings'));
     expect(find.text('APPEARANCE'), findsOneWidget);
     for (final (label, mode) in [
       ('Dark', ThemeMode.dark),
       ('Light', ThemeMode.light),
       ('System', ThemeMode.system),
     ]) {
-      await _tap(tester, find.text(label));
+      await tapAndSettle(tester, find.text(label));
       expect(_themeMode(tester), mode, reason: label);
     }
   });
@@ -119,16 +110,16 @@ void main() {
       ('Recurring task', 'New recurring task'),
       ('Task', 'New task'),
     ]) {
-      await _tap(tester, find.byType(FloatingActionButton));
-      await _tap(tester, find.text(label));
+      await tapAndSettle(tester, find.byType(FloatingActionButton));
+      await tapAndSettle(tester, find.text(label));
       expect(find.text(title), findsOneWidget, reason: label);
-      await _tap(tester, find.byType(CloseButton));
+      await tapAndSettle(tester, find.byType(CloseButton));
     }
   });
 
   testWidgets('the Add button of an empty day opens the sheet', (tester) async {
     await _pumpApp(tester);
-    await _tap(tester, find.text('Add'));
+    await tapAndSettle(tester, find.text('Add'));
 
     expect(find.text('Recurring task'), findsOneWidget);
   });

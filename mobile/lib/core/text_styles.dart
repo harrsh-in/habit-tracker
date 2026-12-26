@@ -15,5 +15,6 @@ const _labelSize = 14.0;
 const labelStyle = TextStyle(fontSize: _labelSize);
 const spacedLabelStyle = TextStyle(fontSize: _labelSize, letterSpacing: 0.8);
 const hintStyle = TextStyle(fontSize: 13);
-const captionStyle = TextStyle(fontSize: 12);
+const captionSize = 12.0;
+const captionStyle = TextStyle(fontSize: captionSize);
 const tinyStyle = TextStyle(fontSize: 11);

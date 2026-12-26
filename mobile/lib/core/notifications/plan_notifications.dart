@@ -56,9 +56,8 @@ Iterable<AppNotification> _planDay(
     );
   }
   for (final log in logs) {
-    final value = log.item.reminderValue;
-    if (value == null || value.reminder == Reminder.none) continue;
-    if (!log.isOpenOn(day)) continue;
+    final value = log.item.activeReminder;
+    if (value == null || !log.isOpenOn(day)) continue;
     yield AppNotification(
       channel: NotificationChannel.values.byName(value.reminder.name),
       day: day,

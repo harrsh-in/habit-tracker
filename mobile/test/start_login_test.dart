@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/sync/phone_data.dart';
-import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/log_in_screen.dart';
 
 import 'fake_server.dart';
@@ -14,9 +13,7 @@ const _question = 'This phone already has data';
 
 void main() {
   Future<void> logIn(WidgetTester tester) async {
-    await tapSetting(tester, 'Log in');
-    await type(tester, field('Email'), testEmail);
-    await type(tester, field('Password'), testPassword);
+    await openLogIn(tester);
     fakeServer.answers['/sign-in/email'] = loggedInAnswer;
     await submitAndWait(tester);
   }
@@ -93,18 +90,10 @@ void main() {
         await tester.runAsync(() => claimData(accountDatabase, owner));
       }
       fakeServer.answers['/sign-in/email'] = refusal('EMAIL_NOT_VERIFIED', 403);
-      await tapSetting(tester, 'Log in');
-      await type(tester, field('Email'), testEmail);
-      await type(tester, field('Password'), testPassword);
+      await openLogIn(tester);
       await submit(tester);
       fakeServer.answers['/email-otp/verify-email'] = loggedInAnswer;
-      await tester.enterText(
-        find.descendant(
-          of: find.byType(CodeField),
-          matching: find.byType(TextField),
-        ),
-        '123456',
-      );
+      await tester.enterText(codeField, '123456');
       await pumpFrames(tester);
       expect(find.text(_question), isAsked ? findsOneWidget : findsNothing);
     });

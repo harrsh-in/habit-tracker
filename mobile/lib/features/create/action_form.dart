@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/date_picker/date_picker_sheet.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/default_categories.dart';
 import 'package:nudge/core/delete_action.dart';
 import 'package:nudge/core/is_on_top.dart';
+import 'package:nudge/core/item_dates.dart';
 import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/recurrence.dart';
@@ -19,6 +21,7 @@ import 'package:nudge/core/widgets/dropdown.dart';
 import 'package:nudge/core/widgets/field_row.dart';
 import 'package:nudge/core/widgets/reminder_dialog.dart';
 import 'package:nudge/core/widgets/title_field.dart';
+import 'package:nudge/features/create/action_problems.dart';
 import 'package:nudge/features/create/advanced_options.dart';
 import 'package:nudge/features/create/category_field.dart';
 import 'package:nudge/features/create/discard_dialog.dart';
@@ -88,11 +91,10 @@ class _ActionFormState extends ConsumerState<ActionForm>
   );
 
   void _fill(ActionItem item) {
-    final end = item.endDate;
     final target = item.target;
     _title.text = item.title;
-    _start = DateTime.parse(item.startDate);
-    _end = end == null ? null : DateTime.parse(end);
+    _start = item.start;
+    _end = item.end;
     _reminder = item.reminderValue;
     _recurrence = Recurrence.fromRule(item.recurrenceRule);
     _priority = item.priority;
@@ -112,14 +114,9 @@ class _ActionFormState extends ConsumerState<ActionForm>
     super.dispose();
   }
 
-  String? get _targetError =>
-      !_isNumeric || (double.tryParse(_target.text) ?? 0) > 0
-      ? null
-      : 'Enter a target above 0.';
+  String? get _targetError => _isNumeric ? targetProblem(_target.text) : null;
 
-  String? get _unitError => !_isNumeric || _unit.text.trim().isNotEmpty
-      ? null
-      : 'Enter a unit, for example km.';
+  String? get _unitError => _isNumeric ? unitProblem(_unit.text) : null;
 
   bool get _canSave =>
       _title.text.trim().isNotEmpty &&
@@ -240,7 +237,7 @@ class _ActionFormState extends ConsumerState<ActionForm>
                     ),
                   FieldRow(
                     label: 'Time',
-                    icon: Icons.notifications_outlined,
+                    icon: reminderIcon,
                     value: reminder == null
                         ? null
                         : '${reminder.time.format(context)} · ${reminder.reminder.label}',
@@ -300,7 +297,7 @@ class _ActionFormState extends ConsumerState<ActionForm>
                   ),
                   if (item != null)
                     DeleteRow(
-                      label: 'Delete ${item.kind.label.toLowerCase()}',
+                      label: 'Delete ${item.kind.noun}',
                       onTap: () => _delete(item),
                     ),
                 ],

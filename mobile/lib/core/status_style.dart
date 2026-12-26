@@ -10,8 +10,11 @@ const statusNames = {
   ItemStatus.skipped: 'Skipped',
 };
 
-// The names on the buttons that set a status: an action, so "Skip" and not "Skipped".
-final statusActions = {...statusNames, ItemStatus.skipped: 'Skip'};
+String statusName(ItemStatus status) => statusNames[status] ?? status.label;
+
+// The name on the button that sets a status: an action, so "Skip" and not "Skipped".
+String statusAction(ItemStatus status) =>
+    status == ItemStatus.skipped ? 'Skip' : statusName(status);
 
 // A running streak is green. Null (the normal text color) when there is none.
 Color? streakColor(AppColors colors, int current) =>

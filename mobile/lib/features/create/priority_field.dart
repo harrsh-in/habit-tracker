@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/priorities.dart';
 import 'package:nudge/core/widgets/dropdown.dart';
@@ -20,13 +21,13 @@ class PriorityField extends StatelessWidget {
     final colors = context.colors;
     return Dropdown<int>(
       title: 'Priority',
-      icon: Icons.flag_outlined,
+      icon: priorityIcon,
       value: value,
       values: priorities,
       label: priorityLabel,
       valueColor: priorityColor(colors, value),
       trailing: (priority) => Icon(
-        Icons.flag_outlined,
+        priorityIcon,
         size: rowIconSize,
         color: priorityColor(colors, priority) ?? colors.muted,
       ),

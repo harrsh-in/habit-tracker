@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/haptics.dart';
 import 'package:nudge/core/layout.dart';
@@ -47,7 +48,7 @@ class SettingsScreen extends ConsumerWidget {
           const SectionHeader('GENERAL'),
           const PageRow(
             label: 'Categories',
-            icon: Icons.category_outlined,
+            icon: categoriesIcon,
             route: AppRoute.categories,
           ),
           SwitchRow(

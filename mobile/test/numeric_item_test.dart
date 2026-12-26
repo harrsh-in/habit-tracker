@@ -1,7 +1,6 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/database.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/habit_tab.dart';
@@ -16,38 +15,31 @@ import 'package:nudge/features/habit/amount_day.dart';
 import 'package:nudge/features/habit/days_card.dart';
 import 'package:nudge/features/plans/habit_card.dart';
 import 'package:nudge/features/today/item_row.dart';
-import 'package:nudge/features/today/selected_date.dart';
 import 'package:nudge/features/today/status_disc.dart';
 
 import 'habit_fixtures.dart';
 import 'pump_today.dart';
 
 final _panel = find.byType(AmountPanel);
-final _field = find.descendant(
-  of: find.byType(Dialog),
-  matching: find.byType(TextField),
-);
-
-Finder _in(Type parent, Finder finder) =>
-    find.descendant(of: find.byType(parent), matching: finder);
 
 Future<void> _enter(WidgetTester tester, String text) async {
   await tapAndSettle(tester, _panel);
-  await tester.enterText(_field, text);
-  await tester.pumpAndSettle();
+  await type(tester, dialogField, text);
   await tapAndLoad(tester, find.text('Save'));
 }
 
-Future<ActionItem> _theItem(WidgetTester tester) async => (await tester
-    .runAsync(testDatabase.select(testDatabase.actions).getSingle))!;
+// Today with the sheet of one numeric habit open.
+Future<void> _openSheet(WidgetTester tester) async {
+  await pumpToday(tester);
+  await addItem(tester, target: 5);
+  await tapAndSettle(tester, find.text('Test 1'));
+}
 
 void main() {
   testWidgets('the sheet takes a number and stays open, the row follows', (
     tester,
   ) async {
-    await pumpToday(tester);
-    await addItem(tester, target: 5);
-    await tapAndSettle(tester, find.text('Test 1'));
+    await _openSheet(tester);
     expect(find.text('0 of 5 km'), findsOneWidget);
     for (final label in ['Pending', 'Done', 'Fail']) {
       expect(find.text(label), findsNothing, reason: label);
@@ -61,15 +53,15 @@ void main() {
     ]) {
       await _enter(tester, number);
       expect(find.text('$number of 5 km'), findsOneWidget);
-      expect(_in(StatusDisc, find.byIcon(icon)), findsOneWidget);
+      expect(inside(StatusDisc, find.byIcon(icon)), findsOneWidget);
       expect(
-        _in(ItemRow, find.text('Test 1  $number of 5 km')),
+        inside(ItemRow, find.text('Test 1  $number of 5 km')),
         findsOneWidget,
       );
     }
 
     await tapAndSettle(tester, _panel);
-    expect(tester.widget<TextField>(_field).controller?.text, '2');
+    expect(tester.widget<TextField>(dialogField).controller?.text, '2');
     expect(find.text('Target: 5 km'), findsOneWidget);
     await tapAndSettle(tester, find.text('Cancel'));
     expect(find.text('2 of 5 km'), findsOneWidget);
@@ -80,21 +72,19 @@ void main() {
     await _enter(tester, '4');
     await tapAndLoad(tester, find.text('Reset entry'));
     expect(_panel, findsNothing);
-    expect(_in(StatusDisc, find.byIcon(Icons.schedule)), findsOneWidget);
-    expect(_in(ItemRow, find.text('Test 1')), findsOneWidget);
+    expect(inside(StatusDisc, find.byIcon(Icons.schedule)), findsOneWidget);
+    expect(inside(ItemRow, find.text('Test 1')), findsOneWidget);
 
     await tapAndSettle(tester, find.text('Test 1'));
     await tapAndLoad(tester, find.text('Skip'));
     expect(_panel, findsNothing);
-    expect(_in(StatusDisc, find.byIcon(Icons.remove)), findsOneWidget);
+    expect(inside(StatusDisc, find.byIcon(Icons.remove)), findsOneWidget);
   });
 
   testWidgets('plus and minus change the typed number by 1, never below 0', (
     tester,
   ) async {
-    await pumpToday(tester);
-    await addItem(tester, target: 5);
-    await tapAndSettle(tester, find.text('Test 1'));
+    await _openSheet(tester);
     await tapAndSettle(tester, _panel);
 
     for (final (button, number) in [
@@ -104,12 +94,11 @@ void main() {
       ('Subtract 1', '1'),
     ]) {
       await tapAndSettle(tester, find.byTooltip(button));
-      expect(tester.widget<TextField>(_field).controller?.text, number);
+      expect(tester.widget<TextField>(dialogField).controller?.text, number);
     }
-    await tester.enterText(_field, '0.5');
-    await tester.pumpAndSettle();
+    await type(tester, dialogField, '0.5');
     await tapAndSettle(tester, find.byTooltip('Subtract 1'));
-    expect(tester.widget<TextField>(_field).controller?.text, '0');
+    expect(tester.widget<TextField>(dialogField).controller?.text, '0');
 
     await tapAndSettle(tester, find.byTooltip('Add 1'));
     await tapAndLoad(tester, find.text('Save'));
@@ -117,32 +106,27 @@ void main() {
   });
 
   testWidgets('only a number can be saved, with 2 decimals', (tester) async {
-    await pumpToday(tester);
-    await addItem(tester, target: 5);
-    await tapAndSettle(tester, find.text('Test 1'));
+    await _openSheet(tester);
     await tapAndSettle(tester, _panel);
 
-    await tester.enterText(_field, '.');
-    await tester.pumpAndSettle();
+    await type(tester, dialogField, '.');
     expect(find.text('Enter a number, for example 2.5.'), findsOneWidget);
     await tapAndSettle(tester, find.text('Save'));
     expect(find.byType(Dialog), findsOneWidget);
 
-    await tester.enterText(_field, '1.239');
-    expect(tester.widget<TextField>(_field).controller?.text, '1.23');
+    await tester.enterText(dialogField, '1.239');
+    expect(tester.widget<TextField>(dialogField).controller?.text, '1.23');
   });
 
   testWidgets('a number goes up to 1 crore, typed or with plus', (
     tester,
   ) async {
-    await pumpToday(tester);
-    await addItem(tester, target: 5);
-    await tapAndSettle(tester, find.text('Test 1'));
+    await _openSheet(tester);
     await tapAndSettle(tester, _panel);
-    String? typed() => tester.widget<TextField>(_field).controller?.text;
+    String? typed() => tester.widget<TextField>(dialogField).controller?.text;
 
-    await tester.enterText(_field, '9999999.5');
-    await tester.enterText(_field, '10000000.01');
+    await tester.enterText(dialogField, '9999999.5');
+    await tester.enterText(dialogField, '10000000.01');
     expect(typed(), '9999999.5');
     await tester.pumpAndSettle();
     for (var tap = 0; tap < 2; tap++) {
@@ -154,10 +138,7 @@ void main() {
   testWidgets('a day ahead takes no number', (tester) async {
     final container = await pumpToday(tester);
     await addItem(tester, target: 5);
-    container
-        .read(selectedDateProvider.notifier)
-        .select(DateUtils.addDaysToDate(today(), 1));
-    await loadDatabase(tester);
+    await selectDay(tester, container, DateUtils.addDaysToDate(today(), 1));
     await tapAndSettle(tester, find.text('Test 1'));
     expect(
       find.text('A number cannot be entered for days ahead yet.'),
@@ -174,7 +155,7 @@ void main() {
     await addItem(tester, target: 5);
     await tester.tap(find.text('Plans'));
     await loadDatabase(tester);
-    final day = _in(HabitCard, find.byType(DateTile)).at(today().day - 1);
+    final day = inside(HabitCard, find.byType(DateTile)).at(today().day - 1);
     final skipped = find.bySemanticsLabel('${today().day}, Skipped');
 
     await tapAndSettle(tester, day);
@@ -202,7 +183,7 @@ void main() {
     await loadDatabase(tester);
     useLargeText(tester, size: sidewaysPhone);
     await tester.pumpAndSettle();
-    final day = _in(HabitCard, find.byType(DateTile)).at(today().day - 1);
+    final day = inside(HabitCard, find.byType(DateTile)).at(today().day - 1);
     await tester.ensureVisible(day);
     await tester.pumpAndSettle();
     await tapAndSettle(tester, day);
@@ -219,7 +200,7 @@ void main() {
     // The last day of the month before: its number is only in that average and in All time.
     final lastMonth = DateTime(today().year, today().month, 0);
     await addItem(tester, target: 5, start: lastMonth);
-    final item = await _theItem(tester);
+    final item = await theItem(tester);
     await openHabitFromSheet(tester, HabitTab.stats);
     for (final (day, amount) in [(lastMonth, 2.0), (today(), 2000.0)]) {
       await tester.runAsync(
@@ -237,22 +218,25 @@ void main() {
 
     expect(find.text('2002 km'), findsOneWidget);
     expect(
-      _in(AmountCard, find.text('${formatNumber(2000 / today().day)} of 5 km')),
+      inside(
+        AmountCard,
+        find.text('${formatNumber(2000 / today().day)} of 5 km'),
+      ),
       findsOneWidget,
     );
     expect(
       find.text('Average in ${Period.month.titleOf(lastMonth)}'),
       findsOneWidget,
     );
-    expect(_in(AmountCard, find.text('2 km')), findsOneWidget);
-    expect(_in(AmountDay, find.text('2K')), findsOneWidget);
+    expect(inside(AmountCard, find.text('2 km')), findsOneWidget);
+    expect(inside(AmountDay, find.text('2K')), findsOneWidget);
     // The bars already show each day.
     expect(find.byType(DaysCard), findsNothing);
 
     await tapAndSettle(tester, find.text('Year'));
     expect(find.byType(DaysCard), findsOneWidget);
     expect(find.byType(AmountDay), findsNothing);
-    expect(_in(AmountCard, find.byType(BarChart)), findsOneWidget);
+    expect(inside(AmountCard, find.byType(BarChart)), findsOneWidget);
   });
 
   testWidgets('some days per week shows the average with no target', (

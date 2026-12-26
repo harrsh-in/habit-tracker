@@ -2,13 +2,11 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:drift/native.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Colors;
-import 'package:nudge/core/action_values.dart';
-import 'package:nudge/core/database.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/entries.dart';
 import 'package:nudge/core/item_status.dart';
@@ -24,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fake_posthog.dart';
 import 'habit_fixtures.dart';
+import 'test_database.dart';
 
 const _on = ['setup'];
 const _off = ['reset', 'close'];
@@ -198,10 +197,7 @@ void main() {
   test('each start logs how the app is set up, only after a yes', () async {
     final database = await habitDatabase();
     addTearDown(database.close);
-    final container = ProviderContainer(
-      overrides: [databaseProvider.overrideWithValue(database)],
-    );
-    addTearDown(container.dispose);
+    final container = databaseContainer(database);
     Future<void> log() async {
       await logAppState(container, startTime: const Duration(seconds: 1));
       await pumpEventQueue();
@@ -235,7 +231,7 @@ void main() {
     await start(Consent.granted);
     await pumpEventQueue();
     postHog.events.clear();
-    final database = AppDatabase(NativeDatabase.memory());
+    final database = memoryDatabase();
     addTearDown(database.close);
 
     await saveCategory(

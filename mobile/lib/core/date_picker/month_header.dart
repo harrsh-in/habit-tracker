@@ -26,8 +26,7 @@ class MonthHeader extends StatelessWidget {
   Widget build(BuildContext context) => ArrowHeader(
     title: monthNames[month.month - 1],
     subtitle: '${month.year}',
-    previousLabel: 'Previous $arrowUnit',
-    nextLabel: 'Next $arrowUnit',
+    arrowUnit: arrowUnit,
     onTitleTap: onMonthTap,
     onSubtitleTap: onYearTap,
     onPrevious: onPrevious,

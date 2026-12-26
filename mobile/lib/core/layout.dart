@@ -8,6 +8,9 @@ const rowIconSize = 22.0;
 // Where the text of a row starts, past its icon: chips and hints line up here.
 const rowTextInset = 52.0;
 const hairlineWidth = 0.5;
+// The outline of a field, and of the one that takes the typing.
+const outlineWidth = 1.0;
+const activeOutlineWidth = 2.0;
 // Touch targets are at least this big (docs/visual-design.md section 4).
 const tapTargetSize = 48.0;
 // The fields and the code tiles of the account pages.
@@ -16,11 +19,15 @@ const dotSize = 10.0;
 // A category tile in a list or an app bar.
 const smallTileSize = 32.0;
 
+// The space at the end of a list, so the add button never covers its last row.
+const addButtonRoom = tapTargetSize + 2 * space16;
+
 // Spacing scale for gaps and padding.
 const space2 = 2.0;
 const space4 = 4.0;
 const space6 = 6.0;
 const space8 = 8.0;
+const space10 = 10.0;
 const space12 = 12.0;
 const space14 = 14.0;
 const space16 = 16.0;

@@ -88,7 +88,9 @@ Each color is for text and icons (4.5:1). The solid shade (`doneSolid` and so on
 
 - Values are in `core/layout.dart`. Row metrics are in `core/row_metrics.dart`.
 - **Side padding:** 16. Cards of Plans and Categories start 8 from the edge.
-- **Spacing scale:** 2, 4, 6, 8, 12, 14, 16, 20, 24.
+- **Spacing scale:** 2, 4, 6, 8, 10, 12, 14, 16, 20, 24.
+- **Field outline:** 1, and 2 on the one that takes the typing.
+- **End of a list:** 80 of room (`addButtonRoom`), so the add button never covers the last row.
 - **Rows:** 52 high, more when the text needs a second line, icon 22, 16 between icon and text. Hints and chips under a row start at 52.
 - **Corners:** 16 for everything (`corners`, and `topCorners` for what stands on an edge). A shape too small for it, such as a chip, a bar, a category tile of 32 or a day of the year grid, gets fully round ends. The status discs, the add button and Snooze are circles.
 - **Main button:** 44 high, as wide as the page, text in `rowStyle`. The same on every screen, account pages too. Only Stop of an alarm is larger.

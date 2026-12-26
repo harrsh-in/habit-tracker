@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_colors.dart';
+import 'package:nudge/core/app_icons.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/tappable.dart';
@@ -29,7 +30,7 @@ class DeleteRow extends StatelessWidget {
         child: Row(
           spacing: rowGap,
           children: [
-            Icon(Icons.delete_outline, size: rowIconSize, color: color),
+            Icon(deleteIcon, size: rowIconSize, color: color),
             Expanded(
               child: Text(label, style: rowStyle.copyWith(color: color)),
             ),

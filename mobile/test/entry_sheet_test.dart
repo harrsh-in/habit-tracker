@@ -3,23 +3,17 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/save_or_tell.dart';
 import 'package:nudge/features/today/entry_sheet.dart';
-import 'package:nudge/features/today/selected_date.dart';
 import 'package:nudge/features/today/sheet_icon_bar.dart';
 
 import 'pump_today.dart';
 
 Future<void> _openSheet(WidgetTester tester) =>
     tapAndSettle(tester, find.text('Test 1'));
-
-final _dialogField = find.descendant(
-  of: find.byType(Dialog),
-  matching: find.byType(TextField),
-);
 
 void main() {
   testWidgets(
@@ -108,7 +102,7 @@ void main() {
     await _openSheet(tester);
 
     await tapAndSettle(tester, find.text('Add note ...'));
-    await tester.enterText(_dialogField, ' felt good ');
+    await tester.enterText(dialogField, ' felt good ');
     await tapAndLoad(tester, find.text('Save'));
     expect(find.text('felt good'), findsOneWidget);
     expect(find.textContaining('Reminders'), findsOneWidget);
@@ -118,7 +112,7 @@ void main() {
     expect(find.text('felt good'), findsOneWidget);
 
     await tapAndSettle(tester, find.text('felt good'));
-    await tester.enterText(_dialogField, '');
+    await tester.enterText(dialogField, '');
     await tapAndLoad(tester, find.text('Save'));
     expect(find.text('Add note ...'), findsOneWidget);
   });
@@ -162,15 +156,11 @@ void main() {
   ) async {
     final container = await pumpToday(tester);
     await addItem(tester);
-    container
-        .read(selectedDateProvider.notifier)
-        .select(today().add(const Duration(days: 1)));
-    await loadDatabase(tester);
+    await selectDay(tester, container, today().add(const Duration(days: 1)));
     await _openSheet(tester);
     expect(find.textContaining('cannot be marked'), findsOneWidget);
 
-    await tester.tap(find.text('Done'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.text('Done'));
     expect(find.textContaining('Reminders'), findsOneWidget);
 
     await tapAndLoad(tester, find.text('Skip'));
@@ -222,7 +212,7 @@ void main() {
     final sheet = tester.element(find.byType(EntrySheet));
     Navigator.of(sheet).removeRoute(ModalRoute.of(sheet)!);
     await tester.pump();
-    await tester.enterText(_dialogField, 'late');
+    await tester.enterText(dialogField, 'late');
     await tapAndLoad(tester, find.text('Save'));
     expect(tester.takeException(), isNull);
   });

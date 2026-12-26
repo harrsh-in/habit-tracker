@@ -80,7 +80,7 @@ class _AccountFieldState extends State<AccountField> {
                     : _focus.hasFocus
                     ? colors.highlight
                     : colors.border,
-                width: _focus.hasFocus ? 2 : 1,
+                width: _focus.hasFocus ? activeOutlineWidth : outlineWidth,
               ),
             ),
             child: field,

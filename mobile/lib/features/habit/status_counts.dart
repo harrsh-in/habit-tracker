@@ -21,12 +21,7 @@ class StatusCounts extends StatelessWidget {
           spacing: space8,
           children: [
             Dot(statusStyle(context.colors, status).solid),
-            Expanded(
-              child: Text(
-                statusNames[status] ?? status.label,
-                style: labelStyle,
-              ),
-            ),
+            Expanded(child: Text(statusName(status), style: labelStyle)),
             Text('$total', style: labelStyle),
           ],
         ),

@@ -65,8 +65,7 @@ class _YearDateSheetState extends State<_YearDateSheet> {
         : (
             ArrowHeader(
               title: monthNames[month - 1],
-              previousLabel: 'Previous month',
-              nextLabel: 'Next month',
+              arrowUnit: 'month',
               onTitleTap: () => setState(() => _isPickingMonth = true),
               onPrevious: _step(-1),
               onNext: _step(1),

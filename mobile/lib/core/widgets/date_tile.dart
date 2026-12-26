@@ -6,6 +6,12 @@ import 'package:nudge/core/widgets/tappable.dart';
 // Row height the date and year grids give each tile.
 const dateTileRow = 48.0;
 
+// A row of date tiles for each week, one column for each weekday.
+const weekGrid = SliverGridDelegateWithFixedCrossAxisCount(
+  crossAxisCount: DateTime.daysPerWeek,
+  mainAxisExtent: dateTileRow,
+);
+
 // Rounded, softly filled tile for one date or year. [selected] is the strong fill, [today] adds a thin outline. Text inside takes its color from the tile.
 class DateTile extends StatelessWidget {
   const DateTile({

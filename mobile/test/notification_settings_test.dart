@@ -13,7 +13,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'fake_phone.dart';
-import 'pump_today.dart' show tapAndSettle, useTallScreen;
+import 'pump_today.dart' show resumeApp, tapAndSettle, useTallScreen;
 
 // Reads as empty, and refuses every write.
 base class _BrokenPreferences extends InMemorySharedPreferencesAsync {
@@ -100,9 +100,7 @@ void main() {
 
     // Allowed there, then back in the app.
     fakePhone.isAllowed = true;
-    tester.binding
-      ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
-      ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    resumeApp(tester);
     await tester.pumpAndSettle();
     expect(_toggles(tester), [true, true]);
   });

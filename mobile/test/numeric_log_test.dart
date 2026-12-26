@@ -62,7 +62,7 @@ void main() {
         final entry = await entryOf(testToday);
         expect(
           (entry.amount, entry.status, entry.target),
-          (amount, status.name, amount == null ? null : 5),
+          (amount, status, amount == null ? null : 5),
         );
       }
     });
@@ -107,14 +107,14 @@ void main() {
       ]) {
         await setTarget(target);
         final entry = await entryOf(today());
-        expect((entry.status, entry.target), (status.name, target));
+        expect((entry.status, entry.target), (status, target));
       }
       final old = await entryOf(yesterday);
-      expect((old.status, old.target), (ItemStatus.pending.name, 5));
+      expect((old.status, old.target), (ItemStatus.pending, 5));
 
       await saveEntry(database, 'h', today(), status: ItemStatus.skipped);
       await setTarget(3);
-      expect((await entryOf(today())).status, ItemStatus.skipped.name);
+      expect((await entryOf(today())).status, ItemStatus.skipped);
     });
   });
 
@@ -133,14 +133,6 @@ void main() {
       expect(log.statusOn(DateTime(2026, 12, 21)), ItemStatus.failed);
       expect(log.statusOn(testToday), ItemStatus.pending);
       expect(log.isOpenOn(testToday), isTrue);
-    });
-
-    test('a day stored as in progress by an older version is failed', () {
-      final old = entry(
-        '2026-12-21',
-        ItemStatus.pending,
-      ).copyWith(status: 'inProgress', amount: const Value(2));
-      expect(ItemStatus.resultOf(old, testToday), ItemStatus.failed);
     });
 
     test('every number counts in the total, over all scheduled days', () {

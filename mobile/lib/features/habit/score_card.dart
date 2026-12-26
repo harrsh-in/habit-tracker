@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/action_values.dart';
+import 'package:nudge/core/action_kind.dart';
 import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/habit_score.dart';
 import 'package:nudge/core/layout.dart';

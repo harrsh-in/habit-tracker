@@ -16,7 +16,7 @@ Future<void> setReminder(
     actionId,
     ActionsCompanion(
       scheduledTime: Value(timeToDb(value.time)),
-      reminder: Value(value.reminder.name),
+      reminder: Value(value.reminder),
       updatedAt: Value(timestamp()),
     ),
   );
