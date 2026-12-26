@@ -1,7 +1,7 @@
 name: nudge
 description: "Nudge - Habit Tracker. Your daily routine planner"
 publish_to: "none"
-version: 2.1.0+3
+version: 3.0.0+4
 
 environment:
   sdk: ^3.14.3

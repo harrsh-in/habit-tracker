@@ -15,7 +15,7 @@
       <a class="brand" href="/"><img src="/icon.svg" alt="" width="40" height="40">Nudge</a>
       <h1>Privacy policy</h1>
       <div>
-        <p>Version 3, 26 December 2026</p>
+        <p>Version 4, 26 December 2026</p>
         <p>This policy is for the Android app Nudge - Habit Tracker (<code>com.harrsh.nudge</code>) and this website. Both are made by Harsh Patel, who is responsible for the data described here.</p>
         <p>Contact: <a href="mailto:dev@harrsh.com">dev@harrsh.com</a></p>
       </div>
@@ -26,10 +26,12 @@
         <div>
           <ul>
             <li>Without an account, your habits, tasks, notes, categories and results stay on your phone.</li>
-            <li>With an account, our server keeps a copy of them, so that you have them on another phone too.</li>
+            <li>An account is only for Nudge Pro, the paid part of the app. With both, our server keeps a copy of them, so that you have them on another phone too.</li>
+            <li>Google Play sells Nudge Pro and takes the payment. We never get your card or bank details.</li>
+            <li>An account with no purchase is deleted 48 hours after sign-up.</li>
             <li>The app sends usage data only if you tap "Allow". Before that, and after "No thanks", it sends nothing.</li>
             <li>You can change your answer at any time in Settings &gt; Privacy &gt; Share usage &amp; crash data.</li>
-            <li>An account is optional. If you make one, our server also keeps your name, email and password. The password is kept only in a form that cannot be read back.</li>
+            <li>The app works without an account. If you make one, our server also keeps your name, email and password. The password is kept only in a form that cannot be read back.</li>
             <li>Deleting your account erases it from our server for good. It is not hidden or kept as "deleted". Backups are deleted 30 days later.</li>
             <li>There are no ads and no ad tracking. Your data is not sold.</li>
           </ul>
@@ -39,15 +41,16 @@
       <section>
         <h2>What stays on your phone</h2>
         <div>
-          <p>Your habits, tasks, notes and categories, and every result you mark. Without an account there is no copy of them anywhere else, and uninstalling the app deletes them. With an account, our server has a copy too, as described below.</p>
+          <p>Your habits, tasks, notes and categories, and every result you mark. Without an account there is no copy of them anywhere else, and uninstalling the app deletes them. With an account and Nudge Pro, our server has a copy too, as described below.</p>
           <p>It is kept in an encrypted database. To show reminders and the daily overview on time, the app also keeps the titles and times of planned items outside that database. This copy is not encrypted by the app, but it is in the private storage of the app, which Android does not let other apps read.</p>
+          <p>Before Nudge Pro ends, you can choose which items stay open. That choice stays on your phone only.</p>
         </div>
       </section>
 
       <section>
         <h2>If you make an account</h2>
         <div>
-          <p>The app works the same without one. With one, our server keeps:</p>
+          <p>You need an account only for Nudge Pro. With one, our server keeps:</p>
           <table>
             <thead>
               <tr><th>What</th><th>Why</th></tr>
@@ -58,8 +61,12 @@
                 <td>To know the account, and to send you codes</td>
               </tr>
               <tr>
-                <td>Your habits, tasks, notes and categories, every result you mark with its time, and what you deleted from them, marked as deleted</td>
+                <td>With Nudge Pro: your habits, tasks, notes and categories, every result you mark with its time, and what you deleted from them, marked as deleted</td>
                 <td>To have the same data on each phone you log in on, and to bring it back on a new phone</td>
+              </tr>
+              <tr>
+                <td>For Nudge Pro: the purchase token of Google Play, the plan, its status, the date it is paid until and whether it renews, or when we gave you Pro without a purchase</td>
+                <td>To know that you have Nudge Pro, on each phone you log in on</td>
               </tr>
               <tr>
                 <td>Your password, only as a hash, which cannot be turned back into the password, and whether it was checked for data leaks</td>
@@ -71,12 +78,13 @@
               </tr>
             </tbody>
           </table>
-          <p>The app sends a change to our server shortly after you make it, over an encrypted connection. It is not end-to-end encrypted, so our server can read it.</p>
+          <p>With Nudge Pro, the app sends a change to our server shortly after you make it, over an encrypted connection. It is not end-to-end encrypted, so our server can read it.</p>
           <p>What you write in a habit or a note is up to you. It can say something about your health or your beliefs, for example. Do not make an account if you do not want such data on our server.</p>
-          <p>When you log in, the app asks whether the data that is already on the phone is added to the account or deleted from the phone. A new account gets it without a question. When you log out, the app deletes your habits, tasks, notes and categories from the phone, and the account keeps them. When a login ends in another way, such as after a password reset, they stay on the phone. If we block an account, the app logs out and deletes the habits, tasks, notes and categories of that account from the phone the next time it reaches our server, also changes that were not sent yet. The copy on our server stays.</p>
-          <p>The app keeps your name, your email and the token in the encrypted storage of your phone (the Android Keystore).</p>
+          <p>When you log in to an account with Nudge Pro on a phone that already has data, the app asks whether that data is added to the account or deleted from the phone. Without Nudge Pro it does not ask, nothing is sent, and the data of the phone is added to the account when Nudge Pro starts. When you log out, the app asks first and then deletes your habits, tasks, notes and categories from the phone. The account keeps what was sent to it, and you need Nudge Pro to get it back. When a login ends on its own, such as after a password reset or when the account is deleted on another phone, the app deletes the habits, tasks, notes and categories that were synced with that account from the phone, also changes that were not sent yet, so that no other account gets them. Data that was never sent stays. If we block an account, the app logs out and deletes the habits, tasks, notes and categories of that account from the phone the next time it reaches our server, also changes that were not sent yet. The copy on our server stays. A block also stops the renewal of your subscription.</p>
+          <p>The app keeps your name, your email, the token, and your plan with its end date in the encrypted storage of your phone (the Android Keystore).</p>
           <p>These companies help to run it:</p>
           <ul>
+            <li>Google Play sells Nudge Pro, takes the payment and handles cancels and refunds. When you open the Nudge Pro screen, the app asks it for the prices. When you buy, it gets the plan and a random ID of your account, so that the purchase finds your account. Our server asks Google whether a purchase is paid, and Google tells us through Google Cloud about a change, such as a renewal, a cancel or a refund. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>.</li>
             <li>Hostinger rents us the server, which is in India. Everything in the table above is stored there.</li>
             <li>Resend sends the emails with the codes. It gets your email address and the text of the email.</li>
             <li>Cloudflare carries everything that goes between the app and our server, and protects the server from attacks. It gets your IP address. The connection is encrypted from the app to Cloudflare, and again from there to our server.</li>
@@ -85,17 +93,19 @@
             <li>Have I Been Pwned tells our server whether a new password is known from a data leak. It gets only the first 5 characters of a hash of the password, from which nobody can work out the password. It gets nothing about you or your phone. See <a href="https://haveibeenpwned.com/Privacy">its privacy policy</a>.</li>
           </ul>
           <p>The legal basis is the contract with you, as an account cannot work without this data (Article 6(1)(b) of the GDPR). For the IP address and the checks against bots and changed apps it is our interest in keeping the server safe (Article 6(1)(f)).</p>
-          <p>Our server keeps your habits, tasks, notes, categories and results for as long as you have the account, also the ones you deleted, so that your other phones delete them too. Deleting the account erases all of it.</p>
+          <p>Our server keeps your habits, tasks, notes, categories and results, and what it knows about your purchases, for as long as you have the account, also the items you deleted, so that your other phones delete them too. Deleting the account erases all of it.</p>
+          <p>An account with no purchase, no Pro from us and no block is deleted 48 hours after sign-up, with everything in it.</p>
           <p>Each day we make an encrypted backup of what the server keeps, to bring it back if the server breaks. It is stored at Cloudflare, which cannot read it, and deleted after 30 days.</p>
           <p>A login ends when you log out, or on its own when it was not used for 30 days. A code works for 5 minutes.</p>
 
           <h3>How to delete your account</h3>
           <p>Open Settings &gt; Account details &gt; Delete account and enter your password. You do not have to give a reason. If you no longer have the app, you can ask by email, which takes longer: see <a href="/delete-account">Delete your account</a>.</p>
           <ul>
-            <li>This is a hard delete. Your name, email, password hash, all logins, and the copy of your habits, tasks, notes and categories are erased from our database at once. Nothing stays there marked as deleted.</li>
+            <li>This is a hard delete. Your name, email, password hash, all logins, what we know about your purchases, and the copy of your habits, tasks, notes and categories are erased from our database at once. Nothing stays there marked as deleted.</li>
+            <li>It stops your subscription, so you are not charged again. Nothing is refunded. Google Play keeps its own records of what you bought.</li>
             <li>Backups hold the data for up to 30 more days. Then they are deleted too.</li>
             <li>It cannot be undone, and nobody can bring the account back. You can make a new one with the same email.</li>
-            <li>What is on your phones stays there, until you delete it or uninstall the app.</li>
+            <li>What is on the phone you delete it on stays there, until you delete it or uninstall the app. Another phone that is still logged in deletes the synced data the next time it reaches our server.</li>
             <li>Uninstalling the app does not delete the account. Delete it first.</li>
           </ul>
         </div>
@@ -112,7 +122,7 @@
             <tbody>
               <tr>
                 <td>Usage</td>
-                <td>That the app was installed, updated, opened or left, screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the sheet, tab or month you opened, whether the day you chose is past, today or ahead, that an account was made, used, or deleted, what you chose when the app asked about the data on the phone or a leaked password, changes of the theme, vibration, snooze length and overview time, your answer about notifications, and that you opened this policy. At each start also how many habits and tasks you have, how many of them have a reminder or a number, whether you are logged in and allow notifications, your theme, vibration, snooze length and whether the overview is on, and how long the app took to start</td>
+                <td>That the app was installed, updated, opened or left, screens you open, and features you use: for example that an item was added, changed, deleted or marked, its type, repeat type, priority and kind of reminder, that a form was closed without saving, the sheet, tab or month you opened, whether the day you chose is past, today or ahead, that an account was made, used, or deleted, that the Nudge Pro screen was opened, and that a purchase was started, done, pending, failed or restored, with the plan or product only, never a price, purchase token or ID of your account, what you chose when the app asked about the data on the phone or a leaked password, changes of the theme, vibration, snooze length and overview time, your answer about notifications, and that you opened this policy. At each start also how many habits and tasks you have, how many of them have a reminder or a number, whether you are logged in and allow notifications, your theme, vibration, snooze length and whether the overview is on, and how long the app took to start</td>
                 <td>To see which parts of the app are used</td>
               </tr>
               <tr>

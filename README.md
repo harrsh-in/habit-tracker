@@ -1,6 +1,6 @@
 # Nudge - Habit Tracker
 
-Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline. An account is optional: it keeps habits, tasks and notes the same on each phone. Without one they stay on the phone. Usage and crash data is sent only if the user allows it.
+Your daily routine planner for Android. One app for habits, recurring tasks and single tasks. It works fully offline and without an account, for up to 5 habits and tasks. Nudge Pro, sold through Google Play, has no limit and adds an account that keeps habits, tasks and notes the same on each phone. Without one they stay on the phone. Usage and crash data is sent only if the user allows it.
 
 ## Features
 

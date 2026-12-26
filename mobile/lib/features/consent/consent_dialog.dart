@@ -12,7 +12,7 @@ import 'package:nudge/features/consent/consent_answers.dart';
 const _collected = [
   (
     Icons.bar_chart,
-    'Screens and features you use, and how many items you have',
+    'Screens and features you use, steps of a Nudge Pro purchase, and how many items you have',
   ),
   (Icons.bug_report_outlined, 'Crash reports and a log of what the app does'),
   (

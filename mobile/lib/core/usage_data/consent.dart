@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 // The version of web/public/privacy.html the user answers to. Raise it when the policy covers something new: the app then stops sending and asks everyone again.
-const policyVersion = 3;
+const policyVersion = 4;
 
 const usageDataLabel = 'Share usage & crash data';
 
