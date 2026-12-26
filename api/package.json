@@ -27,16 +27,16 @@
     "db:drop": "infisical run --env=dev -- bash scripts/run-local.sh tsx scripts/drop-schema.ts"
   },
   "dependencies": {
-    "@better-auth/redis-storage": "^1.7.31",
+    "@better-auth/redis-storage": "^1.7.32",
     "@fastify/rate-limit": "^11.3.1",
-    "better-auth": "^1.7.31",
+    "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "fastify": "^5.12.10",
     "google-auth-library": "^11.4.1",
-    "ioredis": "^5.11.1",
+    "ioredis": "^6.2.0",
     "pg": "^8.23.1",
     "pino": "^10.4.0",
-    "resend": "^6.51.0",
+    "resend": "^6.51.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {

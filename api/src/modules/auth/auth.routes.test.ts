@@ -201,6 +201,23 @@ describe('auth routes', () => {
     expect(response.statusCode).toBe(400);
   });
 
+  // The app reads this answer, and tells the user to log in.
+  it('gives no login for a code of a verified email', async () => {
+    await signUp();
+    await post('/email-otp/send-verification-otp', {
+      email,
+      type: 'email-verification',
+    });
+    const response = await post('/email-otp/verify-email', {
+      email,
+      otp: readCode(emails),
+    });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ token: null });
+    expect(response.headers).not.toHaveProperty('set-auth-token');
+  });
+
   it('stops a sign-up with a registered email', async () => {
     await signUp();
     const sentCount = emails.length;
