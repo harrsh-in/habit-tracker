@@ -1,6 +1,7 @@
 import type { ApiEnv } from '../../config';
 import type { SendEmail } from '../../lib/email';
 import type { CheckIntegrity } from '../integrity/integrity-check';
+import type { PurchaseDependencies } from '../purchases/purchases.service';
 import type { BetterAuthOptions, SecondaryStorage } from 'better-auth';
 import type { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import type { FastifyBaseLogger } from 'fastify';
@@ -11,6 +12,7 @@ import { bearer, captcha, emailOTP } from 'better-auth/plugins';
 import { z } from 'zod';
 
 import { isLongerThan, nameMaxLength } from '../../contracts/limits';
+import { stopRenewals } from '../purchases/purchases.service';
 import { bodyField } from './body-field';
 import { isPasswordLeaked } from './leaked-password';
 import { passwordSchemas, signInPath } from './password';
@@ -104,6 +106,8 @@ interface AuthDependencies {
   >;
   sendEmail: SendEmail;
   checkIntegrity: CheckIntegrity;
+  // To stop what a deleted account would still be charged for.
+  billing: PurchaseDependencies;
   logger: FastifyBaseLogger;
 }
 
@@ -121,6 +125,7 @@ export function createAuth({
   secondaryStorage,
   sendEmail,
   checkIntegrity,
+  billing,
   logger,
 }: AuthDependencies) {
   // Requests whose new password was checked for leaks. The hook runs when that password is saved.
@@ -181,7 +186,12 @@ export function createAuth({
     },
     // Google Play and the GDPR require a way to delete the account. The rows are erased, never only marked as deleted (user choice).
     user: {
-      deleteUser: { enabled: true },
+      deleteUser: {
+        enabled: true,
+        // Fails while Google Play does not answer, so no account is gone and still charged (user choice).
+        beforeDelete: async ({ id }) =>
+          stopRenewals(billing, id, { isFinal: true }),
+      },
       additionalFields: {
         blockedAt: { type: 'date', required: false, input: false },
       },

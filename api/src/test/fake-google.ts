@@ -43,6 +43,9 @@ export const lifetime = (purchaseState: string, accountId = '') => ({
 });
 
 const confirmationSchema = z.object({ ackIds: z.array(z.string()) });
+const cancelSchema = z.object({
+  cancellationContext: z.object({ cancellationType: z.string() }),
+});
 
 // Google Play and Pub/Sub behind a fake `fetch`.
 export function createFakeGoogle() {
@@ -50,6 +53,8 @@ export function createFakeGoogle() {
   const purchases = new Map<string, object>();
   // The purchases that were acknowledged.
   const acknowledged: string[] = [];
+  // Each stopped renewal, as its token and the kind of the stop.
+  const canceled: [string, string][] = [];
   // The messages that wait in Pub/Sub, and the ones that were confirmed.
   const waiting: object[] = [];
   const confirmed: string[] = [];
@@ -62,12 +67,21 @@ export function createFakeGoogle() {
     confirmed.push(...confirmationSchema.parse(JSON.parse(body)).ackIds);
     return Response.json({});
   };
-  const answerPlay = (url: string, method: string) => {
+  const answerPlay = (url: string, method: string, body: string) => {
+    const path = url.split('/tokens/')[1] ?? '';
+    if (path.endsWith(':cancel')) {
+      const { cancellationContext } = cancelSchema.parse(JSON.parse(body));
+      canceled.push([
+        path.slice(0, -':cancel'.length),
+        cancellationContext.cancellationType,
+      ]);
+      return new Response('');
+    }
     if (method === 'POST') {
       acknowledged.push(url.slice(url.indexOf('/purchases/')));
       return new Response('');
     }
-    const answer = purchases.get(url.split('/tokens/')[1] ?? '');
+    const answer = purchases.get(path);
     return answer ? Response.json(answer) : new Response('', { status: 404 });
   };
 
@@ -84,6 +98,7 @@ export function createFakeGoogle() {
   return {
     purchases,
     acknowledged,
+    canceled,
     confirmed,
     down,
     send,
@@ -99,7 +114,9 @@ export function createFakeGoogle() {
         return Promise.resolve(new Response('', { status: 503 }));
       }
       return Promise.resolve(
-        isPubSub ? answerPubSub(url, body ?? '') : answerPlay(url, method),
+        isPubSub
+          ? answerPubSub(url, body ?? '')
+          : answerPlay(url, method, body ?? ''),
       );
     },
   };

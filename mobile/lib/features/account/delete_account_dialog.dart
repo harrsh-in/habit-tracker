@@ -80,7 +80,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
           ),
           if (ref.watch(entitlementProvider).value?.isRenewing ?? false)
             const Text(
-              'This does not cancel your subscription in Google Play. Cancel it there, or it charges you again.',
+              'This also stops your subscription. It will not renew, and nothing is refunded.',
               style: rowStyle,
             ),
           PasswordField(

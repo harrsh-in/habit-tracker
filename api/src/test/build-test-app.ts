@@ -46,6 +46,7 @@ export function buildTestApp(
       return Promise.resolve();
     },
     checkIntegrity,
+    billing: { database, play },
     logger,
   });
 

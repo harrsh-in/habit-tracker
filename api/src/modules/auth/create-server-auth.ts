@@ -1,5 +1,6 @@
 import type { ApiEnv } from '../../config';
 import type { Database } from '../../db';
+import type { PlayApi } from '../purchases/play-api';
 import type { Redis } from 'ioredis';
 import type { Logger } from 'pino';
 
@@ -15,6 +16,8 @@ interface ServerAuthDependencies {
   env: ApiEnv;
   database: Database;
   redis: Redis;
+  // Undefined without `PLAY_BILLING_SERVICE_ACCOUNT`.
+  play: PlayApi | undefined;
   logger: Logger;
 }
 
@@ -23,6 +26,7 @@ export const createServerAuth = ({
   env,
   database,
   redis,
+  play,
   logger,
 }: ServerAuthDependencies) => {
   const account = env.PLAY_INTEGRITY_SERVICE_ACCOUNT;
@@ -38,6 +42,7 @@ export const createServerAuth = ({
       decodeToken: account && createGoogleDecoder(account),
       logger: authLogger,
     }),
+    billing: { database, play },
     logger: authLogger,
   });
 };

@@ -63,14 +63,17 @@ run_api_script() {
   fi
 }
 
-# Blocks or unblocks one account, as $1 says ("block" or "unblock").
-set_blocked() {
+# Blocks, unblocks or deletes one account, as $1 says ("block", "unblock" or "delete").
+manage_user() {
   local command=$1 email server
   read_account || { echo "Cancelled."; return 0; }
   if [ "$command" = block ]; then
-    confirm "The phones of '$email' erase the data of the account, unsent changes included. Continue?" || return 0
+    confirm "The phones of '$email' erase the data of the account, unsent changes included, and its subscription stops renewing. Continue?" || return 0
   fi
-  run_api_script block-user "$command" "$email"
+  if [ "$command" = delete ]; then
+    confirm "This erases the account of '$email' for good and stops its subscription. Continue?" || return 0
+  fi
+  run_api_script manage-user "$command" "$email"
 }
 
 # Gives Pro with no purchase, takes it away, or makes the reviewer account, as $1 says ("grant", "remove" or "reviewer").
@@ -131,6 +134,7 @@ options=(
   "Deploy to the server"
   "Block a user"
   "Unblock a user"
+  "Delete a user"
   "Give Pro to a user"
   "Remove Pro from a user"
   "Make the reviewer account"
@@ -150,8 +154,9 @@ select option in "${options[@]}"; do
     "Reset database (drop all, then apply)") reset_database ;;
     "Drop all tables") drop_schema ;;
     "Deploy to the server") deploy ;;
-    "Block a user") set_blocked block ;;
-    "Unblock a user") set_blocked unblock ;;
+    "Block a user") manage_user block ;;
+    "Unblock a user") manage_user unblock ;;
+    "Delete a user") manage_user delete ;;
     "Give Pro to a user") grant_pro grant ;;
     "Remove Pro from a user") grant_pro remove ;;
     "Make the reviewer account") grant_pro reviewer ;;

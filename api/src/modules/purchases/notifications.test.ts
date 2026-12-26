@@ -165,6 +165,19 @@ describe('notifications', () => {
     },
   );
 
+  it('stops a renewal that a blocked account turned on again', async () => {
+    const accountId = await insertUser(database, { blockedAt: new Date() });
+    const purchaseToken = randomUUID();
+    google.purchases.set(purchaseToken, subscription('ACTIVE', { accountId }));
+    notifySubscription(purchaseToken);
+
+    await read();
+
+    expect(google.canceled).toEqual([
+      [purchaseToken, 'USER_REQUESTED_STOP_RENEWALS'],
+    ]);
+  });
+
   it('does not confirm a message that failed', async () => {
     const failed = notifySubscription(randomUUID());
     const done = google.notify({ testNotification: { version: '1.0' } });

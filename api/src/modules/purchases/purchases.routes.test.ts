@@ -54,6 +54,22 @@ describe('purchases', () => {
     (await app.inject({ url: '/sync/pull?after=0', headers: headers(token) }))
       .statusCode;
 
+  const erase = async (token: string, password = 'First-password-1') =>
+    (
+      await app.inject({
+        method: 'POST',
+        url: '/api/auth/delete-user',
+        payload: { password },
+        headers: headers(token),
+      })
+    ).statusCode;
+  const buy = async (token: string, answer: object, productId?: ProductId) => {
+    const purchaseToken = randomUUID();
+    googleAnswers.set(purchaseToken, answer);
+    await report(token, purchaseToken, productId);
+    return purchaseToken;
+  };
+
   beforeAll(async () => {
     await migrate(database, { migrationsFolder: 'drizzle' });
     vi.stubGlobal('fetch', google.fetch);
@@ -192,6 +208,33 @@ describe('purchases', () => {
     expect(await entitlement(forgotten.token)).toMatchObject({
       status: 'expired',
     });
+  });
+
+  it('stops what still renews before an account is deleted', async () => {
+    const { token } = await logIn();
+    const renewing = await buy(token, subscription('ACTIVE'));
+    await buy(token, subscription('CANCELED'));
+    await buy(token, lifetime('PURCHASED'), 'pro_lifetime');
+
+    expect(await erase(token)).toBe(200);
+
+    expect(google.canceled).toEqual([
+      [renewing, 'DEVELOPER_REQUESTED_STOP_PAYMENTS'],
+    ]);
+  });
+
+  it('keeps the account with a wrong password, or while Google Play is down', async () => {
+    const { token } = await logIn();
+    await buy(token, subscription('ACTIVE'));
+    const stopped = google.canceled.length;
+
+    expect(await erase(token, 'Wrong-password-1')).toBe(400);
+    google.down.add('play');
+    expect(await erase(token)).toBe(500);
+    google.down.clear();
+
+    expect(google.canceled).toHaveLength(stopped);
+    expect(await entitlement(token)).toMatchObject({ plan: 'yearly' });
   });
 
   it('gives Pro to a granted account', async () => {

@@ -12,8 +12,8 @@ import 'pump_today.dart' show loadDatabase;
 
 const _chargedTwice =
     'Your subscription still renews. Cancel it in Google Play.';
-const _notCanceled =
-    'This does not cancel your subscription in Google Play. Cancel it there, or it charges you again.';
+const _stops =
+    'This also stops your subscription. It will not renew, and nothing is refunded.';
 
 void main() {
   final time = DateTime(2026, 12, 26, 12);
@@ -70,7 +70,7 @@ void main() {
 
   for (final isRenewing in [false, true]) {
     testWidgets(
-      'deleting an account ${isRenewing ? 'warns of' : 'has no'} subscription',
+      'deleting an account ${isRenewing ? 'stops the' : 'has no'} subscription',
       (tester) async {
         final plan = monthlyPro(DateTime(2099), isRenewing: isRenewing);
         fakePhone.stored['entitlement'] = jsonEncode(plan);
@@ -78,10 +78,7 @@ void main() {
         fakeServer.answers[planPath] = planAnswer(plan);
         await tapSetting(tester, 'Account details');
         await tapSetting(tester, 'Delete account');
-        expect(
-          find.text(_notCanceled),
-          isRenewing ? findsOneWidget : findsNothing,
-        );
+        expect(find.text(_stops), isRenewing ? findsOneWidget : findsNothing);
       },
     );
   }

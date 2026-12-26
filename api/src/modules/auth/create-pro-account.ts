@@ -31,6 +31,8 @@ export async function createProAccount(
     sendEmail: async () => Promise.resolve(),
     // Server calls are not checked.
     checkIntegrity: async () => Promise.resolve(true),
+    // It deletes no account.
+    billing: { database, play: undefined },
     logger,
   });
   await auth.api.signUpEmail({ body: account });

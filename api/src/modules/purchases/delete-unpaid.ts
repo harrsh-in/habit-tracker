@@ -6,6 +6,7 @@ import type { FastifyBaseLogger } from 'fastify';
 import { and, eq, isNull, lt, notExists } from 'drizzle-orm';
 
 import { purchases, users } from '../../db/schemas';
+import { eraseAccount } from '../auth/erase-account';
 
 // An account is only for Pro, and has this long to pay (user choice).
 const payWithinMs = 48 * 60 * 60 * 1000;
@@ -43,11 +44,6 @@ export async function deleteUnpaid(
     );
   if (unpaid.length === 0) return;
 
-  // As the delete-user path of Better Auth does, so the sessions in Redis go too.
-  const { internalAdapter } = await auth.$context;
-  for (const { id } of unpaid) {
-    await internalAdapter.deleteUser(id);
-    await internalAdapter.deleteUserSessions(id);
-  }
+  for (const { id } of unpaid) await eraseAccount(auth, id);
   logger.info({ count: unpaid.length }, 'Deleted accounts that did not pay');
 }

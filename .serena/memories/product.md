@@ -2,7 +2,7 @@
 
 Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring tasks and single tasks. No clutter. Everything here is decided by the user.
 
-## Free and Pro (being built in stages, not released)
+## Free and Pro (version 3.0.0, not released)
 
 - The app gets a paywall through Google Play. Ads for free users come later, so the paywall work has no ads.
 - Free: 5 habits, recurring tasks and single tasks in total. No sync, and the Calendar tab of the habit screen and the Year view of Statistics are disabled. Streaks, score and the Month view stay free. Pro: everything in the app.
@@ -19,6 +19,7 @@ Nudge - Habit Tracker: your daily routine planner. One app for habits, recurring
 - The locked Calendar tab and Year view show the reason and a way to the paywall (user choice).
 - A new item over the free limit opens the paywall. Sign up opens only from the paywall. A lapsed user gets no download on a new phone, and a logout warns that Pro is needed to get the data back.
 - A refund or revoke locks at once. A lifetime purchase while subscribed warns and links to cancel the subscription.
+- Deleting an account, in the app or by email, stops its subscription for good. A block stops the renewal, and only an unblock lets the user turn it on again. No refund on either (user choice).
 - The server has no time zone, so it allows sync until 24 h after Google's expiry. The phone locks at local midnight.
 - Pro stays in the grace period. It locks on account hold and pause, as Google's docs say, and when expired, never on the first failed renewal.
 

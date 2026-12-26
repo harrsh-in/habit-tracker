@@ -111,6 +111,11 @@ const lifetimeSchema = z
     replacedToken: undefined,
   }));
 
+// A final stop cannot be turned on again in Google Play.
+export interface Stop {
+  isFinal: boolean;
+}
+
 export interface PlayApi {
   // Null when Google does not know the token.
   getPurchase: (
@@ -118,6 +123,8 @@ export interface PlayApi {
     token: string,
   ) => Promise<PlayPurchase | null>;
   acknowledge: (productId: ProductId, token: string) => Promise<void>;
+  // Stops the renewal of a subscription. The paid time stays.
+  cancel: (token: string, stop: Stop) => Promise<void>;
 }
 
 const failed = ({ status }: Response) =>
@@ -147,6 +154,16 @@ export function createPlayApi(credentials: ServiceAccount): PlayApi {
       const response = await googleFetch(
         `${base}/${resource}/${productId}/tokens/${encodeURIComponent(token)}:acknowledge`,
         {},
+      );
+      if (!response.ok) throw failed(response);
+    },
+    cancel: async (token, { isFinal }) => {
+      const cancellationType = isFinal
+        ? 'DEVELOPER_REQUESTED_STOP_PAYMENTS'
+        : 'USER_REQUESTED_STOP_RENEWALS';
+      const response = await googleFetch(
+        `${base}/subscriptionsv2/tokens/${encodeURIComponent(token)}:cancel`,
+        { cancellationContext: { cancellationType } },
       );
       if (!response.ok) throw failed(response);
     },

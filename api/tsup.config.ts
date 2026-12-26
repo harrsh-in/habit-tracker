@@ -4,7 +4,7 @@ export default defineConfig({
   entry: {
     index: 'src/index.ts',
     'apply-migrations': 'scripts/apply-migrations.ts',
-    'block-user': 'scripts/block-user.ts',
+    'manage-user': 'scripts/manage-user.ts',
     'grant-pro': 'scripts/grant-pro.ts',
   },
   format: ['esm'],

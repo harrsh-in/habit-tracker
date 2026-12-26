@@ -20,7 +20,7 @@
     "format:check": "prettier --check .",
     "migration:generate": "infisical run --env=dev -- drizzle-kit generate",
     "migration:apply": "infisical run --env=dev -- bash scripts/run-local.sh tsx scripts/apply-migrations.ts",
-    "block-user": "infisical run --env=dev -- bash scripts/run-local.sh tsx scripts/block-user.ts",
+    "manage-user": "infisical run --env=dev -- bash scripts/run-local.sh tsx scripts/manage-user.ts",
     "grant-pro": "infisical run --env=dev -- bash scripts/run-local.sh tsx scripts/grant-pro.ts",
     "test-account": "infisical run --env=dev -- bash scripts/run-local.sh tsx scripts/test-account.ts",
     "db:studio": "infisical run --env=dev -- bash scripts/run-local.sh drizzle-kit studio",

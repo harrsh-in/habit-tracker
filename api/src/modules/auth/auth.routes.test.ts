@@ -139,7 +139,7 @@ describe('auth routes', () => {
       app.inject({ url: '/api/auth/get-session', headers });
     const blockedSignUp = async () => {
       const token = await signUp();
-      expect(await setBlocked(auth, email, true)).toBe(true);
+      expect(await setBlocked(auth, email, true)).toEqual(anyUserId);
       return token;
     };
 
@@ -188,7 +188,7 @@ describe('auth routes', () => {
     });
 
     it('cannot be an email nobody has', async () => {
-      expect(await setBlocked(auth, email, true)).toBe(false);
+      expect(await setBlocked(auth, email, true)).toBeUndefined();
     });
   });
 

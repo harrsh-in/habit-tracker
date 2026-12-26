@@ -159,24 +159,25 @@ export function createNotificationReader({
       logger.warn('Google Play does not know the purchase of a notification');
       return;
     }
-    const { accountId } = purchase;
-    const userId =
-      stored?.userId ??
-      (accountId === undefined
-        ? undefined
-        : (await findAccount(database, accountId))?.id);
+    const ownerId = stored?.userId ?? purchase.accountId;
+    const account =
+      ownerId === undefined ? undefined : await findAccount(database, ownerId);
     // Not acknowledged, so Google refunds it.
-    if (userId === undefined) {
+    if (!account) {
       logger.warn('No account has the purchase of a notification');
       return;
     }
     await keepPurchase(
       database,
       play,
-      userId,
+      account.id,
       { productId, purchaseToken },
       isRevoked ? { ...purchase, ...revoked } : purchase,
     );
+    // A blocked user turned the renewal on again in Google Play, which only an unblock allows (user choice).
+    if (account.blockedAt && !isRevoked && purchase.isRenewing) {
+      await play.cancel(purchaseToken, { isFinal: false });
+    }
   };
 
   return async (signal) => {

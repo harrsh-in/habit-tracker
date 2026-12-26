@@ -4,7 +4,7 @@ How the Android app looks and behaves now. Product rules are in `.serena/memorie
 
 ## 1. Principles
 
-- **Minimal.** One main action per screen, flat lists, no shadows. Cards are only on Plans and Categories.
+- **Minimal.** One main action per screen, flat lists, no shadows. Cards are only on Plans, Categories and the banner before Pro ends.
 - **Neutral base.** Surfaces and text are neutral shades. Color always has a meaning: the accent, a status, a priority or a category.
 - **Never color alone.** A status has an icon or a shape, a priority has a text, a selection has a fill or an outline.
 - **Delicate.** System font, default weight, 0.5dp hairlines, outlined icons.
@@ -290,7 +290,7 @@ One widget for all: `swipe_steps.dart`. Left is next, right is previous. The con
 - Security check: the widget of Turnstile is in the place of the button, as wide as it but 65 high, as Cloudflare sets it. Once it is passed, the lower button takes its place. It comes back after each failed try and after 4.5 minutes, as one check counts for one request. When it cannot load, a red box says so, with a filled "Try again" (`try_again_button.dart`, the same as on the first download).
 - Account details: Name opens a dialog, Email opens its own page with a code to the new address, Change password has the current, the new and the confirmed one, and Delete account is last.
 - A login to an account with Pro, on a phone with data, asks first: the filled button "Add to account", and "Delete from phone" in red text under it. Closing the question ends the login.
-- Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password. With a subscription that renews, it also says that Google Play still charges it.
+- Delete account: a dialog that says what is erased for good and what stays on the phone, and asks for the password. With a subscription that renews, it also says that the subscription stops, with no refund.
 
 ### Paywall
 

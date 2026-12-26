@@ -1,9 +1,9 @@
 import type { Plan, PurchaseReport } from '../../contracts/purchase';
 import type { Database } from '../../db';
 import type { Entitlement } from './entitlement';
-import type { PlayApi, PlayPurchase } from './play-api';
+import type { PlayApi, PlayPurchase, Stop } from './play-api';
 
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, ne, sql } from 'drizzle-orm';
 
 import {
   lifetimeProductId,
@@ -68,7 +68,7 @@ export async function savePurchase(
 
 export const findAccount = async (database: Database, userId: string) =>
   database.query.users.findFirst({
-    columns: { id: true },
+    columns: { id: true, blockedAt: true },
     where: eq(users.id, userId),
   });
 
@@ -162,5 +162,29 @@ export async function getEntitlement(
   return entitlementOf(
     (user?.proGrantedAt ?? null) !== null,
     isRead ? await read() : stored,
+  );
+}
+
+// Stops each subscription of [userId] that still renews, as the account can no longer use it. Google is asked first, as it refuses a second cancel.
+export async function stopRenewals(
+  { database, play }: PurchaseDependencies,
+  userId: string,
+  stop: Stop,
+): Promise<void> {
+  if (!play) return;
+  const subscriptions = await database.query.purchases.findMany({
+    columns: { purchaseToken: true },
+    where: and(eq(purchases.userId, userId), ne(purchases.plan, 'lifetime')),
+  });
+  await Promise.all(
+    subscriptions.map(async ({ purchaseToken }) => {
+      const purchase = await play.getPurchase(
+        subscriptionProductId,
+        purchaseToken,
+      );
+      if (purchase?.isRenewing === true) {
+        await play.cancel(purchaseToken, stop);
+      }
+    }),
   );
 }

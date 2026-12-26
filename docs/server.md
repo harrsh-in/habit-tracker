@@ -60,23 +60,14 @@ After a real restore, before the API starts:
 
 On your computer, run `bash scripts/manage.sh` and choose "Block a user" or "Unblock a user".
 
-A blocked user cannot log in or use the API. Their phone logs out and erases the data of the account at its next request, unsent changes included. An offline phone keeps it until then. The data on the server stays. A request to delete the account still has to be done, by hand.
+A blocked user cannot log in or use the API. Their phone logs out and erases the data of the account at its next request, unsent changes included. An offline phone keeps it until then. The data on the server stays. A request to delete the account still has to be done.
 
-## Delete an account by hand
+A block also stops the renewal of their subscription, with no refund. If Google Play does not answer, the block stands but the script fails: run it again. After an unblock the user can turn the renewal on again in Google Play. A renewal turned on while blocked is stopped again.
+
+## Delete an account by email
 
 For a user who asks by email. Answer within 30 days.
 
 1. Check that the email comes from the address of the account. If in doubt, write to that address and wait for a yes.
-2. Open the database and run this. It must say `DELETE 1`. It cannot be undone:
-
-   ```sql
-   DELETE FROM users WHERE email = '<email in small letters>';
-   ```
-
-3. Empty Redis, which holds a copy of the logins. Nobody is logged out, but codes that were just sent stop working:
-
-   ```bash
-   docker exec nudge-redis redis-cli FLUSHALL
-   ```
-
-4. Tell the user that it is done, then delete the emails.
+2. Run `bash scripts/manage.sh` and choose "Delete a user". It stops the renewal of the subscription for good, then erases the account. It cannot be undone. If Google Play does not answer, nothing is deleted: run it again later.
+3. Tell the user that it is done, then delete the emails.

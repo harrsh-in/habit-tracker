@@ -24,6 +24,8 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Call a Google API as a service account | `createGoogleFetch` |
 | Is a user Pro, save what Google says about a purchase | `requirePro`, `hasAccess`, `savePurchase` |
 | Save and acknowledge a purchase, find an account by its id | `keepPurchase`, `findAccount` |
+| Stop what still renews for a user | `stopRenewals` |
+| Delete an account and its logins on the server, find its id by the email | `eraseAccount`, `findUserId` |
 | A verified account with Pro, for a script | `createProAccount` |
 | Tests: rows, database, signed-up user, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `createLogIn`, `readCode`, `countLimited` |
 | Tests: Google Play and Pub/Sub, the row of a user | `createFakeGoogle`, `insertUser` |

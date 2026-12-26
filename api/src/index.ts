@@ -17,10 +17,10 @@ const env = parseEnv(process.env);
 const logger = createLogger(env);
 const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
-const auth = createServerAuth({ env, database, redis, logger });
 const billingAccount = env.PLAY_BILLING_SERVICE_ACCOUNT;
 const subscription = env.PLAY_NOTIFICATIONS_SUBSCRIPTION;
 const play = billingAccount && createPlayApi(billingAccount);
+const auth = createServerAuth({ env, database, redis, play, logger });
 let stopNotifications: (() => Promise<void>) | undefined;
 const app = buildApp({
   auth,
