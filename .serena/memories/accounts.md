@@ -1,0 +1,21 @@
+# Accounts and login
+
+- better-auth with email and password. The email must be verified before the first sign-in (user choice).
+- A password has 8 to 128 characters with a small letter, a capital letter, a number and one of the symbols ! @ # $ % & * - _ . (common ones only, as a long list confuses). Other characters are allowed, but do not count as a symbol. The user wants these rules, although NIST SP 800-63B-4 and OWASP advise against them and ask for length (15 without a second factor) and a check for leaked passwords. The strength bar gives its top level only for 15 or more characters. One pattern for login, sign-up, reset and change, the same in the app and the API (user choice). A test of the app compares the two.
+- A new password is checked against Have I Been Pwned on sign-up, reset and change, not on login. If it does not answer, 3 tries within 10 seconds, then the password is accepted with `accounts.is_password_checked` false. A leaked password is only a warning: the user can choose another one, which is the highlighted button, or use it anyway (header `x-accept-leaked-password`). That choice is not stored. The strength bar does not change for a leaked password: it shows only the rules and the length. No automatic check later for now (user choice).
+- Verification and password reset use a 6-digit code typed in the app, not a link (user choice).
+- Emails go out through Resend (user choice).
+- Every public page with a form and every API path that works without a session is behind Cloudflare Turnstile (user choice). `/live` and `/health` are the exceptions, as an uptime service calls them. The Android app gets its token from the page `GET /turnstile` in a WebView.
+- Better Auth paths that the app does not use are closed.
+- Sign-up says when an email is already registered (user choice), so the user goes to login instead of waiting for a code. Password reset does not say whether an email is known.
+- The app sends the signed token from the `set-auth-token` header as a bearer token, and must not send cookies: a cookie without an `Origin` is refused.
+- Sessions are in Postgres and Redis, so losing Redis signs nobody out. Codes and rate limits are only in Redis.
+- Deleting an account is a hard delete, for the GDPR and Google Play (user choice): the rows of the user, password and sessions are erased, never soft deleted. The app, the sign-up page and the privacy policy must say so clearly. It asks for the password.
+- A new email needs only a code sent to the new address. No code from the old one (user choice).
+- Logging out always works on the phone, also offline, where it can lose changes that were not synced yet. The server is told if it can be reached.
+- A logout erases all habits, tasks, results and categories from the phone, after a clear question, so the next login starts clean (user choice). It syncs first, and says so when some changes could not be sent.
+- A login asks what to do with data that is on the phone: add it to the account, or delete it from the phone (user choice). A new account is empty, so the data is added with no question.
+- When the server ends a login, nothing is erased, except for a blocked user (below). The phone remembers which account its data belongs to, so the same account goes on with no question.
+- Blocking a user (user choice): done from `scripts/manage.sh`. The server refuses the user at once, and the app erases the data of that account from the phone at its next contact with the server, unsent changes included. An offline phone keeps its data until then. The data on the server stays.
+- Sessions stay one rolling token, with no separate refresh token (user choice).
+- Play Integrity (user choice): checked only where a user signs up, logs in or asks for a code, not on each request. The Google Cloud project is linked. `PLAY_INTEGRITY_MODE` in Infisical `prod` is `enforce` (user choice). The optional responses in Play Console stay off, as the server does not read them and less data goes to Google. While Google cannot be asked or the quota is used up, requests pass, so nobody is locked out.

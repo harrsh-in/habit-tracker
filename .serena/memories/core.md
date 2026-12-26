@@ -5,7 +5,12 @@ Three folders: `api/`, `mobile/` and `web/`.
 - Product rules: `mem:product`
 - Look and behaviour of the app: `mem:ui`
 - Reminders, alarms and overview: `mem:notifications`
-- Technical and project decisions: `mem:decisions`
+- Project, releases, git and names: `mem:decisions`
+- Technical decisions of the app (database, packages, widget, tests): `mem:mobile`
+- PostHog, consent, privacy policy: `mem:usage_data`
+- Web pages, hosting, deploy, backups, API setup, secrets: `mem:server`
+- Sign-up, login, passwords, sessions, logout, blocking, Play Integrity: `mem:accounts`
+- Sync between phone and server, both sides: `mem:sync`
 - Current screens and components: `docs/visual-design.md`
 - Release steps: `docs/release.md` for the app, `docs/api-release.md` for the server. Daily work on the server: `docs/server.md`
 
