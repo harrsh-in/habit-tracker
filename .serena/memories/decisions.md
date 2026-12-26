@@ -4,8 +4,8 @@
 
 - The app works fully offline and without an account. Login is optional and only in Settings (user choice). A login turns sync on.
 - The app will be published on Google Play. Android only.
-- Nobody has the app yet, so until the first public release the database of the phone and of the server may change freely. The server may be reset and migrated again (user choice). Before the first public release the server has one migration only (user choice).
-- Version 2.0.0 is the first release for the public. 1.0.0 was for testers only, and their data may be lost (user choice). 2.0.0 is not published yet, so a change before that does not raise the version (user choice).
+- Only the user uses the app, so until the first public release the database of the phone and of the server may change freely. The server may be reset and migrated again (user choice). Before the first public release the server has one migration only (user choice).
+- Version 2.1.0 is the first release for the public (user choice). 1.0.0 and 2.0.0 were never public, and their data may be lost (user choice). Until 2.1.0 is published, a change does not raise the version (user choice).
 - Release notes have one file per version, `docs/play-store/release-notes/<version>.md`, with the commit it was published from. The next notes are written from the changes since that commit. Old files stay.
 - The store descriptions in `docs/play-store/listing.md` are checked against the app at every release.
 - Commits go on `master` directly, with no branch, and never include temporary files.
@@ -34,7 +34,7 @@
 - The `home_widget` package stays only to run Dart for a new time zone with the app closed, which plans the reminders again.
 - No own copy of `home_widget` (user choice). Flutter's Kotlin Gradle Plugin warning for it is a false alarm: Flutter searches the text of the build file, and the plugin does not apply it with built-in Kotlin on.
 - Android backup and transfer to a new phone are off, as the key never leaves the phone. Without an account, history is lost on a new phone or after a reinstall.
-- Schema version 1 is one fresh schema with its indexes and foreign keys. Nothing is public on Google Play yet. Every version is only in internal testing, and the data of the testers may be lost (user choice), so the schema can still change until the first public release. After it, each change is a new version with a migration. An older development build needs its app data cleared.
+- Schema version 1 is one fresh schema with its indexes and foreign keys. Nothing is public on Google Play yet. No version was public before 2.1.0, and the data of the testers may be lost (user choice), so the schema can still change until the first public release. After it, each change is a new version with a migration. An older development build needs its app data cleared.
 - Logic for streak, score and counts starts from `HabitLog`, with no database or widgets in it.
 - 100% line coverage of `mobile/lib`, checked by `scripts/check.sh`. Code that never runs in a test is marked with `coverage:ignore`.
 - `integration_test/` runs on a connected phone only, never on a simulator or emulator on this computer (user rule). `app_test.dart` adds a habit to its database on every run.
