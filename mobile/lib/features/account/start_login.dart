@@ -4,6 +4,7 @@ import 'package:nudge/core/account/account.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_api.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 import 'package:nudge/features/account/ask_phone_data.dart';
@@ -18,6 +19,7 @@ Future<bool> startLogin(
   final database = widgetRef.read(databaseProvider);
   final api = widgetRef.read(authApiProvider);
   final notifier = widgetRef.read(accountProvider.notifier);
+  final entitlement = widgetRef.read(entitlementProvider.notifier);
   final owner = await dataOwner(database);
   final canAsk = owner == null ? !isNew : owner != account.userId;
   if (canAsk && await hasOwnData(database)) {
@@ -33,6 +35,8 @@ Future<bool> startLogin(
     }
     if (choice == PhoneData.delete) await eraseData(database);
   }
+  // Known before the account is saved, so the download screen comes with no flash of the app.
+  await entitlement.refresh(account);
   await notifier.save(account);
   return true;
 }

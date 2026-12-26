@@ -610,6 +610,65 @@
     {
       "id": 5,
       "references": [
+        1
+      ],
+      "type": "table",
+      "data": {
+        "name": "item_locks",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "action_id",
+            "getter_name": "actionId",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES actions (action_id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES actions (action_id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "actions",
+                    "column": "action_id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "is_locked",
+            "getter_name": "isLocked",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"is_locked\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"is_locked\" IN (0, 1))"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": [],
+        "explicit_pk": [
+          "action_id"
+        ]
+      }
+    },
+    {
+      "id": 6,
+      "references": [
         2
       ],
       "type": "index",
@@ -627,7 +686,7 @@
       }
     },
     {
-      "id": 6,
+      "id": 7,
       "references": [
         3
       ],
@@ -697,6 +756,15 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"sync_owners\" (\"user_id\" TEXT NOT NULL, \"change\" INTEGER NOT NULL, \"missing_before\" TEXT NULL, \"missing_after\" INTEGER NULL, \"is_downloaded\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_downloaded\" IN (0, 1)), PRIMARY KEY (\"user_id\"));"
+        }
+      ]
+    },
+    {
+      "name": "item_locks",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"item_locks\" (\"action_id\" TEXT NOT NULL REFERENCES actions (action_id) ON DELETE CASCADE, \"is_locked\" INTEGER NOT NULL CHECK (\"is_locked\" IN (0, 1)), PRIMARY KEY (\"action_id\"));"
         }
       ]
     },

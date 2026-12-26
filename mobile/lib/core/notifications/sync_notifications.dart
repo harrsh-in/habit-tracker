@@ -14,6 +14,8 @@ import 'package:nudge/core/notifications/open_days.dart';
 import 'package:nudge/core/notifications/overview_time.dart';
 import 'package:nudge/core/notifications/plan_notifications.dart';
 import 'package:nudge/core/notifications/schedule_notification.dart';
+import 'package:nudge/core/pro/apply_item_locks.dart';
+import 'package:nudge/core/pro/entitlement.dart';
 import 'package:nudge/core/reminder.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 
@@ -22,6 +24,12 @@ Future<void> syncNotifications(AppDatabase database) async {
   final sinceStart = Stopwatch()..start();
   final now = clock.now();
   final day = DateUtils.dateOnly(now);
+  await applyItemLocks(database);
+  // The app may not run when Pro ends, so what is locked from then on is not planned past that day.
+  final end = (await readPro())?.endsAt;
+  final proEnd = end == null
+      ? null
+      : (day: end, locked: await itemsOverFreeLimit(database));
   final logs = await _readLogs(database, day);
   final overviewTime = await readOverviewTime();
   final planned = {
@@ -29,6 +37,7 @@ Future<void> syncNotifications(AppDatabase database) async {
       logs,
       now,
       overviewTime: overviewTime,
+      proEnd: proEnd,
     ))
       notification.notificationId: notification,
   };

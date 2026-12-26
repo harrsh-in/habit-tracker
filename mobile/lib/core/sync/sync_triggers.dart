@@ -6,17 +6,19 @@ import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/database.dart';
 import 'package:nudge/core/internet.dart';
 import 'package:nudge/core/limits.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/sync/app_in_front.dart';
 import 'package:nudge/core/sync/first_download.dart';
 import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/core/sync/sync_in_background.dart';
 import 'package:nudge/core/sync/sync_provider.dart';
 
-// Syncs while the app runs: at the start, after a login, after every change, when the app comes back to the front, when the internet is back, and again after a failure.
+// Syncs while the app runs: at the start, after a login, after every change, when the app comes back to the front, when the internet is back, once Pro is on, and again after a failure. The plan is read from the server at the start, after a login and on the way back to the front.
 final syncTriggersProvider = Provider<void>((providerRef) {
   final database = providerRef.watch(databaseProvider);
   final notifier = providerRef.read(syncProvider.notifier);
   final sync = notifier.sync;
+  final refreshPlan = providerRef.read(entitlementProvider.notifier).refresh;
   bool isFirstDownload() => providerRef.read(isFirstDownloadProvider);
   // While the app is not in front, the background task does the first download.
   notifier.isPaused = () => !isAppInFront() && isFirstDownload();
@@ -48,13 +50,24 @@ final syncTriggersProvider = Provider<void>((providerRef) {
       setAppInFront(isInFront: false);
       handOver().ignore();
     },
-    onResume: sync,
+    onResume: () {
+      refreshPlan().ignore();
+      sync();
+    },
   );
   providerRef
     ..listen(accountProvider.select((saved) => saved.value?.token), (_, token) {
+      if (token == null) return;
       // After the build: the download screen can have read the account before, and a sync changes a provider at once.
-      if (token != null) scheduleMicrotask(sync);
+      scheduleMicrotask(() {
+        refreshPlan().ignore();
+        sync();
+      });
+      startDailySync().ignore();
     }, fireImmediately: true)
+    ..listen(isProProvider, (_, isPro) {
+      if (isPro) sync();
+    })
     ..listen(isOnlineProvider, (_, isOnline) {
       if (isOnline.value ?? false) sync();
     })

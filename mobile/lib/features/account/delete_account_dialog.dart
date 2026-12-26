@@ -46,7 +46,7 @@ class _DeleteAccountDialogState extends ConsumerState<_DeleteAccountDialog>
       // Before the account is gone from the phone, as the page below then closes itself.
       close();
       if (await saveOrTell(messenger, () async {
-        await notifier.clear();
+        await notifier.leave();
         await forgetOwner(database);
       })) {
         tell(messenger, 'Account erased from our server');

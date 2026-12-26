@@ -113,7 +113,21 @@ class SyncOwners extends Table {
   // coverage:ignore-end
 }
 
-@DriftDatabase(tables: [Actions, Entries, Activities, Categories, SyncOwners])
+// The items a Free user cannot open (`isLocked`), and the ones they chose to keep (not locked). Only on this phone, which works it out on its own, so it is not synced.
+class ItemLocks extends Table {
+  // coverage:ignore-start
+  TextColumn get actionId =>
+      text().references(Actions, #actionId, onDelete: KeyAction.cascade)();
+  BoolColumn get isLocked => boolean()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {actionId};
+  // coverage:ignore-end
+}
+
+@DriftDatabase(
+  tables: [Actions, Entries, Activities, Categories, SyncOwners, ItemLocks],
+)
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor]) : super(executor ?? _open());
 

@@ -6,6 +6,7 @@ import 'package:nudge/core/notifications/app_notification.dart';
 import 'package:nudge/core/notifications/notification_channel.dart';
 import 'package:nudge/core/notifications/schedule_notification.dart';
 import 'package:nudge/core/notifications/snooze_minutes.dart';
+import 'package:nudge/core/pro/apply_item_locks.dart';
 import 'package:nudge/core/usage_data/collection.dart';
 
 // Does what the button [answer] of [notification] says. No answer changes nothing.
@@ -15,7 +16,10 @@ Future<void> answerNotification(
   String? answer,
 ) async {
   final actionId = notification.actionId;
-  if (actionId == null) return;
+  // A button of a locked item does nothing. The locks are worked out first, as the app may not have run since Pro ended.
+  if (actionId == null || (await applyItemLocks(database)).contains(actionId)) {
+    return;
+  }
   logEvent(UsageEvent.notificationAnswered, {
     'channel': notification.channel.name,
     'answer': answer ?? 'none',

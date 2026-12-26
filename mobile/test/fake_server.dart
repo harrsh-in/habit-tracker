@@ -39,6 +39,8 @@ Response blockedAnswer() => Response(
 // Stands in for the API.
 class FakeServer {
   final requests = <Request>[];
+  // The reads of the plan, apart from the rest, as the app makes them on its own.
+  final planReads = <Request>[];
   // The answer of each path, without `/api/auth`. Any other path works and says nothing.
   final answers = <String, Response>{};
   final sync = FakeSync();
@@ -51,7 +53,9 @@ class FakeServer {
   bool refusesLeaked = false;
 
   late final client = MockClient((request) async {
-    requests.add(request);
+    (request.url.path == '/purchases/entitlement' ? planReads : requests).add(
+      request,
+    );
     await delay;
     if (!isReachable) throw ClientException('No route to host');
     if (request.url.path == '/sync/push') {

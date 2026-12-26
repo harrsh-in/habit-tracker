@@ -15,7 +15,7 @@ Future<void> logOut(
   final api = widgetRef.read(authApiProvider);
   final database = widgetRef.read(databaseProvider);
   // First the login, or a sync would bring the data back.
-  await widgetRef.read(accountProvider.notifier).clear();
+  await widgetRef.read(accountProvider.notifier).leave();
   await removeData(database);
   logEvent(UsageEvent.loggedOut);
   api.logOut(account).ignore();

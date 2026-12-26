@@ -2822,6 +2822,229 @@ class SyncOwnersCompanion extends UpdateCompanion<SyncOwner> {
   }
 }
 
+class $ItemLocksTable extends ItemLocks
+    with TableInfo<$ItemLocksTable, ItemLock> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ItemLocksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _actionIdMeta = const VerificationMeta(
+    'actionId',
+  );
+  @override
+  late final GeneratedColumn<String> actionId = GeneratedColumn<String>(
+    'action_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES actions (action_id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _isLockedMeta = const VerificationMeta(
+    'isLocked',
+  );
+  @override
+  late final GeneratedColumn<bool> isLocked = GeneratedColumn<bool>(
+    'is_locked',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_locked" IN (0, 1))',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [actionId, isLocked];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'item_locks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ItemLock> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('action_id')) {
+      context.handle(
+        _actionIdMeta,
+        actionId.isAcceptableOrUnknown(data['action_id']!, _actionIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_actionIdMeta);
+    }
+    if (data.containsKey('is_locked')) {
+      context.handle(
+        _isLockedMeta,
+        isLocked.isAcceptableOrUnknown(data['is_locked']!, _isLockedMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_isLockedMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {actionId};
+  @override
+  ItemLock map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ItemLock(
+      actionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}action_id'],
+      )!,
+      isLocked: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_locked'],
+      )!,
+    );
+  }
+
+  @override
+  $ItemLocksTable createAlias(String alias) {
+    return $ItemLocksTable(attachedDatabase, alias);
+  }
+}
+
+class ItemLock extends DataClass implements Insertable<ItemLock> {
+  final String actionId;
+  final bool isLocked;
+  const ItemLock({required this.actionId, required this.isLocked});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['action_id'] = Variable<String>(actionId);
+    map['is_locked'] = Variable<bool>(isLocked);
+    return map;
+  }
+
+  ItemLocksCompanion toCompanion(bool nullToAbsent) {
+    return ItemLocksCompanion(
+      actionId: Value(actionId),
+      isLocked: Value(isLocked),
+    );
+  }
+
+  factory ItemLock.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ItemLock(
+      actionId: serializer.fromJson<String>(json['actionId']),
+      isLocked: serializer.fromJson<bool>(json['isLocked']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'actionId': serializer.toJson<String>(actionId),
+      'isLocked': serializer.toJson<bool>(isLocked),
+    };
+  }
+
+  ItemLock copyWith({String? actionId, bool? isLocked}) => ItemLock(
+    actionId: actionId ?? this.actionId,
+    isLocked: isLocked ?? this.isLocked,
+  );
+  ItemLock copyWithCompanion(ItemLocksCompanion data) {
+    return ItemLock(
+      actionId: data.actionId.present ? data.actionId.value : this.actionId,
+      isLocked: data.isLocked.present ? data.isLocked.value : this.isLocked,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemLock(')
+          ..write('actionId: $actionId, ')
+          ..write('isLocked: $isLocked')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(actionId, isLocked);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ItemLock &&
+          other.actionId == this.actionId &&
+          other.isLocked == this.isLocked);
+}
+
+class ItemLocksCompanion extends UpdateCompanion<ItemLock> {
+  final Value<String> actionId;
+  final Value<bool> isLocked;
+  final Value<int> rowid;
+  const ItemLocksCompanion({
+    this.actionId = const Value.absent(),
+    this.isLocked = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ItemLocksCompanion.insert({
+    required String actionId,
+    required bool isLocked,
+    this.rowid = const Value.absent(),
+  }) : actionId = Value(actionId),
+       isLocked = Value(isLocked);
+  static Insertable<ItemLock> custom({
+    Expression<String>? actionId,
+    Expression<bool>? isLocked,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (actionId != null) 'action_id': actionId,
+      if (isLocked != null) 'is_locked': isLocked,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ItemLocksCompanion copyWith({
+    Value<String>? actionId,
+    Value<bool>? isLocked,
+    Value<int>? rowid,
+  }) {
+    return ItemLocksCompanion(
+      actionId: actionId ?? this.actionId,
+      isLocked: isLocked ?? this.isLocked,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (actionId.present) {
+      map['action_id'] = Variable<String>(actionId.value);
+    }
+    if (isLocked.present) {
+      map['is_locked'] = Variable<bool>(isLocked.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ItemLocksCompanion(')
+          ..write('actionId: $actionId, ')
+          ..write('isLocked: $isLocked, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2830,6 +3053,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $EntriesTable entries = $EntriesTable(this);
   late final $ActivitiesTable activities = $ActivitiesTable(this);
   late final $SyncOwnersTable syncOwners = $SyncOwnersTable(this);
+  late final $ItemLocksTable itemLocks = $ItemLocksTable(this);
   late final Index entriesDate = Index(
     'entries_date',
     'CREATE INDEX entries_date ON entries (date)',
@@ -2848,9 +3072,20 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     entries,
     activities,
     syncOwners,
+    itemLocks,
     entriesDate,
     activitiesActionIdDateChangedAt,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'actions',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('item_locks', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$CategoriesTableCreateCompanionBuilder = CategoriesCompanion Function({
@@ -3306,6 +3541,23 @@ final class $$ActionsTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ItemLocksTable, List<ItemLock>>
+  _itemLocksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.itemLocks,
+    aliasName: 'actions__action_id__item_locks__action_id',
+  );
+
+  $$ItemLocksTableProcessedTableManager get itemLocksRefs {
+    final manager = $$ItemLocksTableTableManager($_db, $_db.itemLocks).filter(
+      (f) => f.actionId.actionId.sqlEquals($_itemColumn<String>('action_id')!),
+    );
+
+    final cache = $_typedResult.readTableOrNull(_itemLocksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$ActionsTableFilterComposer
@@ -3453,6 +3705,31 @@ class $$ActionsTableFilterComposer
           }) => $$ActivitiesTableFilterComposer(
             $db: $db,
             $table: $db.activities,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> itemLocksRefs(
+    Expression<bool> Function($$ItemLocksTableFilterComposer f) f,
+  ) {
+    final $$ItemLocksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actionId,
+      referencedTable: $db.itemLocks,
+      getReferencedColumn: (t) => t.actionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemLocksTableFilterComposer(
+            $db: $db,
+            $table: $db.itemLocks,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -3693,6 +3970,31 @@ class $$ActionsTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> itemLocksRefs<T extends Object>(
+    Expression<T> Function($$ItemLocksTableAnnotationComposer a) f,
+  ) {
+    final $$ItemLocksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actionId,
+      referencedTable: $db.itemLocks,
+      getReferencedColumn: (t) => t.actionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ItemLocksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.itemLocks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ActionsTableTableManager
@@ -3712,6 +4014,7 @@ class $$ActionsTableTableManager
             bool categoryId,
             bool entriesRefs,
             bool activitiesRefs,
+            bool itemLocksRefs,
           })
         > {
   $$ActionsTableTableManager(_$AppDatabase db, $ActionsTable table)
@@ -3810,12 +4113,14 @@ class $$ActionsTableTableManager
                 categoryId = false,
                 entriesRefs = false,
                 activitiesRefs = false,
+                itemLocksRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (entriesRefs) db.entries,
                     if (activitiesRefs) db.activities,
+                    if (itemLocksRefs) db.itemLocks,
                   ],
                   addJoins:
                       <
@@ -3889,6 +4194,26 @@ class $$ActionsTableTableManager
                           referencedColumn: 'action_id',
                           typedResults: items,
                         ),
+                      if (itemLocksRefs)
+                        await $_getPrefetchedDataByColumns<
+                          ActionItem,
+                          $ActionsTable,
+                          ItemLock,
+                          $ItemLocksTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ActionsTableReferences
+                              ._itemLocksRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ActionsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).itemLocksRefs,
+                          currentColumn: 'action_id',
+                          referencedColumn: 'action_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -3913,6 +4238,7 @@ typedef $$ActionsTableProcessedTableManager =
         bool categoryId,
         bool entriesRefs,
         bool activitiesRefs,
+        bool itemLocksRefs,
       })
     >;
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
@@ -4869,6 +5195,262 @@ typedef $$SyncOwnersTableProcessedTableManager =
       SyncOwner,
       PrefetchHooks Function()
     >;
+typedef $$ItemLocksTableCreateCompanionBuilder = ItemLocksCompanion Function({
+  required String actionId,
+  required bool isLocked,
+  Value<int> rowid,
+});
+typedef $$ItemLocksTableUpdateCompanionBuilder = ItemLocksCompanion Function({
+  Value<String> actionId,
+  Value<bool> isLocked,
+  Value<int> rowid,
+});
+
+final class $$ItemLocksTableReferences
+    extends BaseReferences<_$AppDatabase, $ItemLocksTable, ItemLock> {
+  $$ItemLocksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $ActionsTable _actionIdTable(_$AppDatabase db) =>
+      db.actions.createAlias('item_locks__action_id__actions__action_id');
+
+  $$ActionsTableProcessedTableManager get actionId {
+    final $_column = $_itemColumn<String>('action_id')!;
+
+    final manager = $$ActionsTableTableManager(
+      $_db,
+      $_db.actions,
+    ).filter((f) => f.actionId.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_actionIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ItemLocksTableFilterComposer
+    extends Composer<_$AppDatabase, $ItemLocksTable> {
+  $$ItemLocksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<bool> get isLocked => $composableBuilder(
+    column: $table.isLocked,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$ActionsTableFilterComposer get actionId {
+    final $$ActionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actionId,
+      referencedTable: $db.actions,
+      getReferencedColumn: (t) => t.actionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActionsTableFilterComposer(
+            $db: $db,
+            $table: $db.actions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemLocksTableOrderingComposer
+    extends Composer<_$AppDatabase, $ItemLocksTable> {
+  $$ItemLocksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<bool> get isLocked => $composableBuilder(
+    column: $table.isLocked,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$ActionsTableOrderingComposer get actionId {
+    final $$ActionsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actionId,
+      referencedTable: $db.actions,
+      getReferencedColumn: (t) => t.actionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActionsTableOrderingComposer(
+            $db: $db,
+            $table: $db.actions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemLocksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ItemLocksTable> {
+  $$ItemLocksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<bool> get isLocked =>
+      $composableBuilder(column: $table.isLocked, builder: (column) => column);
+
+  $$ActionsTableAnnotationComposer get actionId {
+    final $$ActionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.actionId,
+      referencedTable: $db.actions,
+      getReferencedColumn: (t) => t.actionId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ActionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.actions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ItemLocksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ItemLocksTable,
+          ItemLock,
+          $$ItemLocksTableFilterComposer,
+          $$ItemLocksTableOrderingComposer,
+          $$ItemLocksTableAnnotationComposer,
+          $$ItemLocksTableCreateCompanionBuilder,
+          $$ItemLocksTableUpdateCompanionBuilder,
+          (ItemLock, $$ItemLocksTableReferences),
+          ItemLock,
+          PrefetchHooks Function({bool actionId})
+        > {
+  $$ItemLocksTableTableManager(_$AppDatabase db, $ItemLocksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ItemLocksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ItemLocksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ItemLocksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> actionId = const Value.absent(),
+                Value<bool> isLocked = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ItemLocksCompanion(
+                actionId: actionId,
+                isLocked: isLocked,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String actionId,
+                required bool isLocked,
+                Value<int> rowid = const Value.absent(),
+              }) => ItemLocksCompanion.insert(
+                actionId: actionId,
+                isLocked: isLocked,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ItemLocksTable, ItemLock>(table),
+                  $$ItemLocksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({actionId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (actionId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.actionId,
+                        referencedTable: $$ItemLocksTableReferences
+                            ._actionIdTable(db),
+                        referencedColumn: $$ItemLocksTableReferences
+                            ._actionIdTable(db)
+                            .actionId,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ItemLocksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ItemLocksTable,
+      ItemLock,
+      $$ItemLocksTableFilterComposer,
+      $$ItemLocksTableOrderingComposer,
+      $$ItemLocksTableAnnotationComposer,
+      $$ItemLocksTableCreateCompanionBuilder,
+      $$ItemLocksTableUpdateCompanionBuilder,
+      (ItemLock, $$ItemLocksTableReferences),
+      ItemLock,
+      PrefetchHooks Function({bool actionId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4883,4 +5465,6 @@ class $AppDatabaseManager {
       $$ActivitiesTableTableManager(_db, _db.activities);
   $$SyncOwnersTableTableManager get syncOwners =>
       $$SyncOwnersTableTableManager(_db, _db.syncOwners);
+  $$ItemLocksTableTableManager get itemLocks =>
+      $$ItemLocksTableTableManager(_db, _db.itemLocks);
 }

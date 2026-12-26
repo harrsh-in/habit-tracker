@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nudge/core/account/account_provider.dart';
 import 'package:nudge/core/account/auth_failure.dart';
 import 'package:nudge/core/database.dart';
+import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/sync/sync_api.dart';
 import 'package:nudge/core/sync/sync_data.dart';
 import 'package:nudge/core/usage_data/collection.dart';
@@ -21,10 +22,23 @@ class SyncNotifier extends Notifier<String?> {
   Future<void> sync() =>
       _running ??= _sync().whenComplete(() => _running = null);
 
+  // For an ended login that a request outside a sync found. Settings shows why.
+  Future<void> endLogin() async {
+    state = AuthFailure.loggedOut.message;
+    await ref.read(accountProvider.notifier).clear();
+  }
+
   Future<void> _sync() async {
     // Not the `future` of the provider: right after a login it still says that nobody is logged in.
     final account = ref.read(accountProvider).value;
     if (account == null || isPaused()) return;
+    final entitlement = ref.read(entitlementProvider.notifier);
+    await ref.read(entitlementProvider.future);
+    // Only Pro syncs. The server refuses the rest too.
+    if (!ref.read(isProProvider)) {
+      state = null;
+      return;
+    }
     // A new password gives a new token, and ends the old one.
     bool isCurrent() =>
         !isPaused() && ref.read(accountProvider).value?.token == account.token;
@@ -52,6 +66,8 @@ class SyncNotifier extends Notifier<String?> {
       if (failure == AuthFailure.loggedOut && isCurrent()) {
         await ref.read(accountProvider.notifier).clear();
       }
+      // The server knows better, so the plan of the phone is read again.
+      if (failure == AuthFailure.proRequired) await entitlement.refresh();
     } on Object catch (error, stack) {
       reportError(error, stack);
       problem = AuthFailure.server.message;

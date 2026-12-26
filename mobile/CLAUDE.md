@@ -43,6 +43,10 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 | Date sheet frame, the log of one item | `PickerSheetLayout`, `HabitLogView` |
 | Write an item or an entry, find an entry | `updateAction`, `saveEntry`, `entryOf`, `isEntryOf` |
 | Who the data belongs to, what is not sent yet | `syncOwner`, `hasUnsent` |
+| Whether Pro is on, in the app or outside it | `isProProvider`, `readPro` |
+| Items a user can open, locks of a Free user | `activeItems`, `applyItemLocks` |
+| Give up a login, so Pro goes with it | `AccountNotifier.leave` |
+| Tests: a saved plan (the fake phone has lifetime Pro) | `lifetimePro`, `monthlyPro` |
 | Status of a day, target of a day, name of a status | `ItemStatus.on`, `targetOn`, `statusName`, `statusAction` |
 | Dates of an item, the reminder to plan | `ItemDates`, `activeReminder` |
 | "1 day", "3 days" | `plural` |

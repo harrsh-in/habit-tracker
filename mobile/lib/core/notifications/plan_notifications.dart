@@ -8,11 +8,12 @@ import 'package:nudge/core/notifications/open_days.dart';
 import 'package:nudge/core/number_format.dart';
 import 'package:nudge/core/reminder.dart';
 
-// Every notification after [now], soonest first, up to the limits in `limits.dart`. [logs] come in Home order, which the overview keeps.
+// Every notification after [now], soonest first, up to the limits in `limits.dart`. [logs] come in Home order, which the overview keeps. From the day of [proEnd] on, its locked items get nothing.
 List<AppNotification> planNotifications(
   List<HabitLog> logs,
   DateTime now, {
   TimeOfDay? overviewTime,
+  ({DateTime day, Set<String> locked})? proEnd,
 }) {
   final planned = <AppNotification>[];
   // Days come in order, so once the limit is reached a later day adds nothing.
@@ -21,10 +22,17 @@ List<AppNotification> planNotifications(
     offset < plannedDays && planned.length < maxPlannedNotifications;
     offset++
   ) {
+    final day = DateUtils.addDaysToDate(DateUtils.dateOnly(now), offset);
+    final dayLogs = proEnd == null || day.isBefore(proEnd.day)
+        ? logs
+        : [
+            for (final log in logs)
+              if (!proEnd.locked.contains(log.item.actionId)) log,
+          ];
     planned.addAll(
       _planDay(
-        logs,
-        DateUtils.addDaysToDate(DateUtils.dateOnly(now), offset),
+        dayLogs,
+        day,
         overviewTime,
       ).where((notification) => notification.time.isAfter(now)),
     );

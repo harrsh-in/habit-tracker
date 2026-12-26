@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,26 @@ import 'package:workmanager/workmanager.dart';
 
 const _plugin = MethodChannel('dexterous.com/flutter/local_notifications');
 const _storage = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+
+// Pro that never ends.
+const lifetimePro = {
+  'plan': 'lifetime',
+  'status': 'active',
+  'paidUntil': null,
+  'isRenewing': false,
+};
+
+// A monthly plan paid until [paidUntil].
+Map<String, Object?> monthlyPro(
+  DateTime paidUntil, {
+  String status = 'active',
+  bool isRenewing = false,
+}) => {
+  'plan': 'monthly',
+  'status': status,
+  'paidUntil': paidUntil.toIso8601String(),
+  'isRenewing': isRenewing,
+};
 
 // Keeps the names of the background tasks, which Android never runs here.
 class _FakeWorkmanager extends WorkmanagerPlatform {
@@ -39,6 +61,22 @@ class _FakeWorkmanager extends WorkmanagerPlatform {
     ForegroundServiceConfig? foregroundServiceConfig,
     bool expedited = false,
   }) async => calls.add(MethodCall('registerOneOffTask', uniqueName));
+
+  @override
+  Future<void> registerPeriodicTask(
+    String uniqueName,
+    String taskName, {
+    Duration? frequency,
+    Duration? flexInterval,
+    Map<String, dynamic>? inputData,
+    Duration? initialDelay,
+    Constraints? constraints,
+    ExistingPeriodicWorkPolicy? existingWorkPolicy,
+    BackoffPolicy? backoffPolicy,
+    Duration? backoffPolicyDelay,
+    String? tag,
+    ForegroundServiceConfig? foregroundServiceConfig,
+  }) async => calls.add(MethodCall('registerPeriodicTask', uniqueName));
 }
 
 // The Android side of the notifications and the Keystore: what is planned, what is on screen and what is kept. A new one is made before every test (flutter_test_config.dart).
@@ -79,8 +117,8 @@ class FakePhone {
   bool canPlan = true;
   // False when the user turned exact alarms off, which only Android 12 allows.
   bool canPlanExact = true;
-  // What is in the Keystore, and whether it can change.
-  final stored = <String, String>{};
+  // What is in the Keystore, and whether it can change. The account has Pro unless a test says otherwise.
+  final stored = <String, String>{'entitlement': jsonEncode(lifetimePro)};
   bool canStore = true;
 
   List<AppNotification> get planned => [

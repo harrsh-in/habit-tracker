@@ -5,6 +5,7 @@ import 'package:nudge/core/sync/phone_data.dart';
 import 'package:nudge/features/account/account_screen.dart';
 import 'package:nudge/features/account/log_in_screen.dart';
 
+import 'fake_phone.dart';
 import 'fake_server.dart';
 import 'pump_account.dart';
 import 'pump_today.dart' show tapAndSettle;
@@ -22,6 +23,7 @@ void main() {
 
     expect(container.read(accountProvider).value, isNull);
     expect(await countItems(tester), 0);
+    expect(fakePhone.stored, isNot(contains('entitlement')));
     expect(message, findsOneWidget);
   });
 

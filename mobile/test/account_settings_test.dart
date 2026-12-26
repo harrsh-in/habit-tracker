@@ -90,6 +90,7 @@ void main() {
     expect(find.text('Log out'), findsNothing);
     container.invalidate(accountProvider);
     expect(await container.read(accountProvider.future), isNull);
+    expect(fakePhone.stored, isNot(contains('entitlement')));
     expect(fakeServer.log.last, '/sign-out {}');
     expect(fakeServer.requests.last.headers['authorization'], testBearer);
   });

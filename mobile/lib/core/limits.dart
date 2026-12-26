@@ -26,6 +26,13 @@ const syncRetryDelay = Duration(minutes: 1);
 // A passed security check counts for 5 minutes on the server. A new one is made shortly before that.
 const checkLifetime = Duration(minutes: 4, seconds: 30);
 
+// How many habits, recurring tasks and single tasks in total are free (user choice).
+const freeItemLimit = 5;
+// Above the free limit, the most active items stay open: the ones with the most days with a result in this many days (user choice).
+const activeDays = 30;
+// A renewing plan stays on this many days past its end while the phone is offline (user choice).
+const renewalGraceDays = 3;
+
 // Priority of a new item. It is not shown on the Today list.
 const defaultPriority = 4;
 

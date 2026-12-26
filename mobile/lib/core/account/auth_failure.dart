@@ -26,6 +26,7 @@ enum AuthFailure implements Exception {
     code: 'VERIFICATION_FAILED',
   ),
   blocked('This account is blocked.', code: 'USER_BLOCKED'),
+  proRequired('Nudge Pro is needed to sync.', code: 'PRO_REQUIRED'),
   untrustedApp(
     'This app could not be verified. Install Nudge from Google Play.',
     code: 'INTEGRITY_FAILED',

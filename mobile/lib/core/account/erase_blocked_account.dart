@@ -7,7 +7,7 @@ import 'package:nudge/core/sync/phone_data.dart';
 Future<void> eraseBlockedAccount(Ref providerRef, String userId) async {
   // First the login, or a sync would bring the data back.
   if (providerRef.read(accountProvider).value?.userId == userId) {
-    await providerRef.read(accountProvider.notifier).clear();
+    await providerRef.read(accountProvider.notifier).leave();
   }
   final database = providerRef.read(databaseProvider);
   if (await dataOwner(database) == userId) await eraseData(database);

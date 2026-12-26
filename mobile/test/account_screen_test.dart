@@ -197,6 +197,7 @@ void main() {
     fakeServer.answers.clear();
     await tapAndSettle(tester, find.text('Delete'));
     expectLoggedOut(container);
+    expect(fakePhone.stored, isNot(contains('entitlement')));
     expect(find.text(_erased), findsOneWidget);
     expect(fakeServer.log.last, '$_deletePath {"password":"$testPassword"}');
   });

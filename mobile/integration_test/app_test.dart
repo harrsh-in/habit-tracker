@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nudge/core/pro/entitlement.dart';
 import 'package:nudge/core/save_or_tell.dart';
 
+import '../test/fake_phone.dart' show lifetimePro;
 import '../test/finders.dart';
 import 'pump_until.dart';
 import 'start_app.dart';
@@ -16,6 +18,9 @@ void main() {
   ) async {
     // The database stays on the device between runs, so each run adds its own habit.
     final title = 'Read ${DateTime.now().millisecondsSinceEpoch}';
+    // With Pro, or a run after the fifth would add a locked habit.
+    await saveEntitlement(Entitlement.fromJson(lifetimePro));
+    addTearDown(() => saveEntitlement(null));
     await startApp(tester);
 
     await tapAndSettle(tester, find.byType(FloatingActionButton));

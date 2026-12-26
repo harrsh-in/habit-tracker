@@ -136,13 +136,15 @@ void main() {
 
     expect(await run(), isTrue);
     expect(server.requests, isNotEmpty);
+    expect(server.planReads, isNotEmpty);
     server.isReachable = false;
     expect(await run(), isFalse);
     // In front, the app does it.
     setAppInFront(isInFront: true);
     addTearDown(() => setAppInFront(isInFront: false));
     server.requests.clear();
+    server.planReads.clear();
     expect(await run(), isTrue);
-    expect(server.requests, isEmpty);
+    expect([...server.requests, ...server.planReads], isEmpty);
   });
 }
