@@ -7,6 +7,7 @@ import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/widgets/hairline.dart';
 import 'package:nudge/core/widgets/item_header.dart';
 import 'package:nudge/core/widgets/meta_chip.dart';
+import 'package:nudge/core/widgets/surface_card.dart';
 
 // The card every tab of Plans uses: the title of [item] over [chip] and its category, an optional [body], then the [figures] and the [actions] under a hairline.
 class PlanCard extends ConsumerWidget {
@@ -32,8 +33,7 @@ class PlanCard extends ConsumerWidget {
       final category? => Color(category.color),
       null => null,
     };
-    return DecoratedBox(
-      decoration: BoxDecoration(color: colors.surface, borderRadius: corners),
+    return SurfaceCard(
       child: Column(
         children: [
           Padding(

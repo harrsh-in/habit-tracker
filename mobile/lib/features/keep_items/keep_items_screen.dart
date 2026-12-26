@@ -69,10 +69,7 @@ class _KeepItemsScreenState extends ConsumerState<KeepItemsScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: space8,
                       children: [
-                        const Heading(
-                          'Keep $freeItemLimit items',
-                          style: pageTitleStyle,
-                        ),
+                        const Heading(keepItemsLabel, style: pageTitleStyle),
                         if (choice != null && until != null) ...[
                           HintText(
                             'Nudge Pro ends ${fullDate(until)}. Then only these stay open. The rest stay saved, but locked.',

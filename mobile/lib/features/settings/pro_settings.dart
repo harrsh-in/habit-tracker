@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/layout.dart';
-import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/pro/keep_choice.dart';
 import 'package:nudge/core/pro/pro_provider.dart';
 import 'package:nudge/core/today_provider.dart';
@@ -43,7 +42,7 @@ class ProSettings extends ConsumerWidget {
         ),
         if (widgetRef.watch(keepChoiceProvider).value != null)
           const PageRow(
-            label: 'Keep $freeItemLimit items',
+            label: keepItemsLabel,
             icon: Icons.checklist,
             route: AppRoute.keepItems,
           ),

@@ -4,6 +4,8 @@ import 'package:nudge/core/limits.dart';
 import 'package:nudge/core/pro/apply_item_locks.dart';
 import 'package:nudge/core/pro/pro_provider.dart';
 
+const keepItemsLabel = 'Keep $freeItemLimit items';
+
 // The last day of a Pro that runs and does not renew, else null. Only then can the items to keep be chosen (user choice).
 final keepUntilProvider = Provider<DateTime?>((providerRef) {
   final saved = providerRef.watch(entitlementProvider).value;

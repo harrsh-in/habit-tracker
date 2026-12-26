@@ -32,6 +32,7 @@ Before new UI or logic, check this table, `core/`, `core/widgets/`, the feature 
 | Dialog | `DialogFrame`, `showConfirmDialog`, `DialogButtons` |
 | Row, single choice, date tile | `FieldRow`, `SheetRow`, `Dropdown`, `SegmentedBar`, `DateTile` |
 | Cells split by hairlines | `DividedRow` |
+| Card on a screen | `SurfaceCard` |
 | Heading, quiet text | `Heading`, `HintText` |
 | Dot, icon on a circle | `Dot`, `IconDisc` |
 | Save, then close a form | `SaveAndClose` |

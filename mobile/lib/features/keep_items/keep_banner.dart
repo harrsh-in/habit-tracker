@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:nudge/core/app_colors.dart';
 import 'package:nudge/core/app_route.dart';
 import 'package:nudge/core/dates.dart';
 import 'package:nudge/core/layout.dart';
@@ -12,6 +11,7 @@ import 'package:nudge/core/today_provider.dart';
 import 'package:nudge/core/widgets/haptic_icon_button.dart';
 import 'package:nudge/core/widgets/hint_text.dart';
 import 'package:nudge/core/widgets/reveal.dart';
+import 'package:nudge/core/widgets/surface_card.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 import 'package:nudge/features/keep_items/keep_banner_provider.dart';
 
@@ -30,11 +30,7 @@ class KeepBanner extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(space8, space8, space8, 0),
               child: Tappable(
                 onTap: () => context.pushNamed(AppRoute.keepItems.name),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: context.colors.surface,
-                    borderRadius: corners,
-                  ),
+                child: SurfaceCard(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(
                       space16,

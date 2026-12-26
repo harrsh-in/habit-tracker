@@ -156,6 +156,8 @@ One widget per kind. A screen never styles its own `FilledButton`, `TextButton` 
 
 ### Items and days
 
+- **Card** (`surface_card.dart`): `surface` with the shared corner. Cards of Plans, a locked item and the banner before Pro ends.
+
 - **Category tile** (`category_tile.dart`): 40 in lists, 32 in app bars and rows.
 - **Meta chip** (`meta_chip.dart`): small tag, grey or in one color on its soft tint.
 - **Date tile** (`date_tile.dart`): used by the date strip, every date grid and the dates of the month in Repeat. Selected is a solid accent, today has a thin accent outline.

@@ -9,6 +9,7 @@ import 'package:nudge/core/delete_action.dart';
 import 'package:nudge/core/layout.dart';
 import 'package:nudge/core/text_styles.dart';
 import 'package:nudge/core/widgets/haptic_icon_button.dart';
+import 'package:nudge/core/widgets/surface_card.dart';
 import 'package:nudge/core/widgets/tappable.dart';
 
 // An item a Free user cannot open: only its title and a lock. A tap opens the paywall, and it can still be deleted.
@@ -22,8 +23,7 @@ class LockedCard extends ConsumerWidget {
     final colors = context.colors;
     return Tappable(
       onTap: () => context.pushNamed(AppRoute.paywall.name),
-      child: DecoratedBox(
-        decoration: BoxDecoration(color: colors.surface, borderRadius: corners),
+      child: SurfaceCard(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(space16, space8, space4, space8),
           child: Row(

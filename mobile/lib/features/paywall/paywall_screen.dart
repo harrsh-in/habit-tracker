@@ -92,7 +92,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
           context,
           title: 'Cancel your subscription',
           message: 'You have lifetime Pro now. Your subscription still renews, and charges you until you cancel it in Google Play.',
-          confirmLabel: 'Manage or cancel',
+          confirmLabel: manageSubscriptionLabel,
           cancelLabel: 'Later',
         );
         if (isManaging) await openSubscriptionPage(messenger);
@@ -197,7 +197,7 @@ class _PaywallScreenState extends ConsumerState<PaywallScreen> {
             },
             QuietButton('Restore purchases', onPressed: _restore),
             QuietButton(
-              'Manage or cancel',
+              manageSubscriptionLabel,
               onPressed: () =>
                   openSubscriptionPage(ScaffoldMessenger.of(context)),
             ),
