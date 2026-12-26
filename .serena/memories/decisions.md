@@ -11,7 +11,7 @@
 - Commits go on `master` directly, with no branch, and never include temporary files.
 - One README, at the root.
 - Docs and memories hold only the current state, with no history. Only the release notes keep one file per version.
-- A deploy is started by hand from `scripts/manage.sh`. The only CI/CD is the workflow for the old privacy policy page on GitHub.
+- A deploy is started by hand from `scripts/manage.sh`. There is no CI/CD.
 
 ## Names
 
