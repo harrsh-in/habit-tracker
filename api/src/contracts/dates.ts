@@ -10,3 +10,9 @@ export const momentSchema = z.iso
   .datetime()
   .refine(hasYear)
   .transform((moment) => new Date(moment));
+
+// When a row was last changed on the phone, and when it was deleted.
+export const syncMoments = {
+  updatedAt: momentSchema,
+  deletedAt: momentSchema.nullable(),
+};

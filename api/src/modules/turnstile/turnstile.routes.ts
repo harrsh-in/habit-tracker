@@ -4,6 +4,8 @@ import { randomBytes } from 'node:crypto';
 
 import { z } from 'zod';
 
+import { noStore } from '../../lib/no-store';
+
 // The app can have another theme than the phone, so it says which one it needs.
 const themeSchema = z.enum(['auto', 'light', 'dark']).catch('auto');
 
@@ -55,7 +57,7 @@ export const turnstileRoutes: FastifyPluginCallback<{ siteKey: string }> = (
       return reply
         .type('text/html; charset=utf-8')
         .headers({
-          'cache-control': 'no-store',
+          ...noStore,
           'content-security-policy': `script-src 'nonce-${nonce}' 'strict-dynamic'; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`,
           'x-content-type-options': 'nosniff',
         })

@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { fromNodeHeaders } from 'better-auth/node';
 
 import { AppError } from '../../lib/errors';
+import { noStore } from '../../lib/no-store';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -16,7 +17,7 @@ declare module 'fastify' {
 export function requireUser(fastify: FastifyInstance, auth: Auth): void {
   fastify.decorateRequest('userId', '');
   fastify.addHook('onRequest', async (request, reply) => {
-    reply.header('cache-control', 'no-store');
+    reply.headers(noStore);
     const session = await auth.api.getSession({
       headers: fromNodeHeaders(request.headers),
     });

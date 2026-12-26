@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { momentSchema } from './dates';
+import { momentSchema, syncMoments } from './dates';
 import { categoryNameMaxLength, textUpTo } from './limits';
 
 // An id, which is text as the default categories have ids such as "other", or the name of an icon. All of the app are shorter, and Postgres cannot index a very long one.
@@ -14,6 +14,5 @@ export const categorySchema = z.object({
   // An ARGB number.
   color: z.int().min(0).max(0xffffffff),
   createdAt: momentSchema,
-  updatedAt: momentSchema,
-  deletedAt: momentSchema.nullable(),
+  ...syncMoments,
 });

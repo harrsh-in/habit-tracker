@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { dateSchema, momentSchema } from './dates';
 import { entryStatusSchema } from './entry';
-import { maxAmount } from './limits';
+import { amountSchema } from './limits';
 
 // A row of the `activities` table as the app sends it. The server adds `userId` from the session and `change`.
 export const activitySchema = z.object({
@@ -10,6 +10,6 @@ export const activitySchema = z.object({
   actionId: z.uuidv4(),
   date: dateSchema,
   status: entryStatusSchema,
-  amount: z.number().nonnegative().max(maxAmount),
+  amount: amountSchema,
   changedAt: momentSchema,
 });

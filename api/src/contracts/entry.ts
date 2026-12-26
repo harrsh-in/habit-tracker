@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import { dateSchema, momentSchema } from './dates';
-import { maxAmount, noteMaxLength, textUpTo } from './limits';
+import { dateSchema, syncMoments } from './dates';
+import { amountSchema, noteMaxLength, targetSchema, textUpTo } from './limits';
 
 export const entryStatusSchema = z.enum([
   'pending',
@@ -17,10 +17,9 @@ export const entrySchema = z
     date: dateSchema,
     status: entryStatusSchema,
     note: textUpTo(noteMaxLength).nullable(),
-    amount: z.number().nonnegative().max(maxAmount).nullable(),
-    target: z.number().positive().max(maxAmount).nullable(),
-    updatedAt: momentSchema,
-    deletedAt: momentSchema.nullable(),
+    amount: amountSchema.nullable(),
+    target: targetSchema.nullable(),
+    ...syncMoments,
   })
   .refine(({ amount, target }) => (amount === null) === (target === null), {
     path: ['target'],

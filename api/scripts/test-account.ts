@@ -7,6 +7,7 @@ import { createDatabase } from '../src/db';
 import { users } from '../src/db/schemas';
 import { createLogger } from '../src/lib/logger';
 import { createAuth } from '../src/modules/auth/auth';
+import { createMemoryStorage } from '../src/test/memory-storage';
 
 // Makes or deletes the account of scripts/e2e.sh. Its email counts as verified, so no code is sent.
 const env = parseEnv(process.env);
@@ -30,13 +31,7 @@ try {
       env,
       database: drizzleAdapter(database, { provider: 'pg', usePlural: true }),
       // Nobody logs in here, so nothing has to be kept.
-      secondaryStorage: {
-        get: () => null,
-        set: () => undefined,
-        delete: () => undefined,
-        getAndDelete: () => null,
-        increment: () => 1,
-      },
+      secondaryStorage: createMemoryStorage(),
       sendEmail: async () => Promise.resolve(),
       logger,
     });

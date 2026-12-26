@@ -24,7 +24,7 @@ import {
   actionValueTypeSchema,
 } from '../../contracts/action';
 import { entryStatusSchema } from '../../contracts/entry';
-import { users } from './auth';
+import { ownerId } from './auth';
 
 // The server copy of the tables in `mobile/lib/core/database.dart`, with the same column names. The app makes the ids, so every key starts with the user: nobody can reach or block a row of another user, not even with the same id.
 
@@ -40,11 +40,6 @@ const syncColumns = {
   deletedAt: moment(),
   change,
 };
-
-const ownerId = () =>
-  uuid()
-    .notNull()
-    .references(() => users.id, { onDelete: 'cascade' });
 
 export const actionKind = pgEnum('action_kind', actionKindSchema.enum);
 export const actionStatus = pgEnum('action_status', actionStatusSchema.enum);

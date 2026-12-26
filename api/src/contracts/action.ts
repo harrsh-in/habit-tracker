@@ -1,8 +1,13 @@
 import { z } from 'zod';
 
 import { categoryKeySchema } from './category';
-import { dateSchema, momentSchema } from './dates';
-import { maxAmount, textUpTo, titleMaxLength, unitMaxLength } from './limits';
+import { dateSchema, syncMoments } from './dates';
+import {
+  targetSchema,
+  textUpTo,
+  titleMaxLength,
+  unitMaxLength,
+} from './limits';
 
 // The names are the ones the app stores. The database makes its enums from these lists.
 export const actionKindSchema = z.enum(['habit', 'recurring', 'oneOff']);
@@ -34,10 +39,9 @@ export const actionSchema = z
     reminder: actionReminderSchema,
     recurrenceRule: recurrenceRuleSchema.nullable(),
     valueType: actionValueTypeSchema,
-    target: z.number().positive().max(maxAmount).nullable(),
+    target: targetSchema.nullable(),
     unit: textUpTo(unitMaxLength).min(1).nullable(),
-    updatedAt: momentSchema,
-    deletedAt: momentSchema.nullable(),
+    ...syncMoments,
   })
   .refine(
     ({ startDate, endDate }) => endDate === null || endDate >= startDate,

@@ -3,6 +3,7 @@ import type { FastifyPluginCallback } from 'fastify';
 
 import { fromNodeHeaders } from 'better-auth/node';
 
+import { noStore } from '../../lib/no-store';
 import { clientIpHeader } from './auth';
 
 // Far more than any form of the app sends.
@@ -30,7 +31,7 @@ export const authRoutes: FastifyPluginCallback<{ auth: Auth }> = (
     handler: async (request, reply) => {
       const headers = fromNodeHeaders(request.headers);
       headers.set(clientIpHeader, request.ip);
-      reply.header('cache-control', 'no-store');
+      reply.headers(noStore);
 
       return auth.handler(
         new Request(new URL(request.url, auth.options.baseURL), {
