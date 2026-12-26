@@ -60,17 +60,11 @@ mixin AccountRequest<Page extends ConsumerStatefulWidget>
     return controller;
   }
 
-  // The button that sends. [needsCheck] is for the paths behind the security check, which shows in its place until it is passed.
-  Widget submitButton(
-    String label,
-    VoidCallback onTap, {
-    bool needsCheck = true,
-  }) => SubmitButton(
-    label: label,
-    onTap: onTap,
+  // For `SubmitButton`, on the paths behind the security check: it takes the token until the page has one.
+  SendState get sendState => (
     isSending: isSending,
     error: error,
-    onToken: needsCheck && _token == null ? _takeToken : null,
+    onToken: _token == null ? _takeToken : null,
   );
 
   void _takeToken(String token) {

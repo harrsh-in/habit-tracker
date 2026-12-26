@@ -13,6 +13,7 @@ import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
 import 'package:nudge/features/account/start_login.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 class LogInScreen extends ConsumerStatefulWidget {
   const LogInScreen({super.key});
@@ -77,7 +78,7 @@ class _LogInScreenState extends ConsumerState<LogInScreen>
           problem: passwordIssue,
           onSubmitted: _submit,
         ),
-        submitButton('Log in', _submit),
+        SubmitButton(label: 'Log in', onTap: _submit, state: sendState),
         QuietButton(
           'Forgot your password?',
           onPressed: () => context.pushNamed(

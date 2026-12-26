@@ -7,28 +7,31 @@ import 'package:nudge/core/widgets/reveal.dart';
 import 'package:nudge/features/account/request_error.dart';
 import 'package:nudge/features/account/turnstile_box.dart';
 
-// The main action of an account page, with why the last try failed above it. It turns while the server answers. With [onToken] the security check is in its place until it is passed (user choice).
+// What the button of an account page shows. [onToken] is null when no check is needed, or when it is passed.
+typedef SendState = ({
+  bool isSending,
+  String? error,
+  ValueChanged<String>? onToken,
+});
+
+// The main action of an account page, with why the last try failed above it. It turns while the server answers. With `onToken` the security check is in its place until it is passed (user choice).
 class SubmitButton extends StatelessWidget {
   const SubmitButton({
     required this.label,
     required this.onTap,
-    required this.isSending,
-    required this.error,
-    this.onToken,
+    required this.state,
     super.key,
   });
 
   final String label;
   final VoidCallback onTap;
-  final bool isSending;
-  final String? error;
-  // Null when no check is needed, or when it is passed.
-  final ValueChanged<String>? onToken;
+  final SendState state;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final onToken = isSending ? null : this.onToken;
+    final (:isSending, :error, onToken: check) = state;
+    final onToken = isSending ? null : check;
     return Column(
       children: [
         Reveal(

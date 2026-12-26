@@ -8,6 +8,7 @@ import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
 import 'package:nudge/features/account/start_login.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 // The last step of a sign-up. The right code logs in.
 class VerifyEmailScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _VerifyEmailScreenState extends ConsumerState<VerifyEmailScreen>
         problem: shown([codeProblem(_code.text)]).single,
       ),
       CodeNote(isNewSent: _isNewCodeSent, onNew: _sendCode),
-      submitButton('Verify email', _submit),
+      SubmitButton(label: 'Verify email', onTap: _submit, state: sendState),
     ],
   );
 }

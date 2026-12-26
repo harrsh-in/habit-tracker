@@ -9,6 +9,7 @@ import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
 import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/password_field.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 // Two steps on one page: the email, then the code from it with the new password.
 class ForgotPasswordScreen extends ConsumerStatefulWidget {
@@ -86,7 +87,11 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
               showsRules: true,
               onSubmitted: _submit,
             ),
-            submitButton('Change password', _submit),
+            SubmitButton(
+              label: 'Change password',
+              onTap: _submit,
+              state: sendState,
+            ),
           ],
         )
       : AccountPage(
@@ -100,7 +105,7 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen>
               problem: shown(_problems).single,
               onSubmitted: _submit,
             ),
-            submitButton('Send code', _submit),
+            SubmitButton(label: 'Send code', onTap: _submit, state: sendState),
           ],
         );
 }

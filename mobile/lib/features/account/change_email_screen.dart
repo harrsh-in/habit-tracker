@@ -10,6 +10,7 @@ import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/code_field.dart';
 import 'package:nudge/features/account/code_note.dart';
 import 'package:nudge/features/account/email_field.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 // Two steps on one page: the new email, then the code sent to it.
 class ChangeEmailScreen extends ConsumerStatefulWidget {
@@ -80,7 +81,11 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
                 problem: issue,
               ),
               CodeNote(isNewSent: _isNewCodeSent, onNew: _sendCode),
-              submitButton('Change email', _submit),
+              SubmitButton(
+                label: 'Change email',
+                onTap: _submit,
+                state: sendState,
+              ),
             ],
           )
         : AccountPage(
@@ -96,7 +101,11 @@ class _ChangeEmailScreenState extends ConsumerState<ChangeEmailScreen>
                 label: 'New email',
                 onSubmitted: _submit,
               ),
-              submitButton('Send code', _submit),
+              SubmitButton(
+                label: 'Send code',
+                onTap: _submit,
+                state: sendState,
+              ),
             ],
           );
   }

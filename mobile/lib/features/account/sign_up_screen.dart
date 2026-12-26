@@ -11,6 +11,7 @@ import 'package:nudge/features/account/email_field.dart';
 import 'package:nudge/features/account/name_field.dart';
 import 'package:nudge/features/account/page_switch.dart';
 import 'package:nudge/features/account/password_field.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 class SignUpScreen extends ConsumerStatefulWidget {
   const SignUpScreen({super.key});
@@ -80,7 +81,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen>
           showsRules: true,
           onSubmitted: _submit,
         ),
-        submitButton('Sign up', _submit),
+        SubmitButton(label: 'Sign up', onTap: _submit, state: sendState),
         const HintText(
           'With an account, a copy of your habits, tasks, notes and categories is kept on our server, also of the ones on this phone now. Without one, the app works too, and they stay on this phone. You can delete the account at any time in Settings. It is then erased from our server for good.',
           textAlign: TextAlign.center,

@@ -10,6 +10,7 @@ import 'package:nudge/core/widgets/heading.dart';
 import 'package:nudge/features/account/account_problems.dart';
 import 'package:nudge/features/account/account_request.dart';
 import 'package:nudge/features/account/password_field.dart';
+import 'package:nudge/features/account/submit_button.dart';
 
 // The server refuses a new password without the current one.
 class ChangePasswordForm extends ConsumerStatefulWidget {
@@ -92,7 +93,11 @@ class _ChangePasswordFormState extends ConsumerState<ChangePasswordForm>
             isNew: true,
             onSubmitted: _submit,
           ),
-          submitButton('Change password', _submit, needsCheck: false),
+          SubmitButton(
+            label: 'Change password',
+            onTap: _submit,
+            state: (isSending: isSending, error: error, onToken: null),
+          ),
         ],
       ),
     );
