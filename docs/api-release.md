@@ -26,9 +26,9 @@ In the dashboard of `harrsh.com`. The settings below, except DNS and the certifi
 
 ### Step 2: secrets
 
-Local work and the server both read the Infisical environment `prod`.
+Local work reads the Infisical environment `dev`, the server only `prod`.
 
-- [ ] Copy `prod` to a new environment `dev`, so local work keeps its own passwords. Then use `INFISICAL_ENV=dev` for local commands.
+- [ ] Make the environment `dev` as a copy of `prod`. Local commands fail without it. Keep the database and Redis passwords the same as long as the local Docker volume exists, as Postgres keeps the one it was made with.
 - [ ] Make a private R2 bucket for the backups, and a token that can read and write only that bucket.
 - [ ] Fill these in `prod`:
 

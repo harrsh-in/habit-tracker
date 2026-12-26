@@ -23,7 +23,7 @@ Your daily routine planner for Android. One app for habits, recurring tasks and 
 
 - App: Flutter with Dart 3.14.3 or newer, the Android SDK and Java 25 (an older version cannot build the app). Then `cd mobile && flutter pub get`.
 - API: Node 26 or newer and pnpm. Then `cd api && pnpm install`. Docker and the Infisical CLI are needed for the local Postgres and Redis and for the secrets.
-- API secrets in Infisical: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_PASSWORD`, `REDIS_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` (32 characters or more), `RESEND_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`.
+- API secrets in Infisical, in `dev` for this computer and in `prod` for the server: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `DATABASE_URL`, `REDIS_PASSWORD`, `REDIS_URL`, `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET` (32 characters or more), `RESEND_API_KEY`, `EMAIL_FROM`, `TURNSTILE_SECRET_KEY`, `TURNSTILE_SITE_KEY`.
 - Optional: `ALLOW_INSECURE_ORIGINS` (`true` allows an `http://` address, for local work only), `DATABASE_POOL_MAX` (10), `DATABASE_STATEMENT_TIMEOUT_MS` (30000), `REDIS_MAXMEMORY` (`192mb`, always below the 256 MB of the container), `REDIS_STARTUP_RETRY_WINDOW_MS` (30000), `LOG_LEVEL` (`info`).
 - For the server only: `ORIGIN_CERTIFICATE`, `ORIGIN_KEY`, `RESTIC_REPOSITORY`, `RESTIC_PASSWORD`, `BACKUP_ACCESS_KEY_ID`, `BACKUP_SECRET_ACCESS_KEY` ([server release steps](docs/api-release.md)).
 - Run the API: start Docker and apply the migrations with `bash scripts/manage.sh`, then `cd api && pnpm dev`. The commands for local work use the Docker services on this computer and the Turnstile test keys (`api/scripts/run-local.sh`).

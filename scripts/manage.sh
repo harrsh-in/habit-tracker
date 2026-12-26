@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
 # Interactive menu for project tasks: Docker (local Postgres and Redis), migrations, studio, reset, deploy.
 # Runs one task, then exits. All Docker commands live here. Destructive steps ask first.
-# Secrets come from the Infisical environment "prod", the only one for now. Override with INFISICAL_ENV.
+# Secrets come from Infisical: the environment "dev" for this computer, "prod" for the server.
 set -u
 
 cd "$(dirname "$0")/../api"
 
-export INFISICAL_ENV="${INFISICAL_ENV:-prod}"
-printf 'Using Infisical environment: %s\n' "$INFISICAL_ENV"
+export INFISICAL_ENV=dev
 
 confirm() {
   local answer
@@ -28,6 +27,7 @@ deploy() {
   local server
   read -r -p "SSH name of the server: " server
   [ -n "$server" ] || { echo "Cancelled."; return 0; }
+  export INFISICAL_ENV=prod
   confirm "This backs up the database on '$server', applies the migrations and starts the code of this folder, with the secrets of '$INFISICAL_ENV'. Continue?" || return 0
   compose_file=docker-compose.yml
   export DOCKER_HOST="ssh://$server"
