@@ -19,7 +19,7 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Need | Use |
 | --- | --- |
 | Row times, amounts, owner column, no-store | `syncMoments`, `amountSchema`, `targetSchema`, `ownerId`, `noStore` |
-| One field of a body, rate limit, rows in a batch, Better Auth database | `bodyField`, `perMinute`, `countRows`, `postgresAdapter` |
+| One field of a body, rate limit, rows in a batch, Better Auth database | `bodyField`, `perMinute`, `limitPerUser`, `countRows`, `postgresAdapter` |
 | The auth with the real services, refuse a blocked user | `createServerAuth`, `refuseBlocked` |
 | Call a Google API as a service account | `createGoogleFetch` |
 | Is a user Pro, save what Google says about a purchase | `requirePro`, `hasAccess`, `savePurchase` |
