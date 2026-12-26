@@ -5,11 +5,15 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { purchases, users } from '../../db/schemas';
-import { createLogger } from '../../lib/logger';
 import { buildTestApp, testAuthEnv } from '../../test/build-test-app';
-import { createFakeGoogle, subscription } from '../../test/fake-google';
+import {
+  createFakeGoogle,
+  subscription,
+  testCredentials,
+} from '../../test/fake-google';
 import { insertUser } from '../../test/insert-user';
 import { createTestDatabase } from '../../test/test-database';
+import { testLogger } from '../../test/test-logger';
 import { createProAccount } from '../auth/create-pro-account';
 import { postgresAdapter } from '../auth/postgres-adapter';
 import { deleteUnpaid } from './delete-unpaid';
@@ -26,16 +30,14 @@ const hoursAgo = (hours: number) => new Date(Date.now() - hours * 3_600_000);
 
 describe('deleteUnpaid', () => {
   const { client, database } = createTestDatabase();
-  const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
-  const credentials = { client_email: 'a@example.com', private_key: 'k' };
-  const play = createPlayApi(credentials);
+  const play = createPlayApi(testCredentials);
   const google = createFakeGoogle();
   const read = createNotificationReader({
     database,
     play,
-    credentials,
+    credentials: testCredentials,
     subscription: 'projects/nudge/subscriptions/play',
-    logger,
+    logger: testLogger,
   });
   // With its rows in the database, as on the server.
   const { app, auth } = buildTestApp(
@@ -45,7 +47,8 @@ describe('deleteUnpaid', () => {
     postgresAdapter(database),
   );
 
-  const cleanUp = async () => deleteUnpaid({ auth, database, logger }, read);
+  const cleanUp = async () =>
+    deleteUnpaid({ auth, database, logger: testLogger }, read);
   const isThere = async (userId: string) =>
     (await findAccount(database, userId)) !== undefined;
   const addUnpaid = async () =>
@@ -105,7 +108,10 @@ describe('deleteUnpaid', () => {
       password: 'First-password-1',
     };
     const make = async () =>
-      createProAccount({ env: testAuthEnv, database, logger }, account);
+      createProAccount(
+        { env: testAuthEnv, database, logger: testLogger },
+        account,
+      );
     await make();
     await expect(make()).rejects.toThrow('User already exists');
     const signedIn = await auth.api.signInEmail({

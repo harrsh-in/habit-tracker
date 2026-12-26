@@ -30,4 +30,5 @@ These rules apply to every task in this folder, including plan mode, planning, r
 | Delete an account and its logins on the server, find its id by the email | `eraseAccount`, `findUserId` |
 | A verified account with Pro, for a script | `createProAccount` |
 | Tests: rows, database, signed-up user, email code, rate limit hits | `test/rows.ts`, `createTestDatabase`, `createLogIn`, `readCode`, `countLimited` |
-| Tests: Google Play and Pub/Sub, the row of a user | `createFakeGoogle`, `insertUser` |
+| Tests: Google Play and Pub/Sub, a service account, the row of a user | `createFakeGoogle`, `testCredentials`, `insertUser` |
+| Tests: a logger that stays quiet | `testLogger` |

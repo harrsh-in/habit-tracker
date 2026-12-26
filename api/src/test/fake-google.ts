@@ -11,6 +11,12 @@ export const googleAuthLibrary = {
   },
 };
 
+// The key of a service account that nobody has.
+export const testCredentials = {
+  client_email: 'a@example.com',
+  private_key: 'k',
+};
+
 const inDays = (days: number) =>
   new Date(Date.now() + days * 86_400_000).toISOString();
 

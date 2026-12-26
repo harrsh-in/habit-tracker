@@ -4,15 +4,13 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it, vi } from 'vitest';
 
-import { createLogger } from '../../lib/logger';
 import { buildTestApp } from '../../test/build-test-app';
+import { testLogger } from '../../test/test-logger';
 import {
   createIntegrityCheck,
   integrityTokenHeader,
   requestHashHeader,
 } from './integrity-check';
-
-const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
 
 const good = {
   requestDetails: {
@@ -37,7 +35,7 @@ const check = async (
   createIntegrityCheck({
     mode,
     decodeToken: async () => Promise.resolve(payload),
-    logger,
+    logger: testLogger,
   })(
     '/sign-in/email',
     new Headers({
@@ -84,7 +82,7 @@ describe('integrity check', () => {
     const isPassed = await createIntegrityCheck({
       mode: 'enforce',
       decodeToken: async () => Promise.reject(new Error('quota')),
-      logger,
+      logger: testLogger,
     })('/sign-in/email', new Headers({ [integrityTokenHeader]: 'token' }));
     expect(isPassed).toBe(true);
   });

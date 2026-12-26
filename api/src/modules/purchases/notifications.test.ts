@@ -7,14 +7,15 @@ import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { purchases } from '../../db/schemas';
-import { createLogger } from '../../lib/logger';
 import {
   createFakeGoogle,
   lifetime,
   subscription,
+  testCredentials,
 } from '../../test/fake-google';
 import { insertUser } from '../../test/insert-user';
 import { createTestDatabase } from '../../test/test-database';
+import { testLogger } from '../../test/test-logger';
 import { createNotificationReader, startNotifications } from './notifications';
 import { createPlayApi } from './play-api';
 
@@ -27,20 +28,18 @@ vi.mock('node:timers/promises', () => ({
   setTimeout: async () => Promise.resolve(),
 }));
 
-const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
 const renewed = 2;
 const revoked = 12;
 
 describe('notifications', () => {
   const { client, database } = createTestDatabase();
-  const credentials = { client_email: 'a@example.com', private_key: 'k' };
   const google = createFakeGoogle();
   const read = createNotificationReader({
     database,
-    play: createPlayApi(credentials),
-    credentials,
+    play: createPlayApi(testCredentials),
+    credentials: testCredentials,
     subscription: 'projects/nudge/subscriptions/play',
-    logger,
+    logger: testLogger,
   });
 
   const notifySubscription = (
@@ -242,7 +241,7 @@ describe('startNotifications', () => {
         calls.push('hourly');
         return Promise.resolve();
       },
-      logger,
+      testLogger,
     );
 
     await promise;
@@ -268,7 +267,7 @@ describe('startNotifications', () => {
           });
         }),
       async () => Promise.resolve(),
-      logger,
+      testLogger,
     );
 
     await expect(stop()).resolves.toBeUndefined();

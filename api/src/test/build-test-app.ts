@@ -10,9 +10,9 @@ import { memoryAdapter } from 'better-auth/adapters/memory';
 import { drizzle } from 'drizzle-orm/pglite';
 
 import { buildApp } from '../app';
-import { createLogger } from '../lib/logger';
 import { createAuth } from '../modules/auth/auth';
 import { createMemoryStorage } from '../modules/auth/memory-storage';
+import { testLogger } from './test-logger';
 
 export const testAuthEnv = {
   BETTER_AUTH_SECRET: 'a-secret-that-is-only-used-in-tests',
@@ -39,7 +39,6 @@ export function buildTestApp(
     isForceUpdateEnabled: false,
   },
 ): TestApp {
-  const logger = createLogger({ LOG_LEVEL: 'fatal', NODE_ENV: 'test' });
   const emails: Email[] = [];
   const authTables = { user: [], session: [], account: [] };
   const auth = createAuth({
@@ -52,7 +51,7 @@ export function buildTestApp(
     },
     checkIntegrity,
     billing: { database, play },
-    logger,
+    logger: testLogger,
   });
 
   return {
@@ -63,7 +62,7 @@ export function buildTestApp(
       pingRedis: async () => Promise.resolve(),
       turnstileSiteKey: 'turnstile-site-key',
       versionGate,
-      logger,
+      logger: testLogger,
     }),
     auth,
     emails,

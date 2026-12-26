@@ -10,6 +10,7 @@ import {
   createFakeGoogle,
   lifetime,
   subscription,
+  testCredentials,
 } from '../../test/fake-google';
 import { createLogIn } from '../../test/log-in';
 import { createTestDatabase } from '../../test/test-database';
@@ -22,10 +23,7 @@ vi.mock(
 
 describe('purchases', () => {
   const { client, database } = createTestDatabase();
-  const play = createPlayApi({
-    client_email: 'a@example.com',
-    private_key: 'k',
-  });
+  const play = createPlayApi(testCredentials);
   const { app, auth, emails } = buildTestApp(database, undefined, play);
   const logIn = createLogIn(auth, database, emails);
   const google = createFakeGoogle();

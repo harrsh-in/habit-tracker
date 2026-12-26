@@ -1,17 +1,14 @@
 import { afterEach, expect, it, vi } from 'vitest';
 
+import { testCredentials } from '../../test/fake-google';
 import { createGoogleDecoder } from './google-decoder';
 
-vi.mock('google-auth-library', () => ({
-  JWT: class {
-    getAccessToken = async () => Promise.resolve({ token: 'access' });
-  },
-}));
+vi.mock(
+  'google-auth-library',
+  async () => (await import('../../test/fake-google')).googleAuthLibrary,
+);
 
-const decode = createGoogleDecoder({
-  client_email: 'nudge@example.com',
-  private_key: 'key',
-});
+const decode = createGoogleDecoder(testCredentials);
 const answerWith = (response: Response) =>
   vi.stubGlobal('fetch', async () => Promise.resolve(response));
 
