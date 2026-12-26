@@ -1,6 +1,29 @@
 {
   "model": "opusplan",
   "permissions": {
+    "allow": [
+      "mcp__serena__initial_instructions",
+      "mcp__serena__serena_repl",
+      "Bash(serena memories *)",
+      "Bash(bash scripts/check.sh*)",
+      "Bash(bash scripts/dev.sh*)",
+      "Bash(dart *)",
+      "Bash(flutter *)",
+      "Bash(pnpm run build)",
+      "Bash(pnpm run check-types)",
+      "Bash(pnpm run format*)",
+      "Bash(pnpm run lint*)",
+      "Bash(pnpm run test)",
+      "Bash(pnpm run test *)",
+      "Bash(pnpm exec eslint *)",
+      "Bash(pnpm exec prettier *)",
+      "Bash(pnpm exec tsc *)",
+      "Bash(pnpm exec vitest *)",
+      "Bash(rtk lint*)",
+      "Bash(rtk prettier*)",
+      "Bash(rtk tsc*)",
+      "Bash(rtk vitest*)"
+    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.local)",
@@ -10,16 +33,10 @@
       "Read(**/*.jks)",
       "Read(**/*.keystore)",
       "Read(**/*.pem)",
-      "Bash(*git push --force*)",
-      "Bash(*git push -f*)",
       "Bash(*infisical export*)",
       "Bash(*infisical secrets*)"
     ],
     "ask": [
-      "Bash(*git commit*)",
-      "Bash(*git push*)",
-      "Bash(*git reset --hard*)",
-      "Bash(*git clean*)",
       "Bash(*manage.sh*)",
       "Bash(*seed.sh*)",
       "Bash(*e2e.sh*)",
@@ -27,6 +44,7 @@
       "Bash(*migration:apply*)",
       "Bash(*infisical *)",
       "Bash(ssh *)",
+      "Bash(rtk ssh *)",
       "Bash(*adb uninstall*)",
       "Bash(*pm clear*)",
       "Bash(*docker volume rm*)"
@@ -56,8 +74,7 @@
   },
   "enabledPlugins": {
     "figma@claude-plugins-official": false,
-    "posthog@anthropic-plugin-directory": true,
-    "frontend-design@claude-plugins-official": true
+    "posthog@anthropic-plugin-directory": false
   },
   "autoMemoryEnabled": false
 }
