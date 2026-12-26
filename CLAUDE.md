@@ -37,6 +37,16 @@ Serena needs version 2 or newer. It has one tool, `serena_repl`, which runs Pyth
 - Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`. It does not start the API.
 - Full gate: `bash scripts/check.sh`. It covers the API and Flutter.
 
+## Planning
+
+Plan every big task with Opus before any code change. The user approves the plan first.
+
+- Big task: it touches more than one folder or more than 3 files, or sync, accounts, the database, the API contract, notifications or usage data, or it has more than one sensible design. A small fix needs no plan.
+- First gather on the current model: the memories, and with Serena the symbols, callers and tests the change touches.
+- Then call `EnterPlanMode`. `.claude/settings.json` sets the model `opusplan`, so plan mode runs on Opus with the same conversation. Plan from what is already there. Read again only for a missing fact, and start no agent to explore.
+- The plan names each file and symbol to change, how to verify it, the risks and the open questions, so the work after it needs no new exploring.
+- Use a planning agent (`model: "opus"`) only when the user asks for one or plan mode is not possible. The `Plan` agent does not get this file, so its brief holds everything: the user's words, the rules that apply, the facts from memory, each file with its role and the code that matters pasted in, the tests, what is decided and what is open. Tell it to read a file only for a fact the brief does not have.
+
 ## Errors
 
 Every error must be fixed, whoever caused it. Do not call an error pre-existing or not yours. Lint errors, type errors, build failures and failing tests all block "done" until fixed.

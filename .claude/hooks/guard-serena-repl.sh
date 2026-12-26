@@ -12,7 +12,7 @@ if [[ "$code" =~ $escape ]]; then
   exit 2
 fi
 
-secret='(^|[^[:alnum:]_])\.env($|[^[:alnum:]_.]|\.(local|development|production|staging|test))|\.pem|id_rsa|id_ed25519|secrets/'
+secret='(^|[^[:alnum:]_])\.env($|[^[:alnum:]_.]|\.(local|development|production|staging|test))|\.deploy\.env|key\.properties|\.jks|\.keystore|\.pem|id_rsa|id_ed25519|secrets/'
 if [[ "$code" =~ $secret ]]; then
   echo 'Blocked: secret file access. Ask user first.' >&2
   exit 2
