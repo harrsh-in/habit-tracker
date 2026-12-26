@@ -11,9 +11,7 @@ import {
 
 // The names are the ones the app stores. The database makes its enums from these lists.
 export const actionKindSchema = z.enum(['habit', 'recurring', 'oneOff']);
-export const actionStatusSchema = z.enum(['active']);
 export const actionReminderSchema = z.enum(['none', 'notification', 'alarm']);
-export const actionValueTypeSchema = z.enum(['yes_no', 'numeric']);
 
 // Written by `Recurrence.toRule` in `mobile/lib/core/recurrence.dart`, which explains the numbers in `days`.
 const recurrenceRuleSchema = z.object({
@@ -30,7 +28,6 @@ export const actionSchema = z
     categoryId: categoryKeySchema,
     title: textUpTo(titleMaxLength).min(1),
     kind: actionKindSchema,
-    status: actionStatusSchema,
     priority: z.int().min(1).max(4),
     startDate: dateSchema,
     endDate: dateSchema.nullable(),
@@ -38,7 +35,6 @@ export const actionSchema = z
     scheduledTime: z.iso.time({ precision: -1 }).nullable(),
     reminder: actionReminderSchema,
     recurrenceRule: recurrenceRuleSchema.nullable(),
-    valueType: actionValueTypeSchema,
     target: targetSchema.nullable(),
     unit: textUpTo(unitMaxLength).min(1).nullable(),
     ...syncMoments,
@@ -55,13 +51,7 @@ export const actionSchema = z
       reminder === 'none' || scheduledTime !== null,
     { path: ['scheduledTime'], error: 'A reminder needs a time' },
   )
-  .refine(
-    ({ valueType, target, unit }) =>
-      [target, unit].every(
-        (part) => (part !== null) === (valueType === 'numeric'),
-      ),
-    {
-      path: ['target'],
-      error: 'Only a numeric action has a target and a unit, and it needs both',
-    },
-  );
+  .refine(({ target, unit }) => (target === null) === (unit === null), {
+    path: ['target'],
+    error: 'A numeric action needs both a target and a unit',
+  });

@@ -1,5 +1,4 @@
 import { redisStorage } from '@better-auth/redis-storage';
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
 import { buildApp } from './app';
 import { parseEnv } from './config';
@@ -8,6 +7,7 @@ import { createEmailSender } from './lib/email';
 import { createLogger } from './lib/logger';
 import { connectRedis, createRedis } from './lib/redis';
 import { createAuth } from './modules/auth/auth';
+import { postgresAdapter } from './modules/auth/postgres-adapter';
 
 const shutdownTimeoutMs = 10_000;
 
@@ -17,11 +17,7 @@ const { database, pool } = createDatabase(env, logger);
 const redis = createRedis(env.REDIS_URL, logger);
 const auth = createAuth({
   env,
-  database: drizzleAdapter(database, {
-    provider: 'pg',
-    usePlural: true,
-    transaction: true,
-  }),
+  database: postgresAdapter(database),
   secondaryStorage: redisStorage({ client: redis, keyPrefix: 'nudge:auth:' }),
   sendEmail: createEmailSender(env),
   logger: logger.child({ module: 'auth' }),

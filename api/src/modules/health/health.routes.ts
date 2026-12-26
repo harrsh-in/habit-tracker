@@ -4,8 +4,12 @@ import type { FastifyPluginAsync } from 'fastify';
 import rateLimit from '@fastify/rate-limit';
 import { sql } from 'drizzle-orm';
 
+import { perMinute } from '../../lib/per-minute';
+
 // An uptime service calls once a minute or so.
 const maxRequestsPerMinute = 30;
+
+export const okStatus = { status: 'ok' };
 
 interface HealthDependencies {
   database: Database;
@@ -17,13 +21,10 @@ export const healthRoutes: FastifyPluginAsync<HealthDependencies> = async (
   fastify,
   { database, pingRedis },
 ) => {
-  await fastify.register(rateLimit, {
-    max: maxRequestsPerMinute,
-    timeWindow: '1 minute',
-  });
+  await fastify.register(rateLimit, perMinute(maxRequestsPerMinute));
 
   fastify.get('/health', async () => {
     await Promise.all([database.execute(sql`select 1`), pingRedis()]);
-    return { status: 'ok' };
+    return okStatus;
   });
 };

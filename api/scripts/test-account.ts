@@ -1,4 +1,3 @@
-import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 
@@ -7,6 +6,7 @@ import { createDatabase } from '../src/db';
 import { users } from '../src/db/schemas';
 import { createLogger } from '../src/lib/logger';
 import { createAuth } from '../src/modules/auth/auth';
+import { postgresAdapter } from '../src/modules/auth/postgres-adapter';
 import { createMemoryStorage } from '../src/test/memory-storage';
 
 // Makes or deletes the account of scripts/e2e.sh. Its email counts as verified, so no code is sent.
@@ -29,7 +29,7 @@ try {
   if (command === 'create') {
     const auth = createAuth({
       env,
-      database: drizzleAdapter(database, { provider: 'pg', usePlural: true }),
+      database: postgresAdapter(database),
       // Nobody logs in here, so nothing has to be kept.
       secondaryStorage: createMemoryStorage(),
       sendEmail: async () => Promise.resolve(),

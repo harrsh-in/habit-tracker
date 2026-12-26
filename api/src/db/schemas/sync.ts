@@ -1,3 +1,5 @@
+import type { AnyPgColumn } from 'drizzle-orm/pg-core';
+
 import { sql } from 'drizzle-orm';
 import {
   bigint,
@@ -17,12 +19,7 @@ import {
   uuid,
 } from 'drizzle-orm/pg-core';
 
-import {
-  actionKindSchema,
-  actionReminderSchema,
-  actionStatusSchema,
-  actionValueTypeSchema,
-} from '../../contracts/action';
+import { actionKindSchema, actionReminderSchema } from '../../contracts/action';
 import { entryStatusSchema } from '../../contracts/entry';
 import { ownerId } from './auth';
 
@@ -42,14 +39,9 @@ const syncColumns = {
 };
 
 export const actionKind = pgEnum('action_kind', actionKindSchema.enum);
-export const actionStatus = pgEnum('action_status', actionStatusSchema.enum);
 export const actionReminder = pgEnum(
   'action_reminder',
   actionReminderSchema.enum,
-);
-export const actionValueType = pgEnum(
-  'action_value_type',
-  actionValueTypeSchema.enum,
 );
 export const entryStatus = pgEnum('entry_status', entryStatusSchema.enum);
 
@@ -84,7 +76,6 @@ export const actions = pgTable(
     categoryId: text().notNull(),
     title: text().notNull(),
     kind: actionKind().notNull(),
-    status: actionStatus().notNull(),
     priority: smallint().notNull(),
     // Dates and times of day have no time zone: 10:00 is 10:00 wherever the phone is.
     startDate: date().notNull(),
@@ -92,7 +83,6 @@ export const actions = pgTable(
     scheduledTime: time({ precision: 0 }),
     reminder: actionReminder().notNull(),
     recurrenceRule: jsonb(),
-    valueType: actionValueType().notNull(),
     target: doublePrecision(),
     unit: text(),
     ...syncColumns,
@@ -114,19 +104,31 @@ export const actions = pgTable(
     ),
     check(
       'actions_target_check',
-      sql`case ${table.valueType} when 'numeric' then num_nulls(${table.target}, ${table.unit}) = 0 and ${table.target} > 0 else num_nonnulls(${table.target}, ${table.unit}) = 0 end`,
+      sql`num_nulls(${table.target}, ${table.unit}) <> 1 and ${table.target} > 0`,
     ),
   ],
 );
+
+// What a result of a day, and a change of it, are about.
+const dayColumns = () => ({
+  userId: uuid().notNull(),
+  actionId: uuid().notNull(),
+  date: date().notNull(),
+  status: entryStatus().notNull(),
+});
+
+// The action a row is about, and goes with.
+const ofAction = (table: { userId: AnyPgColumn; actionId: AnyPgColumn }) =>
+  foreignKey({
+    columns: [table.userId, table.actionId],
+    foreignColumns: [actions.userId, actions.actionId],
+  }).onDelete('cascade');
 
 // One row per action and day. The day is the key and there is no `entryId`: two phones that mark the same day offline make two ids for one entry.
 export const actionEntries = pgTable(
   'action_entries',
   {
-    userId: uuid().notNull(),
-    actionId: uuid().notNull(),
-    date: date().notNull(),
-    status: entryStatus().notNull(),
+    ...dayColumns(),
     note: text(),
     amount: doublePrecision(),
     // The target the amount was judged by, as the one of the action can change later.
@@ -135,10 +137,7 @@ export const actionEntries = pgTable(
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.actionId, table.date] }),
-    foreignKey({
-      columns: [table.userId, table.actionId],
-      foreignColumns: [actions.userId, actions.actionId],
-    }).onDelete('cascade'),
+    ofAction(table),
     index().on(table.userId, table.change),
     check('action_entries_amount_check', sql`${table.amount} >= 0`),
     check(
@@ -152,21 +151,15 @@ export const actionEntries = pgTable(
 export const activities = pgTable(
   'activities',
   {
-    userId: uuid().notNull(),
+    ...dayColumns(),
     activityId: uuid().notNull(),
-    actionId: uuid().notNull(),
-    date: date().notNull(),
-    status: entryStatus().notNull(),
     amount: doublePrecision().notNull(),
     changedAt: moment().notNull(),
     change,
   },
   (table) => [
     primaryKey({ columns: [table.userId, table.activityId] }),
-    foreignKey({
-      columns: [table.userId, table.actionId],
-      foreignColumns: [actions.userId, actions.actionId],
-    }).onDelete('cascade'),
+    ofAction(table),
     index().on(table.userId, table.actionId),
     index().on(table.userId, table.change),
     check('activities_amount_check', sql`${table.amount} >= 0`),

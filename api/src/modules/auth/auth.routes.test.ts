@@ -5,12 +5,16 @@ import type { FastifyInstance } from 'fastify';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { buildTestApp } from '../../test/build-test-app';
+import { countLimited } from '../../test/count-limited';
+import { readCode } from '../../test/read-code';
 
 const email = 'asha@example.com';
 const password = 'First-password-1';
 const newPassword = 'Second-password-2';
 const newUser = { name: 'Asha', email, password };
 const passedCheck = { 'x-captcha-response': 'passed' };
+// What a client can claim as its address, one for each try.
+const claimedAddresses = ['1.1.1.1', '2.2.2.2', '3.3.3.3', '4.4.4.4'];
 
 const leakedPassword = 'Leaked-password-3';
 // What isPasswordLeaked says about any other password. Undefined means that the service is down.
@@ -66,7 +70,17 @@ describe('auth routes', () => {
     });
     return response.json<{ user: { email: string } } | null>();
   };
-  const readCode = () => /\d{6}/u.exec(emails.at(-1)?.text ?? '')?.[0];
+  const signInWith = async (
+    headers: Record<string, string>,
+    remoteAddress?: string,
+  ) =>
+    app.inject({
+      method: 'POST',
+      url: '/api/auth/sign-in/email',
+      payload: { email, password },
+      headers: { ...passedCheck, ...headers },
+      ...(remoteAddress !== undefined && { remoteAddress }),
+    });
   const signIn = async (chosenPassword: string) =>
     post('/sign-in/email', { email, password: chosenPassword });
 
@@ -75,7 +89,7 @@ describe('auth routes', () => {
     await post('/sign-up/email', newUser);
     const response = await post('/email-otp/verify-email', {
       email,
-      otp: readCode(),
+      otp: readCode(emails),
     });
     return String(response.headers['set-auth-token']);
   };
@@ -87,7 +101,7 @@ describe('auth routes', () => {
 
     const verified = await post('/email-otp/verify-email', {
       email,
-      otp: readCode(),
+      otp: readCode(emails),
     });
     const token = String(verified.headers['set-auth-token']);
 
@@ -107,7 +121,7 @@ describe('auth routes', () => {
     await post('/email-otp/request-password-reset', { email });
     const reset = await post('/email-otp/reset-password', {
       email,
-      otp: readCode(),
+      otp: readCode(emails),
       password: newPassword,
     });
 
@@ -209,7 +223,7 @@ describe('auth routes', () => {
 
     isOtherLeaked = undefined;
     await post('/email-otp/request-password-reset', { email });
-    const reset = { email, otp: readCode(), password };
+    const reset = { email, otp: readCode(emails), password };
     expect((await post('/email-otp/reset-password', reset)).statusCode).toBe(
       200,
     );
@@ -241,7 +255,7 @@ describe('auth routes', () => {
       expect(emails.at(-1)?.to).toBe(newEmail);
       expect(await getSession(token)).toMatchObject({ user: { email } });
 
-      const change = { newEmail, otp: readCode() };
+      const change = { newEmail, otp: readCode(emails) };
       await post('/email-otp/change-email', change, token);
       expect(await getSession(token)).toMatchObject({
         user: { email: newEmail },
@@ -367,22 +381,12 @@ describe('auth routes', () => {
 
   it('limits attempts per client, whatever address the client claims', async () => {
     const responses = await Promise.all(
-      ['1.1.1.1', '2.2.2.2', '3.3.3.3', '4.4.4.4'].map(async (claimed) =>
-        app.inject({
-          method: 'POST',
-          url: '/api/auth/sign-in/email',
-          payload: { email, password },
-          headers: {
-            ...passedCheck,
-            'x-client-ip': claimed,
-            'x-forwarded-for': claimed,
-          },
-        }),
+      claimedAddresses.map(async (claimed) =>
+        signInWith({ 'x-client-ip': claimed, 'x-forwarded-for': claimed }),
       ),
     );
-    const limited = responses.filter(({ statusCode }) => statusCode === 429);
 
-    expect(limited).toHaveLength(1);
+    expect(countLimited(responses)).toBe(1);
   });
 
   it('limits the guesses of a password when an account is deleted', async () => {
@@ -392,34 +396,21 @@ describe('auth routes', () => {
         post('/delete-user', { password: newPassword }, token),
       ),
     );
-    expect(
-      responses.filter(({ statusCode }) => statusCode === 429),
-    ).toHaveLength(1);
+    expect(countLimited(responses)).toBe(1);
   });
 
   it('counts each client behind the proxy on its own', async () => {
     // The proxy adds the real address at the end, after what the client claims.
     const signInFrom = async (address: string, claimed: string) =>
-      app.inject({
-        method: 'POST',
-        url: '/api/auth/sign-in/email',
-        payload: { email, password },
-        headers: {
-          ...passedCheck,
-          'x-forwarded-for': `${claimed}, ${address}`,
-        },
-        remoteAddress: '172.18.0.2',
-      });
+      signInWith({ 'x-forwarded-for': `${claimed}, ${address}` }, '172.18.0.2');
     const responses = await Promise.all(
-      ['1.1.1.1', '2.2.2.2', '3.3.3.3', '4.4.4.4'].map(async (claimed) =>
+      claimedAddresses.map(async (claimed) =>
         signInFrom('203.0.113.1', claimed),
       ),
     );
     const other = await signInFrom('203.0.113.2', '1.1.1.1');
 
-    expect(
-      responses.filter(({ statusCode }) => statusCode === 429),
-    ).toHaveLength(1);
+    expect(countLimited(responses)).toBe(1);
     expect(other.statusCode).not.toBe(429);
   });
 });

@@ -10,6 +10,7 @@ import { bearer, captcha, emailOTP } from 'better-auth/plugins';
 import { z } from 'zod';
 
 import { isLongerThan, nameMaxLength } from '../../contracts/limits';
+import { bodyField } from './body-field';
 import { isPasswordLeaked } from './leaked-password';
 import { passwordSchemas, signInPath } from './password';
 
@@ -76,19 +77,16 @@ const codeSubjects: Partial<Record<string, string>> = {
 // The paths that take an email nobody may have yet. Better Auth reports any other problem with the body itself.
 const emailSchema = z.email().toLowerCase();
 const newEmailSchemas: Partial<Record<string, z.ZodType<string>>> = {
-  '/sign-up/email': z
-    .object({ email: emailSchema })
-    .transform(({ email }) => email),
-  '/email-otp/request-email-change': z
-    .object({ newEmail: emailSchema })
-    .transform(({ newEmail }) => newEmail),
+  '/sign-up/email': bodyField('email', emailSchema),
+  '/email-otp/request-email-change': bodyField('newEmail', emailSchema),
 };
 
 // Better Auth has no limit of its own. It reports any other problem with the name itself.
 const namePaths = ['/sign-up/email', '/update-user'];
-const longNameSchema = z.object({
-  name: z.string().refine((name) => isLongerThan(name, nameMaxLength)),
-});
+const longNameSchema = bodyField(
+  'name',
+  z.string().refine((name) => isLongerThan(name, nameMaxLength)),
+);
 
 interface AuthDependencies {
   database: ReturnType<typeof drizzleAdapter>;

@@ -4,8 +4,9 @@ import type { FastifyPluginAsync } from 'fastify';
 
 import rateLimit from '@fastify/rate-limit';
 
-import { pullSchema, pushSchema } from '../../contracts/sync';
+import { countRows, pullSchema, pushSchema } from '../../contracts/sync';
 import { parseInput } from '../../lib/parse-input';
+import { perMinute } from '../../lib/per-minute';
 import { requireUser } from '../auth/require-user';
 import { pullChanges } from './pull.service';
 import { pushChanges } from './push.service';
@@ -22,8 +23,7 @@ export const syncRoutes: FastifyPluginAsync<{
 }> = async (fastify, { auth, database }) => {
   requireUser(fastify, auth);
   await fastify.register(rateLimit, {
-    max: maxRequestsPerMinute,
-    timeWindow: '1 minute',
+    ...perMinute(maxRequestsPerMinute),
     keyGenerator: ({ userId }) => userId,
   });
 
@@ -33,7 +33,7 @@ export const syncRoutes: FastifyPluginAsync<{
       request.userId,
       parseInput(pushSchema, request.body),
     );
-    if (Object.values(report.rejected).flat().length > 0) {
+    if (countRows(report.rejected) > 0) {
       request.log.warn({ rejected: report.rejected }, 'Rows were not saved');
     }
     return report;

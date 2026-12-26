@@ -4,6 +4,7 @@ import type { z } from 'zod';
 
 import { and, eq, getTableColumns, inArray, sql } from 'drizzle-orm';
 import { toSnakeCase } from 'drizzle-orm/casing';
+import { getTableConfig } from 'drizzle-orm/pg-core';
 
 import { actionSchema } from '../../contracts/action';
 import { activitySchema } from '../../contracts/activity';
@@ -31,6 +32,7 @@ const parseRows = <Row>(schema: z.ZodType<Row>, batch: unknown[]) =>
 const lastWriteWins = (
   table: typeof actionEntries | typeof actions | typeof categories,
 ) => ({
+  target: getTableConfig(table).primaryKeys.flatMap((key) => key.columns),
   set: Object.fromEntries(
     Object.keys(getTableColumns(table)).map((key) => [
       key,
@@ -39,6 +41,14 @@ const lastWriteWins = (
   ),
   setWhere: sql`excluded.updated_at > ${table.updatedAt}`,
 });
+
+// Drizzle refuses an insert of no rows.
+const insertAny = async <Row>(
+  accepted: Row[],
+  insert: (accepted: Row[]) => PromiseLike<unknown>,
+) => {
+  if (accepted.length > 0) await insert(accepted);
+};
 
 export async function pushChanges(
   database: Database,
@@ -82,84 +92,64 @@ export async function pushChanges(
         return [];
       });
 
-    const newCategories = accept('categories', sentCategories);
-    if (newCategories.length > 0) {
-      await transaction
+    // The ids among [sent] that the user has in [table], to check the rows that belong to them.
+    const savedIds = async (
+      table: typeof actions | typeof categories,
+      column: typeof actions.actionId | typeof categories.categoryId,
+      sent: string[],
+    ) => {
+      const saved = await transaction
+        .select({ id: column })
+        .from(table)
+        .where(and(eq(table.userId, userId), inArray(column, sent)));
+      return new Set(saved.map(({ id }) => id));
+    };
+
+    await insertAny(accept('categories', sentCategories), (accepted) =>
+      transaction
         .insert(categories)
-        .values(newCategories)
-        .onConflictDoUpdate({
-          target: [categories.userId, categories.categoryId],
-          ...lastWriteWins(categories),
-        });
-    }
-
-    const savedCategories = await transaction
-      .select({ categoryId: categories.categoryId })
-      .from(categories)
-      .where(
-        and(
-          eq(categories.userId, userId),
-          inArray(
-            categories.categoryId,
-            sentActions.flatMap((action) => action?.categoryId ?? []),
-          ),
-        ),
-      );
-    const categoryIds = new Set(
-      savedCategories.map(({ categoryId }) => categoryId),
+        .values(accepted)
+        .onConflictDoUpdate(lastWriteWins(categories)),
     );
-    const newActions = accept('actions', sentActions, ({ categoryId }) =>
-      categoryIds.has(categoryId),
-    );
-    if (newActions.length > 0) {
-      await transaction
-        .insert(actions)
-        .values(newActions)
-        .onConflictDoUpdate({
-          target: [actions.userId, actions.actionId],
-          ...lastWriteWins(actions),
-        });
-    }
 
-    const savedActions = await transaction
-      .select({ actionId: actions.actionId })
-      .from(actions)
-      .where(
-        and(
-          eq(actions.userId, userId),
-          inArray(
-            actions.actionId,
-            [...sentEntries, ...sentActivities].flatMap(
-              (child) => child?.actionId ?? [],
-            ),
-          ),
-        ),
-      );
-    const actionIds = new Set(savedActions.map(({ actionId }) => actionId));
+    const categoryIds = await savedIds(
+      categories,
+      categories.categoryId,
+      sentActions.flatMap((action) => action?.categoryId ?? []),
+    );
+    await insertAny(
+      accept('actions', sentActions, ({ categoryId }) =>
+        categoryIds.has(categoryId),
+      ),
+      (accepted) =>
+        transaction
+          .insert(actions)
+          .values(accepted)
+          .onConflictDoUpdate(lastWriteWins(actions)),
+    );
+
+    const actionIds = await savedIds(
+      actions,
+      actions.actionId,
+      [...sentEntries, ...sentActivities].flatMap(
+        (child) => child?.actionId ?? [],
+      ),
+    );
     const hasAction = ({ actionId }: { actionId: string }) =>
       actionIds.has(actionId);
-    const newEntries = accept('actionEntries', sentEntries, hasAction);
-    if (newEntries.length > 0) {
-      await transaction
-        .insert(actionEntries)
-        .values(newEntries)
-        .onConflictDoUpdate({
-          target: [
-            actionEntries.userId,
-            actionEntries.actionId,
-            actionEntries.date,
-          ],
-          ...lastWriteWins(actionEntries),
-        });
-    }
-
-    const newActivities = accept('activities', sentActivities, hasAction);
-    if (newActivities.length > 0) {
-      await transaction
-        .insert(activities)
-        .values(newActivities)
-        .onConflictDoNothing();
-    }
+    await insertAny(
+      accept('actionEntries', sentEntries, hasAction),
+      (accepted) =>
+        transaction
+          .insert(actionEntries)
+          .values(accepted)
+          .onConflictDoUpdate(lastWriteWins(actionEntries)),
+    );
+    await insertAny(
+      accept('activities', sentActivities, hasAction),
+      (accepted) =>
+        transaction.insert(activities).values(accepted).onConflictDoNothing(),
+    );
 
     return { change, rejected };
   });

@@ -8,7 +8,7 @@ import Fastify from 'fastify';
 
 import { handleError } from './lib/errors';
 import { authRoutes } from './modules/auth/auth.routes';
-import { healthRoutes } from './modules/health/health.routes';
+import { healthRoutes, okStatus } from './modules/health/health.routes';
 import { syncRoutes } from './modules/sync/sync.routes';
 import { turnstileRoutes } from './modules/turnstile/turnstile.routes';
 
@@ -39,7 +39,7 @@ export function buildApp({
   });
 
   app.setErrorHandler(handleError);
-  app.get('/live', () => ({ status: 'ok' }));
+  app.get('/live', () => okStatus);
   app.register(healthRoutes, { database, pingRedis });
   app.register(authRoutes, { auth });
   app.register(turnstileRoutes, { siteKey: turnstileSiteKey });

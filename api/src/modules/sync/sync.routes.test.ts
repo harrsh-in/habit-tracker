@@ -2,60 +2,16 @@ import type { PushBatch } from '../../contracts/sync';
 
 import { randomBytes } from 'node:crypto';
 
-import { PGlite } from '@electric-sql/pglite';
-import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
-import { databaseOptions } from '../../db';
 import { users } from '../../db/schemas';
 import { buildTestApp } from '../../test/build-test-app';
+import { countLimited } from '../../test/count-limited';
+import { readCode } from '../../test/read-code';
+import { action, activity, category, dayEntry } from '../../test/rows';
+import { createTestDatabase } from '../../test/test-database';
 
-const category = {
-  categoryId: 'other',
-  name: 'Other',
-  icon: 'Shapes',
-  color: 0xffcc4d33,
-  createdAt: '1970-01-01T00:00:00.013Z',
-  updatedAt: '1970-01-01T00:00:00.000Z',
-  deletedAt: null,
-};
-const action = {
-  actionId: '00000000-0000-4000-8000-000000000001',
-  categoryId: 'other',
-  title: 'Run',
-  kind: 'habit',
-  status: 'active',
-  priority: 4,
-  startDate: '2026-12-24',
-  endDate: null,
-  scheduledTime: '09:05',
-  reminder: 'alarm',
-  recurrenceRule: { type: 'times', count: 3, period: 'week' },
-  valueType: 'numeric',
-  target: 2.5,
-  unit: 'km',
-  updatedAt: '2026-12-24T10:00:00.123Z',
-  deletedAt: null,
-};
-const dayEntry = {
-  actionId: action.actionId,
-  date: '2026-12-24',
-  status: 'done',
-  note: 'Easy',
-  amount: 3,
-  target: 2.5,
-  updatedAt: '2026-12-24T10:00:00.123Z',
-  deletedAt: null,
-};
-const activity = {
-  activityId: '00000000-0000-4000-8000-000000000002',
-  actionId: action.actionId,
-  date: '2026-12-24',
-  status: 'done',
-  amount: 3,
-  changedAt: '2026-12-24T10:00:00.123Z',
-};
 const nothing = {
   categories: [],
   actions: [],
@@ -76,8 +32,7 @@ interface PulledPage extends PushBatch {
 }
 
 describe('sync routes', () => {
-  const client = new PGlite();
-  const database = drizzle({ client, ...databaseOptions });
+  const { client, database } = createTestDatabase();
   const { app, auth, emails } = buildTestApp(database);
   let userCount = 0;
   let token: string;
@@ -88,9 +43,8 @@ describe('sync routes', () => {
     await auth.api.signUpEmail({
       body: { name: 'Asha', email, password: 'First-password-1' },
     });
-    const otp = /\d{6}/u.exec(emails.at(-1)?.text ?? '')?.[0] ?? '';
     const { headers, response } = await auth.api.verifyEmailOTP({
-      body: { email, otp },
+      body: { email, otp: readCode(emails) },
       returnHeaders: true,
     });
     await database
@@ -291,9 +245,7 @@ describe('sync routes', () => {
     const responses = await Promise.all(
       Array.from({ length: 121 }, async () => pull('soon')),
     );
-    expect(
-      responses.filter(({ statusCode }) => statusCode === 429),
-    ).toHaveLength(1);
+    expect(countLimited(responses)).toBe(1);
 
     token = await logIn();
     expect((await pull(0)).statusCode).toBe(200);

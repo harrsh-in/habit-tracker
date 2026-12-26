@@ -8,6 +8,9 @@ export const maxRows = 500;
 // Each row is checked on its own later, so one bad row does not stop the others.
 const unchecked = z.array(z.unknown());
 
+export const countRows = (byTable: Record<string, unknown[]>) =>
+  Object.values(byTable).flat().length;
+
 export const pushSchema = z
   .object({
     categories: unchecked,
@@ -15,7 +18,7 @@ export const pushSchema = z
     actionEntries: unchecked,
     activities: unchecked,
   })
-  .refine((batch) => Object.values(batch).flat().length <= maxRows, {
+  .refine((batch) => countRows(batch) <= maxRows, {
     error: `Must have at most ${maxRows} rows`,
   });
 
