@@ -32,7 +32,7 @@ Serena needs version 2 or newer. It has one tool, `serena_repl`, which runs Pyth
 
 - Three folders only. Not a monorepo.
 - `api/`: Fastify API (TypeScript), one pnpm package. Docker, ESLint, Prettier, TypeScript and Drizzle config live here. Skill: `fastify-api`. Before work here, open `api/CLAUDE.md` with the built-in Read tool. The skill is unknown until then, and a read with Serena does not count.
-- `mobile/`: Flutter Android app. Own lints in `mobile/analysis_options.yaml`.
+- `mobile/`: Flutter Android app. Own lints in `mobile/analysis_options.yaml`. Before any plan or edit here, open `mobile/CLAUDE.md` with the built-in Read tool.
 - `web/`: the pages of `https://nudge.harrsh.com`, privacy policy included. Plain HTML and CSS in `web/public/`, no framework and no JavaScript. Caddy serves them. The colors are copies of `mobile/lib/core/app_colors.dart`.
 - Run the app (release build): `bash scripts/dev.sh`. Hot reload (debug build): `bash scripts/dev.sh --hot`. It does not start the API.
 - Full gate: `bash scripts/check.sh`. It covers the API and Flutter.
@@ -50,6 +50,53 @@ Plan every big task with Opus before any code change. The user approves the plan
 ## Errors
 
 Every error must be fixed, whoever caused it. Do not call an error pre-existing or not yours. Lint errors, type errors, build failures and failing tests all block "done" until fixed.
+
+## Reuse first (DRY)
+
+Strict. Applies to every code change, plan and agent brief, in `api/` and `mobile/`. A change that repeats existing logic, UI or a literal is not done.
+
+Before writing new code:
+
+- Search by behaviour, not only by name: `s.fs.search_for_pattern` for the call or literal you are about to write, `s.lsp.find_symbol` for likely names. Check `core/`, `core/widgets/`, the feature folder and section 5 of `docs/visual-design.md`.
+- It exists: use it. It almost fits: extend it and update its callers. Never copy it and change the copy.
+- The same logic is written inline elsewhere: move it to one home, then use it in both places, in the same change.
+- It does not exist: write it once. The second use gets a named home in the same change: `core/` if two features use it, else the feature folder.
+- Keep a repeat only if the two differ on purpose, or if sharing needs type casts or flags that make callers harder to read. Report it.
+
+Never build these by hand:
+
+| Need | Use |
+| --- | --- |
+| Filled button, "Try again" | `MainButton`, `TryAgainButton` |
+| Text button, link | `QuietButton` |
+| Button of a dialog or sheet footer | `BarButton` |
+| Main button at the foot of a screen or sheet | `BottomButtonBar` |
+| Icon button, add button | `HapticIconButton`, `AddButton` |
+| Bottom sheet | `showAppSheet`, `SheetBody` |
+| Dialog | `DialogFrame`, `showConfirmDialog`, `DialogButtons` |
+| Row, single choice, date tile | `FieldRow`, `SheetRow`, `Dropdown`, `SegmentedBar`, `DateTile` |
+| Cells split by hairlines | `DividedRow` |
+| Heading, quiet text | `Heading`, `HintText` |
+| Dot, icon on a circle | `Dot`, `IconDisc` |
+| Save, then close a form | `SaveAndClose` |
+| Account request, its fields and button | `AccountRequest`, `SubmitButton`, `AccountDialog` |
+| Settings row | `PageRow`, `LinkRow`, `SwitchRow` |
+| Tap area, hint under a field, hairline | `Tappable`, `FieldHint`, `Hairline` |
+| Read error, empty list | `LoadError`, `EmptyState` |
+| Fade, grow or swipe | `FadeOnChange`, `Reveal`, `SwipeSteps` |
+| Date sheet frame, the log of one item | `PickerSheetLayout`, `HabitLogView` |
+| Write an item or an entry, find an entry | `updateAction`, `saveEntry`, `isEntryOf` |
+| "1 day", "3 days" | `plural` |
+| Start of code that Android runs apart from the app | `startBackground` |
+| API: row times, amounts, owner column, no-store | `syncMoments`, `amountSchema`, `targetSchema`, `ownerId`, `noStore` |
+
+- The only hand-made buttons: `SubmitButton` (spinner), `PageSwitch` (two colors), `EmptyState` (small, centered). A new exception needs the user's yes. `mobile/test/shared_widgets_test.dart` fails on a hand-made button or bottom sheet anywhere else: use the shared widget, do not add the file to the test.
+- A new shared widget or helper goes into this table, and a widget also into `docs/visual-design.md`, in the same change.
+
+Before "done", report:
+
+- What you searched for, what you reused and what you centralized.
+- Every repeat you left, with its reason, and every repeat or misplaced file you found outside the change.
 
 ## Code size
 
@@ -70,11 +117,8 @@ Applies to every code change, in every session. Modular and central: each thing 
 - Screens only compose widgets. Logic (queries, rules, mapping, formatting) lives in its own file or provider, never inside `build`.
 - Group by feature: `features/<name>/`. Code used by two or more features moves to `core/` (shared widgets in `core/widgets/`). Features use `core/`. `core/` does not use features, except `router.dart`, which wires the screens.
 - One source of truth. A fact lives in one place: colors (`app_colors.dart`), text sizes (`text_styles.dart`), spacing, sizes and durations (`layout.dart`), hairlines (`widgets/hairline.dart`), dates and time formats (`dates.dart`), limits (`limits.dart`), stored values such as kind and status (`action_values.dart`), sizes that depend on each other. All of these are in `mobile/lib/core/`. Never repeat a literal or copy a mapping.
-- Before writing a literal, widget, style or helper, search for an existing one and reuse it. Repeated twice means it gets a named home.
 - Use the framework or library tool first (Flutter, Riverpod, Drift, go_router, Fastify, Drizzle). Write your own only when none fits.
 - Follow the standards of the stack: Effective Dart and the lints in `mobile/analysis_options.yaml`, ESLint and Prettier in `api/`. Do not invent patterns.
-- Found a repeat or a misplaced file outside the change? List it. Do not leave it unmentioned.
-- Before "done": search the repo for each literal and helper you added. Report what you found and what you centralized.
 
 ## Memory
 

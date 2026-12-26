@@ -28,7 +28,7 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - No `!` on a nullable value. Use a pattern (`if (value case final text?)`, `switch (value) { final time? => ..., null => ... }`) or a local copy.
 - After every `await` in a widget, check `mounted` (or `context.mounted`) before `setState`, `ref` or `context`.
 - A save that closes its own screen or sheet: the screen can already be closing by then, and a pop would close the one below. Block back while saving, or check `isOnTop` (`core/is_on_top.dart`) first. A delete does the same.
-- A bottom sheet scrolls when it does not fit: `isScrollControlled: true` and a `SingleChildScrollView`, with a `SheetFooter` outside it. Test it with `useLargeText`, upright and with `sidewaysPhone`.
+- A bottom sheet opens with `showAppSheet` and scrolls when it does not fit: its content is a `SheetBody`, or its own scroll view with a `SheetFooter` outside it. Test it with `useLargeText`, upright and with `sidewaysPhone`.
 - The time of a change comes from `timestamp()` (`core/dates.dart`), never `DateTime.now()`, so tests can move time.
 - Never count down to a `DateTime` built from local parts. When summer time ends, it can be an hour off. Subtract what has passed instead (`core/now_provider.dart`).
 - Ask before a loss with `showConfirmDialog` (`core/widgets/confirm_dialog.dart`). Open another app with `openLink` (`core/open_link.dart`), which says so when no app takes the link.
@@ -43,12 +43,12 @@ Flutter Android app, offline-first. Dart package `nudge`, application id `com.ha
 - A screen whose data cannot be read shows `LoadError` and keeps its back button.
 - Theme: light, dark and system (default), chosen in Settings. Never force one mode. Colors, text sizes and sizes come from `lib/core/` (see the root `CLAUDE.md`).
 - Heavy work (big JSON, crypto, file I/O) stays off the UI isolate. Prefer `const` constructors.
-- Screens only compose widgets. Prefer small widget classes over `_build*()` helper methods.
+- Screens only compose widgets. A piece of UI is a widget class: no method or function returns a widget or a list of widgets, except `build` and builder callbacks.
 - A snackbar with an action needs `persist: false`. Flutter keeps it on screen until it is closed by hand otherwise.
 - What `main` awaits before `runApp` must not throw, or the app opens on a blank screen.
 - Full gate, 100% line coverage included: `bash ../scripts/check.sh`.
 - `integration_test/` runs the real app with the Keystore, so only on a connected phone, never on an emulator on this computer (user rule): `flutter test integration_test/app_test.dart -d <device>`, and `bash ../scripts/e2e.sh` for login and sync. The gate does not run them. Run `e2e.sh` after a change of login or sync.
-- Spacing, radii, icon sizes and tap targets come from `lib/core/layout.dart` (`space4`, `mediumRadius`, `smallIconSize`, `tapTargetSize`). Add a value there before a second use.
+- Spacing, radii, icon sizes and tap targets come from `lib/core/layout.dart` (`space4`, `corners`, `smallIconSize`, `tapTargetSize`). Add a value there before a second use.
 
 ## State and routing (Riverpod, go_router)
 
